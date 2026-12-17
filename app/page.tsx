@@ -154,10 +154,10 @@ export default function Home() {
         <Link className="uni-portal gold" href="/leave-requests">
           <span className="pico" aria-hidden="true">🏫</span>
           <div>
-            <small>بوابة الأسرة والشراكة</small>
-            <h2>جسر الأسرة والمدرسة</h2>
-            <p>الاستئذان والإبلاغ عن الغياب أو التأخر ومتابعة قرارات المدرسة.</p>
-            <span className="uni-chips"><span>الاستئذان</span><span>الغياب</span><span>التأخر</span><span>قرارات المدرسة</span></span>
+            <small>بوابة التواصل المباشر</small>
+            <h2>جسر الأسرة والمعلم</h2>
+            <p>تواصل مباشر بين معلم المادة وولي الأمر حول الغياب والهروب والتأخير والملاحظات والدرجات، ورد ولي الأمر عليها.</p>
+            <span className="uni-chips"><span>الغياب</span><span>الهروب</span><span>التأخير</span><span>الملاحظات</span><span>الدرجات</span></span>
           </div>
           <span className="uni-arrow" aria-hidden="true">←</span>
         </Link>

@@ -96,8 +96,8 @@ export default function LeaveRequestsPage() {
       <header className="leave-hero">
         <Link href="/portal">← بوابات لحوني التعليمية</Link>
         <span>مدارس التهذيب · لحوني التعليمية</span>
-        <h1>الاستئذان ومتابعة الغياب</h1>
-        <p>يرفع ولي الأمر الطلب بكود الطالب ورقم جواله المسجل عند المدرسة، وتراجعه إدارة المدرسة، ويظهر القرار وسجل الغياب في نفس الصفحة.</p>
+        <h1>جسر الأسرة والمعلم</h1>
+        <p>تواصل مباشر بين معلم المادة وولي أمر الطالب حول الغياب والهروب والتأخير والملاحظات والدرجات، ويقدر ولي الأمر يدخل ويرد على ما سجّله المعلم للطالب.</p>
         <div className="leave-tabs">
           <button className={tab === "parent" ? "active" : ""} onClick={() => setTab("parent")}>ولي الأمر</button>
           <button className={tab === "admin" ? "active" : ""} onClick={loadAdmin}>إدارة المدرسة {pendingCount ? `(${pendingCount})` : ""}</button>
