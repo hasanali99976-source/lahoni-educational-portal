@@ -1,162 +1,175 @@
 import Link from "next/link";
 
 const roles = [
-  { icon: "👨‍🏫", title: "المعلم" },
-  { icon: "🎓", title: "الطالب" },
-  { icon: "🏫", title: "المدرسة" },
-  { icon: "👨‍👩‍👧", title: "ولي الأمر" },
+  { icon: "👨‍🏫", title: "المعلم", text: "التحضير والمتابعة والتقارير" },
+  { icon: "🎓", title: "الطالب", text: "التحصيل والأنشطة والواجبات" },
+  { icon: "🏫", title: "المدرسة", text: "الإدارة والتنظيم والمتابعة" },
+  { icon: "👨‍👩‍👦", title: "ولي الأمر", text: "الاستئذان والغياب والاطلاع" },
 ];
 
-const styles = `
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
-.bait-home,.bait-home *{box-sizing:border-box}
-.bait-home{position:relative;height:100dvh;max-height:100dvh;overflow:hidden;color:#123f5c;font-family:"IBM Plex Sans Arabic","Tajawal",Tahoma,Arial,sans-serif;background:linear-gradient(105deg,rgba(244,250,251,.94) 0%,rgba(238,248,248,.88) 48%,rgba(247,244,232,.9) 100%),url("/lahooni_classroom_background.webp") center/cover no-repeat}
-.bait-home:before,.bait-home:after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(2px)}
-.bait-home:before{width:340px;height:340px;left:-120px;top:-130px;background:rgba(11,122,150,.13);animation:drift 9s ease-in-out infinite alternate}
-.bait-home:after{width:280px;height:280px;right:4%;bottom:-150px;background:rgba(217,154,22,.16);animation:drift 11s ease-in-out infinite alternate-reverse}
-.bait-wrap{position:relative;z-index:2;height:100%;width:min(1460px,96%);margin:auto;padding:12px 0 12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px}
-.bait-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px;border:1px solid rgba(255,255,255,.95);border-radius:24px;background:rgba(255,255,255,.88);box-shadow:0 12px 32px rgba(18,91,122,.13);backdrop-filter:blur(16px);animation:rise .65s ease both}
-.bait-brand{display:flex;align-items:center;gap:12px;min-width:0}.bait-logo-small{width:76px;height:54px;object-fit:contain;border-radius:13px;background:#fff}
-.bait-brand strong{display:block;font-size:21px;font-weight:1000;color:#075a7d;white-space:nowrap}.bait-brand small{font-size:11.5px;color:#64879a;font-weight:850;white-space:nowrap}
-.bait-approved{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:linear-gradient(105deg,#fff7df,#eaf7f1);border:1px solid #f0d48a;color:#7a5510;font-size:13px;font-weight:1000;white-space:nowrap;box-shadow:0 8px 20px rgba(217,154,22,.14)}
-.bait-approved i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#d99a16,#15917b);color:#fff;font-style:normal}
-.bait-stage{min-height:0;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:36px;padding:2px 14px}
-.bait-copy{animation:rise .75s .08s ease both}
-.bait-pill{display:inline-block;background:rgba(255,255,255,.92);border:1px solid #fff;padding:7px 18px;border-radius:99px;font-weight:1000;color:#0b7a96;box-shadow:0 8px 20px rgba(18,91,122,.1)}
-.bait-copy h1{font-size:clamp(34px,4vw,60px);white-space:nowrap;font-weight:1000;letter-spacing:-2px;line-height:1.22;margin:10px 0 8px;background:linear-gradient(90deg,#064e6e,#0b7a96,#15917b);background-clip:text;-webkit-background-clip:text;color:transparent}
-.bait-copy>p{max-width:650px;margin:0;color:#416d85;font-size:clamp(15px,1.55vw,20px);font-weight:850;line-height:1.85}
-.bait-roles{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px;margin-top:18px}
-.bait-roles:before{content:"";position:absolute;top:31px;right:11%;left:11%;height:4px;border-radius:99px;background:linear-gradient(90deg,#0b7a96,#15917b,#d99a16,#0b7a96);background-size:200% 100%;opacity:.45;animation:flow 4s linear infinite}
-.bait-role{position:relative;text-align:center;animation:floaty 4.8s ease-in-out infinite}
-.bait-role:nth-child(2){animation-delay:-1.2s}.bait-role:nth-child(3){animation-delay:-2.4s}.bait-role:nth-child(4){animation-delay:-3.6s}
-.bait-role-icon{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 7px;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#e7f6fa,#fff);font-size:31px;box-shadow:0 12px 26px rgba(18,91,122,.17)}
-.bait-role strong{display:block;font-size:15px;font-weight:1000;color:#174d6d}
-.bait-visual{position:relative;min-height:0;height:min(50vh,460px);display:grid;place-items:center;animation:rise .8s .16s ease both}
-.bait-orbit{position:absolute;width:min(430px,38vw);aspect-ratio:1;border:2px dashed rgba(11,122,150,.28);border-radius:50%;animation:spin 34s linear infinite}
-.bait-orbit:before,.bait-orbit:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#d99a16;box-shadow:0 0 0 7px rgba(217,154,22,.16)}
-.bait-orbit:before{top:7%;right:15%}.bait-orbit:after{bottom:9%;left:12%;background:#15917b;box-shadow:0 0 0 7px rgba(21,145,123,.15)}
-.bait-logo-card{position:relative;z-index:2;display:grid;place-items:center;padding:20px 26px;border:1px solid #fff;border-radius:34px;background:rgba(255,255,255,.94);box-shadow:0 24px 54px rgba(18,91,122,.2);animation:floaty 6s ease-in-out infinite}
-.bait-dual-logos{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
-.bait-logo-unit{margin:0;display:grid;justify-items:center;gap:9px;text-align:center}
-.bait-logo{width:min(190px,17vw);height:150px;object-fit:contain;display:block}
-.bait-lahoni-logo{width:150px;height:150px;object-fit:cover;border-radius:28px;border:2px solid #e7c877;box-shadow:0 14px 30px rgba(6,55,96,.22)}
-.bait-logo-unit figcaption{color:#075a7d;font-size:13px;font-weight:700;line-height:1.5}
-.bait-logo-divider{width:1px;height:150px;background:linear-gradient(180deg,transparent,#b9d4dc,#d9b75e,transparent)}
-.bait-float-img{position:absolute;z-index:3;display:grid;place-items:center;border:2px solid #fff;background:rgba(255,255,255,.9);box-shadow:0 16px 34px rgba(18,91,122,.18);overflow:hidden}
-.bait-float-img img{width:100%;height:100%;object-fit:contain}
-.bait-float-class{width:150px;height:112px;right:0;bottom:4%;border-radius:24px;transform:rotate(-4deg);animation:floaty 5.4s ease-in-out infinite}
-.bait-float-student{width:104px;height:104px;left:1%;top:5%;border-radius:50%;animation:floaty 4.6s -1.5s ease-in-out infinite}
-.bait-float-badge{position:absolute;z-index:4;left:3%;bottom:9%;padding:9px 14px;border-radius:99px;background:linear-gradient(105deg,#064e6e,#15917b);color:#fff;font-size:13px;font-weight:1000;box-shadow:0 14px 28px rgba(6,78,110,.25);animation:floaty 5s -2s ease-in-out infinite}
-.bait-portals{display:grid;grid-template-columns:1fr 1fr;gap:16px;animation:rise .8s .24s ease both}
-.bait-card{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:20px 22px 18px;border:1px solid rgba(255,255,255,.95);border-radius:24px;text-decoration:none;color:#123f5c;overflow:hidden;box-shadow:0 20px 42px rgba(18,91,122,.18);transition:transform .25s,box-shadow .25s}
-.bait-card:hover,.bait-card:focus-visible{transform:translateY(-5px) scale(1.01);box-shadow:0 27px 52px rgba(18,91,122,.26);outline:3px solid #9fd3e4}
-.bait-card.teacher{background:linear-gradient(120deg,#bde6f2,#edf9fc 76%)}
-.bait-card.family{background:linear-gradient(120deg,#cdeee2,#f5fbf7 72%,#fff3d6)}
-.bait-card:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#064e6e,#15917b,#d99a16)}.bait-card:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;left:-70px;top:-92px;background:rgba(255,255,255,.5)}
-.bait-icon{position:relative;display:grid;place-items:center;width:74px;height:74px;border-radius:24px;background:rgba(255,255,255,.88);font-size:42px;box-shadow:0 12px 26px rgba(18,91,122,.16)}
-.bait-card-copy{position:relative;min-width:0}.bait-tab-label{display:inline-block;margin-bottom:5px;padding:3px 11px;border-radius:99px;background:rgba(255,255,255,.78);color:#0b6e7d;font-size:11px;font-weight:700}.bait-card h2{font-size:clamp(24px,2.6vw,36px);font-weight:1000;margin:0 0 4px}.bait-card p{color:#496d85;font-size:14px;font-weight:820;line-height:1.65;margin:0}
-.bait-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bait-chips span{padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.72);color:#416d85;font-size:11px;font-weight:700}
-.bait-arrow{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:#fff;font-size:24px;font-weight:1000;box-shadow:0 10px 22px rgba(18,91,122,.24);transition:transform .25s}
-.teacher .bait-arrow{background:linear-gradient(135deg,#064e6e,#0b86a8)}.family .bait-arrow{background:linear-gradient(135deg,#0b6e5d,#15917b)}
-.bait-card:hover .bait-arrow{transform:translateX(-5px)}
-.bait-executor{display:flex;align-items:center;justify-content:center;gap:12px;color:#5d7f92;font-size:12.5px;font-weight:850;letter-spacing:.2px;animation:rise .8s .32s ease both}.bait-executor:before,.bait-executor:after{content:"";height:1px;width:min(150px,18vw);background:linear-gradient(90deg,transparent,#9fc6d4)}.bait-executor:after{background:linear-gradient(90deg,#9fc6d4,transparent)}.bait-executor strong{color:#075a7d;font-weight:1000}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes flow{to{background-position:-200% 0}}
-@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(34px,24px) scale(1.08)}}
-@media(max-width:900px){.bait-stage{grid-template-columns:1fr .72fr;gap:14px}.bait-logo{width:min(230px,32vw)}.bait-float-class{width:112px;height:86px}.bait-float-student{width:78px;height:78px}.bait-card{padding:15px;gap:12px}.bait-icon{width:60px;height:60px;font-size:34px;border-radius:19px}.bait-card p{font-size:12.5px}}
-@media(max-width:680px){.bait-wrap{width:96%;margin:auto;padding:10px 0 8px;gap:8px}.bait-executor{font-size:11px;gap:8px}.bait-nav{padding:7px 10px;border-radius:19px}.bait-logo-small{width:54px;height:40px}.bait-brand{gap:8px}.bait-brand strong{font-size:14px}.bait-brand small{font-size:9px}.bait-approved{padding:7px 9px;font-size:10px}.bait-approved i{width:19px;height:19px}.bait-stage{grid-template-columns:1fr;gap:4px;padding:0 2px;text-align:center}.bait-copy h1{font-size:clamp(24px,7.4vw,36px);letter-spacing:0;margin:7px 0 4px}.bait-copy>p{font-size:13.5px;line-height:1.65}.bait-pill{padding:5px 13px;font-size:12px}.bait-roles{margin:14px auto 0;gap:6px}.bait-roles:before{top:25px}.bait-role-icon{width:50px;height:50px;font-size:25px;margin-bottom:4px}.bait-role strong{font-size:12px}.bait-visual{height:118px}.bait-orbit{width:150px}.bait-logo-card{padding:8px 14px;border-radius:22px}.bait-dual-logos{gap:9px}.bait-logo{width:92px;height:74px}.bait-lahoni-logo{width:74px;height:74px;border-radius:18px}.bait-logo-divider{height:74px}.bait-logo-unit figcaption{font-size:9px}.bait-chips{display:none}.bait-float-class{width:82px;height:60px;right:2%;bottom:0}.bait-float-student{width:58px;height:58px;left:2%;top:0}.bait-float-badge{left:0;bottom:2px;padding:6px 9px;font-size:10px}.bait-portals{gap:10px}.bait-card{grid-template-columns:auto 1fr;gap:10px;padding:13px;border-radius:22px}.bait-icon{width:50px;height:50px;font-size:29px;border-radius:16px}.bait-card h2{font-size:19px}.bait-card p{font-size:11px;line-height:1.5}.bait-arrow{display:none}}
-@media(max-height:620px){.bait-visual{display:none}.bait-stage{grid-template-columns:1fr;text-align:center}.bait-copy>p{max-width:760px;margin:auto}.bait-roles{margin-inline:auto}}
-@media(prefers-reduced-motion:reduce){.bait-home:before,.bait-home:after,.bait-nav,.bait-copy,.bait-visual,.bait-portals,.bait-role,.bait-orbit,.bait-logo-card,.bait-float-img,.bait-float-badge,.bait-roles:before{animation:none}.bait-card,.bait-arrow{transition:none}}
-`;
-
-export default function HomePage() {
+export default function Home() {
   return (
-    <main className="bait-home" dir="rtl">
-      <style>{styles}</style>
+    <main className="uni-home" dir="rtl">
+      <style>{`
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}
+.uni-home{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto auto;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#0b3552;background:linear-gradient(100deg,rgba(244,250,251,.94),rgba(238,248,249,.82) 55%,rgba(255,255,255,.72)),url('/lahooni_classroom_background.webp') center/cover}
+.uni-top{background:linear-gradient(90deg,#042c4a,#063b5c 55%,#075a7d);color:#fff;display:flex;align-items:center;gap:26px;padding:10px 34px;box-shadow:0 10px 30px rgba(4,44,74,.28);z-index:3}
+.uni-brand{display:grid;gap:2px;min-width:max-content}
+.uni-brand strong{font-size:25px;line-height:1.25}
+.uni-brand span{color:#bfe0ea;font-size:12.5px}
+.uni-nav{display:flex;gap:24px;margin-inline-start:18px;font-size:15px;font-weight:600}
+.uni-nav a{color:#e8f4f8;text-decoration:none;padding:6px 2px;border-bottom:3px solid transparent}
+.uni-nav a:first-child{border-color:#d9b75e;color:#fff}
+.uni-nav a:hover{color:#fff;border-color:#d9b75e}
+.uni-logos{margin-inline-start:auto;display:flex;align-items:center;gap:12px}
+.uni-logos .tahdheeb{background:#fff;border-radius:12px;padding:4px 8px;display:grid;place-items:center}
+.uni-logos .tahdheeb img{height:46px;width:auto;display:block}
+.uni-logos .lahoni{width:54px;height:54px;object-fit:cover;border-radius:14px;border:2px solid #d9b75e;display:block}
+.uni-hero{display:grid;grid-template-columns:1.12fr .88fr;gap:34px;align-items:center;width:min(1500px,96%);margin:auto;padding:18px 10px 8px;min-height:0}
+.uni-badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #d7e6ec;border-radius:99px;padding:6px 14px 6px 8px;font-weight:700;color:#075a7d;font-size:14px;box-shadow:0 8px 22px rgba(7,60,90,.08)}
+.uni-badge i{font-style:normal;background:linear-gradient(135deg,#b98a1d,#e0b84f);color:#fff;border-radius:99px;padding:4px 10px}
+.uni-copy h1{font-size:clamp(44px,5vw,76px);line-height:1.25;margin:14px 0 8px;color:#063b5c;white-space:nowrap}
+.uni-copy h1 b{color:#0a7d8c;font-weight:700}
+.uni-copy h1 em{font-style:normal;color:#b98a1d}
+.uni-copy p{font-size:clamp(17px,1.55vw,23px);line-height:1.9;color:#315d74;margin:0;max-width:680px}
+.uni-actions{display:flex;gap:14px;margin-top:20px}
+.uni-actions a{text-decoration:none;font-weight:700;font-size:17px;border-radius:99px;padding:13px 30px;display:inline-flex;align-items:center;gap:10px}
+.uni-actions .primary{background:linear-gradient(135deg,#0a7d8c,#12a3a0);color:#fff;box-shadow:0 14px 30px rgba(10,125,140,.3)}
+.uni-actions .ghost{background:rgba(255,255,255,.85);color:#075a7d;border:1.5px solid #9fc3d2}
+.uni-features{display:flex;gap:30px;margin-top:24px}
+.uni-features div{display:flex;align-items:center;gap:10px;font-weight:700;color:#315d74;font-size:14.5px;line-height:1.5}
+.uni-features i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#0a7d8c;color:#fff;font-size:18px;flex:none}
+.uni-roles{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.uni-role{background:rgba(255,255,255,.92);border:1px solid #d7e6ec;border-top:4px solid #0a7d8c;border-radius:18px;padding:18px;display:flex;gap:14px;align-items:center;box-shadow:0 14px 34px rgba(7,60,90,.1)}
+.uni-role:nth-child(even){border-top-color:#d9b75e}
+.uni-role .ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:#e9f4f6;flex:none}
+.uni-role:nth-child(even) .ico{background:#faf1d8}
+.uni-role h3{margin:0 0 4px;font-size:21px;color:#063b5c}
+.uni-role p{margin:0;color:#5b7d8f;font-size:14px;line-height:1.7}
+.uni-portals{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(1500px,96%);margin:0 auto;padding:6px 10px 4px}
+.uni-portal{position:relative;text-decoration:none;border-radius:22px;padding:22px 26px;display:flex;gap:18px;align-items:center;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.uni-portal:hover{transform:translateY(-3px)}
+.uni-portal.teal{background:linear-gradient(120deg,#075a7d,#0a7d8c 60%,#12a3a0);color:#fff;box-shadow:0 20px 44px rgba(7,90,125,.32)}
+.uni-portal.gold{background:linear-gradient(120deg,#fdf6df,#f7ead0);color:#5d4708;border:1px solid #e6cf8f;box-shadow:0 20px 44px rgba(150,115,30,.18)}
+.uni-portal .pico{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:42px;background:rgba(255,255,255,.94);flex:none}
+.uni-portal small{display:inline-block;font-weight:700;font-size:12.5px;border-radius:99px;padding:3px 12px;background:rgba(255,255,255,.22)}
+.uni-portal.gold small{background:rgba(255,255,255,.75);color:#8a6410}
+.uni-portal h2{margin:7px 0 5px;font-size:clamp(27px,2.6vw,40px);line-height:1.3}
+.uni-portal p{margin:0;font-size:15.5px;line-height:1.8;opacity:.92}
+.uni-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.uni-chips span{font-size:12px;font-weight:700;border-radius:99px;padding:3px 12px;background:rgba(255,255,255,.2)}
+.uni-portal.gold .uni-chips span{background:rgba(255,255,255,.8);color:#7a5c10}
+.uni-arrow{margin-inline-start:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:#fff;color:#075a7d;flex:none}
+.uni-portal.gold .uni-arrow{background:#063b5c;color:#fff}
+.uni-footer{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 16px 13px;color:#416d85;font-size:13.5px;font-weight:600;text-align:center}
+.uni-footer b{color:#075a7d}
+.uni-footer .dot{color:#d9b75e}
+@media(max-width:1100px){.uni-nav{display:none}.uni-copy h1{font-size:clamp(36px,5.4vw,56px)}}
+@media(max-width:820px){
+.uni-home{height:auto;min-height:100dvh;overflow:visible}
+.uni-top{padding:10px 16px;gap:14px}.uni-brand strong{font-size:19px}.uni-brand span{font-size:11px}
+.uni-logos .tahdheeb img{height:36px}.uni-logos .lahoni{width:42px;height:42px}
+.uni-hero{grid-template-columns:1fr;gap:18px;padding-top:20px}
+.uni-copy h1{white-space:normal;font-size:38px}
+.uni-features{flex-wrap:wrap;gap:14px}
+.uni-portals{grid-template-columns:1fr;padding-bottom:8px}
+.uni-portal{padding:18px}.uni-portal .pico{width:64px;height:64px;font-size:32px}.uni-arrow{display:none}
+}
+@media(max-height:760px) and (min-width:821px){
+.uni-hero{padding-top:8px}.uni-copy h1{font-size:clamp(38px,4.2vw,58px);margin:9px 0 4px}
+.uni-features{margin-top:14px}.uni-actions{margin-top:13px}.uni-actions a{padding:10px 24px}
+.uni-role{padding:13px}.uni-role .ico{width:52px;height:52px;font-size:26px}
+.uni-portal{padding:16px 22px}.uni-portal .pico{width:66px;height:66px;font-size:33px}
+.uni-footer{padding:7px 16px 9px}
+}
+`}</style>
 
-      <div className="bait-wrap">
-        <header className="bait-nav">
-          <div className="bait-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="bait-logo-small" src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار التهذيب — بيت الموهبة والإبداع" />
-            <span>
-              <strong>منصة بيت الموهبة والإبداع</strong>
-              <small>مدارس التهذيب · منصة تعليمية متكاملة</small>
-            </span>
-          </div>
-          <span className="bait-approved"><i aria-hidden="true">✓</i>منصة معتمدة من أستاذ لحوني التعليمية</span>
-        </header>
-
-        <section className="bait-stage" aria-label="بيت الموهبة والإبداع — الصفحة الرئيسية">
-          <div className="bait-copy">
-            <span className="bait-pill">حلقة وصل واحدة تجمع الجميع</span>
-            <h1>منصة بيت الموهبة والإبداع</h1>
-            <p>منصة تربط المعلم والطالب والمدرسة وولي الأمر في بيئة تعليمية منظمة وآمنة، تجمع التعلم والمتابعة والشراكة والإبداع.</p>
-            <div className="bait-roles" aria-label="المنصة تربط المعلم والطالب والمدرسة وولي الأمر">
-              {roles.map((role) => (
-                <div className="bait-role" key={role.title}>
-                  <span className="bait-role-icon" aria-hidden="true">{role.icon}</span>
-                  <strong>{role.title}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="bait-visual" aria-hidden="true">
-            <span className="bait-orbit" />
-            <div className="bait-logo-card">
-              <div className="bait-dual-logos">
-                <figure className="bait-logo-unit">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="bait-logo" src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="" />
-                  <figcaption>مدارس التهذيب</figcaption>
-                </figure>
-                <span className="bait-logo-divider" aria-hidden="true" />
-                <figure className="bait-logo-unit">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img className="bait-lahoni-logo" src="/icons/ostadh-lahoni-logo.svg" alt="" />
-                  <figcaption>منصة أستاذ لحوني التعليمية</figcaption>
-                </figure>
-              </div>
-            </div>
-            <span className="bait-float-img bait-float-class">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/saudi-classroom.svg" alt="" />
-            </span>
-            <span className="bait-float-img bait-float-student">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/student-learning-illustration.svg" alt="" />
-            </span>
-            <span className="bait-float-badge">تعلّم · متابعة · إبداع</span>
-          </div>
-        </section>
-
-        <nav className="bait-portals" aria-label="بوابات بيت الموهبة والإبداع">
-          <Link className="bait-card teacher" href="/portal" aria-label="الدخول إلى منصة لحوني من بوابة المعلم والطالب">
-            <span className="bait-icon" aria-hidden="true">👨‍🏫</span>
-            <span className="bait-card-copy">
-              <small className="bait-tab-label">بوابة التعليم والمتابعة</small><h2>المعلم والطالب</h2>
-              <p>الدخول إلى منصة لحوني: الطلاب والتحصيل والأنشطة والتقارير والمتابعة.</p><span className="bait-chips"><span>التحصيل</span><span>التقارير</span><span>الأنشطة</span><span>المتابعة</span></span>
-            </span>
-            <span className="bait-arrow" aria-hidden="true">←</span>
-          </Link>
-
-          <Link className="bait-card family" href="/leave-requests" aria-label="الدخول إلى جسر الأسرة والمدرسة للاستئذان ومتابعة الغياب">
-            <span className="bait-icon" aria-hidden="true">🌉</span>
-            <span className="bait-card-copy">
-              <small className="bait-tab-label">بوابة الأسرة والشراكة</small><h2>جسر الأسرة والمدرسة</h2>
-              <p>الاستئذان والإبلاغ عن الغياب أو التأخر ومتابعة قرارات المدرسة.</p><span className="bait-chips"><span>الاستئذان</span><span>الغياب</span><span>التأخر</span><span>قرارات المدرسة</span></span>
-            </span>
-            <span className="bait-arrow" aria-hidden="true">←</span>
-          </Link>
+      <header className="uni-top">
+        <div className="uni-brand">
+          <strong>منصة بيت الموهبة والإبداع</strong>
+          <span>مدارس التهذيب · منصة تعليمية متكاملة</span>
+        </div>
+        <nav className="uni-nav" aria-label="أقسام المنصة">
+          <a href="#top">الرئيسية</a>
+          <a href="#about">عن المنصة</a>
+          <a href="#portals">البوابات</a>
+          <a href="#portals">الخدمات</a>
         </nav>
+        <div className="uni-logos">
+          <span className="tahdheeb">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب" />
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="lahoni" src="/icons/ostadh-lahoni-logo.svg" alt="شعار منصة أستاذ لحوني التعليمية" />
+        </div>
+      </header>
 
-        <footer className="bait-executor" aria-label="تنفيذ الأستاذ حسن علي الطويل">
-          <span>تنفيذ <strong>الأستاذ حسن علي الطويل</strong> · منفذ البوابة والمنصة</span>
-        </footer>
-      </div>
+      <section className="uni-hero" id="about">
+        <div className="uni-copy">
+          <span className="uni-badge"><i>🎓</i> منصة واحدة تجمع الجميع</span>
+          <h1>تعلّم <em>·</em> <b>متابعة</b> <em>·</em> إبداع</h1>
+          <p>
+            منصة واحدة للتحصيل والتقارير والاستئذان والغياب،
+            <br />
+            بشراكة الأسرة والمدرسة.
+          </p>
+          <div className="uni-actions">
+            <a className="primary" href="#portals">استكشف البوابات ←</a>
+            <Link className="ghost" href="/portal">دخول المنصة</Link>
+          </div>
+          <div className="uni-features">
+            <div><i>👥</i> شراكة فاعلة<br />بين الجميع</div>
+            <div><i>📊</i> متابعة دقيقة<br />للتحصيل</div>
+            <div><i>🛡️</i> بيئة تعليمية<br />آمنة ومنظمة</div>
+          </div>
+        </div>
+
+        <div className="uni-roles">
+          {roles.map((role) => (
+            <article className="uni-role" key={role.title}>
+              <span className="ico" aria-hidden="true">{role.icon}</span>
+              <div>
+                <h3>{role.title}</h3>
+                <p>{role.text}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="uni-portals" id="portals">
+        <Link className="uni-portal teal" href="/portal">
+          <span className="pico" aria-hidden="true">🎓</span>
+          <div>
+            <small>بوابة التعليم والمتابعة</small>
+            <h2>المعلم والطالب</h2>
+            <p>الدخول إلى منصة لحوني: الطلاب والتحصيل والأنشطة والتقارير والمتابعة.</p>
+            <span className="uni-chips"><span>التحصيل</span><span>التقارير</span><span>الأنشطة</span><span>المتابعة</span></span>
+          </div>
+          <span className="uni-arrow" aria-hidden="true">←</span>
+        </Link>
+
+        <Link className="uni-portal gold" href="/leave-requests">
+          <span className="pico" aria-hidden="true">🏫</span>
+          <div>
+            <small>بوابة الأسرة والشراكة</small>
+            <h2>جسر الأسرة والمدرسة</h2>
+            <p>الاستئذان والإبلاغ عن الغياب أو التأخر ومتابعة قرارات المدرسة.</p>
+            <span className="uni-chips"><span>الاستئذان</span><span>الغياب</span><span>التأخر</span><span>قرارات المدرسة</span></span>
+          </div>
+          <span className="uni-arrow" aria-hidden="true">←</span>
+        </Link>
+      </section>
+
+      <footer className="uni-footer">
+        <span>مدارس التهذيب</span>
+        <span className="dot">◆</span>
+        <span>منصة أستاذ لحوني التعليمية</span>
+        <span className="dot">◆</span>
+        <span>تنفيذ <b>الأستاذ حسن علي الطويل</b></span>
+      </footer>
     </main>
   );
 }
