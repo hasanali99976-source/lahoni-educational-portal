@@ -6,12 +6,12 @@
 
 /* Student list is one readable table row per student, not two competing cards. */
 .roster-v3-table{display:block!important;padding:0 14px 16px!important}
-.roster-v3-table .head{display:grid!important;grid-template-columns:52px minmax(260px,1fr) 135px 190px;align-items:center;gap:12px;min-height:48px;padding:0 14px;margin-bottom:6px;border-radius:12px;background:rgba(244,239,224,.96);color:#21485a;font-weight:900}
-.roster-v3-table .row{display:grid!important;grid-template-columns:52px minmax(260px,1fr) 135px 190px!important;grid-template-rows:1fr!important;align-items:center!important;gap:12px!important;min-height:58px!important;margin-bottom:6px;padding:7px 14px!important;border:1px solid rgba(214,229,233,.55)!important;border-radius:12px!important;background:rgba(7,45,61,.72)!important}
+.roster-v3-table .head{display:grid!important;grid-template-columns:52px minmax(240px,1fr) 125px minmax(190px,.8fr) 190px;align-items:center;gap:12px;min-height:48px;padding:0 14px;margin-bottom:6px;border-radius:12px;background:rgba(244,239,224,.96);color:#21485a;font-weight:900}
+.roster-v3-table .row{display:grid!important;grid-template-columns:52px minmax(240px,1fr) 125px minmax(190px,.8fr) 190px!important;grid-template-rows:1fr!important;align-items:center!important;gap:12px!important;min-height:58px!important;margin-bottom:6px;padding:7px 14px!important;border:1px solid rgba(214,229,233,.55)!important;border-radius:12px!important;background:rgba(7,45,61,.72)!important}
 .roster-v3-table .row>span{grid-column:1!important;grid-row:1!important;width:34px!important;height:34px!important;justify-self:center;border-radius:9px;background:#f2f3ea!important;color:#0e6b70!important;font-weight:900}
 .roster-v3-table .row>strong{grid-column:2!important;grid-row:1!important;min-width:0;color:#f4f8f9!important;font-size:10px!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 .roster-v3-table .row>code{grid-column:3!important;grid-row:1!important;justify-self:stretch!important;text-align:center;padding:8px 10px!important;border-radius:9px;background:#eef5f5!important;color:#315b6d!important;font-size:9px!important}
-.roster-v3-table .row>div{grid-column:4!important;grid-row:1!important;display:flex!important;flex-direction:row!important;justify-content:center;gap:6px!important}
+.roster-v3-table .row>span:nth-of-type(2){grid-column:4!important;grid-row:1!important;width:auto!important;height:auto!important;justify-self:stretch;text-align:right;background:transparent!important;color:#d9e8ec!important;font-size:11px!important;line-height:1.7}.roster-v3-table .row>div{grid-column:5!important;grid-row:1!important;display:flex!important;flex-direction:row!important;justify-content:center;gap:6px!important}
 .roster-v3-table .row button{min-height:34px!important;padding:0 12px!important;border-radius:9px!important;font-size:8px!important}
 .roster-v3-table .row button:not(.danger){background:#e5f4f1!important;color:#0b6b69!important;border-color:#c7e5df!important}
 .roster-v3-table .row button.danger{background:#fff0ef!important;color:#b24a3e!important;border-color:#f1d1cd!important}
@@ -19,7 +19,7 @@
 
 @media(max-width:900px){
  .roster-v3-table{overflow-x:auto!important}
- .roster-v3-table .head,.roster-v3-table .row{min-width:760px}
+ .roster-v3-table .head,.roster-v3-table .row{min-width:980px}
 }
 @media(max-width:650px){
  .roster-v3-listbar{align-items:stretch;flex-direction:column}

@@ -1,7 +1,7 @@
 export type SchoolStage = "middle" | "secondary";
 
 export type SchoolStudent = {
-  id: string; code: string; name: string; stage: SchoolStage; grade: number; section: string; className: string; active: boolean;
+  id: string; code: string; name: string; stage: SchoolStage; grade: number; section: string; className: string; active: boolean; guardianName?: string; guardianPhone?: string; guardianPhone2?: string; emergencyPhone?: string;
   createdAt?: string; updatedAt?: string; transferredAt?: string; archivedAt?: string;
 };
 export type SchoolClass = { id:string; stage:SchoolStage; grade:number; section:string; name:string; active:boolean; createdAt?:string; updatedAt?:string };

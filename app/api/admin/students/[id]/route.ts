@@ -32,7 +32,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (name.length < 3 || !grade || !section) return NextResponse.json({ ok: false, message: "أكمل اسم الطالب والصف والفصل" }, { status: 400 });
     const oldStage = schoolStage(current.stage, current.className); const oldGrade = gradeNumber(current.grade ?? current.className); const oldSection = sectionNumber(current.section, current.className); const moved = oldStage !== stage || oldGrade !== grade || oldSection !== section;
     const now = new Date().toISOString(); const className = canonicalClassName(grade, section, stage);
-    await reference.set({name,stage,grade,section,className,active:body?.active===false?false:true,updatedAt:now,transferredAt:moved?now:current.transferredAt||null},{merge:true});
+    const guardianName=typeof body?.guardianName==="string"?body.guardianName.replace(/\s+/g," ").trim().slice(0,120):String(current.guardianName||"");
+    const cleanPhone=(value:unknown,fallback:unknown)=>typeof value==="string"?value.replace(/[^0-9+]/g,"").slice(0,20):String(fallback||"");
+    const guardianPhone=cleanPhone(body?.guardianPhone,current.guardianPhone);
+    const guardianPhone2=cleanPhone(body?.guardianPhone2,current.guardianPhone2||current.parentPhone2);
+    const emergencyPhone=cleanPhone(body?.emergencyPhone,current.emergencyPhone);
+    await reference.set({name,stage,grade,section,className,guardianName,guardianPhone,guardianPhone2,parentPhone:guardianPhone,parentPhone2:guardianPhone2,emergencyPhone,active:body?.active===false?false:true,updatedAt:now,transferredAt:moved?now:current.transferredAt||null},{merge:true});
     await adminDb().collection(SCHOOL_CLASSES_COLLECTION).doc(classId(grade,section,stage)).set({stage,grade,section,name:className,active:true,updatedAt:now,createdAt:now},{merge:true});
 
     // Teacher class copies are historical snapshots. On a transfer, never let a stale copy
