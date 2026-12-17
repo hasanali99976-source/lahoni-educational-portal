@@ -1,0 +1,22 @@
+.leave-page{min-height:100vh;background:linear-gradient(160deg,#eef8f5,#f7f3e8);color:#123b46;padding:28px max(16px,4vw) 56px;font-family:inherit}
+.leave-hero{max-width:1180px;margin:auto;background:linear-gradient(120deg,#075e55,#15957b);color:#fff;border-radius:28px;padding:30px;box-shadow:0 18px 45px #075e5526}
+.leave-hero a{color:#d9fff4;font-weight:800;text-decoration:none}.leave-hero>span{display:block;margin-top:22px;color:#bff3e4;font-weight:800}
+.leave-hero h1{font-size:clamp(32px,6vw,56px);margin:8px 0}.leave-hero p{font-size:18px;line-height:1.9;max-width:760px}
+.leave-tabs,.leave-filters,.request-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.leave-tabs button,.leave-filters button,.request-actions button,.request-actions a,.admin-head button{border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:900;cursor:pointer;background:#ffffff2b;color:#fff;text-decoration:none}
+.leave-tabs button.active{background:#fff;color:#075e55}
+.leave-message{max-width:1180px;margin:18px auto 0;background:#fff7d6;border:1px solid #ecd27a;padding:14px 18px;border-radius:16px;font-weight:800}
+.leave-grid{max-width:1180px;margin:22px auto 0;display:grid;grid-template-columns:minmax(320px,5fr) minmax(320px,7fr);gap:20px;align-items:start}
+.leave-card{background:#fff;border-radius:24px;padding:24px;box-shadow:0 12px 35px #123b4614}.admin-card{max-width:1180px;margin:22px auto 0}
+.leave-card h2{margin-top:0;color:#075e55}.leave-form{display:grid;gap:14px;margin-top:18px}.leave-form label{display:grid;gap:7px;font-weight:800}
+.leave-form input,.leave-form select,.leave-form textarea{width:100%;box-sizing:border-box;border:1px solid #b9d6cf;border-radius:13px;padding:12px 14px;font:inherit;background:#fbfffe}
+.leave-form textarea{min-height:92px;resize:vertical}.leave-form>button{background:#087a66;color:#fff;border:0;border-radius:13px;padding:13px;font:inherit;font-weight:900;cursor:pointer}
+.leave-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.student-box{display:grid;gap:4px;background:#e9f8f3;border-radius:16px;padding:16px;margin-top:16px}.student-box strong{font-size:20px}
+.request-card{border:1px solid #dcebe7;border-radius:18px;padding:17px;margin-top:14px;background:#fcfffe}.request-card p{margin:7px 0;line-height:1.7}
+.request-top,.admin-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.status{border-radius:999px;padding:5px 12px;font-weight:900;background:#fff1bd;color:#755900}
+.status.approved{background:#dcf7e8;color:#08734c}.status.rejected{background:#ffe1e1;color:#a42323}.admin-note{background:#eef8f5;padding:10px;border-radius:12px}
+.leave-empty{color:#607d84;line-height:1.8}.absence-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #e5efec;padding:11px 2px}
+.leave-filters button{background:#e9f3f0;color:#075e55}.leave-filters button.active{background:#087a66;color:#fff}
+.admin-head button,.request-actions a{background:#e9f3f0;color:#075e55}.request-actions .approve{background:#087a66;color:#fff}.request-actions .reject{background:#b42318;color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+@media(max-width:800px){.leave-grid{grid-template-columns:1fr}.leave-hero,.leave-card{padding:20px}.leave-row{grid-template-columns:1fr}}

@@ -6,6 +6,7 @@ const portals = [
   {href:"/admin",id:"01",kind:"admin",label:"إدارة المنصة",title:"الإدارة",description:"الطلاب، الفصول، المعلمون، الإسناد والتقارير.",button:"دخول بوابة الإدارة"},
   {href:"/teacher",id:"02",kind:"teacher",label:"مساحة العمل",title:"المعلم",description:"الجدول، التحضير، الحضور، التحصيل والمتابعة.",button:"دخول بوابة المعلم"},
   {href:"/student",id:"03",kind:"student",label:"الطالب وولي الأمر",title:"الطالب",description:"الحضور، النتائج، الاختبارات والمتابعة الأكاديمية.",button:"دخول بوابة الطالب"},
+  {href:"/leave-requests",id:"04",kind:"student",label:"ولي الأمر والإدارة",title:"الاستئذان والغياب",description:"رفع طلب الاستئذان ومتابعة قرار المدرسة وسجل الغياب.",button:"فتح الاستئذان والغياب"},
 ];
 const features = [
   {icon:"▤",title:"التخطيط والتحضير",sub:"خطط علاجية وإثرائية"},
@@ -200,6 +201,9 @@ export default function HomePage(){
   .lh-enter{background:#fff;color:#174e69;border-color:#fff}
   .lh-features{background:rgba(255,255,255,.95);color:#194962}
   @media(max-width:690px){.lh-home{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(245,251,255,.25)),url("/lahooni-home-new.png.png") center top / auto 100vh no-repeat scroll!important}}
+  .lh-roles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media(max-width:1100px){.lh-roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:690px){.lh-roles{grid-template-columns:1fr}}
 `}
 </style>
   <div className="lh-frame">
