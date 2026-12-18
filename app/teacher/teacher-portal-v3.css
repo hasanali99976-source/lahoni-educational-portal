@@ -252,3 +252,8 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .cert-search input,.cert-search select,.cert-search button{padding:7px 14px!important}
 .cert-units button,.cert-filters button{padding:6px 12px!important;font-size:13px!important}
 .cert-two-head .arch{padding:9px 8px 8px!important}
+.cert-two-grid{align-items:start!important}
+.cert-panel{min-height:0!important}
+.cert-panel h2{text-align:center!important;padding:10px!important;border-radius:90px 90px 18px 18px!important;background:linear-gradient(160deg,#0d7a72,#0a2e4f)!important;color:#fff!important}
+.cert-panel.grd h2{background:linear-gradient(160deg,#c9a24b,#0a2e4f)!important}
+.cert-filters,.cert-units{justify-content:center!important}
