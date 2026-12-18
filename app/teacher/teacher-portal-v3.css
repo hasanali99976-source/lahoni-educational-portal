@@ -182,3 +182,8 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .gv11-table-wrap{border:2px solid #b9ccc7!important}
 .gv11-table-wrap th,.gv11-table-wrap td{border:1px solid #c8d8d3!important}
 .gv11-table-wrap thead th{border-bottom:3px solid #c9a24b!important}
+/* Teacher tabs one row */
+.tss-hero-shortcuts{grid-template-columns:repeat(6,1fr)!important;gap:10px!important}
+.tss-hero-shortcuts a{padding:16px 6px 13px!important}
+.tss-hero-shortcuts b{font-size:14.5px!important;white-space:nowrap!important}
+@media(max-width:900px){.tss-hero-shortcuts{grid-template-columns:repeat(3,1fr)!important}}
