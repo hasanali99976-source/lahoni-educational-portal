@@ -59,3 +59,9 @@
 .roster-v3-table .row{padding:9px 14px}
 .roster-v3-grades button small,.roster-v3-classes button b,.roster-v3-classes button small{display:block}
 .roster-v3-grades button small,.roster-v3-classes button small{font-size:11px;opacity:.85;margin-top:2px}
+/* Design A: one panel */
+.roster-v3{grid-template-columns:1fr;grid-template-areas:"hero" "grade" "class" "work";gap:0;background:rgba(255,255,255,.72);backdrop-filter:blur(12px);border:1px solid #fff;border-radius:28px;padding:14px;box-shadow:0 16px 40px rgba(10,46,79,.14)}
+.roster-v3-step,.roster-v3-work{background:transparent;border:0;box-shadow:none;border-radius:0;padding:12px 6px}
+.roster-v3-step{border-bottom:1px dashed #c9dde4}
+.roster-v3-grades{grid-template-columns:repeat(3,minmax(150px,240px))}
+.roster-v3-classes button{padding:9px 18px}
