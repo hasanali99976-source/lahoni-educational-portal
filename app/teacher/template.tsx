@@ -12,7 +12,7 @@ import "./teacher-current-experience.css";
 import "./teacher-avatar-current.css";
 import "./teacher-shell-refinement-v41.css";
 import "./teacher-clarity-v42.css";
-import "../teacher-portal-v3.css";
+import "./teacher-portal-v3.css";
 
 const ENTRY_KEY="lahooni:teacher-entry-complete";
 const SUBJECT_KEY="lahooni:teacher-subject-picked";
