@@ -15,7 +15,6 @@ import {
   type GradeValueMap,
 } from "../../../lib/grade-plan";
 import { useGradePlan } from "../../../lib/use-grade-plan";
-import "./grades-v11.css";
 
 type GradeDeduction={
   id:string;planId?:string;scope?:"plan"|"section"|"item";
