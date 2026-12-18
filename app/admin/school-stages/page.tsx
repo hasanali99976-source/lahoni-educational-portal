@@ -50,6 +50,19 @@ export default function Page() {
 .ssNoticeIcon{font-size:20px!important}
 .ssCardHead{padding:14px 20px!important}
 .ssEnter{border-radius:99px!important;padding:8px 22px!important}
+
+.schoolStagePage{max-width:1180px!important;background:linear-gradient(rgba(244,249,252,.82),rgba(244,249,252,.88)),url('/admin-theme-background.svg') center/cover;border-radius:26px;padding:0 18px 16px}
+.ssNav{padding:10px 18px!important}
+.ssHero{padding:14px 10px 6px!important}
+.ssHero h1{font-size:clamp(26px,3.2vw,36px)!important;margin:6px 0!important}
+.ssHero p{display:none!important}
+.ssCards{grid-template-columns:1fr 1fr!important;max-width:none!important;gap:14px!important}
+.ssGrades{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+.ssGrade{padding:12px 6px!important}
+.ssGrade b{font-size:15px!important}
+.ssCardHeading h2{font-size:22px!important}
+.ssNotice{margin-top:10px!important}
+@media(max-width:900px){.ssCards{grid-template-columns:1fr!important}}
 `}</style>
   </main>;
 }
