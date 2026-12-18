@@ -16,7 +16,9 @@ export default function Home() {
 @keyframes uniRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes uniDrift{from{background-position:center 42%}to{background-position:center 58%}}
 .uni-home{min-height:100dvh;animation:uniDrift 26s ease-in-out infinite alternate;overflow-x:hidden;display:flex;flex-direction:column;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#0b3552;background:linear-gradient(180deg,rgba(247,251,252,.28),rgba(240,248,249,.12) 50%,rgba(248,251,251,.32)),url('/school-community-background.svg') center/cover}
-.uni-top{background:linear-gradient(90deg,#03263f,#063b5c 45%,#0a6b7a 110%);color:#fff;display:flex;align-items:center;gap:26px;padding:9px 34px;border-bottom:2px solid #d9b75e;box-shadow:0 12px 34px rgba(4,44,74,.32);z-index:3;position:relative}
+.uni-top{background:linear-gradient(100deg,#021f36,#063b5c 40%,#0a7d8c 115%);color:#fff;display:flex;align-items:center;gap:26px;padding:10px 34px;border-bottom:2px solid #d9b75e;border-radius:0 0 22px 22px;box-shadow:0 16px 40px rgba(4,44,74,.38),inset 0 1px 0 rgba(255,255,255,.18);z-index:3;position:relative;overflow:hidden}
+.uni-top::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);transform:translateX(130%);animation:uniSheen 7s ease-in-out infinite;pointer-events:none}
+@keyframes uniSheen{0%,55%{transform:translateX(130%)}85%,100%{transform:translateX(-130%)}}
 .uni-brand{display:grid;gap:2px;min-width:max-content}
 .uni-brand strong{font-size:22px;line-height:1.25}
 .uni-brand span{color:#bfe0ea;font-size:12.5px}
@@ -25,10 +27,10 @@ export default function Home() {
 .uni-nav a:first-child{background:rgba(217,183,94,.22);color:#fff;box-shadow:inset 0 0 0 1px rgba(217,183,94,.55)}
 .uni-nav a:hover{color:#fff;background:rgba(255,255,255,.14)}
 .uni-logos{margin-inline-start:auto;display:flex;align-items:center;gap:12px}
-.uni-logos .tahdheeb{background:#fff;border-radius:12px;padding:4px 8px;display:grid;place-items:center}
+.uni-logos .tahdheeb{background:rgba(255,255,255,.95);border-radius:13px;padding:4px 9px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:grid;place-items:center}
 .uni-logos .tahdheeb img{height:40px;width:auto;display:block}
 .uni-logos .lahoni{width:46px;height:46px;object-fit:cover;border-radius:14px;border:2px solid #d9b75e;display:block}
-.uni-hero{display:grid;justify-items:center;text-align:center;gap:18px;width:min(1080px,94%);margin:0 auto;padding:18px 10px 8px}
+.uni-hero{display:grid;justify-items:center;text-align:center;gap:24px;width:min(1080px,94%);margin:auto auto 0;padding:20px 10px 10px}
 .uni-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);border-radius:99px;padding:6px 14px 6px 8px;font-weight:700;color:#075a7d;font-size:14px;box-shadow:0 8px 22px rgba(7,60,90,.08)}
 .uni-badge i{font-style:normal;background:linear-gradient(135deg,#b98a1d,#e0b84f);color:#fff;border-radius:99px;padding:4px 10px}
 .uni-copy{animation:uniRise .8s ease both}
@@ -54,7 +56,7 @@ export default function Home() {
 .uni-role:nth-child(even) .ico{background:#faf1d8}
 .uni-role h3{margin:0;font-size:16.5px;color:#063b5c}
 .uni-role p{margin:0;color:#5f7f93;font-size:11.5px;line-height:1.7}
-.uni-portals{animation:uniRise .8s .3s ease both;display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(1080px,94%);margin:0 auto;padding:8px 10px 10px}
+.uni-portals{animation:uniRise .8s .3s ease both;display:grid;grid-template-columns:1fr 1fr;gap:18px;width:min(1080px,94%);margin:0 auto auto;padding:18px 10px 12px}
 .uni-portal{position:relative;text-decoration:none;border-radius:18px;padding:15px 20px;display:flex;gap:15px;align-items:center;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .uni-portal:hover{transform:translateY(-3px)}
 .uni-portal.teal{background:linear-gradient(120deg,rgba(7,90,125,.86),rgba(10,125,140,.82) 60%,rgba(18,163,160,.80));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:0 12px 30px rgba(7,90,125,.22)}
@@ -93,7 +95,17 @@ export default function Home() {
 .uni-hero{position:relative}
 .uni-hero::before{content:'✦ ✧ ✦';position:absolute;top:6px;inset-inline-start:4%;color:rgba(185,138,29,.55);font-size:15px;letter-spacing:26px;animation:uniBob 5s ease-in-out infinite;pointer-events:none}
 .uni-hero::after{content:'✧ ✦';position:absolute;bottom:10px;inset-inline-end:3%;color:rgba(10,125,140,.5);font-size:14px;letter-spacing:22px;animation:uniBob 6s 1s ease-in-out infinite;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.uni-home,.uni-copy,.uni-roles,.uni-portals,.uni-role .ico,.uni-hero::before,.uni-hero::after,.uni-slogan::after{animation:none}}
+.uni-home::before{content:'';position:fixed;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(217,183,94,.35),transparent 65%);top:12%;inset-inline-start:-90px;filter:blur(6px);animation:uniOrb 11s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+.uni-home::after{content:'';position:fixed;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(10,125,140,.30),transparent 65%);bottom:6%;inset-inline-end:-110px;filter:blur(6px);animation:uniOrb 13s 2s ease-in-out infinite alternate-reverse;pointer-events:none;z-index:0}
+@keyframes uniOrb{from{transform:translateY(-24px) scale(1)}to{transform:translateY(30px) scale(1.12)}}
+.uni-hero,.uni-portals,.uni-footer{position:relative;z-index:1}
+.uni-portal .pico{animation:uniBob 4s ease-in-out infinite}
+.uni-portal.gold .pico{animation-delay:1.2s}
+@keyframes uniArrow{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+.uni-portal:hover .uni-arrow{animation:uniArrow .8s ease-in-out infinite}
+.uni-chips span{transition:transform .25s,background .25s}
+.uni-portal:hover .uni-chips span{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.uni-home,.uni-copy,.uni-roles,.uni-portals,.uni-role .ico,.uni-hero::before,.uni-hero::after,.uni-slogan::after,.uni-top::after,.uni-home::before,.uni-home::after,.uni-portal .pico{animation:none}}
 @media(max-height:760px) and (min-width:821px){
 .uni-hero{padding-top:8px}.uni-copy{animation:uniRise .8s ease both}
 .uni-copy h1{font-size:clamp(38px,4.2vw,58px);margin:9px 0 4px}
