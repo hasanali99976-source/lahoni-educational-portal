@@ -65,3 +65,5 @@
 .roster-v3-step{border-bottom:1px dashed #c9dde4}
 .roster-v3-grades{grid-template-columns:repeat(3,minmax(150px,240px))}
 .roster-v3-classes button{padding:9px 18px}
+.roster-v3-table{max-height:38dvh;overflow-y:auto;padding-inline-end:4px}
+.roster-v3-hero{padding:10px 18px}.roster-v3-step{padding:8px 6px}.roster-v3-step header{margin-bottom:8px}
