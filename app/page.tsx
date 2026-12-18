@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 const roles = [
-  { icon: "👨‍🏫", title: "المعلم", text: "التحضير والمتابعة والتقارير" },
-  { icon: "🎓", title: "الطالب", text: "التحصيل والأنشطة والواجبات" },
-  { icon: "🏫", title: "المدرسة", text: "الإدارة والتنظيم والمتابعة" },
-  { icon: "👨‍👩‍👦", title: "ولي الأمر", text: "الاستئذان والغياب والاطلاع" },
+  { icon: "👨‍🏫", title: "المعلم", text: "التحضير والتقارير" },
+  { icon: "🎓", title: "الطالب", text: "التحصيل والأنشطة" },
+  { icon: "🏫", title: "المدرسة", text: "الإدارة والمتابعة" },
+  { icon: "👨‍👩‍👦", title: "ولي الأمر", text: "الاستئذان والاطلاع" },
 ];
 
 export default function Home() {
@@ -15,7 +15,7 @@ export default function Home() {
 *{box-sizing:border-box}
 @keyframes uniRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes uniDrift{from{background-position:center 42%}to{background-position:center 58%}}
-.uni-home{height:100dvh;animation:uniDrift 26s ease-in-out infinite alternate;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto auto;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#0b3552;background:linear-gradient(180deg,rgba(247,251,252,.28),rgba(240,248,249,.12) 50%,rgba(248,251,251,.32)),url('/school-community-background.svg') center/cover}
+.uni-home{min-height:100dvh;animation:uniDrift 26s ease-in-out infinite alternate;overflow-x:hidden;display:flex;flex-direction:column;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#0b3552;background:linear-gradient(180deg,rgba(247,251,252,.28),rgba(240,248,249,.12) 50%,rgba(248,251,251,.32)),url('/school-community-background.svg') center/cover}
 .uni-top{background:linear-gradient(90deg,#03263f,#063b5c 45%,#0a6b7a 110%);color:#fff;display:flex;align-items:center;gap:26px;padding:9px 34px;border-bottom:2px solid #d9b75e;box-shadow:0 12px 34px rgba(4,44,74,.32);z-index:3;position:relative}
 .uni-brand{display:grid;gap:2px;min-width:max-content}
 .uni-brand strong{font-size:22px;line-height:1.25}
@@ -28,7 +28,7 @@ export default function Home() {
 .uni-logos .tahdheeb{background:#fff;border-radius:12px;padding:4px 8px;display:grid;place-items:center}
 .uni-logos .tahdheeb img{height:40px;width:auto;display:block}
 .uni-logos .lahoni{width:46px;height:46px;object-fit:cover;border-radius:14px;border:2px solid #d9b75e;display:block}
-.uni-hero{display:grid;justify-items:center;text-align:center;gap:26px;width:min(1120px,94%);margin:auto;padding:22px 10px 12px;min-height:0}
+.uni-hero{display:grid;justify-items:center;text-align:center;gap:18px;width:min(1080px,94%);margin:0 auto;padding:18px 10px 8px}
 .uni-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.8);border-radius:99px;padding:6px 14px 6px 8px;font-weight:700;color:#075a7d;font-size:14px;box-shadow:0 8px 22px rgba(7,60,90,.08)}
 .uni-badge i{font-style:normal;background:linear-gradient(135deg,#b98a1d,#e0b84f);color:#fff;border-radius:99px;padding:4px 10px}
 .uni-copy{animation:uniRise .8s ease both}
@@ -48,21 +48,21 @@ export default function Home() {
 .uni-features div{display:flex;align-items:center;gap:10px;font-weight:700;color:#315d74;font-size:14.5px;line-height:1.5}
 .uni-features i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#0a7d8c;color:#fff;font-size:18px;flex:none}
 .uni-roles{animation:uniRise .8s .15s ease both;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%}
-.uni-role{background:rgba(255,255,255,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75);border-radius:15px;padding:13px 12px;display:grid;justify-items:center;gap:8px;text-align:center;box-shadow:0 10px 28px rgba(7,60,90,.10)}
+.uni-role{background:rgba(255,255,255,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.75);border-radius:15px;padding:11px 12px;display:grid;justify-items:center;gap:8px;text-align:center;box-shadow:0 10px 28px rgba(7,60,90,.10)}
 .uni-role{transition:transform .25s,background .25s}.uni-role:hover{transform:translateY(-4px);background:rgba(255,255,255,.72)}
-.uni-role .ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#eef6f8}
+.uni-role .ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#eef6f8}
 .uni-role:nth-child(even) .ico{background:#faf1d8}
 .uni-role h3{margin:0;font-size:16.5px;color:#063b5c}
 .uni-role p{margin:0;color:#5f7f93;font-size:11.5px;line-height:1.7}
-.uni-portals{animation:uniRise .8s .3s ease both;display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(1120px,94%);margin:0 auto;padding:8px 10px 6px}
-.uni-portal{position:relative;text-decoration:none;border-radius:18px;padding:16px 20px;display:flex;gap:15px;align-items:center;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.uni-portals{animation:uniRise .8s .3s ease both;display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(1080px,94%);margin:0 auto;padding:8px 10px 10px}
+.uni-portal{position:relative;text-decoration:none;border-radius:18px;padding:15px 20px;display:flex;gap:15px;align-items:center;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .uni-portal:hover{transform:translateY(-3px)}
 .uni-portal.teal{background:linear-gradient(120deg,rgba(7,90,125,.86),rgba(10,125,140,.82) 60%,rgba(18,163,160,.80));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);color:#fff;box-shadow:0 12px 30px rgba(7,90,125,.22)}
 .uni-portal.gold{background:linear-gradient(120deg,rgba(253,246,223,.78),rgba(247,234,208,.72));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#5d4708;border:1px solid rgba(230,207,143,.8);box-shadow:0 12px 30px rgba(150,115,30,.13)}
-.uni-portal .pico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:rgba(255,255,255,.94);flex:none}
+.uni-portal .pico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:rgba(255,255,255,.94);flex:none}
 .uni-portal small{display:inline-block;font-weight:700;font-size:12.5px;border-radius:99px;padding:3px 12px;background:rgba(255,255,255,.22)}
 .uni-portal.gold small{background:rgba(255,255,255,.75);color:#8a6410}
-.uni-portal h2{margin:5px 0 3px;font-size:clamp(23px,2vw,29px);line-height:1.3}
+.uni-portal h2{margin:0 0 8px;font-size:clamp(22px,1.9vw,27px);line-height:1.3}
 .uni-portal p{margin:0;font-size:13.5px;line-height:1.75;opacity:.92}
 .uni-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .uni-chips span{font-size:12px;font-weight:700;border-radius:99px;padding:3px 12px;background:rgba(255,255,255,.2)}
@@ -130,11 +130,6 @@ export default function Home() {
           <span className="uni-badge"><i>🎓</i> منصة واحدة تجمع الجميع</span>
           <h1>منصة <b>بيت الموهبة</b> <em>والإبداع</em></h1>
           <div className="uni-slogan">تعلّم <em>·</em> متابعة <em>·</em> إبداع</div>
-          <p>
-            منصة واحدة للتحصيل والتقارير والاستئذان والغياب،
-            <br />
-            بشراكة الأسرة والمدرسة.
-          </p>
         </div>
 
         <div className="uni-roles">
@@ -154,10 +149,8 @@ export default function Home() {
         <Link className="uni-portal teal" href="/portal">
           <span className="pico" aria-hidden="true">🎓</span>
           <div>
-            <small>بوابة التعليم والمتابعة</small>
             <h2>المعلم والطالب</h2>
-            <p>الدخول إلى منصة لحوني: الطلاب والتحصيل والأنشطة والتقارير والمتابعة.</p>
-            <span className="uni-chips"><span>التحصيل</span><span>التقارير</span><span>الأنشطة</span><span>المتابعة</span></span>
+            <span className="uni-chips"><span>التحصيل</span><span>التقارير</span><span>الأنشطة</span></span>
           </div>
           <span className="uni-arrow" aria-hidden="true">←</span>
         </Link>
@@ -165,10 +158,8 @@ export default function Home() {
         <Link className="uni-portal gold" href="/leave-requests">
           <span className="pico" aria-hidden="true">🏫</span>
           <div>
-            <small>بوابة التواصل المباشر</small>
             <h2>جسر الأسرة والمعلم</h2>
-            <p>تواصل مباشر بين معلم المادة وولي الأمر حول الغياب والهروب والتأخير والملاحظات والدرجات، ورد ولي الأمر عليها.</p>
-            <span className="uni-chips"><span>الغياب</span><span>الهروب</span><span>التأخير</span><span>الملاحظات</span><span>الدرجات</span></span>
+            <span className="uni-chips"><span>الغياب</span><span>الملاحظات</span><span>الدرجات</span></span>
           </div>
           <span className="uni-arrow" aria-hidden="true">←</span>
         </Link>
