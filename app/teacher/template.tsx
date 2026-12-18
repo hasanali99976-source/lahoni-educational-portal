@@ -6,12 +6,6 @@ import TeacherV24RuntimeFixes from "./v24-runtime-fixes";
 import TeacherUiStability from "./teacher-ui-stability";
 import TeacherLogoutFix from "./teacher-logout-fix";
 import TeacherCounselorReferralRuntime from "../teacher-counselor-referral-runtime";
-import "../teacher-counselor-referral-runtime.css";
-import "./teacher-typography-current.css";
-import "./teacher-current-experience.css";
-import "./teacher-avatar-current.css";
-import "./teacher-shell-refinement-v41.css";
-import "./teacher-clarity-v42.css";
 import "./teacher-portal-v3.css";
 
 const ENTRY_KEY="lahooni:teacher-entry-complete";

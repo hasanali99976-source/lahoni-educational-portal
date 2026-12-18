@@ -21,3 +21,7 @@
 .tss-hero-shortcuts b{font-size:16px!important}
 .tss-content{background:transparent!important;padding:10px 22px 22px!important}
 @media(max-width:900px){.tss-hero-shortcuts{grid-template-columns:repeat(2,1fr)!important}.tss-hero-top{flex-wrap:wrap!important}}
+body .teacher-student-shell .tss-hero-header{background:transparent!important}
+body .teacher-student-shell .tss-main{max-width:1440px;margin:auto}
+body .teacher-student-shell .tss-hero-top{margin:14px 22px 0}
+body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
