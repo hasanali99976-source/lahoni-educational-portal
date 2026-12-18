@@ -178,3 +178,7 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .row-action button{padding:8px 12px!important;font-size:13px!important}
 .final-total b{padding:6px 10px!important;font-size:13px!important}
 .grades-v11{margin:6px 10px 22px!important;padding:16px 14px!important}
+/* Grades clear borders */
+.gv11-table-wrap{border:2px solid #b9ccc7!important}
+.gv11-table-wrap th,.gv11-table-wrap td{border:1px solid #c8d8d3!important}
+.gv11-table-wrap thead th{border-bottom:3px solid #c9a24b!important}
