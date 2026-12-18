@@ -43,6 +43,13 @@ export default function Page() {
 .ssGradeIcon{font-size:22px!important}
 .ssGrade b{font-size:18px!important}
 .ssCount{padding:6px 14px!important}
+
+.ssNotice{max-width:860px;margin:14px auto 0!important;padding:12px 18px!important;border-radius:99px!important;display:flex;align-items:center;gap:12px}
+.ssNotice p{display:none!important}
+.ssNotice strong{font-size:16px!important}
+.ssNoticeIcon{font-size:20px!important}
+.ssCardHead{padding:14px 20px!important}
+.ssEnter{border-radius:99px!important;padding:8px 22px!important}
 `}</style>
   </main>;
 }
