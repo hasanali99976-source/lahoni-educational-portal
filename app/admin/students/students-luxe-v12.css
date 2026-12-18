@@ -45,3 +45,7 @@
 .roster-v3-classes button{background:rgba(13,90,102,.8)!important;color:#fff!important;border-radius:16px!important;padding:12px!important}
 .roster-v3-classes button.active{background:#0a2e4f!important;border:2px solid #d9a93f!important}
 .roster-v3-add-student label,.roster-v3-add-student p{color:#0a2e4f!important}
+
+.roster-v3-step header b,.roster-v3-add-student b{color:#0a2e4f!important;font-size:19px!important}
+.roster-v3-step header small,.roster-v3-add-student small{color:#33566e!important}
+.roster-v3-step header>span{background:linear-gradient(135deg,#e5bd62,#d9a93f)!important;color:#0a2e4f!important}
