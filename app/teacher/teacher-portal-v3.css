@@ -218,3 +218,15 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .cert-units span{font-weight:800!important;color:#0a2e4f!important}
 .cert-units button{padding:9px 18px!important;border-radius:999px!important;border:2px solid #e3ece9!important;background:#fff!important;color:#0a2e4f!important;font-weight:700!important;cursor:pointer!important;font-family:inherit!important}
 .cert-units button.active{background:#fdf6e3!important;border-color:#c9a24b!important}
+.cert-print-head{display:flex!important;justify-content:space-between!important;align-items:center!important;padding:10px 16px!important;margin-bottom:12px!important;background:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;border-bottom:3px solid #c9a24b!important;border-radius:20px!important;color:#fff!important}
+.cert-print-head img{width:52px!important;height:52px!important;object-fit:contain!important;background:#fff!important;border-radius:12px!important;padding:4px!important}
+.cert-print-head div{text-align:center!important}
+.cert-print-head b{display:block!important;font-size:19px!important}
+.cert-print-head small{color:#f2d492!important}
+.cert-filters{display:flex!important;gap:8px!important;flex-wrap:wrap!important;align-items:center!important;margin-bottom:14px!important}
+.cert-filters span{font-weight:800!important;color:#0a2e4f!important}
+.cert-filters button{padding:9px 16px!important;border-radius:999px!important;border:2px solid #e3ece9!important;background:#fff!important;color:#0a2e4f!important;font-weight:700!important;cursor:pointer!important;font-family:inherit!important}
+.cert-filters button.active{background:#fdf6e3!important;border-color:#c9a24b!important}
+.cert-filters input{padding:10px 16px!important;border-radius:999px!important;border:2px solid #9fd8bb!important;font-family:inherit!important}
+.cert-filters .wa-batch{padding:10px 18px!important;border-radius:999px!important;background:#1e9e6a!important;color:#fff!important;font-weight:800!important;text-decoration:none!important}
+@media print{.cert-search,.cert-filters,.tss-hero-header{display:none!important}.cert-two{box-shadow:none!important;border:none!important}.cert-scroll{max-height:none!important;overflow:visible!important}}
