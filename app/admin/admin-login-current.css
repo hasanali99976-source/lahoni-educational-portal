@@ -61,3 +61,12 @@ body:has(.admin-current-login){margin:0}
 @media(max-width:900px){.acl-top{padding:10px 16px}}
 @media(max-width:560px){.acl-tools{grid-template-columns:1fr 1fr}.acl-brand strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.acl-scene,.acl-showcase,.acl-card,.acl-card img,.acl-top::after,.admin-current-login::before,.admin-current-login::after,.acl-showcase::after{animation:none}}
+/* وضوح الكلام فوق الخلفية — ألوان قوية بدون تداخل */
+.acl-showcase h1{color:var(--adm-navy);text-shadow:0 2px 0 rgba(255,255,255,.9),0 6px 24px rgba(255,255,255,.95)}
+.acl-showcase h1 b{color:var(--adm-gold-deep)}
+.acl-kicker{color:var(--adm-navy);background:rgba(255,255,255,.88);border-color:rgba(217,183,94,.75)}
+.acl-points{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:9px 24px;border-radius:99px;background:linear-gradient(120deg,var(--adm-navy),var(--adm-navy-soft));color:#fff;font-size:clamp(15px,1.6vw,19px);font-weight:700;box-shadow:0 14px 32px rgba(4,44,74,.38);border:1.5px solid var(--adm-gold)}
+.acl-points em{font-style:normal;color:var(--adm-gold)}
+.acl-showcase>p.acl-points{color:#fff}
+.acl-footer{color:var(--adm-navy)}
+.acl-footer b{color:var(--adm-gold-deep)}
