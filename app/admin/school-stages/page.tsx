@@ -5,10 +5,7 @@ const grades = ["الأول الثانوي", "الثاني الثانوي", "ا�
 export default function SchoolStagesPage() {
   return (
     <main className="ss3">
-      <nav className="ss3-nav">
-        <Link href="/admin" className="ss3-back">العودة للوحة الإدارة ←</Link>
-        <div className="ss3-brand"><b>بوابة أستاذ لحوني التعليمية</b><small>لوحة إدارة الطلاب والفصول</small></div>
-      </nav>
+      
       <header className="ss3-head">
         <span className="ss3-badge">الطلاب والفصول</span>
         <h1>إدارة المرحلة <em>الثانوية</em></h1>
@@ -26,7 +23,7 @@ export default function SchoolStagesPage() {
         ))}
       </section>
       <style>{`
-.ss3{max-width:1080px;margin:0 auto;padding:0 18px 18px;background:linear-gradient(rgba(244,249,252,.8),rgba(244,249,252,.88)),url('/admin-theme-background.svg') center/cover;border-radius:26px}
+.ss3{max-width:1080px;margin:0 auto;padding:6px 18px 18px;background:linear-gradient(rgba(244,249,252,.8),rgba(244,249,252,.88)),url('/admin-theme-background.svg') center/cover;border-radius:26px}
 .ss3-nav{display:flex;justify-content:space-between;align-items:center;gap:14px;background:linear-gradient(90deg,#0a2e4f,#0d4a63);color:#fff;padding:12px 20px;border-radius:0 0 22px 22px;border-bottom:3px solid #d9a93f}
 .ss3-back{color:#f2cf7e;font-weight:700;text-decoration:none}
 .ss3-brand{display:grid;text-align:end}

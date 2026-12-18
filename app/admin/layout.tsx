@@ -20,4 +20,11 @@ export default function AdminLayout({children}:{children:React.ReactNode}){
 .a26-nav small{display:none!important}
 .a26-nav a.active{background:linear-gradient(90deg,rgba(217,169,63,.35),rgba(255,255,255,.08))!important;border:1px solid rgba(217,169,63,.65)!important}
 .a26-brand{border-bottom:1px solid rgba(217,169,63,.4);padding-bottom:14px}
+.a26-side{position:relative;overflow:hidden}
+.a26-side::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 12%,rgba(229,189,98,.35),transparent 42%),radial-gradient(circle at 15% 85%,rgba(45,180,190,.28),transparent 45%);pointer-events:none;animation:a26Glow 7s ease-in-out infinite alternate}
+@keyframes a26Glow{from{opacity:.55;transform:translateY(0)}to{opacity:1;transform:translateY(-14px)}}
+.a26-nav a{transition:transform .25s,background .25s}
+.a26-nav a:hover{transform:translateX(-4px)}
+.a26-brand img{transition:transform .3s}
+.a26-brand img:hover{transform:scale(1.07) rotate(-2deg)}
 `}</style><aside className="a26-side"><div className="a26-brand"><span style={{background:"rgba(255,255,255,.95)",borderRadius:12,padding:"3px 7px",display:"grid",placeItems:"center"}}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب" style={{height:40,width:"auto"}} /></span><Image src="/icons/lahooni-identity-320.jpg" alt="شعار منصة أستاذ لحوني التعليمية" width={46} height={46}/><div><small>بوابة الإدارة</small><strong>بيت الموهبة والإبداع</strong></div></div><nav className="a26-nav">{nav.map(x=>{const active=x.href==="/admin"?pathname==="/admin":pathname.startsWith(x.href);return <Link prefetch={false} key={x.href} href={x.href} className={active?"active":""}><span className="a26-nav-icon"><NavIcon name={x.icon}/></span><span className="a26-nav-copy"><b>{x.label}</b><small>{x.note}</small></span></Link>})}</nav><div className="a26-user"><small>مدير البوابة</small><b>الأستاذ حسن علي الطويل</b><button onClick={logout}>تسجيل الخروج</button></div></aside><section className="a26-main"><header className="a26-head"><div><small>لوحة الإدارة المدرسية</small><h1>{current.label}</h1><p>{current.note}</p></div><span className="a26-mark">النظام متصل</span></header><main className="a26-work">{children}</main></section></div>}
