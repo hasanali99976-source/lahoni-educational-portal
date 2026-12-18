@@ -244,3 +244,11 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .cert-panel h2{font-size:16px!important;margin-bottom:7px!important}
 .cert-scroll{max-height:34dvh!important}
 .cert-scroll th,.cert-scroll td{padding:6px 5px!important;font-size:13px!important}
+/* Report fit screen no page scroll */
+.cert-two{max-height:calc(100dvh - 210px)!important;overflow:hidden!important}
+.cert-scroll{max-height:26dvh!important}
+.cert-print-head{padding:4px 12px!important}
+.cert-print-head img{width:34px!important;height:34px!important}
+.cert-search input,.cert-search select,.cert-search button{padding:7px 14px!important}
+.cert-units button,.cert-filters button{padding:6px 12px!important;font-size:13px!important}
+.cert-two-head .arch{padding:9px 8px 8px!important}
