@@ -25,3 +25,13 @@
  .roster-v3-listbar{align-items:stretch;flex-direction:column}
  .roster-v3-listbar input{width:100%}
 }
+
+/* Design 1: glass table */
+.roster-v3-hero{background:linear-gradient(90deg,rgba(10,46,79,.92),rgba(13,90,102,.88))!important;border-radius:26px!important;border-bottom:3px solid #d9a93f!important}
+.roster-v3-hero-actions button,.roster-v3-hero-actions a{border-radius:99px!important}
+.roster-v3-step,.roster-v3-work{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7)!important;border-radius:26px!important;box-shadow:0 14px 34px rgba(10,46,79,.12)!important}
+.roster-v3-grades button,.roster-v3-classes button{border-radius:99px!important}
+.roster-v3-table{background:rgba(255,255,255,.75)!important;border-radius:20px!important;overflow:hidden}
+.roster-v3-table th{background:linear-gradient(90deg,#0a2e4f,#0d5a66)!important;color:#fff!important}
+.roster-v3-table tr:nth-child(even) td{background:rgba(13,122,134,.06)!important}
+.roster-v3-table tr:hover td{background:rgba(217,169,63,.12)!important}
