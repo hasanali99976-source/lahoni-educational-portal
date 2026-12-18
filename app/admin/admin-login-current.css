@@ -30,7 +30,7 @@ body:has(.admin-current-login){margin:0}
 .acl-card-logos{display:flex;align-items:center;justify-content:center;gap:14px}.acl-card-logos .tahdheeb{background:rgba(255,255,255,.95);border-radius:13px;padding:4px 9px;display:grid;place-items:center;box-shadow:0 6px 18px rgba(7,60,90,.14)}.acl-card-logos .tahdheeb img{height:44px;width:auto;display:block}
 .acl-back{font-size:13.5px;color:#fff;border:1px solid rgba(217,183,94,.6);background:rgba(217,183,94,.20);padding:8px 18px;border-radius:99px;text-decoration:none;font-weight:700;transition:background .25s}
 .acl-back:hover{background:rgba(255,255,255,.16)}
-.acl-zone{flex:1;width:min(980px,94%);margin:auto;padding:22px 10px 14px;display:grid;grid-template-columns:1fr .82fr;gap:26px;align-items:center}
+.acl-zone{flex:1;width:min(620px,94%);margin:auto;padding:18px 10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 @keyframes aclRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .acl-showcase{animation:aclRise .8s ease both;padding:10px 6px;color:var(--adm-navy);position:relative;text-align:center}
 .acl-showcase::after{content:'✦ ✧';position:absolute;top:14px;inset-inline-end:18px;color:rgba(217,183,94,.75);font-size:14px;letter-spacing:18px;animation:aclBob 5s ease-in-out infinite;pointer-events:none}
@@ -43,7 +43,7 @@ body:has(.admin-current-login){margin:0}
 .acl-tools article:hover{transform:translateY(-3px);background:rgba(255,255,255,.18)}
 .acl-tools b{display:block;font-size:14.5px;color:#f4d477}
 .acl-tools small{display:block;font-size:12px;color:#c7e2ec;margin-top:2px}
-.acl-card{animation:aclRise .8s .15s ease both;padding:22px 22px;border-radius:var(--adm-radius);background:var(--adm-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.8);box-shadow:var(--adm-shadow);text-align:center}
+.acl-card{width:min(460px,100%);animation:aclRise .8s .15s ease both;padding:20px 22px;border-radius:var(--adm-radius);background:var(--adm-glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.8);box-shadow:var(--adm-shadow);text-align:center}
 .acl-card img{border-radius:16px;border:2px solid var(--adm-gold);animation:aclBob 4s ease-in-out infinite}
 .acl-card small{display:block;margin-top:10px;color:var(--adm-gold-deep);font-weight:700;font-size:13px}
 .acl-card h2{margin:4px 0 2px;font-size:30px;color:var(--adm-navy)}
@@ -58,6 +58,6 @@ body:has(.admin-current-login){margin:0}
 .acl-card button:disabled{opacity:.65;cursor:wait}
 .acl-footer{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 16px 14px;color:#416d85;font-size:13px;font-weight:600;text-align:center}
 .acl-footer b{color:var(--adm-navy)}
-@media(max-width:900px){.acl-zone{grid-template-columns:1fr}.acl-top{padding:10px 16px}}
+@media(max-width:900px){.acl-top{padding:10px 16px}}
 @media(max-width:560px){.acl-tools{grid-template-columns:1fr 1fr}.acl-brand strong{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.acl-scene,.acl-showcase,.acl-card,.acl-card img,.acl-top::after,.admin-current-login::before,.admin-current-login::after,.acl-showcase::after{animation:none}}
