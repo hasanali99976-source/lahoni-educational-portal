@@ -25,3 +25,6 @@ body .teacher-student-shell .tss-hero-header{background:transparent!important}
 body .teacher-student-shell .tss-main{max-width:1440px;margin:auto}
 body .teacher-student-shell .tss-hero-top{margin:14px 22px 0}
 body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
+.tss-subject-switch{display:flex;gap:8px;flex-wrap:wrap}
+.tss-subject-switch button{padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;font-weight:800;cursor:pointer;font-family:inherit}
+.tss-subject-switch button.active{background:#c9a24b;border-color:#c9a24b;color:#fff}
