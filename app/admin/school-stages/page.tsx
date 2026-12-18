@@ -29,6 +29,20 @@ export default function Page() {
     @media(max-width:680px){.ssNav{padding:0 12px;height:72px}.ssHome{width:39px;height:39px;font-size:27px;border-radius:12px}.ssBrand{gap:8px}.ssBrand strong{font-size:12px}.ssBrand small{font-size:10px}.ssBack{font-size:10px;gap:4px}.ssHero{min-height:200px;padding:30px 12px 42px}.ssHero h1{font-size:30px}.ssHero p{font-size:12px}.ssBooks{display:none}.ssContent{width:calc(100% - 22px)}.ssCards{grid-template-columns:1fr;gap:15px}.ssCard.absence{grid-column:auto}.ssCardHead{min-height:145px}.ssCard h2{font-size:26px}.ssStageIcon{font-size:35px}.ssGrade{min-height:100px;padding:8px 5px}.ssGrade b{font-size:10px}.ssGradeIcon{font-size:18px}.ssEnter{min-height:54px;font-size:13px}.ssNotice{margin-top:15px;padding:13px;gap:10px}.ssNotice strong{font-size:13px}.ssNotice p{font-size:11px}.ssNoticeIcon{display:none}}
     @media(max-width:350px){.ssBrand small{display:none}.ssGrades{grid-template-columns:1fr}.ssGrade{min-height:50px;flex-direction:row;justify-content:space-between;padding:7px 12px}.ssGrade b{font-size:12px}}
     @media(prefers-reduced-motion:reduce){.ssEnter{transition:none}}
-    `}</style>
+    
+.schoolStagePage{max-width:1080px;margin:0 auto}
+.ssNav{padding:12px 20px!important;border-radius:0 0 22px 22px}
+.ssHero{padding:22px 20px 10px!important;text-align:center}
+.ssHero h1{font-size:clamp(28px,3.6vw,40px)!important}
+.ssBooks{display:none!important}
+.ssCards{display:grid!important;grid-template-columns:1fr!important;gap:14px!important;max-width:860px;margin:0 auto}
+.ssStageIcon{font-size:30px!important}
+.ssCardHeading h2{font-size:26px!important}
+.ssGrades{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:12px!important}
+.ssGrade{padding:16px 12px!important;border-radius:90px 90px 24px 24px!important;text-align:center}
+.ssGradeIcon{font-size:22px!important}
+.ssGrade b{font-size:18px!important}
+.ssCount{padding:6px 14px!important}
+`}</style>
   </main>;
 }
