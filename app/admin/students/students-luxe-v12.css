@@ -34,3 +34,11 @@
 .roster-v3-read *{color:#17384f!important;opacity:1!important}
 .roster-v3-read button{background:#0d5a66!important;color:#fff!important;border-radius:99px!important;padding:8px 16px!important}
 .roster-v3-read .danger,.roster-v3-read .delete{background:#b42318!important;color:#fff!important}
+.roster-v3-hero{padding:12px 18px!important}.roster-v3-hero h1{font-size:22px!important}.roster-v3-hero p{display:none!important}
+.roster-v3-step{padding:12px 14px!important}.roster-v3-grades{grid-template-columns:repeat(3,1fr)!important}
+.roster-v3-grades button{padding:9px 6px!important;font-size:14px!important}
+.roster-v3-classes button{padding:8px 14px!important;font-size:13px!important}
+.roster-v3-table{display:table!important;width:100%!important}
+.roster-v3-table tr{display:table-row!important}.roster-v3-table td,.roster-v3-table th{display:table-cell!important;white-space:normal!important;word-break:normal!important;color:#17384f!important;opacity:1!important}
+.roster-v3-table th{color:#fff!important}
+.roster-v3-listbar *{color:#17384f!important;opacity:1!important}
