@@ -3,8 +3,6 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import * as XLSX from "xlsx";
-import "./students-admin.css";
-import "./students-command-v3.css";
 
 type Stage="middle"|"secondary";
 type Student={id:string;code:string;name:string;stage?:Stage;grade:number;section:string;className:string;active:boolean;guardianName?:string;guardianPhone?:string;guardianPhone2?:string;parentPhone?:string;parentPhone2?:string;emergencyPhone?:string};
