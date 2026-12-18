@@ -187,3 +187,23 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .tss-hero-shortcuts a{padding:16px 6px 13px!important}
 .tss-hero-shortcuts b{font-size:14.5px!important;white-space:nowrap!important}
 @media(max-width:900px){.tss-hero-shortcuts{grid-template-columns:repeat(3,1fr)!important}}
+/* Report design 2 glass arch, two sections */
+.cert-two{margin:16px 10px 22px!important;padding:18px!important;border-radius:28px!important;background:rgba(255,255,255,.72)!important;backdrop-filter:blur(12px)!important;border:1.5px solid rgba(255,255,255,.9)!important;box-shadow:0 18px 44px rgba(10,46,79,.12)!important;animation:attRise .5s ease both}
+.cert-two-head{display:flex!important;gap:12px!important}
+.cert-two-head .arch{flex:1!important;padding:18px 10px 14px!important;border-radius:90px 90px 24px 24px!important;border:1.5px solid #e3ece9!important;background:rgba(255,255,255,.75)!important;color:#0a2e4f!important;font-weight:800!important;font-size:17px!important;font-family:inherit!important}
+.cert-two-head .arch.active{background:linear-gradient(160deg,#0d7a72,#0a2e4f)!important;color:#fff!important;border-color:#c9a24b!important}
+.cert-two-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;margin-top:14px!important}
+.cert-panel{background:#fff!important;border:1px solid #e3ece9!important;border-radius:22px!important;padding:14px!important}
+.cert-panel h2{color:#0a2e4f!important;font-size:18px!important;margin:2px 0 10px!important}
+.cert-scroll{max-height:46dvh!important;overflow-y:auto!important;overflow-x:hidden!important;border:2px solid #b9ccc7!important;border-radius:16px!important}
+.cert-scroll table{width:100%!important;border-collapse:separate!important;border-spacing:0!important;table-layout:fixed!important}
+.cert-scroll th,.cert-scroll td{padding:8px 6px!important;border:1px solid #c8d8d3!important;text-align:center!important;color:#0a2e4f!important;font-size:14px!important}
+.cert-scroll thead th{background:#eef6f4!important;border-bottom:3px solid #c9a24b!important;position:sticky!important;top:0!important}
+.cert-scroll tbody tr:nth-child(odd){background:#eef6f4!important}
+.cert-scroll tbody tr:nth-child(even){background:#fdf6e3!important}
+.cert-scroll td.nm{text-align:right!important;font-weight:700!important}
+.cert-scroll td.nm small{display:block!important;color:#5b7484!important;font-weight:400!important}
+.cert-scroll .pct{padding:5px 12px!important;border-radius:999px!important;background:#e7f6ee!important;color:#137a4c!important}
+.cert-scroll .note{font-size:12.5px!important}
+.cert-scroll .wa{display:inline-block!important;padding:8px 14px!important;border-radius:999px!important;background:#1e9e6a!important;color:#fff!important;font-weight:800!important;text-decoration:none!important;white-space:nowrap!important}
+@media(max-width:900px){.cert-two-grid{grid-template-columns:1fr!important}}
