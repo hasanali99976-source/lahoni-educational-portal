@@ -272,3 +272,5 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .cert-scroll td.nm small{display:inline!important;margin-inline-start:6px!important}
 .cert-scroll td.note{max-width:180px!important}
 @media print{.cert-scroll{height:auto!important;max-height:none!important;overflow:visible!important}.cert-scroll td{white-space:normal!important}.cert-panel{border:none!important;box-shadow:none!important}.cert-panel h2{background:#0a2e4f!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
+.cert-panel .cert-filters,.cert-panel .cert-units{min-height:52px!important;align-content:center!important}
+.cert-panel.att .cert-filters{margin-top:60px!important}
