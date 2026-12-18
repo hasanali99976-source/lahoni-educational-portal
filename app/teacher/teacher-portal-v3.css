@@ -257,3 +257,5 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .cert-panel h2{text-align:center!important;padding:10px!important;border-radius:90px 90px 18px 18px!important;background:linear-gradient(160deg,#0d7a72,#0a2e4f)!important;color:#fff!important}
 .cert-panel.grd h2{background:linear-gradient(160deg,#c9a24b,#0a2e4f)!important}
 .cert-filters,.cert-units{justify-content:center!important}
+.cert-units select{flex:1!important;padding:10px 16px!important;border-radius:999px!important;border:2px solid #c9a24b!important;background:#fdf6e3!important;font-weight:800!important;color:#0a2e4f!important;font-family:inherit!important}
+.cert-scroll{max-height:38dvh!important}
