@@ -230,3 +230,17 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .cert-filters input{padding:10px 16px!important;border-radius:999px!important;border:2px solid #9fd8bb!important;font-family:inherit!important}
 .cert-filters .wa-batch{padding:10px 18px!important;border-radius:999px!important;background:#1e9e6a!important;color:#fff!important;font-weight:800!important;text-decoration:none!important}
 @media print{.cert-search,.cert-filters,.tss-hero-header{display:none!important}.cert-two{box-shadow:none!important;border:none!important}.cert-scroll{max-height:none!important;overflow:visible!important}}
+/* Report compact one screen options boxes */
+.cert-two{padding:12px!important;margin:4px 8px 10px!important}
+.cert-print-head{padding:6px 14px!important;margin-bottom:8px!important}
+.cert-print-head img{width:40px!important;height:40px!important}
+.cert-search,.cert-units,.cert-filters{margin-bottom:8px!important;gap:7px!important}
+.cert-search input,.cert-search select,.cert-search button{padding:9px 16px!important}
+.cert-units button,.cert-filters button{padding:7px 14px!important}
+.cert-filters{background:#f4f9f8!important;border:1.5px solid #d7e4e0!important;border-radius:18px!important;padding:9px 12px!important}
+.cert-two-head .arch{padding:12px 8px 10px!important;font-size:15.5px!important}
+.cert-two-grid{margin-top:9px!important;gap:10px!important}
+.cert-panel{padding:10px!important}
+.cert-panel h2{font-size:16px!important;margin-bottom:7px!important}
+.cert-scroll{max-height:34dvh!important}
+.cert-scroll th,.cert-scroll td{padding:6px 5px!important;font-size:13px!important}
