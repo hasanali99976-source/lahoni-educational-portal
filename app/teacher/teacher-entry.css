@@ -52,3 +52,13 @@
 .teacher-role-tabs button{padding:14px 10px 11px}
 .portal-entry-card input{border-radius:16px}
 .portal-entry-submit{border-radius:16px}
+/* compact harmonious */
+.teacher-entry-side-panel{padding:26px 40px;gap:10px}
+.teacher-entry-side-panel h1{font-size:38px}
+.portal-entry-card{max-width:520px;margin:auto;padding:20px}
+.portal-entry-card h2{font-size:24px}
+.teacher-role-tabs{gap:10px}
+.teacher-role-tabs button{padding:12px 8px 10px;font-size:15px;border-radius:64px 64px 20px 20px}
+.teacher-role-tabs button i{font-size:21px}
+.portal-entry-card input{padding:11px 16px}
+.portal-entry-submit{padding:12px}
