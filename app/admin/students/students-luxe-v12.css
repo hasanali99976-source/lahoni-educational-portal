@@ -57,3 +57,5 @@
 
 .roster-v3-work-head{padding:10px 16px}
 .roster-v3-table .row{padding:9px 14px}
+.roster-v3-grades button small,.roster-v3-classes button b,.roster-v3-classes button small{display:block}
+.roster-v3-grades button small,.roster-v3-classes button small{font-size:11px;opacity:.85;margin-top:2px}
