@@ -265,3 +265,10 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .cert-scroll table{table-layout:fixed!important;width:100%!important}
 .cert-scroll td,.cert-scroll th{height:44px!important;vertical-align:middle!important}
 @media print{body.print-att .cert-panel.grd,body.print-grd .cert-panel.att{display:none!important}.cert-two-grid{grid-template-columns:1fr!important}.cert-scroll{max-height:none!important;overflow:visible!important}}
+.cert-two-grid{align-items:stretch!important}
+.cert-panel{height:100%!important}
+.cert-scroll{height:34dvh!important;max-height:34dvh!important;scroll-behavior:smooth!important}
+.cert-scroll td{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.cert-scroll td.nm small{display:inline!important;margin-inline-start:6px!important}
+.cert-scroll td.note{max-width:180px!important}
+@media print{.cert-scroll{height:auto!important;max-height:none!important;overflow:visible!important}.cert-scroll td{white-space:normal!important}.cert-panel{border:none!important;box-shadow:none!important}.cert-panel h2{background:#0a2e4f!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
