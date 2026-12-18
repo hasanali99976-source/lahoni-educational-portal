@@ -1,5 +1,5 @@
 /* Teacher entry — Design 2: navy side panel. Single clean design file. */
-.teacher-entry-page{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template-columns:1.05fr 1fr;direction:rtl;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:#0a2e4f;background:linear-gradient(rgba(248,251,250,.86),rgba(248,251,250,.93)),url("/classroom-work-background.svg") center/cover}
+.teacher-entry-page{min-height:100dvh;height:100dvh;overflow:hidden;display:grid;grid-template-columns:.72fr 1.28fr;direction:rtl;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:#0a2e4f;background:linear-gradient(rgba(248,251,250,.86),rgba(248,251,250,.93)),url("/classroom-work-background.svg") center/cover}
 .teacher-entry-side-panel{position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:34px 52px 30px;color:#fff;background:linear-gradient(165deg,#071f3d 0%,#0a2e4f 55%,#0d5a6b 130%);border-radius:0 0 0 120px;box-shadow:-18px 0 44px rgba(10,46,79,.22)}
 .teacher-entry-side-panel::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;border-left:4px solid #e9b64c;opacity:.9}
 .teacher-entry-logos{display:flex;gap:12px;align-items:center}
@@ -62,3 +62,7 @@
 .teacher-role-tabs button i{font-size:21px}
 .portal-entry-card input{padding:11px 16px}
 .portal-entry-submit{padding:12px}
+
+.teacher-entry-home{position:relative;z-index:5;pointer-events:auto;cursor:pointer}
+.teacher-entry-side-panel{padding:22px 30px}
+.teacher-entry-side-panel h1{font-size:34px}
