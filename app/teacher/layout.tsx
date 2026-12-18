@@ -25,6 +25,7 @@ import "./middle-girls-theme.css";
 import "./teacher-studio-sections.css";
 import "./teacher-shortcuts-compact.css";
 import "./mobile-pwa-consistency.css";
+import "./teacher-portal-v3.css";
 
 type TeacherTab = { href: string; key: string; label: string; note: string; badge?: string };
 type TeacherSession = { teacherId?: string; teacherName?: string; subjectKey?: SubjectKey; workspaceKey?: string; activeGrade?: number | null; activeGradeLabel?: string; subject?: string; subjects?: TeacherClientSubject[]; assignments?: TeacherClientAssignment[]; };
@@ -34,11 +35,11 @@ const primaryTabs: TeacherTab[] = [
   { href: "/teacher/timetable", key: "timetable", label: "الجدول الدراسي", note: "جدول الحصص الأسبوعي" },
   { href: "/teacher/attendance", key: "attendance", label: "سجل المتابعة", note: "الحضور والمتابعة" },
   { href: "/teacher/grades", key: "grades", label: "التحصيل العلمي", note: "الرصد والحفظ" },
-  { href: "/teacher/certificates", key: "certificate", label: "تقرير الطالب الكلي", note: "التحصيل والمتابعة والانضباط" },
+  { href: "/teacher/certificates", key: "certificate", label: "تقرير الطلاب", note: "التحصيل والمتابعة والانضباط" },
   { href: "/teacher/students", key: "students", label: "إدارة الطلاب", note: "الفصول وبيانات الدخول" },
 ];
 const moreTabs: TeacherTab[] = [
-  { href: "/teacher/diagnostics", key: "diagnostics", label: "الاختبارات التشخيصية", note: "النتائج والخطط العلاجية" },
+  { href: "/teacher/diagnostics", key: "diagnostics", label: "الخطة العلاجية", note: "النتائج والخطط العلاجية" },
   { href: "/teacher/follow-up", key: "follow", label: "الإتقان والمتابعة", note: "تحليل طلاب المعلم" },
   { href: "/teacher/discipline", key: "discipline", label: "الانضباط", note: "التأخر والاستئذان" },
   { href: "/teacher/notes", key: "notes", label: "الملاحظات", note: "الملاحظات التربوية" },
@@ -102,7 +103,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             <div className="tss-hero-appearance"><TeacherThemeStudio teacherId={teacherId||"teacher"}/><button type="button" className="tss-hero-signout" onClick={logout} title="تسجيل الخروج">↪ خروج</button></div>
           </div>
           <div className="tss-hilal-fan-banner" aria-label="هوية نادي الهلال السعودي"><div className="tss-hilal-team-photo" role="img" aria-label="صورة حديثة للاعبي الهلال من تدريبات أكتوبر 2026"></div><div className="tss-hilal-brand"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Al_Hilal_SFC_Logo.svg" alt="شعار نادي الهلال السعودي" loading="lazy" referrerPolicy="no-referrer"/><span>الهلال <small>AL HILAL</small></span></div><div className="tss-hilal-motto"><strong>الهلال.. عشق لا ينتهي</strong><span>بروح الزعيم نواصل صناعة الإنجاز</span></div><div className="tss-hilal-stadium" aria-hidden="true"><span>★ ★ ★</span><b>الزعيم</b></div></div>
-          <nav className="tss-hero-shortcuts" aria-label="جميع خدمات بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} className={pathname.startsWith(tab.href)?"active":""} aria-current={pathname.startsWith(tab.href)?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{tab.label}</b></Link>)}</nav>
+          <nav className="tss-hero-shortcuts" aria-label="جميع خدمات بوابة المعلم">{allTabs.filter(tab=>["timetable","attendance","grades","certificate","diagnostics"].includes(tab.key)).map(tab=><Link prefetch={false} key={tab.key} href={tab.href} className={pathname.startsWith(tab.href)?"active":""} aria-current={pathname.startsWith(tab.href)?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{tab.label}</b></Link>)}</nav>
         </header>
         <div className="tss-content">{children}</div>
         <CreativeExperience name={cleanTeacherName}/>

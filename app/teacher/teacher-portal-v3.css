@@ -1,0 +1,23 @@
+/* Teacher portal — Design 3 glass + stats. Single clean override file. */
+.teacher-student-shell{background:linear-gradient(rgba(248,251,250,.82),rgba(248,251,250,.92)),url("/classroom-work-background.svg") center/cover fixed!important;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif!important}
+.tss-hilal-fan-banner{display:none!important}
+.tss-hero-header{background:transparent!important;border:0!important;box-shadow:none!important;padding:14px 22px 6px!important}
+.tss-hero-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;background:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;border-bottom:3px solid #c9a24b!important;border-radius:22px!important;padding:12px 20px!important;color:#fff!important}
+.tss-hero-identity{display:flex!important;align-items:center!important;gap:12px!important;color:#fff!important}
+.tss-hero-identity img{width:52px!important;height:52px!important;border-radius:50%!important;border:2px solid #c9a24b!important;object-fit:cover!important}
+.tss-hero-identity strong{color:#fff!important;font-size:17px!important}
+.tss-hero-identity span,.tss-hero-identity small{color:#f2d492!important;display:block!important;font-size:13px!important}
+.tss-hero-intro h1{color:#fff!important;font-size:26px!important;margin:0!important}
+.tss-hero-intro h1 em{color:#f2d492!important;font-style:normal!important}
+.tss-hero-intro p{color:#dceef4!important;margin:2px 0 0!important;font-size:13px!important}
+.tss-hero-date{color:#dceef4!important;font-size:13px!important}
+.tss-hero-signout{padding:8px 18px!important;border-radius:999px!important;border:1px solid #c9a24b!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}
+.tss-hero-shortcuts{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:14px!important;padding:16px 4px 8px!important;background:transparent!important}
+.tss-hero-shortcuts a{display:grid!important;justify-items:center!important;gap:8px!important;padding:20px 10px 16px!important;border-radius:90px 90px 24px 24px!important;background:rgba(255,255,255,.55)!important;backdrop-filter:blur(10px)!important;border:1.5px solid rgba(255,255,255,.8)!important;box-shadow:0 10px 26px rgba(10,46,79,.12)!important;color:#0a2e4f!important;text-decoration:none!important;transition:.2s!important}
+.tss-hero-shortcuts a:hover{transform:translateY(-3px)!important}
+.tss-hero-shortcuts a.active{background:linear-gradient(160deg,#0d7a72,#0a2e4f)!important;color:#fff!important;border-color:#c9a24b!important}
+.tss-hero-shortcut-icon{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;border-radius:50%!important;background:#eef6f4!important;color:#0d7a72!important;font-size:22px!important}
+.tss-hero-shortcuts a.active .tss-hero-shortcut-icon{background:rgba(255,255,255,.16)!important;color:#f2d492!important}
+.tss-hero-shortcuts b{font-size:16px!important}
+.tss-content{background:transparent!important;padding:10px 22px 22px!important}
+@media(max-width:900px){.tss-hero-shortcuts{grid-template-columns:repeat(2,1fr)!important}.tss-hero-top{flex-wrap:wrap!important}}
