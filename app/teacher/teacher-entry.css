@@ -49,3 +49,6 @@
 .teacher-entry-login{padding:22px 22px 30px}
 }
 @media(prefers-reduced-motion:reduce){.teacher-role-tabs button{transition:none}}
+.teacher-role-tabs button{padding:14px 10px 11px}
+.portal-entry-card input{border-radius:16px}
+.portal-entry-submit{border-radius:16px}
