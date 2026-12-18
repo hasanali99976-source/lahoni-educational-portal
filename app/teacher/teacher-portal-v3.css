@@ -129,3 +129,19 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .row-action button{padding:8px 16px!important;border-radius:999px!important;border:none!important;background:linear-gradient(120deg,#0d7a72,#0a2e4f)!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}
 .gv11-message{padding:10px 18px!important;border-radius:999px!important;background:#eef6f4!important;color:#0d7a72!important;font-weight:700!important}
 @media(max-width:900px){.gv11-kpis{grid-template-columns:repeat(2,1fr)!important}}
+/* Grades polish: two colors, deduction, fixes */
+.gv11-table-wrap thead th:nth-child(even){background:#fdf6e3!important}
+.gv11-table-wrap thead th:nth-child(odd){background:#eef6f4!important}
+.gv11-table-wrap tbody td:nth-child(even){background:rgba(253,246,227,.45)!important}
+.gv11-table-wrap tbody tr:nth-child(even) td{background:rgba(238,246,244,.55)!important}
+.gv11-table-wrap thead th{font-size:14px!important;line-height:1.5!important;white-space:normal!important}
+.gv11-table-wrap thead th small{display:block!important;color:#c9a24b!important;font-weight:800!important}
+.gv11-table-wrap thead th button{padding:3px 12px!important;border-radius:999px!important;border:1.5px solid #0d7a72!important;background:#fff!important;color:#0d7a72!important;cursor:pointer!important;margin-top:4px!important}
+.deduction-cell{min-width:150px!important}
+.deduction-quick{display:flex!important;gap:5px!important;justify-content:center!important;flex-wrap:nowrap!important}
+.deduction-quick button{width:42px!important;height:32px!important;padding:0!important;font-weight:800!important}
+.deduction-cell input{width:64px!important;margin-top:6px!important}
+.reason-cell{min-width:170px!important}
+.reason-cell select,.reason-cell input{width:100%!important;margin:2px 0!important}
+.row-action button{width:auto!important;height:auto!important;border-radius:999px!important;padding:9px 18px!important;display:inline-flex!important;gap:6px!important;align-items:center!important;white-space:nowrap!important}
+.gv11-table-wrap td.name{min-width:190px!important}
