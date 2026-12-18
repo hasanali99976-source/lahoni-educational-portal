@@ -26,3 +26,5 @@
 .admin2-form input,.admin2-form select{border:1.5px solid #c9dde4;border-radius:14px;padding:10px 14px;font:inherit}
 .admin2-modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
 @media(max-width:900px){.admin2-stats{flex-wrap:wrap}.admin2-teacher{flex-wrap:wrap}}
+.admin2-stats>div,.admin-teacher-commandbar{background:#fff}
+.admin2-head{flex-wrap:wrap}
