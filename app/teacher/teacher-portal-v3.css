@@ -159,3 +159,22 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .gv11-kpis article:nth-child(4){background:linear-gradient(180deg,#f0eafd,#fff)!important;border-color:#c4b2f2!important}
 .gv11-kpis article:nth-child(5){background:linear-gradient(180deg,#fdecec,#fff)!important;border-color:#f2b2b2!important}
 .gv11-planbar h2,.gv11-gradebook h2{background:linear-gradient(120deg,#0a2e4f,#0d7a72)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+/* Grades: each row a color, fit width, vertical scroll only */
+.gv11-table-wrap{overflow-x:hidden!important;overflow-y:auto!important}
+.gv11-table-wrap table{table-layout:fixed!important;width:100%!important}
+.gv11-table-wrap th,.gv11-table-wrap td{padding:7px 5px!important;overflow:hidden!important}
+.gv11-table-wrap tbody td{background:transparent!important}
+.gv11-table-wrap tbody tr:nth-child(odd){background:#eef6f4!important}
+.gv11-table-wrap tbody tr:nth-child(even){background:#fdf6e3!important}
+.gv11-table-wrap tbody tr:hover{background:#e7f6ee!important}
+.gv11-table-wrap td.name{min-width:0!important;width:19%!important}
+.gv11-table-wrap td.name b{font-size:14px!important;white-space:normal!important;line-height:1.45!important}
+.gv11-table-wrap input[type=number]{width:100%!important;max-width:76px!important;padding:7px 2px!important}
+.deduction-cell{min-width:0!important;width:13%!important}
+.deduction-quick button{width:34px!important;height:30px!important;font-size:12px!important}
+.deduction-cell input{max-width:60px!important}
+.reason-cell{min-width:0!important;width:15%!important}
+.reason-cell select,.reason-cell input{font-size:12px!important;padding:6px 8px!important}
+.row-action button{padding:8px 12px!important;font-size:13px!important}
+.final-total b{padding:6px 10px!important;font-size:13px!important}
+.grades-v11{margin:6px 10px 22px!important;padding:16px 14px!important}
