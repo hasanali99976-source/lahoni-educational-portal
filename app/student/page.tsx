@@ -131,7 +131,7 @@ export default function StudentPage(){
             <button onClick={()=>go("grades")}>عرض الخطة الكاملة ←</button>
           </div>
           <div className="dc-ring" style={{"--p":`${selectedMetric.percentage}%`} as CSSProperties}><span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b><small>تقدمك في المادة</small></span></div>
-          <div className="dc-hero-art" aria-hidden="true"><span className="cap">🎓</span><span className="books">📚</span><em>✨ {strongSection?`أقوى وحدة ${pct(strongSection.percentage)}`:"إنجازك قادم"}</em></div>
+          <div className="dc-hero-art" aria-hidden="true"><span className="cap">🎓</span><span className="books">📚</span></div>
         </section>
 
         <section className="dc-indicators">
