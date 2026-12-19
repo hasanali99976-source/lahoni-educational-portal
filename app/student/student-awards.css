@@ -48,3 +48,5 @@ form.scl-card button[type="submit"]{background:linear-gradient(90deg,#57b8c9,#c7
 .scl-input input{flex:1!important;border:none!important;outline:none!important;padding:11px!important;text-align:center!important;font-family:inherit!important;background:transparent!important}
 .scl-card button{width:100%!important;padding:14px!important;border:none!important;border-radius:14px!important;background:linear-gradient(90deg,#57b8c9,#c77bb8)!important;color:#fff!important;font-weight:900!important;font-family:inherit!important;cursor:pointer!important;margin-top:12px!important}
 .scl-card em{display:block!important;color:#7a8a99!important;margin-top:10px!important;font-style:normal!important;font-size:13px!important}
+.scl-grid{justify-items:start!important;padding-inline-start:4vw!important}
+.scl-card{width:min(440px,92vw)!important}
