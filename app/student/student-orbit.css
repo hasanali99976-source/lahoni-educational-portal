@@ -7,7 +7,7 @@
 
 /* ---------- scene / background (visible everywhere) ---------- */
 .student-current-login,.student-current-gate{min-height:100dvh;position:relative;overflow:hidden;background:linear-gradient(135deg,#dbeafe,#ede9fe 48%,#ccfbf1)}
-.student-scene{position:absolute;inset:0;background:url('/student-certificate-background.svg') center 42%/cover;opacity:.92;filter:saturate(1.12)}
+.student-scene{position:absolute;inset:0;background:url('/student-certificate-background-v2.svg') center 42%/cover;opacity:.92;filter:saturate(1.12)}
 .student-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(219,234,254,.16),rgba(237,233,254,.04) 50%,rgba(204,251,241,.18))}
 
 /* ---------- login ---------- */
@@ -64,7 +64,7 @@
 
 /* ---------- orbit shell: floating deck + bottom dock ---------- */
 .ob-shell{height:100dvh;overflow:hidden;position:relative;background:linear-gradient(140deg,#bfdbfe,#ddd6fe 46%,#a7f3d0)}
-.ob-scene{position:absolute;inset:0;background:url('/student-certificate-background.svg') center 42%/cover;opacity:.94;filter:saturate(1.12)}
+.ob-scene{position:absolute;inset:0;background:url('/student-certificate-background-v2.svg') center 42%/cover;opacity:.94;filter:saturate(1.12)}
 .ob-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(165deg,rgba(191,219,254,.18),rgba(221,214,254,.05) 48%,rgba(167,243,208,.2))}
 .ob-deck{position:relative;z-index:2;height:calc(100dvh - 18px);margin:9px;display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,.36);backdrop-filter:blur(13px) saturate(1.25);border:1px solid rgba(255,255,255,.72);border-radius:28px;box-shadow:0 30px 80px rgba(30,58,138,.28);padding:11px 14px 10px}
 .ob-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex:none}

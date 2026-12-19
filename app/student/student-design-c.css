@@ -3,7 +3,7 @@
 .student-current-login,.student-current-gate,.sp-shell{font-family:'Tajawal',sans-serif!important;color:#172554;box-sizing:border-box}
 .student-current-login *,.student-current-gate *,.sp-shell *{box-sizing:border-box;font-family:inherit}
 .student-current-login,.student-current-gate{min-height:100dvh;position:relative;overflow:hidden;background:linear-gradient(135deg,#eef2ff,#fdf4ff 45%,#ecfeff)}
-.student-scene{position:absolute;inset:0;background:url('/classroom-work-background.svg') center/cover;opacity:.58;filter:saturate(1.35)}
+.student-scene{position:absolute;inset:0;background:url('/student-certificate-background-v2.svg') center/cover;opacity:.58;filter:saturate(1.35)}
 .scl-frame,.scg-shell{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px}
 .scl-brand-lock,.scg-brand-lock{display:flex;align-items:center;gap:12px}
 .scl-brand-lock img,.scg-brand img{width:52px;height:52px;object-fit:contain;border-radius:14px;background:#fff;padding:4px;box-shadow:0 8px 24px rgba(79,70,229,.18)}
@@ -43,7 +43,7 @@
 
 /* Inside — sidebar right like design C */
 .sp-shell{display:grid;grid-template-columns:216px 1fr;height:100dvh;overflow:hidden;background:linear-gradient(135deg,#eef2ff,#f5f3ff 40%,#ecfeff);position:relative}
-.sp-shell::before{content:"";position:absolute;inset:0;background:url('/classroom-work-background.svg') center/cover;opacity:.55;filter:saturate(1.35);pointer-events:none}
+.sp-shell::before{content:"";position:absolute;inset:0;background:url('/student-certificate-background-v2.svg') center/cover;opacity:.55;filter:saturate(1.35);pointer-events:none}
 .sp-sidebar{position:relative;z-index:2;background:rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(1.3);border-inline-end:1px solid #e0e7ff;padding:13px 12px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
 .sp-brand{display:flex;gap:10px;align-items:center}
 .sp-brand-logos{display:flex}.sp-brand-logos img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:11px;padding:3px;box-shadow:0 6px 16px rgba(99,102,241,.16)}
