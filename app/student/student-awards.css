@@ -318,3 +318,17 @@ img{max-width:100%}
  .student-cert-print{position:absolute;inset:0}
  .sc-certificate{box-shadow:none;break-inside:avoid}
 }
+/* Design 3 colorful academic dashboard */
+.sc-sidebar{position:fixed!important;top:12px!important;inset-inline:12px!important;width:auto!important;height:auto!important;bottom:auto!important;display:flex!important;align-items:center!important;gap:14px!important;padding:10px 16px!important;border-radius:22px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(10,46,79,.16);z-index:50}
+.sc-sidebar nav{display:flex!important;gap:8px!important;margin:0!important;flex:1;justify-content:center}
+.sc-sidebar nav button{padding:10px 18px!important;border-radius:999px!important}
+.sc-side-progress{display:none!important}
+.sc-bottom-actions{display:flex!important;gap:8px}
+.sc-stage{margin:96px 12px 12px!important}
+.sc-hero{background:linear-gradient(120deg,#5b2ee5,#155aee 60%,#0a7a55)!important;border-radius:26px!important}
+.sc-kpis article{border-radius:20px!important}
+.sc-kpis article:nth-child(1){background:linear-gradient(145deg,#e6f7ef,#fff)!important}
+.sc-kpis article:nth-child(2){background:linear-gradient(145deg,#fff3d6,#fff)!important}
+.sc-kpis article:nth-child(3){background:linear-gradient(145deg,#e8f0fe,#fff)!important}
+.sc-kpis article:nth-child(4){background:linear-gradient(145deg,#fde8f3,#fff)!important}
+@media(max-width:900px){.sc-sidebar{flex-wrap:wrap}.sc-sidebar nav{flex-wrap:wrap}.sc-stage{margin-top:170px!important}}
