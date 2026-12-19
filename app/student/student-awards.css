@@ -2,3 +2,6 @@
 .scl-logos{display:flex!important;gap:14px!important;justify-content:center!important;align-items:center!important}
 .scl-logos img{width:58px!important;height:58px!important;object-fit:contain!important;background:#fff!important;border-radius:14px!important;padding:5px!important;box-shadow:0 8px 20px rgba(10,46,79,.14)!important}
 .scl-platform{display:block!important;text-align:center!important;color:#0a2e4f!important;font-size:19px!important;margin-top:8px!important}
+.scl-chips{display:flex!important;gap:8px!important;justify-content:center!important;flex-wrap:wrap!important;margin:10px 0!important}
+.scl-chips span{background:#eef7f4!important;border:1.5px solid #9fd8bb!important;color:#0a2e4f!important;padding:7px 14px!important;border-radius:999px!important;font-weight:800!important;font-size:13px!important}
+.scl-card{backdrop-filter:blur(14px)!important;border:1.5px solid rgba(255,255,255,.7)!important}
