@@ -318,19 +318,35 @@ img{max-width:100%}
  .student-cert-print{position:absolute;inset:0}
  .sc-certificate{box-shadow:none;break-inside:avoid}
 }
-/* Design 3 colorful academic dashboard */
-.sc-sidebar{position:fixed!important;top:12px!important;inset-inline:12px!important;width:auto!important;height:auto!important;bottom:auto!important;display:flex!important;align-items:center!important;gap:14px!important;padding:10px 16px!important;border-radius:22px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(10,46,79,.16);z-index:50}
-.sc-sidebar nav{display:flex!important;gap:8px!important;margin:0!important;flex:1;justify-content:center}
-.sc-sidebar nav button{padding:10px 18px!important;border-radius:999px!important}
+/* Design 3 colorful academic dashboard — top nav, compact */
+.student-current-shell{flex-direction:column!important;gap:0!important;padding:0!important;height:100dvh;overflow:hidden}
+.sc-sidebar{position:relative!important;flex:none;width:auto!important;height:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:8px 16px!important;margin:10px 12px 0;border:1.5px solid rgba(255,255,255,.7);border-radius:20px!important;background:rgba(255,255,255,.9)!important;backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(10,46,79,.15);color:var(--navy);z-index:5}
+.sc-brand{display:flex;align-items:center;gap:9px;text-align:right;flex:none}
+.sc-logos img{width:40px;height:40px;border-radius:11px}
+.sc-brand b{display:block;font-size:16px;margin:0;color:var(--navy);line-height:1.25}
+.sc-brand small{color:var(--muted);font-size:10.5px}
+.sc-sidebar nav{display:flex!important;gap:7px!important;margin:0!important;flex:1;justify-content:center;flex-wrap:nowrap}
+.sc-sidebar nav button{padding:9px 16px!important;border-radius:999px!important;gap:7px;white-space:nowrap}
+.sc-sidebar nav i{width:26px;height:26px;font-size:13px}
+.sc-sidebar nav b{font-size:14.5px}
+.sc-sidebar nav small{display:none}
+.sc-nav-count{position:static;margin-inline-start:2px}
 .sc-side-progress{display:none!important}
-.sc-bottom-actions{display:flex!important;gap:8px}
-.sc-stage{margin:96px 12px 12px!important}
-.sc-hero{background:linear-gradient(120deg,#5b2ee5,#155aee 60%,#0a7a55)!important;border-radius:26px!important}
-.sc-kpis article{border-radius:20px!important}
-.sc-kpis article:nth-child(1){background:linear-gradient(145deg,#e6f7ef,#fff)!important}
-.sc-kpis article:nth-child(2){background:linear-gradient(145deg,#fff3d6,#fff)!important}
-.sc-kpis article:nth-child(3){background:linear-gradient(145deg,#e8f0fe,#fff)!important}
-.sc-kpis article:nth-child(4){background:linear-gradient(145deg,#fde8f3,#fff)!important}
-@media(max-width:900px){.sc-sidebar{flex-wrap:wrap}.sc-sidebar nav{flex-wrap:wrap}.sc-stage{margin-top:170px!important}}
-.sc-head{height:auto!important;min-height:0!important;padding:10px 18px!important;position:relative!important}
-.sc-sidebar{height:auto!important}
+.sc-bottom-actions{display:flex!important;gap:7px;margin:0;flex:none}
+.sc-bottom-actions button{border:1.5px solid #c9d6e4;background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px}
+.sc-bottom-actions button:hover{background:#eef4fa}
+.sc-stage{margin:10px 12px 12px!important;padding:13px;overflow-y:auto;scrollbar-width:none;background:rgba(255,255,255,.42)}
+.sc-stage::-webkit-scrollbar{display:none}
+.sc-head{padding:8px 16px!important;margin-bottom:11px;border-radius:16px}
+.sc-teacher-head-avatar{width:40px;height:40px}
+.sc-avatar img{width:42px;height:42px}
+.sc-head strong{font-size:15.5px}.sc-student-head-card strong{font-size:17px}
+.sc-hero{background:radial-gradient(circle at 88% 18%,rgba(255,255,255,.28),transparent 26%),radial-gradient(circle at 8% 90%,rgba(20,184,122,.5),transparent 32%),linear-gradient(115deg,#6d28e8,#155aee 58%,#0a7a55)!important;border:0;border-radius:24px!important;padding:18px 22px}
+.sc-hero h2{font-size:clamp(21px,2.3vw,31px)}
+.sc-kpis article{border-radius:18px!important;background:rgba(255,255,255,.88)!important}
+.sc-kpis article:nth-child(1){background:linear-gradient(145deg,#e6f7ef,rgba(255,255,255,.92))!important}
+.sc-kpis article:nth-child(2){background:linear-gradient(145deg,#fff3d6,rgba(255,255,255,.92))!important}
+.sc-kpis article:nth-child(3){background:linear-gradient(145deg,#e8f0fe,rgba(255,255,255,.92))!important}
+.sc-kpis article:nth-child(4){background:linear-gradient(145deg,#fde8f3,rgba(255,255,255,.92))!important}
+@media(max-width:1100px){.sc-brand small{display:none}.sc-sidebar nav button{padding:8px 11px!important}.sc-sidebar nav i{display:none}}
+@media(max-width:760px){.sc-sidebar{flex-wrap:wrap}.sc-sidebar nav{order:3;flex-basis:100%;overflow-x:auto;justify-content:flex-start}.sc-stage{margin:8px!important}}
