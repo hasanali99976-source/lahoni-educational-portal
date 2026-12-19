@@ -47,7 +47,7 @@ function feedDate(value:string){if(!value)return"بدون تاريخ";const date
 export default function StudentPage(){
   preload("/student-login-background.png.png",{as:"image",fetchPriority:"high"});
   const [accessCode,setAccessCode]=useState("");const [message,setMessage]=useState("");const [loading,setLoading]=useState(false);
-  const [matches,setMatches]=useState<Match[]>([]);const [selectedKey,setSelectedKey]=useState("");const [subjectGate,setSubjectGate]=useState(false);const [view,setView]=useState<StudentView>("home");const [certificateSections,setCertificateSections]=useState<string[]>([]);const automaticLoginStarted=useRef(false);
+  const [matches,setMatches]=useState<Match[]>([]);const [selectedKey,setSelectedKey]=useState("");const [subjectGate,setSubjectGate]=useState(false);const [view,setView]=useState<StudentView>("home");const [certificateSections,setCertificateSections]=useState<string[]>([]);const automaticLoginStarted=useRef(false);const stageRef=useRef<HTMLElement>(null);
 
   async function hydrate(match:Match,force=false){const key=`${match.teacherId}:${match.subjectKey}:${match.id}`;const cached=profileCache.get(key);if(!force&&cached&&cached.expiresAt>Date.now())return cached.match;const pending=profileInflight.get(key);if(pending)return pending;const request=(async()=>{try{const response=await fetch("/api/student/profile",{headers:{Authorization:`Bearer ${match.accessToken}`},cache:"default"});const payload=await response.json().catch(()=>({}));const next=response.ok&&payload.data?{...match,data:payload.data as StudentRecord}:match;profileCache.set(key,{expiresAt:Date.now()+PROFILE_CACHE_TTL_MS,match:next});return next;}catch{return match;}finally{profileInflight.delete(key);}})();profileInflight.set(key,request);return request;}
   function speakWelcome(name:string){try{if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(`مرحبًا ${name}. أهلًا بك في بوابة أستاذ لحوني التعليمية. نتمنى لك يومًا دراسيًا مميزًا.`);utterance.lang="ar-SA";utterance.rate=.94;utterance.pitch=1;window.speechSynthesis.speak(utterance);}catch{}}
@@ -98,10 +98,9 @@ export default function StudentPage(){
   const weakSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>a.percentage-b.percentage)[0];
   const strongSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>b.percentage-a.percentage)[0];
   const kpis=[
-    {icon:"📘",label:"متوسط المواد",value:scored.length?pct(overall):"—",sub:gradeWord(overall),tone:"green"},
-    {icon:"📊",label:"اكتمال الرصد",value:pct(overallCompletion),sub:"لجميع المواد",tone:"violet"},
-    {icon:"⭐",label:"الانضباط",value:pct(discipline),sub:`${ar(Number(attendance?.absent||0))} غياب • ${ar(Number(attendance?.late||0))} تأخر`,tone:"orange"},
-    {icon:"✅",label:"الملاحظات والتنبيهات",value:ar(feed.length),sub:"من جميع المواد",tone:"pink"},
+    {icon:"🎯",label:`تحصيل ${selectedMetric.match.subjectLabel}`,value:selectedMetric.hasData?pct(selectedMetric.percentage):"—",sub:statusLabel(selectedMetric),tone:"green"},
+    {icon:"⭐",label:"انضباطي",value:pct(Number(attendance?.disciplineRate??100)),sub:`غياب ${ar(Number(attendance?.absent||0))} • تأخر ${ar(Number(attendance?.late||0))}`,tone:"orange"},
+    {icon:"🔔",label:"ملاحظات جديدة",value:ar(feed.length),sub:feed[0]?.title||"سجلك نظيف",tone:"pink"},
   ];
   return <main className="sp-shell" dir="rtl">
     <div className="sp-bg" aria-hidden="true"/>
@@ -118,12 +117,12 @@ export default function StudentPage(){
       </div>
     </header>
     <nav className="sp-nav" aria-label="أقسام بوابة الطالب">
-      {nav.map(item=><button key={item.key} className={`sp-nav-${item.key} ${view===item.key?"active":""}`} onClick={()=>setView(item.key)}><i>{item.icon}</i>{item.label}{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
+      {nav.map(item=><button key={item.key} className={`sp-nav-${item.key} ${view===item.key?"active":""}`} onClick={()=>{setView(item.key);stageRef.current?.querySelectorAll(".sp-home,.sp-page").forEach(el=>{el.scrollTop=0});}}><i>{item.icon}</i>{item.label}{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
       <span className="sp-nav-spacer"/>
       <button className="sp-nav-plain" onClick={()=>setSubjectGate(true)}>📚 المواد</button>
       <button className="sp-nav-plain" onClick={logout}>↪ خروج</button>
     </nav>
-    <section className="sp-stage">
+    <section className="sp-stage" ref={stageRef}>
     {view==="home"&&<div className="sp-home">
       <section className="sp-hero">
         <div className="sp-hero-text">
@@ -153,24 +152,11 @@ export default function StudentPage(){
         <section className="sp-card">
           <header><h2>📖 وحدات {selectedMetric.match.subjectLabel}</h2><button onClick={()=>setView("grades")}>عرض الكل ‹</button></header>
           <div className="sp-unit-list">
-            {(sections.length?sections:[{id:"none",label:"بانتظار اعتماد الخطة",percentage:0,earned:0,maximum:0}]).slice(0,5).map((section:any,index:number)=><div key={section.id} className={`tone-${index%5}`}>
+            {(sections.length?sections:[{id:"none",label:"بانتظار اعتماد الخطة",percentage:0,earned:0,maximum:0}]).map((section:any,index:number)=><div key={section.id} className={`tone-${index%5}`}>
               <i>{["🏛️","📘","🌟","🗺️","🎓"][index%5]}</i>
               <div><strong>{section.label}</strong><small>الدرجة <b dir="ltr">{ar(section.earned||0)} / {ar(section.maximum||0)}</b></small><u><b style={{width:`${Math.min(100,section.percentage||0)}%`}}/></u></div>
               <em dir="ltr">{pct(section.percentage||0)}</em>
             </div>)}
-          </div>
-        </section>
-        <section className="sp-card sp-home-notes">
-          <header><h2>🔔 آخر الملاحظات والانضباط</h2><button onClick={()=>setView("notes")}>عرض الكل ‹</button></header>
-          <div className="sp-mini-list">
-            {feed.slice(0,3).map(item=><article key={item.id} className={item.tone}><i>{item.kind==="referral"?"◆":item.kind==="note"?"✎":"!"}</i><div><strong>{item.title}</strong><small>{item.subject} • {feedDate(item.createdAt)}</small><p>{item.text}</p></div></article>)}
-            {!feed.length&&<article className="teal"><i>✓</i><div><strong>لا ملاحظات جديدة</strong><p>سجلك نظيف حتى الآن، واصل التميز.</p></div></article>}
-          </div>
-          <div className="sp-discipline-strip">
-            <span>حضور <b>{ar(Number(attendance?.present||0))}</b></span>
-            <span>غياب <b>{ar(Number(attendance?.absent||0))}</b></span>
-            <span>تأخر <b>{ar(Number(attendance?.late||0))}</b></span>
-            <button onClick={()=>setView("discipline")}>انضباطي ‹</button>
           </div>
         </section>
       </div>
