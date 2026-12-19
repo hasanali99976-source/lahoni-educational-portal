@@ -378,3 +378,4 @@ body{background:var(--bg)}
 .scg-shell{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(8px)}
 .sc-analytics-grid{display:none!important}
 .sc-kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
+.scg-subjects button:nth-child(3){display:none!important}
