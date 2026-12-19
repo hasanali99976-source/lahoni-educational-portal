@@ -35,3 +35,8 @@
 .scl-card>*{visibility:hidden!important}
 .scl-card label,.scl-card button{visibility:visible!important}
 .scl-card label span{display:none!important}
+.student-scene{background:url('/student-login-background.png.png') center/cover no-repeat!important}
+.proposed-intro{display:block!important}
+.scl-card{background:rgba(255,255,255,.96)!important;box-shadow:0 24px 54px rgba(10,46,79,.18)!important;border:2px solid #d9b45b!important;backdrop-filter:blur(12px)!important;margin-top:0!important;width:min(440px,92vw)!important}
+.scl-card>*{visibility:visible!important}
+.scl-card label span{display:block!important}
