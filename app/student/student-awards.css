@@ -24,7 +24,7 @@
 .student-current-login{background:none!important;padding:0!important;display:block!important}
 form.scl-card button[type="submit"],.scl-card>button{background:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;background-image:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;color:#fff!important}
 .scl-card h2{font-size:23px!important;line-height:1.35!important}
-.student-scene{background:url('/student-proposed-background.svg') center/cover no-repeat!important;filter:none!important}
+.student-scene{background:url('/student-proposed-bg-v2.svg') center/cover no-repeat!important;filter:none!important}
 .student-scene:before,.student-scene:after{display:none!important}
 .scl-brand,.scl-intro,footer{display:none!important}
 .scl-grid{grid-template-columns:1fr!important;justify-items:start!important}
@@ -35,7 +35,7 @@ form.scl-card button[type="submit"]{background:linear-gradient(90deg,#57b8c9,#c7
 .scl-logos img{width:52px!important;height:52px!important}
 /* Proposed design only */
 .student-current-login{position:relative!important;min-height:100dvh!important;overflow:hidden!important;font-family:'IBM Plex Sans Arabic',sans-serif!important}
-.student-scene{position:fixed!important;inset:0!important;z-index:0!important;background:url('/student-proposed-background.svg') center/cover no-repeat!important}
+.student-scene{position:fixed!important;inset:0!important;z-index:0!important;background:url('/student-proposed-bg-v2.svg') center/cover no-repeat!important}
 .scl-frame{position:relative!important;z-index:1!important;min-height:100dvh!important;display:grid!important;align-items:center!important;padding:22px!important}
 .scl-grid{display:grid!important;grid-template-columns:1fr!important;justify-items:start!important}
 .scl-card{background:rgba(240,249,252,.9)!important;backdrop-filter:blur(14px)!important;border:1.5px solid rgba(255,255,255,.8)!important;border-radius:26px!important;padding:24px!important;width:min(410px,92vw)!important;text-align:center!important;box-shadow:0 24px 54px rgba(10,46,79,.18)!important}
