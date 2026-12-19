@@ -12,3 +12,7 @@
 .lahoni-student-awards span{background:#fff;border:1.5px solid #e8cf8a;border-radius:999px;padding:7px 13px;font-weight:800;color:#7a5a12}
 .scl-card h2 span{color:#c9a24b}
 .scl-intro h1{color:#fff!important;text-shadow:0 4px 24px rgba(0,0,0,.45)}
+.scl-intro{display:block!important}
+.scl-intro h1{color:#0a2e4f!important;font-size:42px!important;line-height:1.35!important}
+.scl-intro h1 em{color:#c9a24b!important;font-style:normal!important}
+.scl-brand{display:none!important}
