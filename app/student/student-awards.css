@@ -67,3 +67,6 @@ form.scl-card button[type="submit"]{background:linear-gradient(90deg,#57b8c9,#c7
 .scl-input{background:rgba(255,255,255,.95)!important}
 .scl-card{background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .scl-card-glow{display:none!important}
+.student-scene{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#eaf6fb!important}
+.scl-card{margin-top:38vh!important}
+.scl-card label span{display:none!important}
