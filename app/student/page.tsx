@@ -151,7 +151,6 @@ export default function StudentPage(){
             <div className="dc-sum-row"><span>✓ الانضباط</span><b dir="ltr">{pct(Number(attendance?.disciplineRate??100))}</b><small>حضور {ar(Number(attendance?.present||0))} • غياب {ar(Number(attendance?.absent||0))} • تأخر {ar(Number(attendance?.late||0))}</small></div>
             <div className="dc-sum-row"><span>💬 ملاحظاتي</span><b>{ar(feed.length)}</b><small>{feed[0]?feed[0].title:"لا ملاحظات جديدة 🌟"}</small></div>
             <p className="dc-sum-note">{strongSection?`✨ أقوى وحدة: ${strongSection.label}`:"استمر، إنجازك قادم"}{weakSection&&weakSection!==strongSection?` — ركّز على: ${weakSection.label} (${pct(weakSection.percentage)})`:""}</p>
-            <div className="dc-sum-actions"><button onClick={()=>go("notes")}>ملاحظاتي</button><button className="gold" onClick={()=>go("certificate")}>شهادتي 🎓</button></div>
           </section>
         </div>
       </div>}
