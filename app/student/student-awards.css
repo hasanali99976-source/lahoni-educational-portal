@@ -326,3 +326,17 @@ body{background:var(--bg)}
   .sc-stage{margin:0;padding:0}
   .sc-certificate{box-shadow:none;break-inside:avoid}
 }
+/* Excitement layer */
+.scg-subjects button:nth-child(1){background:linear-gradient(145deg,#e6f7ef,#fff)!important;border-color:#7fd6ae!important}
+.scg-subjects button:nth-child(2){background:linear-gradient(145deg,#fff3d6,#fff)!important;border-color:#e8cf8a!important}
+.scg-subjects button:nth-child(3){background:linear-gradient(145deg,#fde8f3,#fff)!important;border-color:#f3a8cc!important}
+.sc-kpis article:nth-child(1){border-top-color:#0a7a55!important}
+.sc-kpis article:nth-child(2){border-top-color:#c9a24b!important}
+.sc-kpis article:nth-child(3){border-top-color:#155a7a!important}
+.sc-kpis article:nth-child(4){border-top-color:#8b5cf6!important}
+.sc-hero{background:linear-gradient(120deg,#071f3d,#0d4470 55%,#0a7a55)!important;color:#fff!important}
+.sc-hero h2,.sc-hero p{color:#fff!important}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.scg-subjects i,.sc-kpis i{animation:floaty 2.6s ease-in-out infinite}
+.scg-subjects button,.sc-kpis article{transition:transform .25s,box-shadow .25s}
+.scg-subjects button:hover,.sc-kpis article:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 16px 34px rgba(10,46,79,.16)}
