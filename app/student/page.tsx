@@ -155,7 +155,7 @@ export default function StudentPage(){
         </div>
       </div>}
 
-      {view==="grades"&&<div className="ob-page">
+      {view==="grades"&&<div className="ob-page ob-grades">
         <header className="ob-page-head"><div><small>تحصيلي • درجاتي وتقريري</small><h1>{selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</h1></div><div className="ob-orb"><b dir="ltr">{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)} • {pct(selectedMetric.percentage)}</span></div></header>
         {!plan?<div className="ob-empty">لم يعتمد المعلم خطة تحصيل لهذه المادة حتى الآن.</div>:
         <div className="ob-grade-grid">{sections.map((section:any,index:number)=><article key={section.id} className={`ob-tile tone-${index%5}`}>
@@ -166,10 +166,9 @@ export default function StudentPage(){
             <strong dir="ltr">{item.recorded?ar(item.value):"—"} <em>/ {ar(item.maximum)}</em></strong>
             <u><b style={{width:`${item.maximum?Math.min(100,item.counted/item.maximum*100):0}%`}}/></u>
           </div>)}</div>
-        </article>)}</div>}
+        </article>)}{dimensions.length>0&&<section className="ob-tile ob-dimensions"><header><h2>📊 مؤشرات عناصر التقييم</h2></header><div>{dimensions.map((d:any)=><article key={d.key}><span>{d.label}</span><b dir="ltr">{pct(d.percentage)}</b><u><b style={{width:`${Math.min(100,d.percentage)}%`}}/></u><small>{ar(d.earned)} من {ar(d.maximum)}</small></article>)}</div></section>}</div>}
         {selectedMetric.deducted>0&&<aside className="ob-alert">خصم معتمد: تم تطبيق خصم قدره {ar(selectedMetric.deducted)} درجة على النتيجة الحالية.</aside>}
-        {dimensions.length>0&&<section className="ob-tile ob-dimensions"><header><h2>📊 مؤشرات عناصر التقييم</h2></header><div>{dimensions.map((d:any)=><article key={d.key}><span>{d.label}</span><b dir="ltr">{pct(d.percentage)}</b><u><b style={{width:`${Math.min(100,d.percentage)}%`}}/></u><small>{ar(d.earned)} من {ar(d.maximum)}</small></article>)}</div></section>}
-      </div>}
+              </div>}
 
       {view==="discipline"&&<div className="ob-page">
         <header className="ob-page-head"><div><small>انضباطي • حضوري وغيابي</small><h1>سجل الحضور والانضباط</h1></div><div className="ob-orb"><b dir="ltr">{pct(Number(attendance?.disciplineRate??100))}</b><span>مؤشر الانضباط</span></div></header>
