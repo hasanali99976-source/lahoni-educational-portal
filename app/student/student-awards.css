@@ -70,3 +70,7 @@ form.scl-card button[type="submit"]{background:linear-gradient(90deg,#57b8c9,#c7
 .student-scene{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#eaf6fb!important}
 .scl-card{margin-top:38vh!important}
 .scl-card label span{display:none!important}
+.student-scene{background-size:cover!important;background-position:center top!important}
+.scl-card{margin-top:52vh!important;width:min(360px,80vw)!important}
+.scl-input{padding:2px 10px!important}
+.scl-card button{margin-top:8px!important;padding:11px!important}
