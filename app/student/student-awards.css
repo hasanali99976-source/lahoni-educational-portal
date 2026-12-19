@@ -10,3 +10,5 @@
 .scl-input{border:2px solid #d9b45b!important;border-radius:14px!important}
 .lahoni-student-awards{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff8e6;border:1.5px solid #e8cf8a;border-radius:18px;padding:12px 16px;margin:14px 0}
 .lahoni-student-awards span{background:#fff;border:1.5px solid #e8cf8a;border-radius:999px;padding:7px 13px;font-weight:800;color:#7a5a12}
+.scl-card h2 span{color:#c9a24b}
+.scl-intro h1{color:#fff!important;text-shadow:0 4px 24px rgba(0,0,0,.45)}
