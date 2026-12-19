@@ -370,3 +370,5 @@ body{background:var(--bg)}
 .sc-head,.sc-hero,.sc-chart-card,.sc-page-title,.sc-kpis article,.scg-shell{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(8px)}
 .sc-kpis article{padding:12px!important;min-height:0!important}
 .sc-page-title,.sc-hero{padding:14px 18px!important}
+.sc-hero{background:linear-gradient(120deg,#071f3d,#0d4470 55%,#0a7a55)!important}
+.sc-hero h2,.sc-hero p{color:#fff!important}
