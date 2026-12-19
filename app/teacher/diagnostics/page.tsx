@@ -155,7 +155,7 @@ export default function DiagnosticsPage() {
     popup.focus();
   }
 
-  return <main className="diagnostics-page" dir="rtl"><section className="diagnostics-hero"><span>قياس وتشخيص</span><h1>الاختبارات التشخيصية والخطط العلاجية</h1><p>أنشئ اختبارًا للمادة الحالية، وحدد المهارة لكل سؤال، وستُقترح للطالب خطة مناسبة وفق نتيجته.</p></section>
+  return <main className="diagnostics-page" dir="rtl"><section className="plan-new-head"><div><span>الخطة العلاجية</span><h1>تشخيصي بداية الفصل ← خطة من النتائج والتحصيل</h1></div><div className="plan-steps"><b>١ الاختبار التشخيصي</b><b>٢ النتائج والمهارات الضعيفة</b><b>٣ الخطة العلاجية</b><b>٤ المتابعة والتحسن</b></div></section>
     {session?.teacherId && session.subjectKey ? <DiagnosticResults teacherId={session.teacherId} subjectKey={session.subjectKey as SubjectKey} subjectName={session.subject || "المادة"} activeGrade={session.activeGrade || null} diagnostics={items.map(item => ({ id: item.id, title: item.title }))} diagnosticsLoaded={diagnosticsLoaded} /> : null}
     <AiDiagnosticBuilder subjectId={session.subjectKey || ""} subjectName={session.subject || "المادة"} onGenerated={useGenerated} onMessage={setMessage} />
     <section id="manual-diagnostic-editor" className="diagnostic-builder"><header><div><h2>اختبار جديد</h2><p>الطالب يرى الاختبارات المنشورة فقط.</p></div></header><label>عنوان الاختبار<input value={title} onChange={event => setTitle(event.target.value)} placeholder="الاختبار التشخيصي الأول" /></label><label>تعليمات الطالب<textarea value={instructions} onChange={event => setInstructions(event.target.value)} placeholder="اختر الإجابة الصحيحة لكل سؤال" /></label>
