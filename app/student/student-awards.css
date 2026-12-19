@@ -357,3 +357,12 @@ body{background:var(--bg)}
 .student-current-shell{background:url('/classroom-work-background.svg') center/cover fixed,linear-gradient(160deg,#eaf4fb,#fff8e6)!important}
 .sc-stage{background:rgba(255,255,255,.82)!important;border-radius:24px;padding:16px!important;backdrop-filter:blur(6px)}
 @media(max-width:900px){.sc-sidebar{width:auto!important}.sc-stage{margin:0!important}}
+.sc-sidebar nav button:nth-child(1){background:linear-gradient(90deg,#c9a24b,#e8c96a)!important;color:#071f3d!important}
+.sc-sidebar nav button:nth-child(2){background:linear-gradient(90deg,#0a7a55,#14b87a)!important;color:#fff!important}
+.sc-sidebar nav button:nth-child(3){background:linear-gradient(90deg,#155a7a,#2a9d8f)!important;color:#fff!important}
+.sc-sidebar nav button:nth-child(4){background:linear-gradient(90deg,#8b5cf6,#c084fc)!important;color:#fff!important}
+.sc-sidebar nav button:nth-child(5){background:linear-gradient(90deg,#e07a2f,#f2a65a)!important;color:#fff!important}
+.sc-sidebar nav button:nth-child(6){background:linear-gradient(90deg,#d64570,#f28bb4)!important;color:#fff!important}
+.sc-sidebar nav button{margin:4px 0!important;border-radius:16px!important;font-weight:900!important}
+.sc-head{font-size:17px}
+.sc-student-head-card strong{font-size:20px!important;color:#0a2e4f!important}
