@@ -7,8 +7,8 @@
 
 /* ---------- scene / background (visible everywhere) ---------- */
 .student-current-login,.student-current-gate{min-height:100dvh;position:relative;overflow:hidden;background:linear-gradient(135deg,#dbeafe,#ede9fe 48%,#ccfbf1)}
-.student-scene{position:absolute;inset:0;background:url('/classroom-work-background.svg') center/cover;opacity:.6;filter:saturate(1.4)}
-.student-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(219,234,254,.25),rgba(237,233,254,.1) 50%,rgba(204,251,241,.3))}
+.student-scene{position:absolute;inset:0;background:url('/student-certificate-background.svg') center 42%/cover;opacity:.92;filter:saturate(1.12)}
+.student-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(219,234,254,.16),rgba(237,233,254,.04) 50%,rgba(204,251,241,.18))}
 
 /* ---------- login ---------- */
 .scl-frame{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:18px 22px;display:flex;flex-direction:column;min-height:100dvh}
@@ -64,9 +64,9 @@
 
 /* ---------- orbit shell: floating deck + bottom dock ---------- */
 .ob-shell{height:100dvh;overflow:hidden;position:relative;background:linear-gradient(140deg,#bfdbfe,#ddd6fe 46%,#a7f3d0)}
-.ob-scene{position:absolute;inset:0;background:url('/classroom-work-background.svg') center/cover;opacity:.62;filter:saturate(1.45)}
-.ob-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(165deg,rgba(191,219,254,.32),rgba(221,214,254,.14) 48%,rgba(167,243,208,.34))}
-.ob-deck{position:relative;z-index:2;height:calc(100dvh - 18px);margin:9px;display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,.5);backdrop-filter:blur(18px) saturate(1.35);border:1px solid rgba(255,255,255,.75);border-radius:28px;box-shadow:0 30px 80px rgba(30,58,138,.28);padding:11px 14px 10px}
+.ob-scene{position:absolute;inset:0;background:url('/student-certificate-background.svg') center 42%/cover;opacity:.94;filter:saturate(1.12)}
+.ob-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(165deg,rgba(191,219,254,.18),rgba(221,214,254,.05) 48%,rgba(167,243,208,.2))}
+.ob-deck{position:relative;z-index:2;height:calc(100dvh - 18px);margin:9px;display:flex;flex-direction:column;gap:9px;background:rgba(255,255,255,.36);backdrop-filter:blur(13px) saturate(1.25);border:1px solid rgba(255,255,255,.72);border-radius:28px;box-shadow:0 30px 80px rgba(30,58,138,.28);padding:11px 14px 10px}
 .ob-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex:none}
 .ob-brand{display:flex;align-items:center;gap:10px;min-width:0}
 .ob-logos{display:flex;gap:6px}.ob-logos img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:12px;padding:3px;box-shadow:0 6px 16px rgba(30,58,138,.18)}
@@ -99,7 +99,7 @@
 .ob-tab.plain{color:#bfdbfe}
 
 /* ---------- tiles ---------- */
-.ob-tile{background:rgba(255,255,255,.82);backdrop-filter:blur(12px) saturate(1.25);border:1px solid rgba(255,255,255,.9);border-radius:21px;box-shadow:0 14px 36px rgba(30,58,138,.16);padding:13px 16px;min-height:0;animation:obRise .45s both}
+.ob-tile{background:rgba(255,255,255,.76);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.9);border-radius:21px;box-shadow:0 14px 36px rgba(30,58,138,.16);padding:13px 16px;min-height:0;animation:obRise .45s both}
 .ob-tile>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
 .ob-tile>header h2{margin:0;font-size:16.5px;color:#172554}
 .ob-tile>header button{border:0;background:#eef2ff;color:#3730a3;font-weight:900;font-size:12.5px;border-radius:999px;padding:4px 12px;cursor:pointer;white-space:nowrap}
