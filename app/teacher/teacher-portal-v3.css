@@ -339,3 +339,10 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .plan-steps b{animation:planBob 3s ease-in-out infinite!important}
 @keyframes planRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes planBob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+.diagnostics-page{font-size:14px!important}
+.plan-new-head h1{font-size:19px!important}
+.diagnostics-page h2{font-size:16.5px!important}
+.diagnostics-page section{padding:10px 14px!important}
+.diagnostics-page button,.diagnostics-page input,.diagnostics-page select{padding:8px 14px!important;font-size:13.5px!important}
+.diagnostics-page section:nth-of-type(2){border-top:5px solid #0d7a72!important}
+.diagnostics-page section:nth-of-type(3){border-top:5px solid #c9a24b!important}
