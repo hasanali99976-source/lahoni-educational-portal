@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import { calculateGradePlanResult, normalizeGradePlan, type GradePlan, type GradeValueMap } from "../../lib/grade-plan";
-import "./student-platform-v2.css";
+import "./student-design-c.css";
 
 type GradeDeduction={id?:string;planId?:string;scope?:"plan"|"section"|"item";sectionId?:string;itemId?:string;amount?:number;reason?:string;note?:string;reversedAt?:string};
 type AttendanceDayCounts={present?:number;absent?:number;late?:number;excused?:number;escaped?:number;total?:number};
@@ -98,49 +98,66 @@ export default function StudentPage(){
   const weakSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>a.percentage-b.percentage)[0];
   const strongSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>b.percentage-a.percentage)[0];
   const kpis=[
-    {icon:"🎯",label:`تحصيل ${selectedMetric.match.subjectLabel}`,value:selectedMetric.hasData?pct(selectedMetric.percentage):"—",sub:statusLabel(selectedMetric),tone:"green"},
-    {icon:"⭐",label:"انضباطي",value:pct(Number(attendance?.disciplineRate??100)),sub:`غياب ${ar(Number(attendance?.absent||0))} • تأخر ${ar(Number(attendance?.late||0))}`,tone:"orange"},
-    {icon:"🔔",label:"ملاحظات جديدة",value:ar(feed.length),sub:feed[0]?.title||"سجلك نظيف",tone:"pink"},
+    {icon:"⭐",label:`تحصيل ${selectedMetric.match.subjectLabel}`,value:selectedMetric.hasData?pct(selectedMetric.percentage):"—",sub:statusLabel(selectedMetric),tone:"violet"},
+    {icon:"⚡",label:"اكتمال الرصد",value:pct(selectedMetric.completion),sub:`من خطة ${selectedMetric.match.subjectLabel}`,tone:"blue"},
+    {icon:"✓",label:"نسبة الحضور والانضباط",value:pct(Number(attendance?.disciplineRate??100)),sub:`غياب ${ar(Number(attendance?.absent||0))} • تأخر ${ar(Number(attendance?.late||0))}`,tone:"pink"},
+    {icon:"🔔",label:"ملاحظات جديدة",value:ar(feed.length),sub:feed[0]?.title||"سجلك نظيف",tone:"teal"},
   ];
   return <main className="sp-shell" dir="rtl">
-    <div className="sp-bg" aria-hidden="true"/>
-    <header className="sp-topbar">
+    <aside className="sp-sidebar">
       <div className="sp-brand">
-        <img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/>
-        <img src={LOGO} alt="لحوني التعليمية"/>
+        <span className="sp-brand-logos"><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/><img src={LOGO} alt="لحوني التعليمية"/></span>
         <span><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب الأكاديمية</small></span>
       </div>
-      <div className="sp-subject-chip"><span>{subjectSymbol(selectedMetric.match.subjectKey)}</span><div><small>المادة الحالية</small><strong>{selectedMetric.match.subjectLabel}</strong></div><em>المعلم: {selectedMetric.match.teacherName}</em></div>
+      <nav className="sp-nav" aria-label="أقسام بوابة الطالب">
+        {nav.map(item=><button key={item.key} className={`sp-nav-${item.key} ${view===item.key?"active":""}`} onClick={()=>{setView(item.key);stageRef.current?.querySelectorAll(".sp-home,.sp-page").forEach(el=>{el.scrollTop=0});}}><i>{item.icon}</i>{item.label}{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
+        <button className="sp-nav-plain" onClick={()=>setSubjectGate(true)}><i>📚</i>المواد</button>
+        <button className="sp-nav-plain" onClick={logout}><i>↪</i>خروج</button>
+      </nav>
+      <div className="sp-help"><span>🎓</span><strong>أكمل رحلتك</strong><small>تقدمك في {selectedMetric.match.subjectLabel} {selectedMetric.hasData?pct(selectedMetric.percentage):"بانتظار الرصد"}</small><button onClick={()=>setView("certificate")}>شهادتي ‹</button></div>
+    </aside>
+    <div className="sp-main">
+    <header className="sp-topbar">
+      <div className="sp-greet"><h2>مرحبًا، {firstName} 👋</h2><small>{compactDate()} • {selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</small></div>
+      <div className="sp-search" aria-hidden="true">ابحث عن مادة أو مهارة…</div>
       <div className="sp-student">
         <img src={AVATAR} alt="صورة الطالب"/>
-        <span><strong>{studentName}</strong><small>الصف / الفصل: {className}</small><small>{compactDate()}</small></span>
+        <span><strong>{studentName}</strong><small>الصف / الفصل: {className}</small></span>
       </div>
     </header>
-    <nav className="sp-nav" aria-label="أقسام بوابة الطالب">
-      {nav.map(item=><button key={item.key} className={`sp-nav-${item.key} ${view===item.key?"active":""}`} onClick={()=>{setView(item.key);stageRef.current?.querySelectorAll(".sp-home,.sp-page").forEach(el=>{el.scrollTop=0});}}><i>{item.icon}</i>{item.label}{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
-      <span className="sp-nav-spacer"/>
-      <button className="sp-nav-plain" onClick={()=>setSubjectGate(true)}>📚 المواد</button>
-      <button className="sp-nav-plain" onClick={logout}>↪ خروج</button>
-    </nav>
     <section className="sp-stage" ref={stageRef}>
     {view==="home"&&<div className="sp-home">
       <section className="sp-hero">
         <div className="sp-hero-text">
-          <h1>☀️ أهلًا، {firstName}</h1>
-          <p>ملخصك اليوم في {selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}.</p>
-          <p>{selectedMetric.plan?`رصد المادة ${pct(selectedMetric.completion)} · حالتك: ${statusLabel(selectedMetric)}.`:"درجاتك وإنجازاتك ستظهر هنا عند اعتماد خطة المادة."}</p>
+          <h1>أكمل رحلتك التعليمية</h1>
+          <p>أنجزت {pct(selectedMetric.completion)} من خطة {selectedMetric.match.subjectLabel}، واصل التقدم! حالتك الآن: {statusLabel(selectedMetric)}.</p>
           <div className="sp-hero-actions">
-            <button className="primary" onClick={()=>setView("grades")}>تابع التقدم ←</button>
-            <button onClick={()=>setView("certificate")}>🎓 شهادتي</button>
+            <button className="primary" onClick={()=>setView("grades")}>عرض الخطة الكاملة ←</button>
           </div>
         </div>
-        <div className="sp-hero-kpis">
-          {kpis.map(k=><article key={k.label} className={k.tone}><i>{k.icon}</i><span>{k.label}</span><b dir="ltr">{k.value}</b><small>{k.sub}</small></article>)}
+        <div className="sp-hero-ring">
+          <div className="sp-ring" style={{"--p":`${selectedMetric.percentage}%`} as CSSProperties}><span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b></span></div>
+          <small>تقدم {selectedMetric.match.subjectLabel}</small>
         </div>
+        <div className="sp-hero-art" aria-hidden="true"><span>🎓</span><i>📚</i><em>{strongSection?`أقوى وحدة ${pct(strongSection.percentage)}`:"رحلتك تبدأ هنا"} ↗</em></div>
+      </section>
+      <section className="sp-kpi-row">
+        {kpis.map(k=><article key={k.label} className={k.tone}><i>{k.icon}</i><span>{k.label}</span><b dir="ltr">{k.value}</b><small>{k.sub}</small></article>)}
+      </section>
+      <section className="sp-card sp-journey">
+        <header><div><h2>رحلة التقدم</h2><small>مسارك في وحدات {selectedMetric.match.subjectLabel} حتى الإتقان</small></div><button onClick={()=>setView("grades")}>عرض التفاصيل ←</button></header>
+        <div className="sp-journey-track">
+          {(sections.length?sections:[{id:"none",label:"بانتظار اعتماد الخطة",percentage:0,recordedMaximum:0}]).map((section:any,index:number)=><div key={section.id} className={section.recordedMaximum>0?(section.percentage>=80?"done":"current"):"todo"}>
+            <span className="sp-journey-node">{section.recordedMaximum>0&&section.percentage>=80?"✓":ar(index+1)}</span>
+            <strong>{section.label}</strong>
+            <small>{section.recordedMaximum>0?pct(section.percentage):"قادمة"}</small>
+          </div>)}
+        </div>
+        <div className="sp-journey-bar"><u><b style={{width:`${Math.min(100,selectedMetric.completion)}%`}}/></u><span>اكتمال رصد الخطة {pct(selectedMetric.completion)}</span></div>
       </section>
       <div className="sp-home-grid">
         <section className="sp-card sp-progress-card">
-          <header><h2>📈 تقدمي الأكاديمي</h2><button onClick={()=>setView("grades")}>عرض التفاصيل ‹</button></header>
+          <header><h2>🏆 إنجازي وتشجيعي</h2><button onClick={()=>setView("grades")}>عرض التفاصيل ‹</button></header>
           <div className="sp-ring" style={{"--p":`${selectedMetric.percentage}%`} as CSSProperties}><span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b><small>{selectedMetric.match.subjectLabel}</small><small>{statusLabel(selectedMetric)}</small></span></div>
           <div className="sp-ring-legend">
             <span><i className="teal"/>الدرجة <b dir="ltr">{ar(selectedMetric.earned)} / {ar(selectedMetric.maximum)}</b></span>
@@ -246,5 +263,6 @@ export default function StudentPage(){
       {!certificateSections.length&&<div className="sp-empty">اختر وحدة أو فترة واحدة على الأقل لعرضها وطباعتها.</div>}
     </div>}
     </section>
+    </div>
   </main>;
 }
