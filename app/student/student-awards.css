@@ -52,3 +52,8 @@ form.scl-card button[type="submit"]{background:linear-gradient(90deg,#57b8c9,#c7
 .scl-card{width:min(440px,92vw)!important}
 .student-scene{background:url('/student-login-background.png.png') center/cover no-repeat!important}
 .scl-brand,.scl-intro{display:none!important}
+.student-scene{background:url('/student-proposed-background.svg') center/contain no-repeat #eaf6fb!important}
+.scl-card{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important}
+.scl-card>*{visibility:hidden!important}
+.scl-card label,.scl-card button{visibility:visible!important}
+.scl-input{background:rgba(255,255,255,.92)!important}
