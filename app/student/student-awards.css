@@ -23,3 +23,9 @@
 .scl-intro h1{color:#fff!important}
 .scl-intro p,.scl-intro span{color:#eaf6fb!important}
 @media(max-width:900px){.scl-intro{display:none!important}}
+.proposed-intro{position:fixed!important;left:4vw!important;top:12vh!important;z-index:50!important;max-width:420px!important;background:rgba(10,46,79,.88)!important;border-radius:24px!important;padding:22px!important;display:block!important}
+.proposed-intro h1{color:#fff!important;font-size:40px!important;line-height:1.35!important}
+.proposed-intro h1 em{color:#e8c96a!important;font-style:normal!important}
+.proposed-intro p,.proposed-intro span{color:#eaf6fb!important}
+.proposed-intro .scl-features{display:none!important}
+@media(max-width:900px){.proposed-intro{display:none!important}}
