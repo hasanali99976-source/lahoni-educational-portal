@@ -128,8 +128,8 @@ export default function StudentPage(){
       <section className="sp-hero">
         <div className="sp-hero-text">
           <h1>☀️ أهلًا، {firstName}</h1>
-          <p>أهلًا بعودتك! إليك ملخصك الأكاديمي لهذا اليوم في مادة {selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}.</p>
-          <p>{selectedMetric.plan?`اكتمل رصد ${pct(selectedMetric.completion)} من خطة المادة، وحالتك الآن: ${statusLabel(selectedMetric)}.`:"درجاتك وإنجازاتك ستظهر هنا عند اعتماد خطة المادة."}</p>
+          <p>ملخصك اليوم في {selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}.</p>
+          <p>{selectedMetric.plan?`رصد المادة ${pct(selectedMetric.completion)} · حالتك: ${statusLabel(selectedMetric)}.`:"درجاتك وإنجازاتك ستظهر هنا عند اعتماد خطة المادة."}</p>
           <div className="sp-hero-actions">
             <button className="primary" onClick={()=>setView("grades")}>تابع التقدم ←</button>
             <button onClick={()=>setView("certificate")}>🎓 شهادتي</button>

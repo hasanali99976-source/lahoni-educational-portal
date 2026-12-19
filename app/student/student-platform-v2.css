@@ -10,7 +10,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes sp-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 
 /* الشريط العلوي */
-.sp-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid #dbe6f5;border-radius:16px;padding:5px 14px;box-shadow:0 6px 22px rgba(20,50,110,.08)}
+.sp-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid #dbe6f5;border-radius:16px;padding:5px 14px;box-shadow:0 6px 22px rgba(20,50,110,.08)}
 .sp-brand{display:flex;align-items:center;gap:10px;min-width:0}
 .sp-brand img{height:36px;width:auto;object-fit:contain;border-radius:8px}
 .sp-brand strong{display:block;font-size:16px;color:#0b2a5b;white-space:nowrap}
@@ -21,14 +21,14 @@ button{font-family:inherit;cursor:pointer}
 .sp-subject-chip strong{color:#0b2a5b;font-size:15px}
 .sp-subject-chip em{font-style:normal;color:#40557c;font-size:13px;border-inline-start:1px solid #cfdcf2;padding-inline-start:10px;white-space:nowrap}
 .sp-student{display:flex;align-items:center;gap:10px}
-.sp-student img{width:38px;height:38px;border-radius:50%;border:2px solid #2f6bff;background:#eaf1ff;object-fit:cover}
+.sp-student img{width:40px;height:40px;border-radius:50%;border:2px solid #2f6bff;background:#eaf1ff;object-fit:cover}
 .sp-student strong{display:block;font-size:15px;color:#0b2a5b;white-space:nowrap}
 .sp-student small{display:block;color:#5b6b8c;font-size:11.5px;white-space:nowrap}
 
 /* التنقل كبسولات ملونة */
-.sp-nav{display:flex;align-items:center;gap:8px;margin-top:8px}
-.sp-nav button{border:1px solid #dbe6f5;background:rgba(255,255,255,.9);color:#24365e;border-radius:999px;padding:7px 20px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px;transition:.2s;position:relative}
-.sp-nav button i{font-style:normal}
+.sp-nav{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.sp-nav button{border:1px solid #dbe6f5;background:rgba(255,255,255,.92);color:#24365e;border-radius:999px;padding:5px 13px;font-size:13.5px;line-height:1.35;font-weight:700;display:inline-flex;flex:0 0 auto;width:auto;align-items:center;gap:5px;transition:.2s;position:relative;white-space:nowrap}
+.sp-nav button i{font-style:normal;font-size:12px;line-height:1}
 .sp-nav button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,50,110,.14)}
 .sp-nav button.active{color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(20,50,110,.25)}
 .sp-nav-home.active{background:linear-gradient(120deg,#1d6fe0,#0b3fa8)}
@@ -36,11 +36,11 @@ button{font-family:inherit;cursor:pointer}
 .sp-nav-discipline.active{background:linear-gradient(120deg,#22b573,#128a4c)}
 .sp-nav-notes.active{background:linear-gradient(120deg,#8b5cf6,#6d28d9)}
 .sp-nav-certificate.active{background:linear-gradient(120deg,#f0568a,#d6336c)}
-.sp-nav em{font-style:normal;background:#ff4757;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+.sp-nav em{font-style:normal;background:#ff4757;color:#fff;font-size:10.5px;min-width:17px;height:17px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
 .sp-nav-spacer{flex:1}
-.sp-nav .sp-nav-plain{padding:9px 18px;font-size:14px}
+.sp-nav .sp-nav-plain{padding:5px 12px;font-size:13px}
 
-.sp-stage{flex:1;min-height:0;margin-top:10px;overflow:hidden}
+.sp-stage{flex:1;min-height:0;margin-top:8px;overflow:hidden}
 .sp-home,.sp-page{height:100%;display:flex;flex-direction:column;gap:10px;animation:sp-rise .45s ease both;overflow-y:auto;scrollbar-width:none}
 .sp-home::-webkit-scrollbar,.sp-page::-webkit-scrollbar{display:none}
 
@@ -279,7 +279,7 @@ button{font-family:inherit;cursor:pointer}
 @media(max-width:760px){
  .sp-shell{padding:8px;overflow-y:auto}
  .sp-topbar{flex-wrap:wrap}.sp-brand strong{font-size:13px}.sp-student small:last-child{display:none}
- .sp-nav{flex-wrap:wrap}.sp-nav button{padding:8px 14px;font-size:13.5px}
+ .sp-nav{flex-wrap:wrap}.sp-nav button{padding:5px 11px;font-size:13px}
  .sp-stage{overflow:visible}.sp-home,.sp-page{overflow:visible}
  .sp-hero{grid-template-columns:1fr;padding:18px}.sp-hero h1{font-size:25px}
  .sp-hero-kpis{grid-template-columns:repeat(2,1fr)}
