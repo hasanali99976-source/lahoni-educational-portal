@@ -65,3 +65,5 @@ form.scl-card button[type="submit"]{background:linear-gradient(90deg,#57b8c9,#c7
 .scl-card>*{visibility:hidden!important}
 .scl-card label,.scl-card button{visibility:visible!important}
 .scl-input{background:rgba(255,255,255,.95)!important}
+.scl-card{background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.scl-card-glow{display:none!important}
