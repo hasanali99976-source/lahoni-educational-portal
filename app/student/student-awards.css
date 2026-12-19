@@ -78,3 +78,8 @@ form.scl-card button[type="submit"]{background:linear-gradient(90deg,#57b8c9,#c7
 .scl-card{background:rgba(240,249,252,.92)!important;box-shadow:0 24px 54px rgba(10,46,79,.18)!important;border:1.5px solid rgba(255,255,255,.8)!important;backdrop-filter:blur(14px)!important;margin-top:0!important;width:min(430px,92vw)!important}
 .scl-card>*{visibility:visible!important}
 .scl-card label span{display:block!important}
+.student-scene{background:url('/student-proposed-full.svg') center/cover no-repeat!important;filter:saturate(1.08) contrast(1.05)!important}
+.scl-card{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important;margin-top:54vh!important;width:min(360px,80vw)!important}
+.scl-card>*{visibility:hidden!important}
+.scl-card label,.scl-card button{visibility:visible!important}
+.scl-card label span{display:none!important}
