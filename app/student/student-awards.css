@@ -87,3 +87,8 @@
 .sc-stage{background:transparent!important}
 .sc-head,.sc-hero,.sc-chart-card,.sc-page-title{background:#fff!important;border:1.5px solid #d9e2ec!important;border-radius:22px!important;box-shadow:0 10px 24px rgba(10,46,79,.07)!important;color:#0a2e4f!important}
 .sc-kpis article{background:#fff!important;border:1.5px solid #d9e2ec!important;border-top:4px solid #c9a24b!important;border-radius:20px!important;color:#0a2e4f!important}
+.student-current-gate *,.student-current-shell *{background-image:none!important}
+.scg-subjects button,.sc-kpis article,.sc-chart-card,.sc-hero{background:#fff!important}
+.sc-sidebar nav button{background:rgba(255,255,255,.12)!important;color:#fff!important}
+.sc-sidebar nav button.active{background:#c9a24b!important;color:#071f3d!important}
+.scg-shell{min-height:0!important}
