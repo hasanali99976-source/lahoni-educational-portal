@@ -331,3 +331,11 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .diagnostics-page section,.diagnostics-page article{margin-top:0!important;max-height:calc(100dvh - 300px)!important;overflow:auto!important}
 .diagnostic-roster{max-height:34dvh!important}
 @media(max-width:900px){.diagnostics-page{grid-template-columns:1fr!important}}
+.diagnostics-page{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif!important}
+.diagnostics-page section{transition:transform .25s ease,box-shadow .25s ease!important;animation:planRise .5s ease both!important}
+.diagnostics-page section:hover{transform:translateY(-2px)!important;box-shadow:0 16px 36px rgba(13,122,114,.16)!important}
+.diagnostics-page button{transition:all .2s ease!important}
+.diagnostics-page button:hover{transform:translateY(-1px)!important;border-color:#c9a24b!important;background:#fdf6e3!important}
+.plan-steps b{animation:planBob 3s ease-in-out infinite!important}
+@keyframes planRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes planBob{0%,100%{transform:none}50%{transform:translateY(-2px)}}
