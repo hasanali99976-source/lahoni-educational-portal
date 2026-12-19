@@ -366,3 +366,7 @@ body{background:var(--bg)}
 .sc-sidebar nav button{margin:4px 0!important;border-radius:16px!important;font-weight:900!important}
 .sc-head{font-size:17px}
 .sc-student-head-card strong{font-size:20px!important;color:#0a2e4f!important}
+.sc-stage{background:rgba(255,255,255,.55)!important}
+.sc-head,.sc-hero,.sc-chart-card,.sc-page-title,.sc-kpis article,.scg-shell{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(8px)}
+.sc-kpis article{padding:12px!important;min-height:0!important}
+.sc-page-title,.sc-hero{padding:14px 18px!important}
