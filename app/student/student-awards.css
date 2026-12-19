@@ -29,3 +29,9 @@
 .proposed-intro p,.proposed-intro span{color:#eaf6fb!important}
 .proposed-intro .scl-features{display:none!important}
 @media(max-width:900px){.proposed-intro{display:none!important}}
+.student-scene{background:url('/student-proposed-full.svg') center/cover no-repeat!important}
+.proposed-intro{display:none!important}
+.scl-card{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important;margin-top:54vh!important;width:min(360px,80vw)!important}
+.scl-card>*{visibility:hidden!important}
+.scl-card label,.scl-card button{visibility:visible!important}
+.scl-card label span{display:none!important}
