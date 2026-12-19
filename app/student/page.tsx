@@ -119,7 +119,6 @@ export default function StudentPage(){
     <div className="sp-main">
     <header className="sp-topbar">
       <div className="sp-greet"><h2>مرحبًا، {firstName} 👋</h2><small>{compactDate()} • {selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</small></div>
-      <div className="sp-search" aria-hidden="true">ابحث عن مادة أو مهارة…</div>
       <div className="sp-student">
         <img src={AVATAR} alt="صورة الطالب"/>
         <span><strong>{studentName}</strong><small>الصف / الفصل: {className}</small></span>
