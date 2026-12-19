@@ -376,3 +376,5 @@ body{background:var(--bg)}
 .scg-subjects button{min-height:170px!important;border-radius:26px!important}
 .student-current-gate{background:url('/classroom-work-background.svg') center/cover fixed!important}
 .scg-shell{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(8px)}
+.sc-analytics-grid{display:none!important}
+.sc-kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
