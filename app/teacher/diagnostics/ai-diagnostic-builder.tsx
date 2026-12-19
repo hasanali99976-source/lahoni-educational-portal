@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import "./ai-diagnostic-builder.css";
 
 type GeneratedQuestion = { text: string; options: string[]; correctIndex: number; skill: string };
 

@@ -8,7 +8,6 @@ import type { SubjectKey } from "../../../lib/subject-config";
 import { useTeacherClient } from "../../../lib/teacher-client";
 import AiDiagnosticBuilder from "./ai-diagnostic-builder";
 import DiagnosticResults from "./diagnostic-results";
-import "./diagnostics.css";
 
 type Question = { id: string; text: string; options: string[]; correctIndex: number; skill: string };
 type Diagnostic = { id: string; title: string; instructions: string; published: boolean; questions: Question[]; plans: { low: string; medium: string; high: string }; workspaceKey?: string; activeGrade?: number | null; teacherId?: string; subjectKey?: string; createdAt?: string; updatedAt?: string };
