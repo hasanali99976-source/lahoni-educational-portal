@@ -53,3 +53,4 @@
   .student-current-login .scl-logos img{width:48px!important;height:48px!important}
   .student-current-login .scl-card h2{font-size:29px!important}
 }
+.scl-card-glow,.scl-frame:before,.scl-frame:after,.scl-grid:before,.scl-grid:after{display:none!important}
