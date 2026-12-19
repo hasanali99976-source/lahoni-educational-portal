@@ -282,3 +282,19 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .diagnostics-page button.primary,.diagnostics-page .primary{background:linear-gradient(120deg,#0d7a72,#0a2e4f)!important;color:#fff!important;border-color:#c9a24b!important}
 .diagnostics-page input,.diagnostics-page select,.diagnostics-page textarea{padding:11px 16px!important;border-radius:999px!important;border:2px solid #d7e4e0!important;font-family:inherit!important;background:#fff!important}
 .diagnostics-page textarea{border-radius:18px!important}
+/* Diagnostics design1 full layout */
+.diagnostics-hero h1{color:#fff!important;margin:0!important}
+.diagnostics-hero p{color:#d9f2ec!important}
+.diag-results{background:linear-gradient(160deg,#0a2e4f,#0d5a6b)!important;color:#fff!important;border-radius:24px!important;padding:18px!important;margin-top:14px!important}
+.diag-results-head{display:flex!important;justify-content:space-between!important;gap:14px!important;flex-wrap:wrap!important;align-items:center!important}
+.diag-primary-selectors{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;margin-top:14px!important}
+.diag-primary-selectors label,.diag-list-tools label{display:flex!important;flex-direction:column!important;gap:6px!important;font-weight:800!important}
+.diag-list-tools{display:flex!important;gap:12px!important;flex-wrap:wrap!important;align-items:end!important;margin-top:14px!important}
+.diag-list-tools label{flex:1!important;min-width:200px!important}
+.diag-stats{display:flex!important;gap:10px!important;flex-wrap:wrap!important;margin-top:12px!important}
+.diagnostic-roster{display:flex!important;flex-direction:column!important;gap:10px!important;margin-top:14px!important;max-height:46dvh!important;overflow:auto!important}
+.diagnostic-roster>*{background:#fff!important;color:#0a2e4f!important;border-radius:999px!important;padding:12px 20px!important;display:flex!important;justify-content:space-between!important;gap:14px!important;align-items:center!important;flex-wrap:wrap!important}
+.diagnostic-builder,.diagnostic-list,.ai-test-builder{background:#fff!important;border:1.5px solid #e3ece9!important;border-radius:24px!important;padding:18px!important;margin-top:14px!important}
+.builder-actions,.diagnostic-list-actions,.ai-builder-actions,.diag-head-actions,.diag-row-actions{display:flex!important;gap:10px!important;flex-wrap:wrap!important}
+.questions-editor,.plan-editor{display:flex!important;flex-direction:column!important;gap:12px!important}
+.answer-option{display:flex!important;gap:10px!important;align-items:center!important}
