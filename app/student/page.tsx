@@ -184,8 +184,8 @@ export default function StudentPage(){
         <section className="ob-tile ob-events">
           <header><h2>🗓️ سجل الحالات</h2><span>إجمالي الحصص: {ar(Number(attendance?.total||0))} • آخر تحديث: {attendance?.latestDate||"لا يوجد سجل بعد"}</span></header>
           <div className="ob-table">
-            <div className="head"><span>اليوم</span><span>التاريخ</span><span>الحصة</span><span>الحالة</span></div>
-            {(attendance?.events||[]).length?(attendance?.events||[]).map((event,index)=>{const labels:Record<AttendanceEvent["status"],string>={absent:"غياب",late:"تأخر",excused:"استئذان",escaped:"هروب"};const d=new Date(`${event.date}T12:00:00`);const day=Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("ar-SA-u-nu-latn",{weekday:"long",timeZone:"Asia/Riyadh"}).format(d);return <div key={`${event.date}-${index}`}><span>{day}</span><span dir="ltr">{event.date}</span><span>{event.period?`الحصة ${ar(event.period)}`:"—"}</span><span className={`status-${event.status}`}>{labels[event.status]}</span></div>}):<p className="ob-empty">لا توجد حالات غياب أو تأخر أو استئذان أو هروب مسجلة.</p>}
+            <div className="head"><span className="cell-day">اليوم</span><span className="cell-date">التاريخ</span><span className="cell-period">الحصة</span><span className="cell-status">الحالة</span></div>
+            {(attendance?.events||[]).length?(attendance?.events||[]).map((event,index)=>{const labels:Record<AttendanceEvent["status"],string>={absent:"غياب",late:"تأخر",excused:"استئذان",escaped:"هروب"};const d=new Date(`${event.date}T12:00:00`);const day=Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("ar-SA-u-nu-latn",{weekday:"long",timeZone:"Asia/Riyadh"}).format(d);return <div key={`${event.date}-${index}`}><span className="cell-day">{day}</span><span className="cell-date" dir="ltr">{event.date}</span><span className="cell-period">{event.period?`الحصة ${ar(event.period)}`:"—"}</span><span className={`cell-status status-${event.status}`}>{labels[event.status]}</span></div>}):<p className="ob-empty">لا توجد حالات غياب أو تأخر أو استئذان أو هروب مسجلة.</p>}
           </div>
         </section>
       </div>}
