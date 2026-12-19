@@ -1,5 +1,5 @@
 /* بوابة الطالب الجديدة — تصميم ٣: لوحة أكاديمية ملونة، ملف واحد */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap');
 *{box-sizing:border-box}
 .sp-shell,.student-current-login,.student-current-gate{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:#16233f}
 .sp-shell{position:relative;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding:8px 16px 10px;background:#eef3fb}
@@ -298,3 +298,62 @@ button{font-family:inherit;cursor:pointer}
 
 .sp-home{overflow:hidden}.sp-page{overflow-y:auto}
 .sp-achievements article>div{min-width:0}
+
+/* ===== v3: خط عربي جميل + فك زحمة + هوية موحدة لكل التبويبات ===== */
+.sp-shell,.sp-shell *,.student-current-login,.student-current-login *,.student-current-gate,.student-current-gate *{font-family:'Tajawal','IBM Plex Sans Arabic',system-ui,sans-serif!important;letter-spacing:0}
+.sp-shell{padding:12px 22px 16px;background:linear-gradient(150deg,#f2f6ff,#f6f1ff 55%,#eefaf3)}
+.sp-bg{opacity:.10}
+.sp-topbar{border-radius:20px;padding:8px 18px}
+.sp-brand strong{font-size:17px;font-weight:900}.sp-student strong{font-weight:800}
+.sp-nav{gap:8px;margin-top:10px}
+.sp-nav button{padding:6px 15px;font-size:14px;font-weight:800;box-shadow:0 4px 14px rgba(20,50,110,.06)}
+.sp-stage{margin-top:12px}
+.sp-home,.sp-page{gap:16px}
+/* بطل أهدأ وأوسع */
+.sp-hero{grid-template-columns:1fr 1.35fr;padding:26px 34px;border-radius:28px;gap:28px}
+.sp-hero h1{font-size:34px;font-weight:900}
+.sp-hero p{font-size:15px;line-height:1.8}
+.sp-hero-kpis{gap:14px}
+.sp-hero-kpis article{padding:16px 10px;border-radius:20px}
+.sp-hero-kpis b{font-size:27px;font-weight:900}
+.sp-hero-kpis span{font-size:13.5px;font-weight:700}
+/* الرئيسية: بطاقتان واسعتان + شريط ملاحظات */
+.sp-home-grid{grid-template-columns:.9fr 1.1fr;gap:16px}
+.sp-card{border-radius:24px;padding:20px 24px;box-shadow:0 10px 30px rgba(20,50,110,.06)}
+.sp-card h2{font-size:18px;font-weight:900}
+.sp-ring{width:150px;height:150px}.sp-ring b{font-size:36px;font-weight:900}
+.sp-ring-legend{font-size:13.5px;margin-top:14px}
+.sp-encourage{padding:12px 16px;font-size:13.5px;border-radius:16px}
+.sp-unit-list{gap:10px}
+.sp-unit-list>div{padding:11px 16px;border-radius:16px}
+.sp-unit-list strong{font-size:15px;font-weight:800}
+.sp-home-notes{grid-column:1/-1}
+.sp-home-notes .sp-mini-list{flex-direction:row}
+.sp-home-notes .sp-mini-list article{flex:1;padding:12px 16px;border-radius:16px}
+.sp-discipline-strip{padding:11px 18px;border-radius:16px;font-size:14px}
+/* رؤوس التبويبات بهوية لونية لكل تبويب */
+.sp-page-head{border-radius:24px;padding:20px 28px}
+.sp-page-head h1{font-size:25px;font-weight:900}
+.sp-page-head p{font-size:14.5px}
+.head-grades{background:radial-gradient(500px 220px at 90% -30%,rgba(255,255,255,.25),transparent 60%),linear-gradient(115deg,#0aa48a,#067a6b 60%,#0b5f56)}
+.head-discipline{background:radial-gradient(500px 220px at 90% -30%,rgba(255,255,255,.25),transparent 60%),linear-gradient(115deg,#22b573,#128a4c 60%,#0a6b3a)}
+.head-notes{background:radial-gradient(500px 220px at 90% -30%,rgba(255,255,255,.25),transparent 60%),linear-gradient(115deg,#8b5cf6,#6d28d9 60%,#4c1d95)}
+.head-certificate{background:radial-gradient(500px 220px at 90% -30%,rgba(255,255,255,.25),transparent 60%),linear-gradient(115deg,#f0568a,#d6336c 60%,#a4134c)}
+.sp-orb{border-radius:20px;padding:12px 30px}.sp-orb b{font-size:30px;font-weight:900}
+/* تحصيلي واسع */
+.sp-grade-grid{grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:16px}
+.sp-items{gap:10px}.sp-items>div{padding:12px 16px;border-radius:16px}
+.sp-dimensions>div{gap:20px}
+/* إحصائيات واسعة */
+.sp-stat-row{gap:16px}
+.sp-stat-row article{border-radius:20px;padding:16px 10px}
+.sp-stat-row b{font-size:28px;font-weight:900}
+.sp-table>div{padding:14px 20px;font-size:15px}
+/* ملاحظات واسعة */
+.sp-feed{grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:16px}
+.sp-feed p{font-size:14.5px;line-height:1.9}
+/* شهادة واسعة */
+.sp-cert-picks{gap:16px}
+.sp-cert-picks label{border-radius:20px;padding:16px 20px}
+.sp-certificate{border-radius:26px;padding:32px 40px}
+@media(max-width:1100px){.sp-hero{grid-template-columns:1fr}.sp-home-grid{grid-template-columns:1fr}.sp-home-notes .sp-mini-list{flex-direction:column}}

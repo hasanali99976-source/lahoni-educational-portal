@@ -138,7 +138,6 @@ export default function StudentPage(){
         <div className="sp-hero-kpis">
           {kpis.map(k=><article key={k.label} className={k.tone}><i>{k.icon}</i><span>{k.label}</span><b dir="ltr">{k.value}</b><small>{k.sub}</small></article>)}
         </div>
-        <div className="sp-hero-art" aria-hidden="true"><span>🎓</span><span>📚</span><span>💡</span><span>🏆</span></div>
       </section>
       <div className="sp-home-grid">
         <section className="sp-card sp-progress-card">
@@ -161,7 +160,7 @@ export default function StudentPage(){
             </div>)}
           </div>
         </section>
-        <section className="sp-card">
+        <section className="sp-card sp-home-notes">
           <header><h2>🔔 آخر الملاحظات والانضباط</h2><button onClick={()=>setView("notes")}>عرض الكل ‹</button></header>
           <div className="sp-mini-list">
             {feed.slice(0,3).map(item=><article key={item.id} className={item.tone}><i>{item.kind==="referral"?"◆":item.kind==="note"?"✎":"!"}</i><div><strong>{item.title}</strong><small>{item.subject} • {feedDate(item.createdAt)}</small><p>{item.text}</p></div></article>)}
@@ -175,16 +174,10 @@ export default function StudentPage(){
           </div>
         </section>
       </div>
-      <section className="sp-achievements">
-        <article className="green"><i>🎓</i><strong>إنجاز الخطة</strong><span>اكتمل رصد {pct(selectedMetric.completion)} من المادة</span></article>
-        <article className="blue"><i>⭐</i><strong>نجم المادة</strong><span>{bestSubject?`أفضل مادة: ${bestSubject.match.subjectLabel}`:"بانتظار الرصد"}</span></article>
-        <article className="pink"><i>🔥</i><strong>الانضباط</strong><span>مؤشرك {pct(discipline)} واصل الحضور</span></article>
-        <article className="gold"><i>🏆</i><strong>حالة التحصيل</strong><span>{statusLabel(selectedMetric)} في {selectedMetric.match.subjectLabel}</span></article>
-      </section>
     </div>}
 
     {view==="grades"&&<div className="sp-page">
-      <header className="sp-page-head"><div><small>تحصيلي • درجاتي وتقريري</small><h1>{selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</h1><p>درجات كل وحدة وعنصر كما رصدها المعلم في خطته المعتمدة.</p></div><div className="sp-orb"><b dir="ltr">{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)} • {pct(selectedMetric.percentage)}</span></div></header>
+      <header className="sp-page-head head-grades"><div><small>تحصيلي • درجاتي وتقريري</small><h1>{selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</h1><p>درجات كل وحدة وعنصر كما رصدها المعلم في خطته المعتمدة.</p></div><div className="sp-orb"><b dir="ltr">{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)} • {pct(selectedMetric.percentage)}</span></div></header>
       {!plan?<div className="sp-empty">لم يعتمد المعلم خطة تحصيل لهذه المادة حتى الآن.</div>:
       <div className="sp-grade-grid">{sections.map((section:any,index:number)=><article key={section.id} className={`sp-card tone-${index%5}`}>
         <header><div><small>محور التحصيل {ar(index+1)}</small><h2>{section.label}</h2></div><em dir="ltr">{ar(section.earned)} / {ar(section.maximum)} • {pct(section.percentage)}</em></header>
@@ -200,7 +193,7 @@ export default function StudentPage(){
     </div>}
 
     {view==="discipline"&&<div className="sp-page">
-      <header className="sp-page-head"><div><small>انضباطي • حضوري وغيابي</small><h1>سجل الحضور والانضباط</h1><p>مرتبط مباشرة بسجل معلم {selectedMetric.match.subjectLabel}، ويُحسب من الحصص المحفوظة فعليًا.</p></div><div className="sp-orb"><b dir="ltr">{pct(Number(attendance?.disciplineRate??100))}</b><span>مؤشر الانضباط</span></div></header>
+      <header className="sp-page-head head-discipline"><div><small>انضباطي • حضوري وغيابي</small><h1>سجل الحضور والانضباط</h1><p>مرتبط مباشرة بسجل معلم {selectedMetric.match.subjectLabel}، ويُحسب من الحصص المحفوظة فعليًا.</p></div><div className="sp-orb"><b dir="ltr">{pct(Number(attendance?.disciplineRate??100))}</b><span>مؤشر الانضباط</span></div></header>
       <section className="sp-stat-row">
         <article className="teal"><i>✓</i><span>حضور</span><b>{ar(Number(attendance?.present||0))}</b></article>
         <article className="red"><i>×</i><span>غياب</span><b>{ar(Number(attendance?.absent||0))}</b></article>
@@ -219,7 +212,7 @@ export default function StudentPage(){
     </div>}
 
     {view==="notes"&&<div className="sp-page">
-      <header className="sp-page-head"><div><small>ملاحظاتي • المعلم والمرشد</small><h1>مركز المتابعة الخاص بك</h1><p>ملاحظات المعلمين وتنبيهات التحصيل والانضباط وإحالات المرشد من كل المواد.</p></div><div className="sp-orb"><b>{ar(feed.length)}</b><span>إجمالي السجل</span></div></header>
+      <header className="sp-page-head head-notes"><div><small>ملاحظاتي • المعلم والمرشد</small><h1>مركز المتابعة الخاص بك</h1><p>ملاحظات المعلمين وتنبيهات التحصيل والانضباط وإحالات المرشد من كل المواد.</p></div><div className="sp-orb"><b>{ar(feed.length)}</b><span>إجمالي السجل</span></div></header>
       <section className="sp-stat-row three">
         <article className="violet"><i>◆</i><span>إحالات المرشد</span><b>{ar(feed.filter(i=>i.kind==="referral").length)}</b></article>
         <article className="teal"><i>✎</i><span>ملاحظات المعلمين</span><b>{ar(feed.filter(i=>i.kind==="note").length)}</b></article>
@@ -232,7 +225,7 @@ export default function StudentPage(){
     </div>}
 
     {view==="certificate"&&<div className="sp-page">
-      <header className="sp-page-head"><div><small>شهادتي • اطبع إنجازي</small><h1>شهادة {selectedMetric.match.subjectLabel}</h1><p>حدد الوحدات / الفترات المطلوب عرضها وطباعتها فقط.</p></div>
+      <header className="sp-page-head head-certificate"><div><small>شهادتي • اطبع إنجازي</small><h1>شهادة {selectedMetric.match.subjectLabel}</h1><p>حدد الوحدات / الفترات المطلوب عرضها وطباعتها فقط.</p></div>
       <button className="sp-print" onClick={()=>window.print()} disabled={!certificateSections.length}>🖨 طباعة المحدد</button></header>
       <div className="sp-cert-picks">{sections.map((section:any,index:number)=><label key={section.id} className={certificateSections.includes(section.id)?"chosen":""}>
         <span>{["📘","🏛️","🌟","🗺️","🎓","📚"][index%6]}</span>
