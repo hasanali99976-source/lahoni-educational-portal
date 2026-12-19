@@ -57,3 +57,5 @@
 .scl-frame,.scl-grid{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important}
 .scg-shell{background:rgba(255,255,255,.92)!important;border:2px solid #d9b45b!important;border-radius:28px!important;backdrop-filter:blur(8px)!important}
 .scg-shell h1,.scg-shell h2{color:#0a2e4f!important}
+.scg-shell,.sc-shell{background:linear-gradient(180deg,#f7fafc,#eef4fa)!important}
+.scg-shell *,.sc-shell *{text-shadow:none!important}
