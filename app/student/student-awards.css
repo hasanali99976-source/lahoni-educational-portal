@@ -59,3 +59,31 @@
 .scg-shell h1,.scg-shell h2{color:#0a2e4f!important}
 .scg-shell,.sc-shell{background:linear-gradient(180deg,#f7fafc,#eef4fa)!important}
 .scg-shell *,.sc-shell *{text-shadow:none!important}
+/* Student portal full redesign — calm, simple, matches teacher portal navy/gold */
+.student-current-gate,.student-current-shell{background:linear-gradient(180deg,#eaf2f8,#f7fafc)!important;min-height:100dvh;font-family:'IBM Plex Sans Arabic',sans-serif}
+.student-current-gate .student-scene,.student-current-shell .student-scene{display:none!important}
+.scg-shell{width:min(1180px,96%)!important;margin:18px auto!important;padding:22px!important;background:#fff!important;border:2px solid #d9b45b!important;border-radius:28px!important;box-shadow:0 20px 50px rgba(10,46,79,.14)!important;backdrop-filter:none!important}
+.scg-shell header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.scg-brand,.scg-student{display:flex;align-items:center;gap:10px;background:#eef4fa;border-radius:999px;padding:8px 16px;color:#0a2e4f}
+.scg-brand img,.scg-student img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.scg-title{text-align:center;margin:22px 0}
+.scg-title span{background:#fff3d6;color:#7a5a12;border-radius:999px;padding:5px 16px;font-weight:800}
+.scg-title h1{color:#0a2e4f;font-size:clamp(26px,3vw,40px);margin:12px 0 6px}
+.scg-title p{color:#43586c}
+.scg-subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.scg-subjects button{background:linear-gradient(145deg,#fff,#eef7f2)!important;border:2px solid #bfe3d2!important;border-radius:22px!important;padding:20px!important;display:flex;gap:14px;align-items:center;text-align:right;cursor:pointer;box-shadow:0 10px 24px rgba(10,46,79,.08)}
+.scg-subjects button:hover{transform:translateY(-3px);border-color:#d9b45b!important}
+.scg-subjects i{width:54px;height:54px;border-radius:50%;background:#0a2e4f;color:#fff;display:grid;place-items:center;font-style:normal;font-size:22px}
+.scg-subjects b{color:#0a2e4f;font-size:20px;display:block}
+.scg-subjects em{color:#5a6d80;font-style:normal}
+.scg-score{margin-inline-start:auto;text-align:center;color:#0a7a55}
+.scg-score strong{font-size:24px;display:block}
+.scg-shell footer{text-align:left;margin-top:18px}
+.scg-shell footer button{background:#fdecec;color:#b42318;border:1.5px solid #f3b8b8;border-radius:999px;padding:10px 22px;font-weight:800;cursor:pointer}
+.lahoni-student-awards{background:#fff8e6!important;border:1.5px solid #e8cf8a!important;color:#7a5a12}
+.sc-sidebar{background:linear-gradient(180deg,#071f3d,#0d4470)!important;border-inline-end:3px solid #c9a24b}
+.sc-sidebar nav button{border-radius:999px!important;color:#fff}
+.sc-sidebar nav button.active{background:#fff!important;color:#0a2e4f!important}
+.sc-stage{background:transparent!important}
+.sc-head,.sc-hero,.sc-chart-card,.sc-page-title{background:#fff!important;border:1.5px solid #d9e2ec!important;border-radius:22px!important;box-shadow:0 10px 24px rgba(10,46,79,.07)!important;color:#0a2e4f!important}
+.sc-kpis article{background:#fff!important;border:1.5px solid #d9e2ec!important;border-top:4px solid #c9a24b!important;border-radius:20px!important;color:#0a2e4f!important}
