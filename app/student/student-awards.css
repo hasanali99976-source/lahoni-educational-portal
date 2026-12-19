@@ -24,3 +24,8 @@
 .student-current-login{background:none!important;padding:0!important;display:block!important}
 form.scl-card button[type="submit"],.scl-card>button{background:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;background-image:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;color:#fff!important}
 .scl-card h2{font-size:23px!important;line-height:1.35!important}
+.student-scene{background:url('/student-proposed-background.svg') center/cover no-repeat!important;filter:none!important}
+.student-scene:before,.student-scene:after{display:none!important}
+.scl-brand,.scl-intro,footer{display:none!important}
+.scl-grid{grid-template-columns:1fr!important;justify-items:start!important}
+.scl-card{width:min(430px,92vw)!important}
