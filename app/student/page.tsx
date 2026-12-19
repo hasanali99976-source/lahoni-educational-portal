@@ -103,7 +103,7 @@ export default function StudentPage(){
     <aside className="dc-sidebar">
       <div className="dc-brand">
         <span className="dc-logos"><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/><img src={LOGO} alt="لحوني التعليمية"/></span>
-        <span className="dc-brand-text"><strong>منصتي</strong><small>بوابة الطالب الأكاديمية</small></span>
+        <span className="dc-brand-text"><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب الأكاديمية</small></span>
       </div>
       <nav className="dc-nav" aria-label="أقسام بوابة الطالب">
         {nav.map(item=><button key={item.key} className={`dc-tab tab-${item.key} ${view===item.key?"active":""}`} onClick={()=>go(item.key)}><i>{item.icon}</i><span>{item.label}</span>{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
