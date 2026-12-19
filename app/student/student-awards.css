@@ -372,3 +372,7 @@ body{background:var(--bg)}
 .sc-page-title,.sc-hero{padding:14px 18px!important}
 .sc-hero{background:linear-gradient(120deg,#071f3d,#0d4470 55%,#0a7a55)!important}
 .sc-hero h2,.sc-hero p{color:#fff!important}
+.scg-subjects{grid-template-columns:repeat(auto-fit,minmax(240px,340px))!important;justify-content:center}
+.scg-subjects button{min-height:170px!important;border-radius:26px!important}
+.student-current-gate{background:url('/classroom-work-background.svg') center/cover fixed!important}
+.scg-shell{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(8px)}
