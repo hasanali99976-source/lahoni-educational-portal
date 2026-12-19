@@ -306,3 +306,14 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .diagnostics-page section.plan-new-head{background:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;color:#fff!important}
 .diagnostics-page section.diag-results{background:linear-gradient(160deg,#0a2e4f,#0d5a6b)!important;color:#fff!important}
 .diagnostics-page section.diag-results h2,.diagnostics-page section.diag-results p{color:#fff!important}
+/* Remedial unified white design1 */
+.diagnostics-page section.plan-new-head,.diagnostics-page section.diag-results{background:#fff!important;color:#0a2e4f!important;border:2px solid #d7e4e0!important;border-top:5px solid #c9a24b!important}
+.plan-new-head h1,.diagnostics-page section.diag-results h2{color:#0a2e4f!important}
+.plan-new-head span{color:#0d7a72!important}
+.plan-steps b{background:#eef7f4!important;border-color:#9fd8bb!important;color:#0a2e4f!important}
+.diagnostics-page section.diag-results p{color:#35566e!important}
+.diagnostics-page label{display:flex!important;flex-direction:column!important;gap:6px!important;font-weight:800!important;color:#0a2e4f!important}
+.diagnostics-page textarea{width:100%!important;min-height:90px!important}
+.generation-rules{display:flex!important;gap:12px!important;flex-wrap:wrap!important}
+.generation-rules label{flex:1!important;min-width:160px!important}
+.source-tabs{display:flex!important;gap:10px!important;flex-wrap:wrap!important}
