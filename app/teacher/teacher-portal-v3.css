@@ -325,3 +325,9 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .diagnostics-page p{margin:4px 0 10px!important}
 .diagnostic-roster{max-height:38dvh!important}
 .diagnostics-page textarea{min-height:64px!important}
+/* Remedial two sections side by side one screen */
+.diagnostics-page{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;align-items:start!important}
+.plan-new-head{grid-column:1/-1!important}
+.diagnostics-page section,.diagnostics-page article{margin-top:0!important;max-height:calc(100dvh - 300px)!important;overflow:auto!important}
+.diagnostic-roster{max-height:34dvh!important}
+@media(max-width:900px){.diagnostics-page{grid-template-columns:1fr!important}}
