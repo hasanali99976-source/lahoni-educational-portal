@@ -1,10 +1,10 @@
 /* بوابة الغياب — ملف تصميم واحد نظيف، هوية كحلي/تركوازي/ذهبي */
-.absence-modern{--navy:#0b2a4a;--teal:#0e7c86;--green:#15965c;--red:#d92d20;--gold:#c9962e;--ink:#17324d;--muted:#5b7288;--line:#dbe6f0;font-family:Tajawal,Tahoma,Arial,sans-serif;color:var(--ink);background:linear-gradient(rgba(234,242,250,.88),rgba(244,249,246,.9)),url("/absence-background.svg") center/cover fixed;min-height:100dvh}
+.absence-modern{--navy:#0b2a4a;--teal:#0e7c86;--green:#15965c;--red:#d92d20;--gold:#c9962e;--ink:#17324d;--muted:#5b7288;--line:#dbe6f0;font-family:Tajawal,Tahoma,Arial,sans-serif;color:var(--ink);background:linear-gradient(rgba(10,37,69,.16),rgba(14,85,102,.10)),url("/absence-background-v2.svg") center/cover fixed;min-height:100dvh}
 .absence-modern *{box-sizing:border-box}
 .absence-modern [hidden]{display:none!important}
 .absence-modern button{font-family:inherit;cursor:pointer}
 .absence-workspace-layout{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100dvh}
-.absence-sidebar{background:linear-gradient(180deg,#0a2545,#0e3a5c 60%,#0e5566);color:#fff;padding:16px 13px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100dvh;border-inline-end:3px solid var(--gold)}
+.absence-sidebar{background:linear-gradient(180deg,rgba(10,37,69,.90),rgba(14,58,92,.88) 60%,rgba(14,85,102,.88));backdrop-filter:blur(10px);color:#fff;padding:16px 13px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100dvh;border-inline-end:3px solid var(--gold)}
 .absence-sidebar-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.18)}
 .absence-sidebar-symbol{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--green));display:grid;place-items:center;font-size:19px;flex:none}
 .absence-sidebar-head strong{display:block;font-size:16px}
@@ -21,22 +21,22 @@
 .absence-sidebar-foot small{display:block;color:#a9c4da;font-weight:600;margin-top:2px}
 .absence-logout-button{width:100%;background:#fff;color:var(--navy);border:0;border-radius:12px;padding:10px;font-weight:900;font-size:13px}
 .absence-sidebar-backdrop{display:none}
-.absence-workspace-content{padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:12px}
-.absence-hero{display:flex;align-items:center;gap:16px;background:linear-gradient(100deg,#0a2545,#0e5566 55%,#15965c);color:#fff;border-radius:18px;padding:14px 20px;border-bottom:3px solid var(--gold);box-shadow:0 10px 24px rgba(11,42,74,.22)}
-.absence-hero img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:13px;padding:4px}
+.absence-workspace-content{padding:12px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.absence-hero{display:flex;align-items:center;gap:14px;background:linear-gradient(100deg,rgba(10,37,69,.86),rgba(14,85,102,.84) 55%,rgba(21,150,92,.84));backdrop-filter:blur(8px);color:#fff;border-radius:18px;padding:10px 18px;border-bottom:3px solid var(--gold);box-shadow:0 10px 24px rgba(11,42,74,.22)}
+.absence-hero img{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:13px;padding:4px}
 .absence-hero-copy{flex:1;text-align:center}
 .absence-hero-eyebrow{font-size:11.5px;color:#ffe1a1;font-weight:800}
-.absence-hero-copy h1{margin:2px 0;font-size:25px;font-weight:900}
+.absence-hero-copy h1{margin:1px 0;font-size:22px;font-weight:900}
 .absence-hero-copy p{margin:0;font-size:12.5px;color:#cfe6f2}
 .absence-mobile-toolbar{display:none}
 .absence-loading{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;text-align:center;font-weight:800;color:var(--muted)}
 .absence-panel{display:flex;flex-direction:column;gap:11px;min-height:0}
-.absence-dashboard-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:11px}
+.absence-dashboard-top{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
 .absence-date-card{background:linear-gradient(150deg,var(--navy),var(--teal));color:#fff;border-radius:15px;padding:13px 15px;display:flex;gap:10px;align-items:center}
 .absence-date-symbol{font-size:24px}
 .absence-date-card small{display:block;color:#bcd6e8;font-size:11px}
 .absence-date-card strong{display:block;font-size:15px;margin:1px 0}
-.absence-control-strip{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:15px;padding:11px 14px;display:flex;flex-direction:column;gap:9px}
+.absence-control-strip{background:rgba(255,255,255,.80);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:15px;padding:11px 14px;display:flex;flex-direction:column;gap:9px}
 .absence-picker-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .absence-picker-line>strong{font-size:13.5px}
 .absence-grade-tabs{display:flex;gap:6px}
@@ -61,17 +61,17 @@
 .absence-stats strong{font-size:17px}
 .stat-total{background:#e3eefb;color:var(--navy)}.stat-present{background:#dcf5e7;color:#0c6b3e}.stat-absent{background:#ffe3df;color:#b42318}
 .absence-date-inline{font-size:11.5px;color:var(--muted);font-weight:700}
-.absence-operational-progress{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:14px;padding:9px 15px}
+.absence-operational-progress{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.80);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:7px 15px}
 .absence-operational-progress b{font-size:13px}
 .absence-operational-progress small{display:block;color:var(--muted);font-size:11.5px}
 .absence-progress-track{flex:1;height:11px;background:#e6eef6;border-radius:99px;overflow:hidden;direction:ltr}
 .absence-progress-track i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:99px;transition:.3s}
 .absence-operational-progress>strong{font-size:17px;color:var(--teal)}
 .absence-dashboard-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.absence-metric-card{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:14px;padding:10px 14px}
-.absence-metric-card .metric-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:#e3f2f4;flex:none}
+.absence-metric-card{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.84);backdrop-filter:blur(10px);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:14px;padding:7px 13px}
+.absence-metric-card .metric-icon{width:31px;height:31px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:#e3f2f4;flex:none}
 .absence-metric-card small{display:block;color:var(--muted);font-size:11.5px;font-weight:800}
-.absence-metric-card strong{font-size:21px;line-height:1.1}
+.absence-metric-card strong{font-size:18px;line-height:1.1}
 .absence-metric-card div span{font-size:11px;color:var(--muted);margin-inline-start:4px}
 .metric-present{border-top-color:var(--green)}.metric-present .metric-icon{background:#dcf5e7;color:#0c6b3e}
 .metric-absent{border-top-color:var(--red)}.metric-absent .metric-icon{background:#ffe3df;color:#b42318}
@@ -86,7 +86,7 @@
 .absence-roster-heading strong{font-size:15.5px}
 .absence-roster-heading small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
 .absence-roster-counter{background:var(--navy);color:#fff;border-radius:999px;padding:5px 15px;font-weight:900;font-size:12.5px}
-.roster-v2{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:15px;overflow-y:auto;max-height:calc(100dvh - 430px);scrollbar-width:thin}
+.roster-v2{background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:15px;overflow-y:auto;max-height:calc(100dvh - 335px);scrollbar-width:thin}
 .roster-v2-head,.roster-v2-row{display:grid;grid-template-columns:minmax(0,1fr) 220px 210px 118px;align-items:center;gap:12px;padding:7px 15px}
 .roster-v2-head{background:linear-gradient(90deg,var(--navy),var(--teal));color:#fff;font-weight:900;font-size:12.5px;padding:10px 15px;position:sticky;top:0;z-index:2}
 .roster-v2-row{border-top:1px solid #edf3f8}

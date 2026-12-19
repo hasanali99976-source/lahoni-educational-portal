@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2545"/><stop offset=".5" stop-color="#0e5566"/><stop offset="1" stop-color="#15965c"/></linearGradient>
+<linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123c33"/><stop offset="1" stop-color="#0c2b2e"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eaf3f8"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1420" cy="110" r="190" fill="#ffd98a" opacity=".28"/>
+<circle cx="120" cy="820" r="240" fill="#7fe0c3" opacity=".18"/>
+<g opacity=".5" fill="#ffffff"><circle cx="240" cy="120" r="5"/><circle cx="520" cy="70" r="4"/><circle cx="980" cy="100" r="5"/><circle cx="1240" cy="180" r="4"/><circle cx="700" cy="150" r="3"/></g>
+<!-- classroom board -->
+<g>
+<rect x="90" y="80" width="620" height="400" rx="26" fill="#8a5a2b"/>
+<rect x="112" y="102" width="576" height="356" rx="18" fill="url(#board)"/>
+<text x="400" y="175" text-anchor="middle" font-family="Arial" font-size="54" font-weight="700" fill="#ffffff">سجل الحضور والغياب</text>
+<g font-family="Arial" font-size="40" font-weight="700">
+<text x="610" y="255" text-anchor="end" fill="#9df0bd">حاضر ✓</text>
+<text x="610" y="330" text-anchor="end" fill="#ffb3ab">غائب ✕</text>
+<text x="610" y="405" text-anchor="end" fill="#ffe1a1">متابعة ولي الأمر</text>
+</g>
+<g stroke="#ffffff" stroke-width="5" opacity=".35"><line x1="170" y1="240" x2="360" y2="240"/><line x1="170" y1="315" x2="360" y2="315"/><line x1="170" y1="390" x2="330" y2="390"/></g>
+</g>
+<!-- attendance clipboard -->
+<g transform="rotate(6 1240 330)">
+<rect x="1080" y="90" width="330" height="470" rx="28" fill="url(#paper)"/>
+<rect x="1195" y="66" width="100" height="52" rx="16" fill="#c9962e"/>
+<circle cx="1245" cy="92" r="11" fill="#0a2545"/>
+<g font-family="Arial" font-size="34" font-weight="700">
+<text x="1245" y="185" text-anchor="middle" fill="#0b2a4a">كشف الرصد</text>
+</g>
+<g stroke="#d7e5ef" stroke-width="7" stroke-linecap="round"><line x1="1135" y1="245" x2="1320" y2="245"/><line x1="1135" y1="320" x2="1320" y2="320"/><line x1="1135" y1="395" x2="1320" y2="395"/><line x1="1135" y1="470" x2="1280" y2="470"/></g>
+<g font-family="Arial" font-size="42" font-weight="700">
+<text x="1352" y="258" fill="#15965c">✓</text><text x="1352" y="333" fill="#15965c">✓</text>
+<text x="1352" y="408" fill="#d92d20">✕</text><text x="1352" y="483" fill="#15965c">✓</text>
+</g>
+</g>
+<!-- desks row, one empty chair highlighted -->
+<g>
+<g fill="#f4c97a"><rect x="120" y="640" width="230" height="34" rx="12"/><rect x="430" y="640" width="230" height="34" rx="12"/><rect x="740" y="640" width="230" height="34" rx="12"/><rect x="1050" y="640" width="230" height="34" rx="12"/></g>
+<g stroke="#0a2545" stroke-width="13" stroke-linecap="round"><line x1="160" y1="674" x2="140" y2="800"/><line x1="310" y1="674" x2="330" y2="800"/><line x1="470" y1="674" x2="450" y2="800"/><line x1="620" y1="674" x2="640" y2="800"/><line x1="780" y1="674" x2="760" y2="800"/><line x1="930" y1="674" x2="950" y2="800"/><line x1="1090" y1="674" x2="1070" y2="800"/><line x1="1240" y1="674" x2="1260" y2="800"/></g>
+<!-- students -->
+<g><circle cx="235" cy="545" r="42" fill="#f2c49b"/><path d="M185 640 q50-70 100 0 z" fill="#2f7fd0"/>
+<circle cx="545" cy="545" r="42" fill="#e8b08a"/><path d="M495 640 q50-70 100 0 z" fill="#7a4fd0"/>
+<circle cx="1165" cy="545" r="42" fill="#f2c49b"/><path d="M1115 640 q50-70 100 0 z" fill="#15965c"/></g>
+<!-- empty seat -->
+<g><rect x="775" y="520" width="160" height="120" rx="22" fill="none" stroke="#ff6b5e" stroke-width="9" stroke-dasharray="18 14"/>
+<text x="855" y="600" text-anchor="middle" font-family="Arial" font-size="44" font-weight="700" fill="#ffb3ab">غائب</text></g>
+</g>
+<!-- whatsapp bubble -->
+<g>
+<path d="M1330 640 h190 a34 34 0 0 1 34 34 v86 a34 34 0 0 1-34 34 h-120 l-58 52 v-52 h-12 a34 34 0 0 1-34-34 v-86 a34 34 0 0 1 34-34z" fill="#25d366"/>
+<text x="1425" y="705" text-anchor="middle" font-family="Arial" font-size="40" font-weight="700" fill="#06351d">واتساب</text>
+<text x="1425" y="755" text-anchor="middle" font-family="Arial" font-size="30" font-weight="700" fill="#06351d">ولي الأمر</text>
+</g>
+</svg>
