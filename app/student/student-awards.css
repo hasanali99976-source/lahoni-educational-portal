@@ -16,3 +16,6 @@
 .scl-intro h1{color:#0a2e4f!important;font-size:42px!important;line-height:1.35!important}
 .scl-intro h1 em{color:#c9a24b!important;font-style:normal!important}
 .scl-brand{display:none!important}
+.scl-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:24px!important;align-items:center!important}
+.scl-intro{display:block!important;visibility:visible!important;opacity:1!important}
+@media(max-width:900px){.scl-grid{grid-template-columns:1fr!important}}
