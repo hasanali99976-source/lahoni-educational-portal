@@ -92,3 +92,17 @@
 .sc-sidebar nav button{background:rgba(255,255,255,.12)!important;color:#fff!important}
 .sc-sidebar nav button.active{background:#c9a24b!important;color:#071f3d!important}
 .scg-shell{min-height:0!important}
+/* Full new student portal */
+body{background:#eef4fa}
+.student-current-gate,.student-current-shell{display:block;padding:18px}
+.sc-sidebar{position:fixed;inset-inline-start:14px;top:14px;bottom:14px;width:230px;border-radius:24px;padding:18px;color:#fff;overflow:auto}
+.sc-sidebar nav{display:grid;gap:8px;margin:18px 0}
+.sc-sidebar nav button{display:flex;gap:10px;align-items:center;padding:12px;border:0;cursor:pointer;text-align:right;font-family:inherit}
+.sc-stage{margin-inline-start:260px;padding:6px}
+.sc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:14px 0}
+.sc-kpis article{padding:18px}
+.sc-analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sc-chart-card{padding:18px}
+.sc-hero{padding:22px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.sc-head{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;margin-bottom:14px;flex-wrap:wrap}
+@media(max-width:900px){.sc-sidebar{position:static;width:auto}.sc-stage{margin:0}.sc-analytics-grid{grid-template-columns:1fr}}
