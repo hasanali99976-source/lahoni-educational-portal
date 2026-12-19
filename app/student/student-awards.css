@@ -340,3 +340,13 @@ body{background:var(--bg)}
 .scg-subjects i,.sc-kpis i{animation:floaty 2.6s ease-in-out infinite}
 .scg-subjects button,.sc-kpis article{transition:transform .25s,box-shadow .25s}
 .scg-subjects button:hover,.sc-kpis article:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 16px 34px rgba(10,46,79,.16)}
+.student-current-gate,.student-current-shell{background:linear-gradient(160deg,#eaf4fb,#fff8e6 55%,#e6f7ef)!important}
+.scg-subjects button{min-height:150px!important}
+.scg-subjects button:nth-child(1){background:linear-gradient(145deg,#0a7a55,#14b87a)!important;color:#fff!important}
+.scg-subjects button:nth-child(2){background:linear-gradient(145deg,#c9a24b,#e8c96a)!important;color:#071f3d!important}
+.scg-subjects button:nth-child(3){background:linear-gradient(145deg,#8b5cf6,#c084fc)!important;color:#fff!important}
+.scg-subjects b,.scg-subjects em,.scg-score{color:inherit!important}
+.sc-sidebar{width:190px!important;padding:14px!important}
+.sc-stage{margin-inline-start:220px!important}
+.sc-sidebar nav button{padding:9px 12px!important;font-size:14px!important}
+@media(max-width:900px){.sc-sidebar{width:auto!important}.sc-stage{margin:0!important}}
