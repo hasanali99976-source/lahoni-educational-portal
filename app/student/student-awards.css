@@ -332,3 +332,5 @@ img{max-width:100%}
 .sc-kpis article:nth-child(3){background:linear-gradient(145deg,#e8f0fe,#fff)!important}
 .sc-kpis article:nth-child(4){background:linear-gradient(145deg,#fde8f3,#fff)!important}
 @media(max-width:900px){.sc-sidebar{flex-wrap:wrap}.sc-sidebar nav{flex-wrap:wrap}.sc-stage{margin-top:170px!important}}
+.sc-head{height:auto!important;min-height:0!important;padding:10px 18px!important;position:relative!important}
+.sc-sidebar{height:auto!important}
