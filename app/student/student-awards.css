@@ -1,85 +1,62 @@
-.lahoni-student-awards{margin:12px 0;padding:12px 16px;background:linear-gradient(110deg,#fff8de,#eaf7ff);border:1px solid #e6d39c;border-radius:16px;direction:rtl;box-shadow:0 5px 15px #b99a3a17}.lahoni-student-awards>strong{display:block;color:#725217;font-size:15px;margin-bottom:8px}.lahoni-student-awards>div{display:flex;gap:8px;flex-wrap:wrap}.lahoni-student-awards span{background:#fff;border:1px solid #ecdbaa;border-radius:30px;padding:8px 12px;color:#745119;font-size:13px;font-weight:800}.lahoni-student-awards small{color:#776b54;font-size:12px}@media(prefers-reduced-motion:no-preference){.lahoni-student-awards span{animation:award-enter .45s ease-out both}@keyframes award-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}@media print{.lahoni-student-awards{display:none!important}}.scl-card button{background:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;border-bottom:3px solid #c9a24b!important;color:#fff!important}
-.scl-logos{display:flex!important;gap:14px!important;justify-content:center!important;align-items:center!important}
-.scl-logos img{width:58px!important;height:58px!important;object-fit:contain!important;background:#fff!important;border-radius:14px!important;padding:5px!important;box-shadow:0 8px 20px rgba(10,46,79,.14)!important}
-.scl-platform{display:block!important;text-align:center!important;color:#0a2e4f!important;font-size:19px!important;margin-top:8px!important}
-.scl-chips{display:flex!important;gap:8px!important;justify-content:center!important;flex-wrap:wrap!important;margin:10px 0!important}
-.scl-chips span{background:#eef7f4!important;border:1.5px solid #9fd8bb!important;color:#0a2e4f!important;padding:7px 14px!important;border-radius:999px!important;font-weight:800!important;font-size:13px!important}
-.scl-card{backdrop-filter:blur(14px)!important;border:1.5px solid rgba(255,255,255,.7)!important}
-.scl-card button[type="submit"]{background:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;border-bottom:3px solid #c9a24b!important;color:#fff!important}
-.scl-card h2{font-size:26px!important;white-space:nowrap!important}
-/* Student login full page design1 single source */
-.student-current-login{min-height:100dvh!important;display:grid!important;place-items:center!important;background:linear-gradient(160deg,#dff3f7,#fdf6e3)!important;padding:18px!important}
-.scl-frame{width:min(1100px,100%)!important}
-.scl-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:18px!important;align-items:center!important}
-.scl-card{background:rgba(255,255,255,.88)!important;border-radius:28px!important;padding:26px!important;box-shadow:0 24px 54px rgba(10,46,79,.16)!important;text-align:center!important}
-.scl-card h2{font-size:24px!important;white-space:normal!important;color:#0a2e4f!important}
-.scl-input{display:flex!important;gap:8px!important;align-items:center!important;background:#fff!important;border:2px solid #d7e4e0!important;border-radius:999px!important;padding:6px 14px!important}
-.scl-input input{flex:1!important;border:none!important;outline:none!important;padding:10px!important;font-family:inherit!important;text-align:center!important}
-.scl-card button{width:100%!important;padding:14px!important;border-radius:999px!important;border:none!important;font-weight:900!important;cursor:pointer!important;font-family:inherit!important;margin-top:12px!important}
-.scl-intro h1{color:#0a2e4f!important}
-.scl-features{display:flex!important;gap:10px!important;flex-wrap:wrap!important}
-.scl-features article{background:#fff!important;border-radius:18px!important;padding:14px!important;flex:1!important;min-width:140px!important}
-@media(max-width:800px){.scl-grid{grid-template-columns:1fr!important}}
-.scl-brand img{width:52px!important;height:52px!important;object-fit:contain!important}
-.student-current-login{background:none!important;padding:0!important;display:block!important}
-form.scl-card button[type="submit"],.scl-card>button{background:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;background-image:linear-gradient(120deg,#0a2e4f,#0d5a6b)!important;color:#fff!important}
-.scl-card h2{font-size:23px!important;line-height:1.35!important}
-.student-scene{background:url('/student-proposed-bg-v2.svg') center/cover no-repeat!important;filter:none!important}
-.student-scene:before,.student-scene:after{display:none!important}
-.scl-brand,.scl-intro,footer{display:none!important}
-.scl-grid{grid-template-columns:1fr!important;justify-items:start!important}
-.scl-card{width:min(430px,92vw)!important}
-.scl-card{width:min(400px,92vw)!important;padding:22px!important;border-radius:26px!important}
-.scl-card h2{font-size:27px!important;line-height:1.4!important}
-form.scl-card button[type="submit"]{background:linear-gradient(90deg,#57b8c9,#c77bb8)!important;background-image:linear-gradient(90deg,#57b8c9,#c77bb8)!important;border-bottom:none!important}
-.scl-logos img{width:52px!important;height:52px!important}
-/* Proposed design only */
-.student-current-login{position:relative!important;min-height:100dvh!important;overflow:hidden!important;font-family:'IBM Plex Sans Arabic',sans-serif!important}
-.student-scene{position:fixed!important;inset:0!important;z-index:0!important;background:url('/student-proposed-bg-v2.svg') center/cover no-repeat!important}
-.scl-frame{position:relative!important;z-index:1!important;min-height:100dvh!important;display:grid!important;align-items:center!important;padding:22px!important}
-.scl-grid{display:grid!important;grid-template-columns:1fr!important;justify-items:start!important}
-.scl-card{background:rgba(240,249,252,.9)!important;backdrop-filter:blur(14px)!important;border:1.5px solid rgba(255,255,255,.8)!important;border-radius:26px!important;padding:24px!important;width:min(410px,92vw)!important;text-align:center!important;box-shadow:0 24px 54px rgba(10,46,79,.18)!important}
-.scl-platform{display:block!important;color:#0a2e4f!important;font-size:18px!important;margin-top:8px!important}
-.scl-card small{color:#b05a9e!important;font-weight:800!important}
-.scl-card h2{color:#155a7a!important;font-size:27px!important;line-height:1.4!important;margin:8px 0!important}
-.scl-card p{color:#5a6b7a!important;line-height:1.8!important}
-.scl-card label span{display:block!important;text-align:right!important;font-weight:900!important;color:#0a2e4f!important;margin:10px 0 6px!important}
-.scl-input{display:flex!important;align-items:center!important;gap:8px!important;background:#fff!important;border:2px solid #bfe0ea!important;border-radius:14px!important;padding:4px 12px!important}
-.scl-input input{flex:1!important;border:none!important;outline:none!important;padding:11px!important;text-align:center!important;font-family:inherit!important;background:transparent!important}
-.scl-card button{width:100%!important;padding:14px!important;border:none!important;border-radius:14px!important;background:linear-gradient(90deg,#57b8c9,#c77bb8)!important;color:#fff!important;font-weight:900!important;font-family:inherit!important;cursor:pointer!important;margin-top:12px!important}
-.scl-card em{display:block!important;color:#7a8a99!important;margin-top:10px!important;font-style:normal!important;font-size:13px!important}
-.scl-grid{justify-items:start!important;padding-inline-start:4vw!important}
-.scl-card{width:min(440px,92vw)!important}
-.student-scene{background:url('/student-login-background.png.png') center/cover no-repeat!important}
-.scl-brand,.scl-intro{display:none!important}
-.student-scene{background:url('/student-proposed-background.svg') center/contain no-repeat #eaf6fb!important}
-.scl-card{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important}
-.scl-card>*{visibility:hidden!important}
-.scl-card label,.scl-card button{visibility:visible!important}
-.scl-input{background:rgba(255,255,255,.92)!important}
-.student-scene{background:url('/student-login-background.png.png') center/cover no-repeat!important}
-.scl-card{background:rgba(240,249,252,.9)!important;box-shadow:0 24px 54px rgba(10,46,79,.18)!important;border:1.5px solid rgba(255,255,255,.8)!important;backdrop-filter:blur(14px)!important}
-.scl-card>*{visibility:visible!important}
-.student-scene{background:url('/student-proposed-full.svg') center/cover no-repeat!important}
-.scl-card{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important}
-.scl-card>*{visibility:hidden!important}
-.scl-card label,.scl-card button{visibility:visible!important}
-.scl-input{background:rgba(255,255,255,.95)!important}
-.scl-card{background:transparent!important;background-color:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.scl-card-glow{display:none!important}
-.student-scene{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:#eaf6fb!important}
-.scl-card{margin-top:38vh!important}
-.scl-card label span{display:none!important}
-.student-scene{background-size:cover!important;background-position:center top!important}
-.scl-card{margin-top:52vh!important;width:min(360px,80vw)!important}
-.scl-input{padding:2px 10px!important}
-.scl-card button{margin-top:8px!important;padding:11px!important}
-.student-scene{background:url('/student-login-background.png.png') center/cover no-repeat!important}
-.scl-card{background:rgba(240,249,252,.92)!important;box-shadow:0 24px 54px rgba(10,46,79,.18)!important;border:1.5px solid rgba(255,255,255,.8)!important;backdrop-filter:blur(14px)!important;margin-top:0!important;width:min(430px,92vw)!important}
-.scl-card>*{visibility:visible!important}
-.scl-card label span{display:block!important}
-.student-scene{background:url('/student-proposed-full.svg') center/cover no-repeat!important;filter:saturate(1.08) contrast(1.05)!important}
-.scl-card{background:transparent!important;box-shadow:none!important;border:none!important;backdrop-filter:none!important;margin-top:54vh!important;width:min(360px,80vw)!important}
-.scl-card>*{visibility:hidden!important}
-.scl-card label,.scl-card button{visibility:visible!important}
-.scl-card label span{display:none!important}
+/* Student awards (subject gate) */
+.lahoni-student-awards{margin:12px 0;padding:12px 16px;background:linear-gradient(110deg,#fff8de,#eaf7ff);border:1px solid #e6d39c;border-radius:16px;direction:rtl;box-shadow:0 5px 15px #b99a3a17}
+.lahoni-student-awards>strong{display:block;color:#725217;font-size:15px;margin-bottom:8px}
+.lahoni-student-awards>div{display:flex;gap:8px;flex-wrap:wrap}
+.lahoni-student-awards span{background:#fff;border:1px solid #ecdbaa;border-radius:30px;padding:8px 12px;color:#745119;font-size:13px;font-weight:800}
+.lahoni-student-awards small{color:#776b54;font-size:12px}
+@media(prefers-reduced-motion:no-preference){.lahoni-student-awards span{animation:award-enter .45s ease-out both}@keyframes award-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}}
+@media print{.lahoni-student-awards{display:none}}
+
+/* ===== Student login — design 1, single source, real elements only =====
+   Background is a plain classroom scene with no drawn UI.
+   Logos, platform name, code field and button are real DOM elements, shown once. */
+.student-current-login{position:relative;height:100dvh;overflow:hidden;direction:rtl}
+.student-current-login *{box-sizing:border-box}
+.student-current-login .student-scene{position:absolute;inset:0;background:url('/lahooni_classroom_background.webp') center/cover no-repeat}
+.student-current-login .student-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,29,43,.18),rgba(6,29,43,.34))}
+.student-current-login .scl-frame{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:1fr auto;align-items:center;padding:clamp(10px,2.5vh,26px) clamp(14px,4vw,48px)}
+.student-current-login .scl-brand{display:none}
+.student-current-login .scl-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,430px);gap:clamp(16px,4vw,56px);align-items:center;min-height:0}
+.student-current-login .scl-intro{color:#fff;text-shadow:0 2px 18px rgba(6,29,43,.55)}
+.student-current-login .scl-kicker{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(8px);border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px}
+.student-current-login .scl-intro h1{font-size:clamp(30px,4.4vw,52px);line-height:1.25;margin:14px 0 10px;font-weight:900}
+.student-current-login .scl-intro h1 em{font-style:normal;color:#f2cf7e}
+.student-current-login .scl-intro p{font-size:clamp(14px,1.4vw,17px);line-height:1.9;margin:0 0 18px;max-width:34em}
+.student-current-login .scl-features{display:flex;gap:10px;flex-wrap:wrap}
+.student-current-login .scl-features article{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);border-radius:18px;padding:12px 16px;display:grid;gap:2px;min-width:132px}
+.student-current-login .scl-features i{font-style:normal;color:#f2cf7e;font-size:18px}
+.student-current-login .scl-features b{font-size:15px}
+.student-current-login .scl-features span{font-size:12px;opacity:.92}
+.student-current-login .scl-card{position:relative;background:rgba(246,251,252,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.85);border-radius:28px;padding:clamp(16px,2.6vh,26px) clamp(18px,2.4vw,30px);text-align:center;box-shadow:0 26px 60px rgba(6,29,43,.35);max-height:calc(100dvh - 84px);overflow-y:auto;scrollbar-width:none}
+.student-current-login .scl-card::-webkit-scrollbar{display:none}
+.student-current-login .scl-card-glow{display:none}
+.student-current-login .scl-logos{display:flex;gap:14px;justify-content:center;align-items:center}
+.student-current-login .scl-logos img{width:clamp(46px,7vh,60px);height:clamp(46px,7vh,60px);object-fit:contain;background:#fff;border-radius:15px;padding:5px;box-shadow:0 8px 20px rgba(10,46,79,.16)}
+.student-current-login .scl-platform{display:block;color:#0a2e4f;font-size:clamp(17px,2.4vh,20px);font-weight:900;margin-top:9px}
+.student-current-login .scl-card>small{display:block;color:#0d7a6b;font-weight:800;font-size:13px;margin-top:2px}
+.student-current-login .scl-card h2{color:#0a2e4f;font-size:clamp(21px,3.2vh,27px);line-height:1.4;margin:8px 0 4px;font-weight:900}
+.student-current-login .scl-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.student-current-login .scl-chips span{background:rgba(255,255,255,.75);border:1.5px solid #9fd8bb;color:#0a2e4f;padding:6px 14px;border-radius:999px;font-weight:800;font-size:13px}
+.student-current-login .scl-card p{color:#46606f;line-height:1.8;font-size:14px;margin:6px 0}
+.student-current-login .scl-card label{display:block;text-align:right}
+.student-current-login .scl-card label>span{display:block;font-weight:900;color:#0a2e4f;margin:10px 2px 6px;font-size:14px}
+.student-current-login .scl-input{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #bfe0ea;border-radius:16px;padding:3px 14px}
+.student-current-login .scl-input:focus-within{border-color:#0d7a6b;box-shadow:0 0 0 4px rgba(13,122,107,.14)}
+.student-current-login .scl-input b{color:#c9a24b}
+.student-current-login .scl-input input{flex:1;min-width:0;border:none;outline:none;background:transparent;padding:11px 4px;text-align:center;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:1px;color:#0a2e4f}
+.student-current-login .scl-error{color:#b3261e!important;font-weight:800}
+.student-current-login .scl-card button[type="submit"]{width:100%;margin-top:14px;padding:14px;border:none;border-bottom:3px solid #c9a24b;border-radius:16px;background:#0a2e4f;color:#fff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s,transform .2s}
+.student-current-login .scl-card button[type="submit"]:hover:not(:disabled){background:#123f63;transform:translateY(-1px)}
+.student-current-login .scl-card button[type="submit"]:disabled{opacity:.65;cursor:wait}
+.student-current-login .scl-card button[type="submit"] b{color:#f2cf7e}
+.student-current-login .scl-card em{display:block;color:#6b7f8c;font-style:normal;font-size:12.5px;margin-top:10px}
+.student-current-login .scl-frame>footer{position:relative;z-index:1;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 10px rgba(6,29,43,.6);padding-top:8px}
+@media(max-width:860px){
+  .student-current-login .scl-grid{grid-template-columns:minmax(0,430px);justify-content:center}
+  .student-current-login .scl-intro{display:none}
+  .student-current-login .scl-frame{padding:12px 14px}
+}
+@media(max-height:640px){
+  .student-current-login .scl-intro p,.student-current-login .scl-features{display:none}
+  .student-current-login .scl-card p{display:none}
+}
