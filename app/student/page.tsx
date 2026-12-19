@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import { calculateGradePlanResult, normalizeGradePlan, type GradePlan, type GradeValueMap } from "../../lib/grade-plan";
-import "./student-awards.css";
+import "./student-platform-v2.css";
 
 type GradeDeduction={id?:string;planId?:string;scope?:"plan"|"section"|"item";sectionId?:string;itemId?:string;amount?:number;reason?:string;note?:string;reversedAt?:string};
 type AttendanceDayCounts={present?:number;absent?:number;late?:number;excused?:number;escaped?:number;total?:number};
@@ -21,7 +21,8 @@ type FeedItem={id:string;kind:"referral"|"note"|"alert";subject:string;title:str
 const CODE_PATTERN=new RegExp("^(?:TH|MT)[123][0-9]{3}$");
 const LOGO="/icons/lahooni-identity-320.jpg";
 const AVATAR="/student/student-avatar.svg";
-const ar=(value:number)=>new Intl.NumberFormat("ar-SA-u-nu-arab",{maximumFractionDigits:2}).format(Number.isFinite(value)?value:0);
+const ar=(value:number)=>new Intl.NumberFormat("ar-SA-u-nu-latn",{maximumFractionDigits:2}).format(Number.isFinite(value)?value:0);
+const pct=(v:number)=>`${ar(Math.round(v))}%`;
 const gradeWord=(value:number)=>value>=90?"ممتاز":value>=80?"جيد جدًا":value>=70?"جيد":value>=60?"مقبول":"يحتاج دعمًا";
 const PROFILE_CACHE_TTL_MS=60*1000;
 const profileCache=new Map<string,{expiresAt:number;match:Match}>();
@@ -40,8 +41,8 @@ function metricFor(match:Match):SubjectMetric{
 }
 function statusLabel(metric:SubjectMetric){if(!metric.plan)return"بانتظار الخطة";if(!metric.hasData)return"بانتظار الرصد";if(metric.completion<100)return"الرصد مستمر";if(metric.percentage>=90)return"متميز";if(metric.percentage>=80)return"متقدم";if(metric.percentage>=70)return"جيد";return"يحتاج دعمًا";}
 function subjectSymbol(key:string){const value=key.split("--")[0];if(value==="history")return"🏛️";if(value==="critical-thinking")return"🧠";if(/math|financial/.test(value))return"∑";if(/science|physics|chemistry|biology/.test(value))return"⚗️";if(/arabic|linguistic/.test(value))return"ض";if(value==="english")return"A";if(/islam|quran|hadith|fiqh|tawhid|tafsir/.test(value))return"☪";if(/digital|computer/.test(value))return"⌘";return"📘";}
-function compactDate(){return new Intl.DateTimeFormat("ar-SA",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Riyadh"}).format(new Date());}
-function feedDate(value:string){if(!value)return"بدون تاريخ";const date=new Date(value);if(Number.isNaN(date.getTime()))return value;return new Intl.DateTimeFormat("ar-SA",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);}
+function compactDate(){return new Intl.DateTimeFormat("ar-SA-u-nu-latn",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Riyadh"}).format(new Date());}
+function feedDate(value:string){if(!value)return"بدون تاريخ";const date=new Date(value);if(Number.isNaN(date.getTime()))return value;return new Intl.DateTimeFormat("ar-SA-u-nu-latn",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);}
 
 export default function StudentPage(){
   preload("/student-login-background.png.png",{as:"image",fetchPriority:"high"});
@@ -93,18 +94,178 @@ export default function StudentPage(){
   const bestSubject=[...metrics].filter(m=>m.hasData).sort((a,b)=>b.percentage-a.percentage)[0];
   const attendance=selectedMetric.match.data.attendanceSummary;
 
-  return <main className={`student-current-shell ${accessCode.startsWith("MT")?"middle-girls-theme":""}`} dir="rtl"><div className="student-scene"/><aside className="sc-sidebar"><div className="sc-brand sc-brand-lock sc-brand-stacked"><span className="sc-logos"><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/><img src={LOGO} alt="لحوني التعليمية"/></span><span><b>بوابة الطالب</b><small>بوابة أستاذ لحوني التعليمية</small></span></div><nav>{nav.map(item=><button key={item.key} className={view===item.key?"active":""} onClick={()=>setView(item.key)}><i>{item.icon}</i><span><b>{item.label}</b><small>{item.hint}</small></span>{typeof item.count==="number"&&item.count>0?<em className="sc-nav-count">{ar(item.count)}</em>:null}</button>)}</nav><section className="sc-side-progress"><header><span>مؤشر المادة</span><b>{selectedMetric.hasData?`${ar(selectedMetric.percentage)}٪`:"—"}</b></header><u><i style={{width:`${selectedMetric.percentage}%`}}/></u><small>{statusLabel(selectedMetric)}</small></section><footer className="sc-bottom-actions"><button onClick={()=>setSubjectGate(true)}>📚 المواد</button><button onClick={logout}>↪ خروج</button></footer></aside><section className="sc-stage"><header className="sc-head sc-head-integrated"><div className="sc-teacher-head-card"><div className="sc-teacher-head-avatar">م</div><div><small>معلم المادة</small><strong>{selectedMetric.match.teacherName}</strong><span>{selectedMetric.match.subjectLabel}</span></div></div><div className="sc-head-date"><strong>{compactDate()}</strong><small>{nav.find(item=>item.key===view)?.label}</small></div><div className="sc-student-head-card"><div className="sc-avatar"><img src={AVATAR} alt="صورة الطالب"/></div><div><small>الطالب</small><strong>{studentName}</strong><span>{className}</span></div></div></header>
+  const firstName=studentName.split(" ")[0];
+  const weakSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>a.percentage-b.percentage)[0];
+  const strongSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>b.percentage-a.percentage)[0];
+  const kpis=[
+    {icon:"📘",label:"متوسط المواد",value:scored.length?pct(overall):"—",sub:gradeWord(overall),tone:"green"},
+    {icon:"📊",label:"اكتمال الرصد",value:pct(overallCompletion),sub:"لجميع المواد",tone:"violet"},
+    {icon:"⭐",label:"الانضباط",value:pct(discipline),sub:`${ar(Number(attendance?.absent||0))} غياب • ${ar(Number(attendance?.late||0))} تأخر`,tone:"orange"},
+    {icon:"✅",label:"الملاحظات والتنبيهات",value:ar(feed.length),sub:"من جميع المواد",tone:"pink"},
+  ];
+  return <main className="sp-shell" dir="rtl">
+    <div className="sp-bg" aria-hidden="true"/>
+    <header className="sp-topbar">
+      <div className="sp-brand">
+        <img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/>
+        <img src={LOGO} alt="لحوني التعليمية"/>
+        <span><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب الأكاديمية</small></span>
+      </div>
+      <div className="sp-subject-chip"><span>{subjectSymbol(selectedMetric.match.subjectKey)}</span><div><small>المادة الحالية</small><strong>{selectedMetric.match.subjectLabel}</strong></div><em>المعلم: {selectedMetric.match.teacherName}</em></div>
+      <div className="sp-student">
+        <img src={AVATAR} alt="صورة الطالب"/>
+        <span><strong>{studentName}</strong><small>الصف / الفصل: {className}</small><small>{compactDate()}</small></span>
+      </div>
+    </header>
+    <nav className="sp-nav" aria-label="أقسام بوابة الطالب">
+      {nav.map(item=><button key={item.key} className={`sp-nav-${item.key} ${view===item.key?"active":""}`} onClick={()=>setView(item.key)}><i>{item.icon}</i>{item.label}{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
+      <span className="sp-nav-spacer"/>
+      <button className="sp-nav-plain" onClick={()=>setSubjectGate(true)}>📚 المواد</button>
+      <button className="sp-nav-plain" onClick={logout}>↪ خروج</button>
+    </nav>
+    <section className="sp-stage">
+    {view==="home"&&<div className="sp-home">
+      <section className="sp-hero">
+        <div className="sp-hero-text">
+          <h1>☀️ أهلًا، {firstName}</h1>
+          <p>أهلًا بعودتك! إليك ملخصك الأكاديمي لهذا اليوم في مادة {selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}.</p>
+          <p>{selectedMetric.plan?`اكتمل رصد ${pct(selectedMetric.completion)} من خطة المادة، وحالتك الآن: ${statusLabel(selectedMetric)}.`:"درجاتك وإنجازاتك ستظهر هنا عند اعتماد خطة المادة."}</p>
+          <div className="sp-hero-actions">
+            <button className="primary" onClick={()=>setView("grades")}>تابع التقدم ←</button>
+            <button onClick={()=>setView("certificate")}>🎓 شهادتي</button>
+          </div>
+        </div>
+        <div className="sp-hero-kpis">
+          {kpis.map(k=><article key={k.label} className={k.tone}><i>{k.icon}</i><span>{k.label}</span><b dir="ltr">{k.value}</b><small>{k.sub}</small></article>)}
+        </div>
+        <div className="sp-hero-art" aria-hidden="true"><span>🎓</span><span>📚</span><span>💡</span><span>🏆</span></div>
+      </section>
+      <div className="sp-home-grid">
+        <section className="sp-card sp-progress-card">
+          <header><h2>📈 تقدمي الأكاديمي</h2><button onClick={()=>setView("grades")}>عرض التفاصيل ‹</button></header>
+          <div className="sp-ring" style={{"--p":`${selectedMetric.percentage}%`} as CSSProperties}><span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b><small>{selectedMetric.match.subjectLabel}</small><small>{statusLabel(selectedMetric)}</small></span></div>
+          <div className="sp-ring-legend">
+            <span><i className="teal"/>الدرجة <b dir="ltr">{ar(selectedMetric.earned)} / {ar(selectedMetric.maximum)}</b></span>
+            <span><i className="violet"/>اكتمال الرصد <b dir="ltr">{pct(selectedMetric.completion)}</b></span>
+            <span><i className="blue"/>أفضل مادة <b>{bestSubject?.match.subjectLabel||"بانتظار الرصد"}</b></span>
+          </div>
+          <p className="sp-encourage">✨ {strongSection?`أقوى وحدة: ${strongSection.label} (${pct(strongSection.percentage)})`:"استمر، إنجازك القادم قريب"}{weakSection&&weakSection!==strongSection?` • تحتاج تركيزًا: ${weakSection.label}`:""}</p>
+        </section>
+        <section className="sp-card">
+          <header><h2>📖 وحدات {selectedMetric.match.subjectLabel}</h2><button onClick={()=>setView("grades")}>عرض الكل ‹</button></header>
+          <div className="sp-unit-list">
+            {(sections.length?sections:[{id:"none",label:"بانتظار اعتماد الخطة",percentage:0,earned:0,maximum:0}]).slice(0,5).map((section:any,index:number)=><div key={section.id} className={`tone-${index%5}`}>
+              <i>{["🏛️","📘","🌟","🗺️","🎓"][index%5]}</i>
+              <div><strong>{section.label}</strong><small>الدرجة <b dir="ltr">{ar(section.earned||0)} / {ar(section.maximum||0)}</b></small><u><b style={{width:`${Math.min(100,section.percentage||0)}%`}}/></u></div>
+              <em dir="ltr">{pct(section.percentage||0)}</em>
+            </div>)}
+          </div>
+        </section>
+        <section className="sp-card">
+          <header><h2>🔔 آخر الملاحظات والانضباط</h2><button onClick={()=>setView("notes")}>عرض الكل ‹</button></header>
+          <div className="sp-mini-list">
+            {feed.slice(0,3).map(item=><article key={item.id} className={item.tone}><i>{item.kind==="referral"?"◆":item.kind==="note"?"✎":"!"}</i><div><strong>{item.title}</strong><small>{item.subject} • {feedDate(item.createdAt)}</small><p>{item.text}</p></div></article>)}
+            {!feed.length&&<article className="teal"><i>✓</i><div><strong>لا ملاحظات جديدة</strong><p>سجلك نظيف حتى الآن، واصل التميز.</p></div></article>}
+          </div>
+          <div className="sp-discipline-strip">
+            <span>حضور <b>{ar(Number(attendance?.present||0))}</b></span>
+            <span>غياب <b>{ar(Number(attendance?.absent||0))}</b></span>
+            <span>تأخر <b>{ar(Number(attendance?.late||0))}</b></span>
+            <button onClick={()=>setView("discipline")}>انضباطي ‹</button>
+          </div>
+        </section>
+      </div>
+      <section className="sp-achievements">
+        <article className="green"><i>🎓</i><strong>إنجاز الخطة</strong><span>اكتمل رصد {pct(selectedMetric.completion)} من المادة</span></article>
+        <article className="blue"><i>⭐</i><strong>نجم المادة</strong><span>{bestSubject?`أفضل مادة: ${bestSubject.match.subjectLabel}`:"بانتظار الرصد"}</span></article>
+        <article className="pink"><i>🔥</i><strong>الانضباط</strong><span>مؤشرك {pct(discipline)} واصل الحضور</span></article>
+        <article className="gold"><i>🏆</i><strong>حالة التحصيل</strong><span>{statusLabel(selectedMetric)} في {selectedMetric.match.subjectLabel}</span></article>
+      </section>
+    </div>}
 
-  {view==="home"?<div className="sc-home"><section className="sc-hero"><div><span className="sc-kicker">⭐ رحلتك نحو التميز</span><h2>إنجازاتك اليوم يا {studentName} ✨</h2><p>{selectedMetric.plan?`تابع درجاتك وتقدمك في ${selectedMetric.match.subjectLabel}؛ اكتمل رصد ${ar(selectedMetric.completion)}٪ من الخطة.`:"درجاتك وإنجازاتك ستظهر هنا عند اعتماد خطة المادة."}</p><div className="sc-hero-chips"><span>أفضل مادة: <b>{bestSubject?.match.subjectLabel||"بانتظار الرصد"}</b></span><span>الانضباط: <b>{ar(discipline)}٪</b></span></div></div><div className="sc-ring" style={{"--p":`${selectedMetric.percentage}%`} as CSSProperties}><span><b>{selectedMetric.hasData?ar(selectedMetric.percentage):"—"}</b><small>٪</small></span></div></section><section className="sc-kpis"><article className="teal"><i>↗</i><span>متوسط المواد</span><b>{scored.length?`${ar(overall)}٪`:"—"}</b><small>{gradeWord(overall)}</small></article><article className="gold"><i>◎</i><span>اكتمال الرصد</span><b>{ar(overallCompletion)}٪</b><small>لجميع المواد</small></article><article className="blue"><i>✓</i><span>الانضباط</span><b>{ar(discipline)}٪</b><small>{Number(attendance?.absent||0)} غياب • {Number(attendance?.late||0)} تأخر</small></article><article className="violet"><i>!</i><span>الملاحظات والتنبيهات</span><b>{ar(feed.length)}</b><small>من جميع المواد</small></article></section><div className="sc-analytics-grid"><section className="sc-chart-card"><header><div><small>مقارنة المواد</small><h3>مؤشر التحصيل العام</h3></div><b>{scored.length?`${ar(overall)}٪`:"—"}</b></header><div className="sc-subject-bars">{metrics.map(item=><div key={item.match.subjectKey}><span>{item.match.subjectLabel}</span><u><i style={{width:`${item.percentage}%`}}/></u><b>{item.hasData?`${ar(item.percentage)}٪`:"—"}</b></div>)}</div></section><section className="sc-chart-card"><header><div><small>المادة الحالية</small><h3>توزيع خطة التحصيل</h3></div><b>{ar(selectedMetric.completion)}٪</b></header><div className="sc-column-chart">{(sections.length?sections:[{id:"none",label:"بانتظار الرصد",percentage:0}]).map((section:any)=><div key={section.id}><b>{ar(section.percentage||0)}٪</b><u><i style={{height:`${Math.max(5,section.percentage||0)}%`}}/></u><span>{section.label}</span></div>)}</div></section></div></div>:null}
+    {view==="grades"&&<div className="sp-page">
+      <header className="sp-page-head"><div><small>تحصيلي • درجاتي وتقريري</small><h1>{selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</h1><p>درجات كل وحدة وعنصر كما رصدها المعلم في خطته المعتمدة.</p></div><div className="sp-orb"><b dir="ltr">{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)} • {pct(selectedMetric.percentage)}</span></div></header>
+      {!plan?<div className="sp-empty">لم يعتمد المعلم خطة تحصيل لهذه المادة حتى الآن.</div>:
+      <div className="sp-grade-grid">{sections.map((section:any,index:number)=><article key={section.id} className={`sp-card tone-${index%5}`}>
+        <header><div><small>محور التحصيل {ar(index+1)}</small><h2>{section.label}</h2></div><em dir="ltr">{ar(section.earned)} / {ar(section.maximum)} • {pct(section.percentage)}</em></header>
+        <u className="sp-meter"><b style={{width:`${Math.min(100,section.percentage)}%`}}/></u>
+        <div className="sp-items">{section.items.map((item:any)=><div key={item.key} className={item.recorded?"recorded":"pending"}>
+          <span><i>{item.recorded?"✓":"•"}</i><b>{item.item.label}</b><small>{item.recorded?"تم الرصد":"بانتظار الرصد"}</small></span>
+          <strong dir="ltr">{item.recorded?ar(item.value):"—"} <em>/ {ar(item.maximum)}</em></strong>
+          <u><b style={{width:`${item.maximum?Math.min(100,item.counted/item.maximum*100):0}%`}}/></u>
+        </div>)}</div>
+      </article>)}</div>}
+      {selectedMetric.deducted>0&&<aside className="sp-alert">خصم معتمد: تم تطبيق خصم قدره {ar(selectedMetric.deducted)} درجة على النتيجة الحالية.</aside>}
+      {dimensions.length>0&&<section className="sp-card sp-dimensions"><header><h2>📊 مؤشرات عناصر التقييم</h2></header><div>{dimensions.map((d:any)=><article key={d.key}><span>{d.label}</span><b dir="ltr">{pct(d.percentage)}</b><u><b style={{width:`${Math.min(100,d.percentage)}%`}}/></u><small>{ar(d.earned)} من {ar(d.maximum)}</small></article>)}</div></section>}
+    </div>}
 
-  {view==="discipline"?<section className="sc-page sc-discipline"><header className="sc-page-title"><div><span>متابعة الحضور والانضباط</span><h2>الانضباط</h2><p>البيانات مرتبطة مباشرة بسجل معلم {selectedMetric.match.subjectLabel}، وتُحسب من الحصص التي حفظ المعلم حالتها فعليًا.</p></div><div className="sc-score-orb"><b>{ar(Number(attendance?.disciplineRate??100))}</b><small>٪ انضباط</small></div></header><section className="sc-kpis discipline-kpis"><article className="teal"><i>✓</i><span>حضور</span><b>{ar(Number(attendance?.present||0))}</b><small>من الحصص المسجلة</small></article><article className="red"><i>×</i><span>غياب</span><b>{ar(Number(attendance?.absent||0))}</b><small>حالة مسجلة</small></article><article className="gold"><i>↗</i><span>تأخر</span><b>{ar(Number(attendance?.late||0))}</b><small>حالة مسجلة</small></article><article className="violet"><i>↪</i><span>استئذان</span><b>{ar(Number(attendance?.excused||0))}</b><small>حالة مسجلة</small></article><article className="red"><i>!</i><span>هروب</span><b>{ar(Number(attendance?.escaped||0))}</b><small>حالة مسجلة</small></article></section><section className="sc-chart-card discipline-summary"><header><div><small>النسبة من أصل الحصص المسجلة</small><h3>مؤشر الحضور والانضباط</h3></div><b>{ar(Number(attendance?.disciplineRate??100))}٪</b></header><div className="discipline-meter"><u><i style={{width:`${Number(attendance?.disciplineRate??100)}%`}}/></u><div><span>إجمالي الحصص: <b>{ar(Number(attendance?.total||0))}</b></span><span>آخر تحديث: <b>{attendance?.latestDate||"لا يوجد سجل بعد"}</b></span></div></div><div className="discipline-events"><h3>سجل الحالات</h3><div className="discipline-table"><div className="discipline-row head"><span>اليوم</span><span>التاريخ</span><span>الحصة</span><span>الحالة</span></div>{(attendance?.events||[]).length?(attendance?.events||[]).map((event,index)=>{const labels:Record<AttendanceEvent["status"],string>={absent:"غياب",late:"تأخر",excused:"استئذان",escaped:"هروب"};const d=new Date(`${event.date}T12:00:00`);const day=Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("ar-SA",{weekday:"long",timeZone:"Asia/Riyadh"}).format(d);return <div className="discipline-row" key={`${event.date}-${index}`}><span>{day}</span><span>{event.date}</span><span>{event.period?`الحصة ${ar(event.period)}`:"—"}</span><span className={`status-${event.status}`}>{labels[event.status]}</span></div>}):<div className="discipline-empty">لا توجد حالات غياب أو تأخر أو استئذان أو هروب مسجلة.</div>}</div></div></section></section>:null}
+    {view==="discipline"&&<div className="sp-page">
+      <header className="sp-page-head"><div><small>انضباطي • حضوري وغيابي</small><h1>سجل الحضور والانضباط</h1><p>مرتبط مباشرة بسجل معلم {selectedMetric.match.subjectLabel}، ويُحسب من الحصص المحفوظة فعليًا.</p></div><div className="sp-orb"><b dir="ltr">{pct(Number(attendance?.disciplineRate??100))}</b><span>مؤشر الانضباط</span></div></header>
+      <section className="sp-stat-row">
+        <article className="teal"><i>✓</i><span>حضور</span><b>{ar(Number(attendance?.present||0))}</b></article>
+        <article className="red"><i>×</i><span>غياب</span><b>{ar(Number(attendance?.absent||0))}</b></article>
+        <article className="gold"><i>↗</i><span>تأخر</span><b>{ar(Number(attendance?.late||0))}</b></article>
+        <article className="violet"><i>↪</i><span>استئذان</span><b>{ar(Number(attendance?.excused||0))}</b></article>
+        <article className="pink"><i>!</i><span>هروب</span><b>{ar(Number(attendance?.escaped||0))}</b></article>
+      </section>
+      <section className="sp-card sp-events">
+        <header><h2>🗓️ سجل الحالات</h2><span>إجمالي الحصص: {ar(Number(attendance?.total||0))} • آخر تحديث: {attendance?.latestDate||"لا يوجد سجل بعد"}</span></header>
+        <u className="sp-meter"><b style={{width:`${Math.min(100,Number(attendance?.disciplineRate??100))}%`}}/></u>
+        <div className="sp-table">
+          <div className="head"><span>اليوم</span><span>التاريخ</span><span>الحصة</span><span>الحالة</span></div>
+          {(attendance?.events||[]).length?(attendance?.events||[]).map((event,index)=>{const labels:Record<AttendanceEvent["status"],string>={absent:"غياب",late:"تأخر",excused:"استئذان",escaped:"هروب"};const d=new Date(`${event.date}T12:00:00`);const day=Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("ar-SA-u-nu-latn",{weekday:"long",timeZone:"Asia/Riyadh"}).format(d);return <div key={`${event.date}-${index}`}><span>{day}</span><span dir="ltr">{event.date}</span><span>{event.period?`الحصة ${ar(event.period)}`:"—"}</span><span className={`status-${event.status}`}>{labels[event.status]}</span></div>}):<p className="sp-empty">لا توجد حالات غياب أو تأخر أو استئذان أو هروب مسجلة.</p>}
+        </div>
+      </section>
+    </div>}
 
-  {view==="grades"?<section className="sc-page sc-grades"><header className="sc-page-title"><div><span>درجات المادة</span><h2>{selectedMetric.match.subjectLabel}</h2><p>عرض بصري للدرجات المسجلة، مع توضيح درجة كل عنصر وسقفه المحدد في خطة المعلم.</p></div><div className="sc-score-orb"><b>{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)}</span></div></header>{!plan?<div className="sc-empty">لم يعتمد المعلم خطة تحصيل لهذه المادة حتى الآن.</div>:<div className="sc-grade-sections">{sections.map((section,index)=><article key={section.id} style={{"--section-index":index} as CSSProperties}><header><div><small>محور التحصيل {ar(index+1)}</small><h3>{section.label}</h3></div><span><b>{ar(section.earned)}</b> / {ar(section.maximum)}</span></header><div className="sc-section-meter"><i style={{width:`${section.percentage}%`}}/></div><div className="sc-grade-items">{section.items.map(item=><div key={item.key} className={item.recorded?"recorded":"pending"}><span><i>{item.recorded?"✓":"•"}</i><b>{item.item.label}</b><small>{item.recorded?"تم الرصد":"بانتظار الرصد"}</small></span><strong>{item.recorded?ar(item.value):"—"}<em>/ {ar(item.maximum)}</em></strong><u><i style={{width:`${item.maximum?Math.min(100,item.counted/item.maximum*100):0}%`}}/></u></div>)}</div></article>)}</div>}{selectedMetric.deducted>0?<aside className="sc-deduction"><b>خصم معتمد</b><span>تم تطبيق خصم قدره {ar(selectedMetric.deducted)} درجة على النتيجة الحالية.</span></aside>:null}</section>:null}
+    {view==="notes"&&<div className="sp-page">
+      <header className="sp-page-head"><div><small>ملاحظاتي • المعلم والمرشد</small><h1>مركز المتابعة الخاص بك</h1><p>ملاحظات المعلمين وتنبيهات التحصيل والانضباط وإحالات المرشد من كل المواد.</p></div><div className="sp-orb"><b>{ar(feed.length)}</b><span>إجمالي السجل</span></div></header>
+      <section className="sp-stat-row three">
+        <article className="violet"><i>◆</i><span>إحالات المرشد</span><b>{ar(feed.filter(i=>i.kind==="referral").length)}</b></article>
+        <article className="teal"><i>✎</i><span>ملاحظات المعلمين</span><b>{ar(feed.filter(i=>i.kind==="note").length)}</b></article>
+        <article className="gold"><i>!</i><span>تنبيهات المتابعة</span><b>{ar(feed.filter(i=>i.kind==="alert").length)}</b></article>
+      </section>
+      {feed.length?<div className="sp-feed">{feed.map(item=><article key={item.id} className={`sp-card ${item.tone}`}>
+        <i>{item.kind==="referral"?"◆":item.kind==="note"?"✎":"!"}</i>
+        <div><header><span>{item.subject}</span><small>{feedDate(item.createdAt)}</small></header><h2>{item.title}</h2><p>{item.text}</p><footer><b>{item.kind==="referral"?"المرشد الطلابي":item.kind==="note"?"ملاحظة تعليمية":"تنبيه متابعة"}</b><span>{item.meta}</span></footer></div>
+      </article>)}</div>:<div className="sp-empty">لا توجد ملاحظات أو تنبيهات أو إحالات مسجلة حاليًا.</div>}
+    </div>}
 
-  {view==="notes"?<section className="sc-page sc-notes"><header className="sc-page-title"><div><span>الملاحظات والتنبيهات</span><h2>مركز المتابعة الخاص بك</h2><p>يجمع ملاحظات المعلمين، تنبيهات التحصيل والانضباط، وجميع إحالات المرشد الطلابي الظاهرة لك من كل المواد.</p></div><div className="sc-notes-total"><b>{ar(feed.length)}</b><span>إجمالي السجل</span></div></header><div className="sc-notes-stats"><article><i className="violet">◆</i><span><small>إحالات المرشد</small><b>{ar(feed.filter(i=>i.kind==="referral").length)}</b></span></article><article><i className="teal">✎</i><span><small>ملاحظات المعلمين</small><b>{ar(feed.filter(i=>i.kind==="note").length)}</b></span></article><article><i className="gold">!</i><span><small>تنبيهات المتابعة</small><b>{ar(feed.filter(i=>i.kind==="alert").length)}</b></span></article></div>{feed.length?<div className="sc-feed">{feed.map(item=><article key={item.id} className={`sc-feed-item ${item.tone}`}><i className="sc-feed-icon">{item.kind==="referral"?"◆":item.kind==="note"?"✎":"!"}</i><div><header><span>{item.subject}</span><small>{feedDate(item.createdAt)}</small></header><h3>{item.title}</h3><p>{item.text}</p><footer>{item.kind==="referral"?<b>المرشد الطلابي</b>:item.kind==="note"?<b>ملاحظة تعليمية</b>:<b>تنبيه متابعة</b>}<span>{item.meta}</span></footer></div></article>)}</div>:<div className="sc-empty">لا توجد ملاحظات أو تنبيهات أو إحالات مسجلة حاليًا.</div>}</section>:null}
-
-  {view==="report"?<section className="sc-page sc-report"><header className="sc-page-title"><div><span>تقرير التحصيل العلمي</span><h2>قراءة كاملة لخطة {selectedMetric.match.subjectLabel}</h2><p>التقرير مبني مباشرة على الخطة التي اعتمدها المعلم، ويعرض المحاور والعناصر ومؤشرات القوة والتقدم.</p></div><div className="sc-report-status"><small>الحالة</small><b>{statusLabel(selectedMetric)}</b><span>اكتمال {ar(selectedMetric.completion)}٪</span></div></header><div className="sc-report-summary"><article><span>الدرجة الحالية</span><b>{selectedMetric.hasData?ar(selectedMetric.earned):"—"}<small> / {ar(selectedMetric.maximum)}</small></b></article><article><span>النسبة</span><b>{selectedMetric.hasData?`${ar(selectedMetric.percentage)}٪`:"—"}</b></article><article><span>الخطة</span><b className="text">{plan?.mode==="periods"?"الفترتان":plan?.mode==="units"?"الوحدات":plan?.mode==="custom"?"مخصصة":"من 100"}</b></article><article><span>الخصومات</span><b>{ar(selectedMetric.deducted)}</b></article></div>{plan?<><section className="sc-report-table"><header><span>المحور</span><span>المسجل</span><span>الدرجة</span><span>النسبة</span><span>الحالة</span></header>{sections.map(section=><div key={section.id}><strong>{section.label}</strong><span>{ar(section.recordedMaximum)} / {ar(section.maximum)}</span><span>{ar(section.earned)} / {ar(section.maximum)}</span><b>{ar(section.percentage)}٪</b><em className={section.complete?"done":"live"}>{section.complete?"مكتمل":"مستمر"}</em></div>)}</section><section className="sc-dimensions"><header><small>تحليل نوعي</small><h3>مؤشرات عناصر التقييم</h3></header><div>{dimensions.map(d=><article key={d.key}><span>{d.label}</span><b>{ar(d.percentage)}٪</b><u><i style={{width:`${d.percentage}%`}}/></u><small>{ar(d.earned)} من {ar(d.maximum)}</small></article>)}</div></section></>:<div className="sc-empty">بانتظار اعتماد خطة المعلم.</div>}</section>:null}
-
-  {view==="certificate"?<section className="sc-page sc-certificate-page"><div className="sc-cert-toolbar"><div><span>شهادة الطالب — {selectedMetric.match.subjectLabel}</span><b>حدد الوحدات / الفترات المطلوب طباعتها فقط</b></div><div className="sc-cert-picks">{sections.map((section,index)=><label key={section.id} className="sc-unit-choice"><span className="sc-unit-art" aria-hidden="true">{["📘","🏛️","🌟","🗺️","🎓","📚"][index%6]}</span><span className="sc-unit-text"><small>الوحدة {String(index+1).padStart(2,"0")}</small><strong>{section.label}</strong></span><input type="checkbox" aria-label={`اختيار ${section.label}`} checked={certificateSections.includes(section.id)} onChange={e=>setCertificateSections(current=>e.target.checked?[...current,section.id]:current.filter(id=>id!==section.id))}/></label>)}</div><button onClick={()=>window.print()} disabled={!certificateSections.length}>🖨 طباعة المحدد</button></div><div className="student-cert-print">{sections.filter(section=>certificateSections.includes(section.id)).map(section=><article className="sc-certificate student-cert-sheet" key={section.id}><div className="cert-watermark">لـحـونـي</div><header><img src={LOGO} alt="هوية البوابة"/><div><small>بوابة أستاذ لحوني التعليمية</small><h2>شهادة التحصيل والانضباط</h2><span>{selectedMetric.match.subjectLabel} • {section.label}</span></div><b>◈</b></header><section className="cert-student"><div><small>اسم الطالب</small><b>{studentName}</b></div><div><small>الصف / الفصل</small><b>{className}</b></div><div><small>المادة</small><b>{selectedMetric.match.subjectLabel}</b></div><div><small>المعلم</small><b>{selectedMetric.match.teacherName}</b></div></section><section className="cert-summary"><div className="cert-ring" style={{"--p":`${section.percentage}%`} as CSSProperties}><span><b>{ar(section.percentage)}</b><small>٪</small></span></div><div><small>تحصيل {section.label}</small><h3>{section.recordedMaximum?gradeWord(section.percentage):"بانتظار الرصد"}</h3><p>الدرجة {ar(section.earned)} من {ar(section.maximum)} • المسجل {ar(section.recordedMaximum)} من {ar(section.maximum)} • خصومات المادة {ar(selectedMetric.deducted)}</p></div></section><section className="cert-grade-details"><section className="cert-grade-section"><header><b>{section.label}</b><span>{ar(section.earned)} / {ar(section.maximum)} • {ar(section.percentage)}٪</span></header><div className="cert-items"><div className="head"><span>عنصر التقييم</span><span>الدرجة</span><span>من</span><span>النسبة</span></div>{section.items.map(item=><div key={item.key}><b>{item.item.label}</b><span>{item.recorded?ar(item.counted):"—"}</span><span>{ar(item.maximum)}</span><strong>{item.recorded?`${ar(item.maximum?item.counted/item.maximum*100:0)}٪`:"لم يرصد"}</strong></div>)}</div></section></section><section className="cert-deduction"><span>خصومات المادة <b>{ar(selectedMetric.deducted)}</b></span><span>درجة الوحدة / الفترة <b>{ar(section.earned)} / {ar(section.maximum)}</b></span><span>النسبة <b>{ar(section.percentage)}٪</b></span></section><section className="cert-attendance"><div><small>حضور</small><b>{ar(Number(attendance?.present||0))}</b></div><div><small>غياب</small><b>{ar(Number(attendance?.absent||0))}</b></div><div><small>تأخر</small><b>{ar(Number(attendance?.late||0))}</b></div><div><small>استئذان</small><b>{ar(Number(attendance?.excused||0))}</b></div><div><small>هروب</small><b>{ar(Number(attendance?.escaped||0))}</b></div></section><footer><div><small>بيان الشهادة</small><p>شهادة خاصة بـ {section.label} وفق خطة المعلم المعتمدة. تاريخ الإصدار: {compactDate()}.</p></div><div className="cert-seal"><span>ختم البوابة</span><b>أستاذ<br/>لحوني</b><small>معتمد إلكترونيًا</small></div><div className="cert-sign"><small>المعلم</small><b>{selectedMetric.match.teacherName}</b><span>{selectedMetric.match.subjectLabel}</span></div></footer></article>)}</div>{!certificateSections.length?<div className="sc-empty">اختر وحدة أو فترة واحدة على الأقل لعرضها وطباعتها.</div>:null}</section>:null}
-  </section></main>;
+    {view==="certificate"&&<div className="sp-page">
+      <header className="sp-page-head"><div><small>شهادتي • اطبع إنجازي</small><h1>شهادة {selectedMetric.match.subjectLabel}</h1><p>حدد الوحدات / الفترات المطلوب عرضها وطباعتها فقط.</p></div>
+      <button className="sp-print" onClick={()=>window.print()} disabled={!certificateSections.length}>🖨 طباعة المحدد</button></header>
+      <div className="sp-cert-picks">{sections.map((section:any,index:number)=><label key={section.id} className={certificateSections.includes(section.id)?"chosen":""}>
+        <span>{["📘","🏛️","🌟","🗺️","🎓","📚"][index%6]}</span>
+        <span><small>الوحدة {ar(index+1)}</small><strong>{section.label}</strong></span>
+        <input type="checkbox" aria-label={`اختيار ${section.label}`} checked={certificateSections.includes(section.id)} onChange={e=>setCertificateSections(current=>e.target.checked?[...current,section.id]:current.filter(id=>id!==section.id))}/>
+      </label>)}</div>
+      <div className="student-cert-print">{sections.filter((section:any)=>certificateSections.includes(section.id)).map((section:any)=><article className="sp-certificate student-cert-sheet" key={section.id}>
+        <header><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/><div><small>منصة بيت الموهبة والإبداع • بوابة أستاذ لحوني التعليمية</small><h2>شهادة التحصيل والانضباط</h2><span>{selectedMetric.match.subjectLabel} • {section.label}</span></div><img src={LOGO} alt="لحوني التعليمية"/></header>
+        <section className="sp-cert-student">
+          <div><small>اسم الطالب</small><b>{studentName}</b></div>
+          <div><small>الصف / الفصل</small><b>{className}</b></div>
+          <div><small>المادة</small><b>{selectedMetric.match.subjectLabel}</b></div>
+          <div><small>المعلم</small><b>{selectedMetric.match.teacherName}</b></div>
+        </section>
+        <section className="sp-cert-summary">
+          <div className="sp-ring small" style={{"--p":`${section.percentage}%`} as CSSProperties}><span><b dir="ltr">{pct(section.percentage)}</b></span></div>
+          <div><small>تحصيل {section.label}</small><h3>{section.recordedMaximum?gradeWord(section.percentage):"بانتظار الرصد"}</h3><p>الدرجة {ar(section.earned)} من {ar(section.maximum)} • المسجل {ar(section.recordedMaximum)} من {ar(section.maximum)} • خصومات المادة {ar(selectedMetric.deducted)}</p></div>
+        </section>
+        <section className="sp-cert-items">
+          <div className="head"><span>عنصر التقييم</span><span>الدرجة</span><span>من</span><span>النسبة</span></div>
+          {section.items.map((item:any)=><div key={item.key}><b>{item.item.label}</b><span>{item.recorded?ar(item.counted):"—"}</span><span>{ar(item.maximum)}</span><strong dir="ltr">{item.recorded?pct(item.maximum?item.counted/item.maximum*100:0):"لم يرصد"}</strong></div>)}
+        </section>
+        <section className="sp-cert-attendance">
+          <div><small>حضور</small><b>{ar(Number(attendance?.present||0))}</b></div>
+          <div><small>غياب</small><b>{ar(Number(attendance?.absent||0))}</b></div>
+          <div><small>تأخر</small><b>{ar(Number(attendance?.late||0))}</b></div>
+          <div><small>استئذان</small><b>{ar(Number(attendance?.excused||0))}</b></div>
+          <div><small>هروب</small><b>{ar(Number(attendance?.escaped||0))}</b></div>
+        </section>
+        <footer><p>شهادة خاصة بـ {section.label} وفق خطة المعلم المعتمدة. تاريخ الإصدار: {compactDate()}.</p><div className="sp-cert-seal"><span>ختم البوابة</span><b>أستاذ لحوني</b><small>معتمد إلكترونيًا</small></div><div><small>المعلم</small><b>{selectedMetric.match.teacherName}</b><span>{selectedMetric.match.subjectLabel}</span></div></footer>
+      </article>)}</div>
+      {!certificateSections.length&&<div className="sp-empty">اختر وحدة أو فترة واحدة على الأقل لعرضها وطباعتها.</div>}
+    </div>}
+    </section>
+  </main>;
 }
