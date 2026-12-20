@@ -343,63 +343,63 @@ export default function ReportPage() {
       </footer>
 
       <style jsx global>{`
-        .report{font-family:Tajawal,Tahoma,Arial,sans-serif;max-width:1120px;margin:auto;padding:24px;color:#173a55;background:linear-gradient(180deg,#eef6fd,#f7fbff);min-height:100vh}
+        .report{font-family:Tajawal,Tahoma,Arial,sans-serif;max-width:920px;margin:auto;padding:20px;color:#173a55;background:linear-gradient(180deg,#eef6fd,#f7fbff);min-height:100vh}
         .controls{display:flex;align-items:center;flex-wrap:wrap;gap:14px;background:white;padding:14px;border-radius:16px;margin-bottom:18px;box-shadow:0 4px 18px rgba(6,58,99,.08)}
         .controls label{display:flex;gap:8px;align-items:center;font-weight:800}
         .controls input,.controls select{padding:8px;border:1px solid #bdd6e8;border-radius:9px;font-family:inherit}
         .controls button{background:linear-gradient(90deg,#087e70,#0ea58c);color:white;border:0;border-radius:10px;padding:11px 18px;font-weight:900;cursor:pointer;font-family:inherit}
         .controls button:disabled{opacity:.55;cursor:not-allowed}
-        .sheet{background:#fff;border:1px solid #d3e6f2;border-radius:20px;padding:20px 22px;margin:0 0 26px;box-shadow:0 10px 30px rgba(6,58,99,.10)}
-        .rep-head{background:linear-gradient(115deg,#063a63,#087f9a 55%,#0ea58c);border-bottom:5px solid #e8b64c;border-radius:18px;padding:20px 24px;color:white;display:grid;grid-template-columns:118px minmax(0,1fr) 118px;align-items:center;gap:18px;text-align:center}
-        .crest{width:110px;justify-self:center;border-radius:16px;background:white;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-        .crest img{width:84px;height:84px;object-fit:contain}
-        .crest span{font-size:11.5px;font-weight:900;color:#075276;line-height:1.3}
-        .rep-head-text small{color:#ffd98a;font-weight:900;font-size:14px}
-        .rep-head-text h1{font-size:clamp(24px,4vw,37px);margin:6px 0;line-height:1.35}
-        .rep-head-text p{margin:2px 0;font-weight:800;color:#e6f7f2}
-        .rep-head-text .rep-platform{font-size:13px;color:#cdeee6;font-weight:700}
-        .dates{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
-        .dates div{background:linear-gradient(180deg,#fff,#f0f8ff);border:1px solid #cfe5f5;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+        .sheet{background:#fff;border:1px solid #d3e6f2;border-radius:14px;padding:16px 18px;margin:0 0 22px;box-shadow:0 10px 30px rgba(6,58,99,.10)}
+        .rep-head{background:linear-gradient(115deg,#063a63,#087f9a 55%,#0ea58c);border-bottom:3px solid #e8b64c;border-radius:12px;padding:11px 16px;color:white;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:12px;text-align:center}
+        .crest{width:60px;justify-self:center;border-radius:10px;background:white;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 3px 5px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+        .crest img{width:42px;height:42px;object-fit:contain}
+        .crest span{font-size:8.5px;text-align:center;font-weight:900;color:#075276;line-height:1.3}
+        .rep-head-text small{color:#ffd98a;font-weight:800;font-size:10.5px}
+        .rep-head-text h1{font-size:clamp(18px,2.6vw,23px);margin:2px 0;line-height:1.3}
+        .rep-head-text p{margin:1px 0;font-weight:700;font-size:12px;color:#e6f7f2}
+        .rep-head-text .rep-platform{font-size:10px;color:#cdeee6;font-weight:700}
+        .dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:11px 0}
+        .dates div{background:linear-gradient(180deg,#fff,#f0f8ff);border:1px solid #cfe5f5;border-radius:10px;padding:9px 13px;display:flex;flex-direction:column;gap:3px}
         .dates span{color:#47748e;font-weight:800}
-        .dates strong{font-size:17.5px}
-        .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
-        .stat{border-radius:16px;padding:16px 12px;border:1.5px solid;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;text-align:center}
-        .stat strong{font-size:38px;line-height:1.1}
-        .stat .stat-title{font-size:16px;font-weight:900}
+        .dates strong{font-size:14px}
+        .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:11px 0}
+        .stat{border-radius:11px;padding:10px 8px;border:1.5px solid;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;text-align:center}
+        .stat strong{font-size:25px;line-height:1.1}
+        .stat .stat-title{font-size:13px;font-weight:900}
         .stat span{font-size:12.5px}
-        .stat.grade-1{background:linear-gradient(180deg,#fff,#dff0ff);border-color:#2486c0;border-top:6px solid #2486c0;color:#0c5486}
-        .stat.grade-2{background:linear-gradient(180deg,#fff,#e9e0ff);border-color:#8656bf;border-top:6px solid #8656bf;color:#5c2e99}
-        .stat.grade-3{background:linear-gradient(180deg,#fff,#fff0d2);border-color:#d38a24;border-top:6px solid #d38a24;color:#976008}
-        .stat.total{background:linear-gradient(180deg,#fff,#ffe2e5);border-color:#d65e75;border-top:6px solid #d65e75;color:#ad2438}
-        .sheet-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(100deg,#063a63,#087f9a,#0ea58c);padding:12px 17px;color:#fff;border-radius:14px 14px 0 0}
-        .sheet-heading h2{font-size:19px;margin:0}
-        .sheet-heading span{font-size:13px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px}
+        .stat.grade-1{background:linear-gradient(180deg,#fff,#dff0ff);border-color:#2486c0;border-top:4px solid #2486c0;color:#0c5486}
+        .stat.grade-2{background:linear-gradient(180deg,#fff,#e9e0ff);border-color:#8656bf;border-top:4px solid #8656bf;color:#5c2e99}
+        .stat.grade-3{background:linear-gradient(180deg,#fff,#fff0d2);border-color:#d38a24;border-top:4px solid #d38a24;color:#976008}
+        .stat.total{background:linear-gradient(180deg,#fff,#ffe2e5);border-color:#d65e75;border-top:4px solid #d65e75;color:#ad2438}
+        .sheet-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(100deg,#063a63,#087f9a,#0ea58c);padding:9px 14px;color:#fff;border-radius:10px 10px 0 0}
+        .sheet-heading h2{font-size:14.5px;margin:0}
+        .sheet-heading span{font-size:11px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px}
         .summary-table-wrap{border:1px solid #c5dcea;border-radius:14px;overflow:hidden}
         table{width:100%;border-collapse:collapse;text-align:right}
-        th{background:linear-gradient(90deg,#0a4d7a,#0b7d94);color:#fff;font-weight:900;padding:11px 13px;border:1px solid #c4dce9;font-size:14px}
-        td{padding:11px 13px;border:1px solid #d7e5ee;font-size:14px;vertical-align:middle}
+        th{background:linear-gradient(90deg,#0a4d7a,#0b7d94);color:#fff;font-weight:800;padding:8px 11px;border:1px solid #c4dce9;font-size:12px}
+        td{padding:7px 11px;border:1px solid #d7e5ee;font-size:12px;vertical-align:middle}
         .summary-table tr.grade-1 td{background:#f2f9ff}
         .summary-table tr.grade-2 td{background:#f7f2ff}
         .summary-table tr.grade-3 td{background:#fffaf0}
         .summary-table tr.grand td{background:#ffeef1;font-weight:900}
-        .grade-name{font-weight:900;font-size:16px;white-space:nowrap}
-        .grade-total{font-weight:900;font-size:20px;text-align:center;width:90px}
+        .grade-name{font-weight:800;font-size:13px;white-space:nowrap}
+        .grade-total{font-weight:900;font-size:16px;text-align:center;width:90px}
         .class-chips{display:flex;flex-wrap:wrap;gap:7px}
-        .chip{background:#fff;border:1.5px solid #c9dcea;color:#416780;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+        .chip{background:#fff;border:1px solid #c9dcea;color:#416780;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
         .chip.has{border-color:#e8b64c;background:#fff8e6;color:#7a5200}
         .chip b{font-size:14px}
         .sheet-note{text-align:center;color:#52748a;font-weight:700;margin:16px 0 2px}
-        .grade-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 12px;padding:13px 18px;border-radius:14px;color:#fff}
+        .grade-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 9px;padding:9px 14px;border-radius:10px;color:#fff}
         .grade-1 .grade-bar{background:linear-gradient(100deg,#0c5486,#2486c0)}
         .grade-2 .grade-bar{background:linear-gradient(100deg,#5c2e99,#8656bf)}
         .grade-3 .grade-bar{background:linear-gradient(100deg,#976008,#d38a24)}
-        .grade-bar h2{margin:0;font-size:24px}
-        .grade-bar-stats{display:flex;gap:10px;flex-wrap:wrap;font-weight:800;font-size:13.5px}
-        .grade-bar-stats span{background:rgba(255,255,255,.2);padding:5px 13px;border-radius:999px}
-        .grade-chips{margin:0 0 14px}
+        .grade-bar h2{margin:0;font-size:17px}
+        .grade-bar-stats{display:flex;gap:8px;flex-wrap:wrap;font-weight:700;font-size:11.5px}
+        .grade-bar-stats span{background:rgba(255,255,255,.2);padding:3px 10px;border-radius:999px}
+        .grade-chips{margin:0 0 10px}
         .absent-table{border:1px solid #c5dcea}
         .absent-table .num{width:52px;text-align:center;font-weight:900;color:#075276}
-        .absent-table .student-name{font-weight:900;font-size:15px}
+        .absent-table .student-name{font-weight:800;font-size:12.5px}
         .grade-1 .absent-table tbody tr:nth-child(even){background:#eaf5ff}
         .grade-2 .absent-table tbody tr:nth-child(even){background:#f3edff}
         .grade-3 .absent-table tbody tr:nth-child(even){background:#fff6e2}
@@ -407,7 +407,7 @@ export default function ReportPage() {
         .empty,.error{background:#fff2e6;border:1px solid #f3d9b8;border-radius:12px;padding:18px;font-weight:800;text-align:center}
         .empty.ok{background:#e9f9f0;border-color:#bfe8cf;color:#146c43}
         .loading{font-weight:800;color:#075276}
-        .signatures{display:flex;justify-content:space-between;gap:15px;margin:4px 0 6px;padding:16px 18px;border:1px solid #b8d8e6;border-top:4px solid #0a8b9b;border-radius:14px;background:#fff}
+        .signatures{display:flex;justify-content:space-between;gap:15px;margin:4px 0 6px;padding:11px 14px;border:1px solid #b8d8e6;border-top:4px solid #0a8b9b;border-radius:14px;background:#fff}
         .signatures div{display:flex;flex-direction:column;gap:7px;min-width:42%}
         .signatures strong{color:#075574;font-size:14px}
         .signatures span{font-weight:900}
@@ -423,11 +423,11 @@ export default function ReportPage() {
           td,th{font-size:12px;padding:8px 6px}
         }
         @media print{
-          @page{size:A4;margin:7mm}
+          @page{size:A4;margin:10mm}
           body{background:white!important}
           .report{background:white;padding:0;max-width:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
           .controls{display:none}
-          .sheet{border:2px solid #0a7395;box-shadow:none;border-radius:0;padding:14px 16px;margin:0;min-height:282mm;box-sizing:border-box;display:flex;flex-direction:column}
+          .sheet{border:1px solid #9fc6da;box-shadow:none;border-radius:0;padding:16px 18px;margin:0;min-height:276mm;box-sizing:border-box;display:flex;flex-direction:column}
           .grade-sheet{break-before:page;page-break-before:always}
           .signatures{break-inside:avoid;margin-top:18px}
           thead{display:table-header-group}

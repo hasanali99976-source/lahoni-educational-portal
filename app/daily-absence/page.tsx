@@ -70,80 +70,85 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
     const logoData=async(url:string)=>{try{const t=await (await fetch(url)).text();const m=t.match(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/);return m?m[0]:url}catch{return url}};
     const [schoolLogo,portalLogo]=await Promise.all([logoData("/icons/altahtheeb-bait-almawhiba-logo.svg"),logoData("/icons/ostadh-lahoni-logo.svg")]);
     const header=(subtitle:string)=>`
-      <header style="display:grid;grid-template-columns:112px minmax(0,1fr) 112px;align-items:center;gap:14px;padding:16px 18px;background:linear-gradient(115deg,#063a63,#087f9a 55%,#0ea58c);border-bottom:5px solid #e8b64c;border-radius:16px">
-        <div style="background:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px 8px;box-sizing:border-box">
-          <img src="${schoolLogo}" alt="شعار مدارس التهذيب" style="width:82px;height:82px;object-fit:contain"/>
-          <span style="font-size:11px;font-weight:900;color:#075276">مدارس التهذيب</span>
+      <header style="display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(115deg,#063a63,#087f9a 55%,#0ea58c);border-bottom:3px solid #e8b64c;border-radius:12px">
+        <div style="background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 3px 5px;box-sizing:border-box">
+          <img src="${schoolLogo}" alt="شعار مدارس التهذيب" style="width:42px;height:42px;object-fit:contain"/>
+          <span style="font-size:8.5px;font-weight:800;color:#075276;line-height:1.25;text-align:center">مدارس التهذيب</span>
         </div>
-        <div style="text-align:center;line-height:1.5">
-          <div style="color:#ffd98a;font-size:14px;font-weight:900">مدارس التهذيب الأهلية – المرحلة الثانوية</div>
-          <h1 style="margin:5px 0;font-size:29px;line-height:1.4;color:#ffffff;font-weight:900">التقرير الرسمي للغياب اليومي</h1>
-          <div style="font-size:15px;color:#ffffff;font-weight:900">${esc(subtitle)}</div>
-          <div style="font-size:12.5px;color:#cdeee6;font-weight:700">منصة بيت الموهبة والإبداع · بوابة أستاذ لحوني التعليمية | شؤون الطلاب</div>
+        <div style="text-align:center;line-height:1.35">
+          <div style="color:#ffd98a;font-size:10.5px;font-weight:800">مدارس التهذيب الأهلية – المرحلة الثانوية</div>
+          <h1 style="margin:2px 0;font-size:20px;line-height:1.3;color:#ffffff;font-weight:900">التقرير الرسمي للغياب اليومي</h1>
+          <div style="font-size:12px;color:#ffffff;font-weight:800">${esc(subtitle)}</div>
+          <div style="font-size:10px;color:#cdeee6;font-weight:600">منصة بيت الموهبة والإبداع · بوابة أستاذ لحوني التعليمية | شؤون الطلاب</div>
         </div>
-        <div style="background:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px 8px;box-sizing:border-box">
-          <img src="${portalLogo}" alt="شعار بوابة أستاذ لحوني" style="width:82px;height:82px;object-fit:contain"/>
-          <span style="font-size:11px;font-weight:900;color:#075276">بوابة أستاذ لحوني</span>
+        <div style="background:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 3px 5px;box-sizing:border-box">
+          <img src="${portalLogo}" alt="شعار بوابة أستاذ لحوني" style="width:42px;height:42px;object-fit:contain"/>
+          <span style="font-size:8.5px;font-weight:800;color:#075276;line-height:1.25;text-align:center">بوابة أستاذ لحوني</span>
         </div>
       </header>`;
     const dateBar=`
-      <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;padding:11px 8px;margin-top:12px;font-size:14.5px;font-weight:900;color:#075276;background:linear-gradient(90deg,#eaf6ff,#f3efff,#fff6e0);border:1.5px solid #bcdcf0;border-radius:12px">
+      <div style="display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:7px 8px;margin-top:9px;font-size:11.5px;font-weight:900;color:#075276;background:linear-gradient(90deg,#eaf6ff,#f3efff,#fff6e0);border:1.5px solid #bcdcf0;border-radius:12px">
         <span>📅 ${esc(gregorian(fromDay))}${multiDay?" — "+esc(gregorian(toDay)):""}</span>
         <span>🌙 ${esc(hijri(fromDay))}${multiDay?" — "+esc(hijri(toDay)):""}</span>
       </div>`;
     const signatures=`
-      <footer style="margin-top:auto;border:1.5px solid #b8d8e6;border-top:4px solid #0a8b9b;border-radius:12px;background:#f3fbff;padding:14px 18px;display:flex;justify-content:space-between;font-size:14px;font-weight:900;color:#123650">
+      <footer style="margin-top:auto;border:1.5px solid #b8d8e6;border-top:3px solid #0a8b9b;border-radius:10px;background:#f3fbff;padding:10px 14px;display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#123650">
         <span>مشرف متابعة الغياب: الأستاذ صادق الخلف<br/><span style="color:#52748a;font-weight:700">التوقيع: ______________</span></span>
         <span>وكيل شؤون الطلاب: الأستاذ جهاد الهاشم<br/><span style="color:#52748a;font-weight:700">التوقيع: ______________</span></span>
       </footer>`;
-    const chips=(g:number)=>classCounts(g).map(c=>`<span style="display:inline-block;border:1.5px solid ${c.count?"#e8b64c":"#c9dcea"};background:${c.count?"#fff8e6":"#ffffff"};color:${c.count?"#7a5200":"#416780"};border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;margin:0 0 6px 6px">${esc(c.name)}: ${c.count}</span>`).join("")||`<span style="font-size:12.5px;color:#416780;font-weight:700">لا توجد سجلات محفوظة</span>`;
+    const chips=(g:number)=>classCounts(g).map(c=>`<span style="display:inline-block;border:1.5px solid ${c.count?"#e8b64c":"#c9dcea"};background:${c.count?"#fff8e6":"#ffffff"};color:${c.count?"#7a5200":"#416780"};border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:700;margin:0 0 5px 5px">${esc(c.name)}: ${c.count}</span>`).join("")||`<span style="font-size:12.5px;color:#416780;font-weight:700">لا توجد سجلات محفوظة</span>`;
 
     const summaryPage=`
       ${header("ملخص الغياب – جميع الصفوف الثانوية")}
       ${dateBar}
-      <div style="display:flex;gap:9px;margin:14px 0">
+      <div style="display:flex;gap:8px;margin:10px 0">
         ${[1,2,3].map(g=>`
-          <div style="flex:1;text-align:center;border:1.5px solid ${EDGES[g]};border-top:6px solid ${EDGES[g]};border-radius:14px;background:linear-gradient(180deg,#ffffff,${COLORS[g]});padding:13px 4px;color:${DARK[g]}">
-            <div style="font-size:15px;font-weight:900">${TITLES[g]}</div>
-            <div style="font-size:34px;font-weight:900;line-height:1.2">${gradeRows[g-1].length}</div>
-            <div style="font-size:12px;font-weight:800">حالة غياب</div>
+          <div style="flex:1;text-align:center;border:1.5px solid ${EDGES[g]};border-top:4px solid ${EDGES[g]};border-radius:10px;background:linear-gradient(180deg,#ffffff,${COLORS[g]});padding:8px 4px;color:${DARK[g]}">
+            <div style="font-size:12.5px;font-weight:800">${TITLES[g]}</div>
+            <div style="font-size:16px;font-weight:800;line-height:1.15">${gradeRows[g-1].length}</div>
+            <div style="font-size:10px;font-weight:700">حالة غياب</div>
           </div>`).join("")}
-        <div style="flex:1;text-align:center;border:1.5px solid #d65e75;border-top:6px solid #d65e75;border-radius:14px;background:linear-gradient(180deg,#ffffff,#ffe2e5);padding:13px 4px;color:#ad2438">
-          <div style="font-size:15px;font-weight:900">إجمالي الغياب</div>
-          <div style="font-size:34px;font-weight:900;line-height:1.2">${total}</div>
-          <div style="font-size:12px;font-weight:800">حالة غياب</div>
+        <div style="flex:1;text-align:center;border:1.5px solid #d65e75;border-top:4px solid #d65e75;border-radius:10px;background:linear-gradient(180deg,#ffffff,#ffe2e5);padding:8px 4px;color:#ad2438">
+          <div style="font-size:12.5px;font-weight:800">إجمالي الغياب</div>
+          <div style="font-size:16px;font-weight:800;line-height:1.15">${total}</div>
+          <div style="font-size:10px;font-weight:700">حالة غياب</div>
         </div>
       </div>
-      <section style="border:1.5px solid #b5d4e4;border-radius:14px;overflow:hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:linear-gradient(100deg,#063a63,#087f9a,#0ea58c);color:#ffffff">
-          <span style="font-size:17px;font-weight:900">ملخص الغياب حسب الصف والفصل</span>
-          <span style="font-size:12.5px;font-weight:800;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:999px">${total} حالة غياب مسجلة</span>
+      <section style="border:1px solid #b5d4e4;border-radius:10px;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 13px;background:linear-gradient(100deg,#063a63,#087f9a,#0ea58c);color:#ffffff">
+          <span style="font-size:13.5px;font-weight:800">ملخص الغياب حسب الصف والفصل</span>
+          <span style="font-size:10.5px;font-weight:700;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:999px">${total} حالة غياب مسجلة</span>
         </div>
-        <table dir="rtl" style="width:100%;border-collapse:collapse;text-align:right;font-size:13.5px">
+        <table dir="rtl" style="width:100%;border-collapse:collapse;text-align:right;font-size:11.5px">
           <thead><tr style="background:linear-gradient(90deg,#0a4d7a,#0b7d94);color:#ffffff">
-            <th style="padding:10px 13px;border:1px solid #c4dce9;width:20%">الصف</th>
-            <th style="padding:10px 13px;border:1px solid #c4dce9">الفصول وحالات الغياب فيها</th>
-            <th style="padding:10px 13px;border:1px solid #c4dce9;width:13%;text-align:center">المجموع</th>
+            <th style="padding:7px 10px;border:1px solid #c4dce9;width:20%">الصف</th>
+            <th style="padding:7px 10px;border:1px solid #c4dce9">الفصول وحالات الغياب فيها</th>
+            <th style="padding:7px 10px;border:1px solid #c4dce9;width:13%;text-align:center">المجموع</th>
           </tr></thead>
           <tbody>
             ${[1,2,3].map(g=>`
               <tr style="background:${COLORS[g]}55">
-                <td style="padding:12px 13px;border:1px solid #d6e5ee;font-weight:900;font-size:15.5px;color:${DARK[g]}">${TITLES[g]}</td>
-                <td style="padding:10px 13px;border:1px solid #d6e5ee">${chips(g)}</td>
-                <td style="padding:12px 13px;border:1px solid #d6e5ee;text-align:center;font-weight:900;font-size:20px;color:${DARK[g]}">${gradeRows[g-1].length}</td>
+                <td style="padding:9px 10px;border:1px solid #d6e5ee;font-weight:800;font-size:13px;color:${DARK[g]}">${TITLES[g]}</td>
+                <td style="padding:8px 10px;border:1px solid #d6e5ee">${chips(g)}</td>
+                <td style="padding:9px 10px;border:1px solid #d6e5ee;text-align:center;font-weight:900;font-size:16px;color:${DARK[g]}">${gradeRows[g-1].length}</td>
               </tr>`).join("")}
             <tr style="background:#ffeef1">
-              <td style="padding:12px 13px;border:1px solid #d6e5ee;font-weight:900;font-size:15.5px;color:#ad2438">الإجمالي العام</td>
-              <td style="padding:12px 13px;border:1px solid #d6e5ee;font-weight:800">جميع الصفوف الثانوية</td>
-              <td style="padding:12px 13px;border:1px solid #d6e5ee;text-align:center;font-weight:900;font-size:20px;color:#ad2438">${total}</td>
+              <td style="padding:9px 10px;border:1px solid #d6e5ee;font-weight:800;font-size:13px;color:#ad2438">الإجمالي العام</td>
+              <td style="padding:9px 10px;border:1px solid #d6e5ee;font-weight:700">جميع الصفوف الثانوية</td>
+              <td style="padding:9px 10px;border:1px solid #d6e5ee;text-align:center;font-weight:900;font-size:16px;color:#ad2438">${total}</td>
             </tr>
           </tbody>
         </table>
       </section>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <div style="flex:1;border:1px solid #d7e5ee;border-radius:10px;background:#f7fbff;padding:11px 13px;text-align:center"><div style="font-size:10.5px;font-weight:700;color:#52748a">أعلى صف غيابًا</div><div style="font-size:15px;font-weight:900;color:#075276;margin-top:3px">${TITLES[gradeRows.indexOf(gradeRows.reduce((a,b)=>b.length>a.length?b:a,gradeRows[0]))+1]} · ${Math.max(...gradeRows.map(r=>r.length))} حالة</div></div>
+        <div style="flex:1;border:1px solid #d7e5ee;border-radius:10px;background:#f7fbff;padding:11px 13px;text-align:center"><div style="font-size:10.5px;font-weight:700;color:#52748a">متوسط الحالات لكل صف</div><div style="font-size:15px;font-weight:900;color:#075276;margin-top:3px">${(total/3).toFixed(1)} حالة</div></div>
+        <div style="flex:1;border:1px solid #d7e5ee;border-radius:10px;background:#f7fbff;padding:11px 13px;text-align:center"><div style="font-size:10.5px;font-weight:700;color:#52748a">سجلات الفصول المحفوظة</div><div style="font-size:15px;font-weight:900;color:#075276;margin-top:3px">${records.length} سجلًا</div></div>
+      </div>
       ${!records.length?`<p style="text-align:center;padding:18px;border:1.5px dashed #e0b978;background:#fff8e6;border-radius:12px;font-weight:800;margin-top:14px">لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. لا يُعد عدم وجود سجل إثباتًا للحضور.</p>`:""}
-      <p style="text-align:center;color:#52748a;font-weight:800;font-size:13.5px;margin:16px 0 0">تفاصيل أسماء الطلاب الغائبين في الصفحات التالية: صفحة مستقلة لكل صف ثانوي.</p>`;
+      <p style="text-align:center;color:#52748a;font-weight:700;font-size:11.5px;margin-top:auto;padding-top:18px">تفاصيل أسماء الطلاب الغائبين في الصفحات التالية: صفحة مستقلة لكل صف ثانوي.</p>`;
 
-    const ROWS_PER_PAGE=19;
+    const ROWS_PER_PAGE=27;
     const gradePages=(g:number):string[]=>{
       const rows=gradeRows[g-1];
       const chunks:Row[][]=[];
@@ -151,28 +156,28 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
       for(let i=0;i<rows.length;i+=ROWS_PER_PAGE)chunks.push(rows.slice(i,i+ROWS_PER_PAGE));
       return chunks.map((chunk,ci)=>`
         ${header("كشف الطلاب الغائبين – "+TITLES[g]+(chunks.length>1?" ("+(ci+1)+" / "+chunks.length+")":""))}
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;padding:12px 18px;border-radius:14px;background:linear-gradient(100deg,${DARK[g]},${EDGES[g]});color:#ffffff">
-          <span style="font-size:23px;font-weight:900">${TITLES[g]}</span>
-          <span style="font-size:13px;font-weight:800">
-            <span style="background:rgba(255,255,255,.22);padding:5px 13px;border-radius:999px;margin-left:7px">حالات الغياب: ${rows.length}</span>
-            <span style="background:rgba(255,255,255,.22);padding:5px 13px;border-radius:999px">${esc(gregorian(fromDay))}${multiDay?" — "+esc(gregorian(toDay)):""}</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px;padding:8px 14px;border-radius:10px;background:linear-gradient(100deg,${DARK[g]},${EDGES[g]});color:#ffffff">
+          <span style="font-size:16px;font-weight:800">${TITLES[g]}</span>
+          <span style="font-size:11px;font-weight:700">
+            <span style="background:rgba(255,255,255,.22);padding:3px 10px;border-radius:999px;margin-left:7px">حالات الغياب: ${rows.length}</span>
+            <span style="background:rgba(255,255,255,.22);padding:3px 10px;border-radius:999px">${esc(gregorian(fromDay))}${multiDay?" — "+esc(gregorian(toDay)):""}</span>
           </span>
         </div>
-        <div style="margin-bottom:10px">${chips(g)}</div>
+        <div style="margin-bottom:7px">${chips(g)}</div>
         ${chunk.length?`
-        <table dir="rtl" style="width:100%;border-collapse:collapse;text-align:right;table-layout:fixed;font-size:13.5px;border:1.5px solid #b5d4e4">
+        <table dir="rtl" style="width:100%;border-collapse:collapse;text-align:right;table-layout:fixed;font-size:11.5px;border:1px solid #b5d4e4">
           <thead><tr style="background:linear-gradient(90deg,#0a4d7a,#0b7d94);color:#ffffff">
-            <th style="padding:10px;border:1px solid #c4dce9;width:8%;text-align:center">م</th>
-            <th style="padding:10px;border:1px solid #c4dce9;width:${multiDay?"38%":"58%"}">اسم الطالب</th>
-            <th style="padding:10px;border:1px solid #c4dce9;width:${multiDay?"24%":"34%"}">الصف والفصل</th>
-            ${multiDay?`<th style="padding:10px;border:1px solid #c4dce9;width:15%">التاريخ الميلادي</th><th style="padding:10px;border:1px solid #c4dce9;width:15%">التاريخ الهجري</th>`:""}
+            <th style="padding:7px 9px;border:1px solid #c4dce9;width:8%;text-align:center">م</th>
+            <th style="padding:7px 9px;border:1px solid #c4dce9;width:${multiDay?"38%":"58%"}">اسم الطالب</th>
+            <th style="padding:7px 9px;border:1px solid #c4dce9;width:${multiDay?"24%":"34%"}">الصف والفصل</th>
+            ${multiDay?`<th style="padding:7px 9px;border:1px solid #c4dce9;width:15%">التاريخ الميلادي</th><th style="padding:7px 9px;border:1px solid #c4dce9;width:15%">التاريخ الهجري</th>`:""}
           </tr></thead>
           <tbody>${chunk.map((v,i)=>`
             <tr style="background:${i%2?COLORS[g]+"66":"#ffffff"}">
-              <td style="padding:10px;border:1px solid #d6e5ee;text-align:center;font-weight:900;color:#075276">${ci*ROWS_PER_PAGE+i+1}</td>
-              <td style="padding:10px;border:1px solid #d6e5ee;font-weight:900;font-size:14.5px">${esc(v.name)}</td>
-              <td style="padding:10px;border:1px solid #d6e5ee">${esc(v.section)}</td>
-              ${multiDay?`<td style="padding:10px;border:1px solid #d6e5ee">${esc(gregorian(v.date))}</td><td style="padding:10px;border:1px solid #d6e5ee">${esc(hijri(v.date))}</td>`:""}
+              <td style="padding:6px 9px;border:1px solid #d6e5ee;text-align:center;font-weight:900;color:#075276">${ci*ROWS_PER_PAGE+i+1}</td>
+              <td style="padding:6px 9px;border:1px solid #d6e5ee;font-weight:800;font-size:12px">${esc(v.name)}</td>
+              <td style="padding:6px 9px;border:1px solid #d6e5ee">${esc(v.section)}</td>
+              ${multiDay?`<td style="padding:6px 9px;border:1px solid #d6e5ee">${esc(gregorian(v.date))}</td><td style="padding:6px 9px;border:1px solid #d6e5ee">${esc(hijri(v.date))}</td>`:""}
             </tr>`).join("")}
           </tbody>
         </table>`:`<p style="text-align:center;padding:26px;border:1.5px dashed #9fd8b4;background:#e9f9f0;color:#146c43;border-radius:14px;font-weight:900;font-size:15px">لا توجد حالات غياب مسجلة في ${TITLES[g]} لهذه الفترة. 🎉</p>`}`);
@@ -186,7 +191,7 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
     const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
     for(let p=0;p<pages.length;p++){
       const last=p===pages.length-1;
-      node.innerHTML=`<main style="width:100%;height:1123px;min-height:1123px;box-sizing:border-box;background:linear-gradient(180deg,#ffffff,#f4fbff);border:3px solid #0a7395;border-radius:0;padding:20px 22px;display:flex;flex-direction:column">${pages[p]}${last?`<div style="margin-top:auto;padding-top:16px">${signatures}</div>`:""}<div style="text-align:center;font-size:12px;color:#416780;font-weight:800;margin-top:10px">صفحة ${p+1} من ${pages.length} · السجلات المحفوظة فقط</div></main>`;
+      node.innerHTML=`<main style="width:100%;height:1123px;min-height:1123px;box-sizing:border-box;background:linear-gradient(180deg,#ffffff,#f4fbff);border:1.5px solid #9fc6da;border-radius:0;padding:26px 30px;display:flex;flex-direction:column">${pages[p]}${last?`<div style="margin-top:auto;padding-top:16px">${signatures}</div>`:""}<div style="text-align:center;font-size:10px;color:#416780;font-weight:700;margin-top:8px">صفحة ${p+1} من ${pages.length} · السجلات المحفوظة فقط</div></main>`;
       await document.fonts.ready;
       await Promise.all(Array.from(node.querySelectorAll("img")).map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r})));
       const canvas=await html2canvas(node,{scale:1.2,backgroundColor:"#fff",logging:false});
