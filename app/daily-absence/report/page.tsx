@@ -1,11 +1,439 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useMemo,useRef,useState} from "react";
-type Entry={name:string;status:string};
-type RecordRow={date:string;classId:string;className:string;records:Record<string,Entry>};
-type ClassRow={id:string;name:string};
-const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Riyadh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-const hijri=(s:string)=>new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",weekday:"long",timeZone:"Asia/Riyadh"}).format(new Date(s+"T12:00:00+03:00"));
-const gregorian=(s:string)=>new Intl.DateTimeFormat("ar-SA-u-ca-gregory",{day:"numeric",month:"long",year:"numeric",weekday:"long",timeZone:"Asia/Riyadh"}).format(new Date(s+"T12:00:00+03:00"));
-const grade=(id:string)=>Number(id.split("-")[0]);
-export default function ReportPage(){const printed=useRef(false),[date,setDate]=useState(today),[endDate,setEndDate]=useState(today),[scope,setScope]=useState("all"),[classes,setClasses]=useState<ClassRow[]>([]),[records,setRecords]=useState<RecordRow[]>([]),[loading,setLoading]=useState(false),[error,setError]=useState("");useEffect(()=>{const requested=new URLSearchParams(window.location.search).get("date");const from=new URLSearchParams(window.location.search).get("from")||requested;const to=new URLSearchParams(window.location.search).get("to")||from;const classId=new URLSearchParams(window.location.search).get("classId");if(from&&/^\d{4}-\d{2}-\d{2}$/.test(from))setDate(from);if(to&&/^\d{4}-\d{2}-\d{2}$/.test(to))setEndDate(to);if(classId)setScope(classId);fetch("/api/daily-absence?action=roster",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d.ok)setClasses(d.classes||[]);else setError(d.message||"غير مصرح")}).catch(()=>setError("تعذر تحميل الفصول"))},[]);useEffect(()=>{let active=true;const controller=new AbortController();const timer=window.setTimeout(()=>{if(!active)return;setLoading(true);setError("");fetch("/api/daily-absence?from="+date+"&to="+endDate,{signal:controller.signal,cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.message||"تعذر تحميل التقرير");if(active)setRecords(d.records||[])}).catch(e=>{if(active&&e?.name!=="AbortError")setError(e.message)}).finally(()=>{if(active)setLoading(false)})},250);return()=>{active=false;clearTimeout(timer);controller.abort()}},[date,endDate]);useEffect(()=>{if(!loading&&!error&&records.length&&!printed.current&&new URLSearchParams(window.location.search).get("print")==="1"){printed.current=true;const t=setTimeout(()=>window.print(),900);return()=>clearTimeout(t)}},[loading,error,records]);const groupedClasses=[1,2,3].map(g=>({grade:g,title:["","الأول الثانوي","الثاني الثانوي","الثالث الثانوي"][g],items:classes.filter(c=>grade(c.id)===g).sort((a,b)=>Number(a.id.split("-")[1])-Number(b.id.split("-")[1]))}));const selected=useMemo(()=>records.filter(r=>scope==="all"||r.classId===scope),[records,scope]);const byGrade=[1,2,3].map(n=>({grade:n,absent:selected.filter(r=>grade(r.classId)===n).reduce((a,r)=>a+Object.values(r.records||{}).filter(e=>e.status==="absent").length,0)}));const total=byGrade.reduce((a,r)=>a+r.absent,0);const validRange=Date.parse(endDate)>=Date.parse(date)&&(Date.parse(endDate)-Date.parse(date))/86400000<=30;return <main dir="rtl" className="report"><nav className="controls"><Link href="/daily-absence">← العودة لرصد الغياب</Link><label>من تاريخ <input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>إلى تاريخ <input type="date" value={endDate} onChange={e=>setEndDate(e.target.value)}/></label><label>نطاق التقرير <select value={scope} onChange={e=>setScope(e.target.value)}><option value="all">جميع الفصول</option>{[1,2,3].map(g=><optgroup key={g} label={["","الأول الثانوي","الثاني الثانوي","الثالث الثانوي"][g]}>{groupedClasses[g-1].items.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>)}</select></label><button onClick={()=>window.print()} disabled={loading||!validRange}>🖨️ طباعة / حفظ PDF</button></nav><header><div className="crest"><img alt="شعار مدارس التهذيب" src="/icons/altahtheeb-bait-almawhiba-logo.svg"/></div><div><small>بوابة أستاذ لحوني التعليمية | المرحلة الثانوية</small><h1>التقرير الرسمي للغياب اليومي</h1><p>كشف الطلاب الغائبين | شؤون الطلاب – المرحلة الثانوية</p></div><div className="crest"><img alt="شعار بوابة أستاذ لحوني" src="/icons/ostadh-lahoni-logo.svg"/></div></header><section className="dates"><div><span>📅 التاريخ الميلادي</span><strong>{gregorian(date)}{date!==endDate?" — "+gregorian(endDate):""}</strong></div><div><span>🌙 التاريخ الهجري (أم القرى)</span><strong>{hijri(date)}{date!==endDate?" — "+hijri(endDate):""}</strong></div></section>{!validRange&&<p className="error">الفترة المحددة يجب أن تكون من يوم واحد إلى 31 يومًا.</p>}{error&&<p className="error">{error}</p>}{loading&&<p>جارٍ تحميل التقرير…</p>}<section className="stats"><div className="first">الأول الثانوي<strong>{byGrade[0].absent}</strong><span>حالة غياب</span></div><div className="second">الثاني الثانوي<strong>{byGrade[1].absent}</strong><span>حالة غياب</span></div><div className="third">الثالث الثانوي<strong>{byGrade[2].absent}</strong><span>حالة غياب</span></div><div className="total">إجمالي الغياب<strong>{total}</strong><span>حالة غياب</span></div></section>{(()=>{const rows=selected.flatMap(r=>Object.entries(r.records||{}).filter(([,e])=>e.status==="absent").map(([id,e])=>({id:r.date+"-"+r.classId+"-"+id,name:e.name,section:r.className||r.classId,date:r.date,classId:r.classId}))).sort((a,b)=>grade(a.classId)-grade(b.classId)||Number(a.classId.split("-")[1])-Number(b.classId.split("-")[1])||a.name.localeCompare(b.name,"ar")||a.date.localeCompare(b.date));return rows.length?<section className="unified-attendance"><div className="unified-heading"><h2>كشف الطلاب الغائبين</h2><span>{rows.length} حالة غياب مسجلة</span></div><table><thead><tr><th className="student-name">اسم الطالب</th><th>الصف والفصل</th><th>التاريخ الميلادي</th><th>التاريخ الهجري</th><th>م</th></tr></thead><tbody>{rows.map((row,i)=><tr key={row.id}><td className="student-name">{row.name}</td><td>{row.section}</td><td>{gregorian(row.date)}</td><td>{hijri(row.date)}</td><td>{i+1}</td></tr>)}</tbody></table></section>:!loading?<p className="empty">لا توجد حالات غياب مسجلة في السجلات المحددة.</p>:null})()}{!loading&&!selected.length&&<p className="empty">لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. لا يُعد عدم وجود سجل إثباتًا للحضور.</p>}<section className="signatures"><div><strong>مشرف متابعة الغياب</strong><span>الأستاذ صادق الخلف</span><small>التوقيع: ______________</small></div><div><strong>وكيل شؤون الطلاب</strong><span>الأستاذ جهاد الهاشم</span><small>التوقيع: ______________</small></div></section><footer>تقرير صادر من نظام إدارة الغياب اليومي • {gregorian(date)}{date!==endDate?" — "+gregorian(endDate):""} | {hijri(date)}{date!==endDate?" — "+hijri(endDate):""}</footer><style jsx>{` .unified-attendance{background:#fff;border:1px solid #c5dcea;border-radius:14px;overflow:hidden;margin:16px 0}.unified-heading{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#063a63,#087f9a,#0ea58c);padding:12px 17px;color:#ffffff}.unified-heading h2{font-size:19px;margin:0}.unified-heading span{font-size:13px;font-weight:800}.unified-attendance table{width:100%;border-collapse:collapse;text-align:right;direction:rtl}.unified-attendance th{background:linear-gradient(90deg,#0a4d7a,#0b7d94);color:#ffffff;font-weight:900}.unified-attendance td,.unified-attendance th{padding:10px;border:1px solid #d7e5ee;font-size:13px}.unified-attendance .student-name{width:36%;font-weight:900}.unified-attendance tbody tr:nth-child(even){background:#eaf5ff}.unified-attendance tbody tr:nth-child(odd){background:#ffffff}.unified-attendance tbody tr{break-inside:avoid}.signatures{display:flex;justify-content:space-between;gap:15px;margin:22px 0 6px;padding:13px 16px;border:1px solid #b8d8e6;border-top:3px solid #0a8b9b;border-radius:12px;background:#f3fbff}.signatures div{display:flex;flex-direction:column;gap:7px;min-width:42%}.signatures strong{color:#075574;font-size:14px}.signatures span{font-weight:900}.signatures small{color:#52748a}@media print{.unified-attendance{overflow:visible}.unified-attendance thead{display:table-header-group}.unified-attendance tbody tr{break-inside:avoid}.signatures{break-inside:avoid}} .report{font-family:Tajawal,Tahoma,Arial,sans-serif;max-width:1120px;margin:auto;padding:24px;color:#173a55;background:#f3f8fe;min-height:100vh}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:14px;background:white;padding:14px;border-radius:16px;margin-bottom:18px}.controls label{display:flex;gap:8px;align-items:center;font-weight:800}.controls input,.controls select{padding:8px;border:1px solid #bdd6e8;border-radius:9px}.controls button{background:#087e70;color:white;border:0;border-radius:10px;padding:11px 18px;font-weight:900;cursor:pointer}.report header{background:linear-gradient(115deg,#063a63,#087f9a,#0ea58c);border-bottom:4px solid #e8b64c;border-radius:22px;padding:22px 26px;color:white;display:grid;grid-template-columns:104px minmax(0,1fr) 104px;align-items:center;gap:18px;text-align:center}.crest{width:96px;height:96px;justify-self:center;border-radius:16px;background:white;display:grid;place-items:center;flex-shrink:0;padding:8px}.crest img{max-width:100%;max-height:100%;object-fit:contain}.report header h1{font-size:clamp(24px,4vw,38px);margin:7px 0}.report header p{margin:0}.dates{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.dates div{background:white;border:1px solid #cfe5f5;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:7px}.dates span{color:#47748e}.dates strong{font-size:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stats div{border-radius:15px;padding:15px;border-top:5px solid #0a7d94;display:flex;flex-direction:column;gap:5px;font-weight:800}.stats strong{font-size:34px}.stats span{font-size:12px}.first{background:#dff0ff;color:#0c5486}.second{background:#e9e0ff;color:#5c2e99}.third{background:#fff0d2;color:#976008}.total{background:#ffe2e5;color:#ad2438}.class{background:white;border:1px solid #d5e5f3;border-radius:16px;overflow:hidden;margin:16px 0;break-inside:avoid}.class.grade-2 .class-head{background:#e8ddff}.class.grade-3 .class-head{background:#fff0cf}.class.grade-2 .class-head h2{color:#6330a0}.class.grade-3 .class-head h2{color:#8d5a00}.class-head{display:flex;align-items:center;justify-content:space-between;background:#dceeff;padding:12px 18px}.class-head h2{margin:0;font-size:20px}.class-head span{font-weight:800;color:#0b6496}.class table{width:100%;border-collapse:collapse;text-align:right}.class th{background:#eff7ff;color:#155b88}.class td,.class th{padding:10px 14px;border-bottom:1px solid #e6edf4}.class tbody tr:nth-child(even){background:#f8fbff}.none{text-align:center;color:#18845c;font-weight:800}.empty,.error{background:#fff2e6;border-radius:12px;padding:18px}.report footer{text-align:center;color:#66849a;margin:24px 0}@media(max-width:650px){.dates{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.class td,.class th{font-size:11px;padding:8px 5px}}@media print{@page{size:A4;margin:12mm}body{background:white!important}.report{background:white;padding:0;max-width:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}.controls{display:none}.report header{border-radius:0}.class{break-inside:avoid}.stats{gap:7px}}`}</style></main>}
+import { useEffect, useMemo, useRef, useState } from "react";
+
+type Entry = { name: string; status: string };
+type RecordRow = { date: string; classId: string; className: string; records: Record<string, Entry> };
+type ClassRow = { id: string; name: string };
+type AbsentRow = { id: string; name: string; section: string; date: string; classId: string };
+
+const GRADE_TITLES = ["", "الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"];
+const GRADE_CLASS = ["", "grade-1", "grade-2", "grade-3"];
+const today = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const hijri = (s: string) =>
+  new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "Asia/Riyadh" }).format(new Date(s + "T12:00:00+03:00"));
+const gregorian = (s: string) =>
+  new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { day: "numeric", month: "long", year: "numeric", weekday: "long", timeZone: "Asia/Riyadh" }).format(new Date(s + "T12:00:00+03:00"));
+const gradeOf = (id: string) => Number(id.split("-")[0]);
+const sectionOf = (id: string) => Number(id.split("-")[1] || 0);
+
+function ReportHeader({ subtitle }: { subtitle: string }) {
+  return (
+    <header className="rep-head">
+      <div className="crest">
+        <img alt="شعار مدارس التهذيب" src="/icons/altahtheeb-bait-almawhiba-logo.svg" />
+        <span>مدارس التهذيب</span>
+      </div>
+      <div className="rep-head-text">
+        <small>مدارس التهذيب الأهلية – المرحلة الثانوية</small>
+        <h1>التقرير الرسمي للغياب اليومي</h1>
+        <p>{subtitle}</p>
+        <p className="rep-platform">منصة بيت الموهبة والإبداع · بوابة أستاذ لحوني التعليمية | شؤون الطلاب</p>
+      </div>
+      <div className="crest">
+        <img alt="شعار بوابة أستاذ لحوني" src="/icons/ostadh-lahoni-logo.svg" />
+        <span>بوابة أستاذ لحوني</span>
+      </div>
+    </header>
+  );
+}
+
+export default function ReportPage() {
+  const printed = useRef(false);
+  const [date, setDate] = useState(today);
+  const [endDate, setEndDate] = useState(today);
+  const [scope, setScope] = useState("all");
+  const [classes, setClasses] = useState<ClassRow[]>([]);
+  const [records, setRecords] = useState<RecordRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("date");
+    const from = params.get("from") || requested;
+    const to = params.get("to") || from;
+    const classId = params.get("classId");
+    if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) setDate(from);
+    if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) setEndDate(to);
+    if (classId) setScope(classId);
+    fetch("/api/daily-absence?action=roster", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok) setClasses(d.classes || []);
+        else setError(d.message || "غير مصرح");
+      })
+      .catch(() => setError("تعذر تحميل الفصول"));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      if (!active) return;
+      setLoading(true);
+      setError("");
+      fetch("/api/daily-absence?from=" + date + "&to=" + endDate, { signal: controller.signal, cache: "no-store" })
+        .then(async (r) => {
+          const d = await r.json();
+          if (!r.ok) throw Error(d.message || "تعذر تحميل التقرير");
+          if (active) setRecords(d.records || []);
+        })
+        .catch((e) => {
+          if (active && e?.name !== "AbortError") setError(e.message);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [date, endDate]);
+
+  useEffect(() => {
+    if (!loading && !error && records.length && !printed.current && new URLSearchParams(window.location.search).get("print") === "1") {
+      printed.current = true;
+      const t = setTimeout(() => window.print(), 900);
+      return () => clearTimeout(t);
+    }
+  }, [loading, error, records]);
+
+  const groupedClasses = [1, 2, 3].map((g) => ({
+    grade: g,
+    title: GRADE_TITLES[g],
+    items: classes.filter((c) => gradeOf(c.id) === g).sort((a, b) => sectionOf(a.id) - sectionOf(b.id)),
+  }));
+
+  const selected = useMemo(
+    () => records.filter((r) => scope === "all" || r.classId === scope),
+    [records, scope]
+  );
+
+  const absentRows: AbsentRow[] = useMemo(
+    () =>
+      selected
+        .flatMap((r) =>
+          Object.entries(r.records || {})
+            .filter(([, e]) => e.status === "absent")
+            .map(([id, e]) => ({
+              id: r.date + "-" + r.classId + "-" + id,
+              name: e.name,
+              section: r.className || r.classId,
+              date: r.date,
+              classId: r.classId,
+            }))
+        )
+        .sort(
+          (a, b) =>
+            gradeOf(a.classId) - gradeOf(b.classId) ||
+            sectionOf(a.classId) - sectionOf(b.classId) ||
+            a.name.localeCompare(b.name, "ar") ||
+            a.date.localeCompare(b.date)
+        ),
+    [selected]
+  );
+
+  const grades = [1, 2, 3].map((g) => {
+    const rows = absentRows.filter((r) => gradeOf(r.classId) === g);
+    const classCounts = groupedClasses[g - 1].items.map((c) => ({
+      id: c.id,
+      name: c.name,
+      count: rows.filter((r) => r.classId === c.id).length,
+    }));
+    return { grade: g, title: GRADE_TITLES[g], rows, classCounts };
+  });
+  const total = absentRows.length;
+  const validRange =
+    Date.parse(endDate) >= Date.parse(date) && (Date.parse(endDate) - Date.parse(date)) / 86400000 <= 30;
+  const rangeLabel =
+    gregorian(date) + (date !== endDate ? " — " + gregorian(endDate) : "");
+  const rangeHijri = hijri(date) + (date !== endDate ? " — " + hijri(endDate) : "");
+  const multiDay = date !== endDate;
+
+  return (
+    <main dir="rtl" className="report">
+      <nav className="controls">
+        <Link href="/daily-absence">← العودة لرصد الغياب</Link>
+        <label>
+          من تاريخ <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </label>
+        <label>
+          إلى تاريخ <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+        </label>
+        <label>
+          نطاق التقرير
+          <select value={scope} onChange={(e) => setScope(e.target.value)}>
+            <option value="all">جميع الفصول</option>
+            {groupedClasses.map((g) => (
+              <optgroup key={g.grade} label={g.title}>
+                {g.items.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <button onClick={() => window.print()} disabled={loading || !validRange}>
+          🖨️ طباعة / حفظ PDF
+        </button>
+      </nav>
+
+      {!validRange && <p className="error">الفترة المحددة يجب أن تكون من يوم واحد إلى 31 يومًا.</p>}
+      {error && <p className="error">{error}</p>}
+      {loading && <p className="loading">جارٍ تحميل التقرير…</p>}
+
+      {/* ===== صفحة الملخص ===== */}
+      <section className="sheet summary-sheet">
+        <ReportHeader subtitle="ملخص الغياب – جميع الصفوف الثانوية" />
+        <section className="dates">
+          <div>
+            <span>📅 التاريخ الميلادي</span>
+            <strong>{rangeLabel}</strong>
+          </div>
+          <div>
+            <span>🌙 التاريخ الهجري (أم القرى)</span>
+            <strong>{rangeHijri}</strong>
+          </div>
+        </section>
+
+        <section className="stats">
+          {grades.map((g) => (
+            <div key={g.grade} className={"stat " + GRADE_CLASS[g.grade]}>
+              <span className="stat-title">{g.title}</span>
+              <strong>{g.rows.length}</strong>
+              <span>حالة غياب</span>
+            </div>
+          ))}
+          <div className="stat total">
+            <span className="stat-title">إجمالي الغياب</span>
+            <strong>{total}</strong>
+            <span>حالة غياب</span>
+          </div>
+        </section>
+
+        <section className="summary-table-wrap">
+          <div className="sheet-heading">
+            <h2>ملخص الغياب حسب الصف والفصل</h2>
+            <span>{total} حالة غياب مسجلة</span>
+          </div>
+          <table className="summary-table">
+            <thead>
+              <tr>
+                <th>الصف</th>
+                <th>الفصول وحالات الغياب فيها</th>
+                <th>المجموع</th>
+              </tr>
+            </thead>
+            <tbody>
+              {grades.map((g) => (
+                <tr key={g.grade} className={GRADE_CLASS[g.grade]}>
+                  <td className="grade-name">{g.title}</td>
+                  <td>
+                    <div className="class-chips">
+                      {g.classCounts.length ? (
+                        g.classCounts.map((c) => (
+                          <span key={c.id} className={"chip" + (c.count ? " has" : "")}>
+                            {c.name}: <b>{c.count}</b>
+                          </span>
+                        ))
+                      ) : (
+                        <span className="chip">لا توجد فصول محملة</span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="grade-total">{g.rows.length}</td>
+                </tr>
+              ))}
+              <tr className="grand">
+                <td className="grade-name">الإجمالي العام</td>
+                <td>جميع الصفوف الثانوية</td>
+                <td className="grade-total">{total}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        {!loading && !selected.length && (
+          <p className="empty">
+            لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. لا يُعد عدم وجود سجل إثباتًا للحضور.
+          </p>
+        )}
+        {!loading && selected.length > 0 && total === 0 && (
+          <p className="empty ok">لا توجد حالات غياب مسجلة في السجلات المحددة. 🎉</p>
+        )}
+
+        <p className="sheet-note">
+          تفاصيل أسماء الطلاب الغائبين في الصفحات التالية: صفحة مستقلة لكل صف ثانوي.
+        </p>
+      </section>
+
+      {/* ===== صفحة مستقلة لكل صف ===== */}
+      {grades.map((g) => (
+        <section key={g.grade} className={"sheet grade-sheet " + GRADE_CLASS[g.grade]}>
+          <ReportHeader subtitle={"كشف الطلاب الغائبين – " + g.title} />
+          <div className="grade-bar">
+            <h2>{g.title}</h2>
+            <div className="grade-bar-stats">
+              <span>
+                حالات الغياب: <b>{g.rows.length}</b>
+              </span>
+              <span>
+                الفصول: <b>{g.classCounts.length}</b>
+              </span>
+              <span>{rangeLabel}</span>
+            </div>
+          </div>
+          <div className="class-chips grade-chips">
+            {g.classCounts.map((c) => (
+              <span key={c.id} className={"chip" + (c.count ? " has" : "")}>
+                {c.name}: <b>{c.count}</b>
+              </span>
+            ))}
+          </div>
+
+          {g.rows.length ? (
+            <table className="absent-table">
+              <thead>
+                <tr>
+                  <th className="num">م</th>
+                  <th className="student-name">اسم الطالب</th>
+                  <th>الصف والفصل</th>
+                  {multiDay && <th>التاريخ الميلادي</th>}
+                  {multiDay && <th>التاريخ الهجري</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {g.rows.map((row, i) => (
+                  <tr key={row.id}>
+                    <td className="num">{i + 1}</td>
+                    <td className="student-name">{row.name}</td>
+                    <td>{row.section}</td>
+                    {multiDay && <td>{gregorian(row.date)}</td>}
+                    {multiDay && <td>{hijri(row.date)}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="empty ok">لا توجد حالات غياب مسجلة في {g.title} لهذه الفترة. 🎉</p>
+          )}
+        </section>
+      ))}
+
+      <section className="signatures">
+        <div>
+          <strong>مشرف متابعة الغياب</strong>
+          <span>الأستاذ صادق الخلف</span>
+          <small>التوقيع: ______________</small>
+        </div>
+        <div>
+          <strong>وكيل شؤون الطلاب</strong>
+          <span>الأستاذ جهاد الهاشم</span>
+          <small>التوقيع: ______________</small>
+        </div>
+      </section>
+      <footer>
+        تقرير صادر من نظام إدارة الغياب اليومي • {rangeLabel} | {rangeHijri}
+      </footer>
+
+      <style jsx global>{`
+        .report{font-family:Tajawal,Tahoma,Arial,sans-serif;max-width:1120px;margin:auto;padding:24px;color:#173a55;background:linear-gradient(180deg,#eef6fd,#f7fbff);min-height:100vh}
+        .controls{display:flex;align-items:center;flex-wrap:wrap;gap:14px;background:white;padding:14px;border-radius:16px;margin-bottom:18px;box-shadow:0 4px 18px rgba(6,58,99,.08)}
+        .controls label{display:flex;gap:8px;align-items:center;font-weight:800}
+        .controls input,.controls select{padding:8px;border:1px solid #bdd6e8;border-radius:9px;font-family:inherit}
+        .controls button{background:linear-gradient(90deg,#087e70,#0ea58c);color:white;border:0;border-radius:10px;padding:11px 18px;font-weight:900;cursor:pointer;font-family:inherit}
+        .controls button:disabled{opacity:.55;cursor:not-allowed}
+        .sheet{background:#fff;border:1px solid #d3e6f2;border-radius:20px;padding:20px 22px;margin:0 0 26px;box-shadow:0 10px 30px rgba(6,58,99,.10)}
+        .rep-head{background:linear-gradient(115deg,#063a63,#087f9a 55%,#0ea58c);border-bottom:5px solid #e8b64c;border-radius:18px;padding:20px 24px;color:white;display:grid;grid-template-columns:118px minmax(0,1fr) 118px;align-items:center;gap:18px;text-align:center}
+        .crest{width:110px;justify-self:center;border-radius:16px;background:white;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 8px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+        .crest img{width:84px;height:84px;object-fit:contain}
+        .crest span{font-size:11.5px;font-weight:900;color:#075276;line-height:1.3}
+        .rep-head-text small{color:#ffd98a;font-weight:900;font-size:14px}
+        .rep-head-text h1{font-size:clamp(24px,4vw,37px);margin:6px 0;line-height:1.35}
+        .rep-head-text p{margin:2px 0;font-weight:800;color:#e6f7f2}
+        .rep-head-text .rep-platform{font-size:13px;color:#cdeee6;font-weight:700}
+        .dates{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+        .dates div{background:linear-gradient(180deg,#fff,#f0f8ff);border:1px solid #cfe5f5;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+        .dates span{color:#47748e;font-weight:800}
+        .dates strong{font-size:17.5px}
+        .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+        .stat{border-radius:16px;padding:16px 12px;border:1.5px solid;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;text-align:center}
+        .stat strong{font-size:38px;line-height:1.1}
+        .stat .stat-title{font-size:16px;font-weight:900}
+        .stat span{font-size:12.5px}
+        .stat.grade-1{background:linear-gradient(180deg,#fff,#dff0ff);border-color:#2486c0;border-top:6px solid #2486c0;color:#0c5486}
+        .stat.grade-2{background:linear-gradient(180deg,#fff,#e9e0ff);border-color:#8656bf;border-top:6px solid #8656bf;color:#5c2e99}
+        .stat.grade-3{background:linear-gradient(180deg,#fff,#fff0d2);border-color:#d38a24;border-top:6px solid #d38a24;color:#976008}
+        .stat.total{background:linear-gradient(180deg,#fff,#ffe2e5);border-color:#d65e75;border-top:6px solid #d65e75;color:#ad2438}
+        .sheet-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(100deg,#063a63,#087f9a,#0ea58c);padding:12px 17px;color:#fff;border-radius:14px 14px 0 0}
+        .sheet-heading h2{font-size:19px;margin:0}
+        .sheet-heading span{font-size:13px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px}
+        .summary-table-wrap{border:1px solid #c5dcea;border-radius:14px;overflow:hidden}
+        table{width:100%;border-collapse:collapse;text-align:right}
+        th{background:linear-gradient(90deg,#0a4d7a,#0b7d94);color:#fff;font-weight:900;padding:11px 13px;border:1px solid #c4dce9;font-size:14px}
+        td{padding:11px 13px;border:1px solid #d7e5ee;font-size:14px;vertical-align:middle}
+        .summary-table tr.grade-1 td{background:#f2f9ff}
+        .summary-table tr.grade-2 td{background:#f7f2ff}
+        .summary-table tr.grade-3 td{background:#fffaf0}
+        .summary-table tr.grand td{background:#ffeef1;font-weight:900}
+        .grade-name{font-weight:900;font-size:16px;white-space:nowrap}
+        .grade-total{font-weight:900;font-size:20px;text-align:center;width:90px}
+        .class-chips{display:flex;flex-wrap:wrap;gap:7px}
+        .chip{background:#fff;border:1.5px solid #c9dcea;color:#416780;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+        .chip.has{border-color:#e8b64c;background:#fff8e6;color:#7a5200}
+        .chip b{font-size:14px}
+        .sheet-note{text-align:center;color:#52748a;font-weight:700;margin:16px 0 2px}
+        .grade-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 12px;padding:13px 18px;border-radius:14px;color:#fff}
+        .grade-1 .grade-bar{background:linear-gradient(100deg,#0c5486,#2486c0)}
+        .grade-2 .grade-bar{background:linear-gradient(100deg,#5c2e99,#8656bf)}
+        .grade-3 .grade-bar{background:linear-gradient(100deg,#976008,#d38a24)}
+        .grade-bar h2{margin:0;font-size:24px}
+        .grade-bar-stats{display:flex;gap:10px;flex-wrap:wrap;font-weight:800;font-size:13.5px}
+        .grade-bar-stats span{background:rgba(255,255,255,.2);padding:5px 13px;border-radius:999px}
+        .grade-chips{margin:0 0 14px}
+        .absent-table{border:1px solid #c5dcea}
+        .absent-table .num{width:52px;text-align:center;font-weight:900;color:#075276}
+        .absent-table .student-name{font-weight:900;font-size:15px}
+        .grade-1 .absent-table tbody tr:nth-child(even){background:#eaf5ff}
+        .grade-2 .absent-table tbody tr:nth-child(even){background:#f3edff}
+        .grade-3 .absent-table tbody tr:nth-child(even){background:#fff6e2}
+        .absent-table tbody tr{break-inside:avoid}
+        .empty,.error{background:#fff2e6;border:1px solid #f3d9b8;border-radius:12px;padding:18px;font-weight:800;text-align:center}
+        .empty.ok{background:#e9f9f0;border-color:#bfe8cf;color:#146c43}
+        .loading{font-weight:800;color:#075276}
+        .signatures{display:flex;justify-content:space-between;gap:15px;margin:4px 0 6px;padding:16px 18px;border:1px solid #b8d8e6;border-top:4px solid #0a8b9b;border-radius:14px;background:#fff}
+        .signatures div{display:flex;flex-direction:column;gap:7px;min-width:42%}
+        .signatures strong{color:#075574;font-size:14px}
+        .signatures span{font-weight:900}
+        .signatures small{color:#52748a}
+        .report footer{text-align:center;color:#66849a;margin:20px 0 4px;font-weight:700}
+        @media(max-width:700px){
+          .rep-head{grid-template-columns:84px minmax(0,1fr) 84px;padding:14px 10px;gap:8px}
+          .crest{width:80px;padding:7px 4px}
+          .crest img{width:58px;height:58px}
+          .crest span{font-size:10px}
+          .dates{grid-template-columns:1fr}
+          .stats{grid-template-columns:repeat(2,1fr)}
+          td,th{font-size:12px;padding:8px 6px}
+        }
+        @media print{
+          @page{size:A4;margin:11mm}
+          body{background:white!important}
+          .report{background:white;padding:0;max-width:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+          .controls{display:none}
+          .sheet{border:none;box-shadow:none;border-radius:0;padding:0;margin:0}
+          .grade-sheet{break-before:page;page-break-before:always}
+          .signatures{break-inside:avoid;margin-top:18px}
+          thead{display:table-header-group}
+          tr{break-inside:avoid}
+        }
+      `}</style>
+    </main>
+  );
+}
