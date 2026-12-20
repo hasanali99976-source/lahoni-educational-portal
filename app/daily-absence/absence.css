@@ -240,3 +240,95 @@
 @media(max-width:900px){.roster-v2-head,.roster-v2-row{grid-template-columns:minmax(0,1fr) 190px}.roster-v2-head span:nth-child(3),.roster-v2-note{display:none}}
 
 @media(max-width:820px){.absence-modern{height:auto;overflow:auto}.absence-workspace-content{height:auto;min-height:100dvh}.absence-panel{overflow:visible}.roster-v2{flex:none;max-height:62dvh}.absence-control-footer{margin-inline-start:0}}
+
+/* ألوان واضحة + شريط جانبي واسع بلا قص + أسماء مقروءة */
+.absence-workspace-layout{grid-template-columns:234px minmax(0,1fr)}
+.absence-sidebar{overflow:hidden;padding:13px 11px;background:linear-gradient(180deg,rgba(8,32,64,.92),rgba(38,32,102,.88) 52%,rgba(8,92,105,.90));border-inline-end:4px solid #e8b64c}
+.absence-sidebar-head strong{font-size:17px;white-space:nowrap}
+.absence-sidebar-head small{white-space:nowrap;font-size:11.5px}
+.absence-sidebar-symbol{background:linear-gradient(135deg,#f2b544,#e0524a);box-shadow:0 6px 16px rgba(224,82,74,.45)}
+.absence-sidebar-nav{gap:9px;min-width:0}
+.absence-sidebar-nav button{height:48px;min-width:0;overflow:hidden;padding:6px 10px;gap:9px;font-size:14px;border:1.5px solid rgba(255,255,255,.28);box-shadow:0 5px 14px rgba(3,18,38,.25)}
+.absence-sidebar-nav button>span:last-child{min-width:0;white-space:nowrap;overflow:hidden}
+.absence-sidebar-nav button>span:first-child{width:31px;height:31px;border-radius:10px;color:#fff;font-size:16px}
+.absence-sidebar-nav button:nth-child(1){background:linear-gradient(90deg,rgba(14,124,134,.55),rgba(21,150,92,.55))}
+.absence-sidebar-nav button:nth-child(1)>span:first-child{background:linear-gradient(135deg,#12a3ad,#15965c)}
+.absence-sidebar-nav button:nth-child(2){background:linear-gradient(90deg,rgba(88,62,196,.55),rgba(47,127,208,.55))}
+.absence-sidebar-nav button:nth-child(2)>span:first-child{background:linear-gradient(135deg,#7a4fd0,#2f7fd0)}
+.absence-sidebar-nav button:nth-child(3){background:linear-gradient(90deg,rgba(201,110,28,.55),rgba(214,64,105,.50))}
+.absence-sidebar-nav button:nth-child(3)>span:first-child{background:linear-gradient(135deg,#e08a1e,#d64069)}
+.absence-sidebar-nav button.active{border-color:#ffe1a1;color:#fff;box-shadow:0 8px 20px rgba(3,18,38,.4),inset 0 0 0 1px rgba(255,225,161,.55)}
+.absence-sidebar-nav button:nth-child(1).active{background:linear-gradient(90deg,#0e7c86,#17a869)}
+.absence-sidebar-nav button:nth-child(2).active{background:linear-gradient(90deg,#6d3fd4,#2f7fd0)}
+.absence-sidebar-nav button:nth-child(3).active{background:linear-gradient(90deg,#d97706,#d64069)}
+.absence-sidebar-foot{background:linear-gradient(135deg,rgba(242,181,68,.28),rgba(18,163,173,.28));border:1px solid rgba(255,225,161,.45);line-height:1.6}
+.absence-logout-button{background:linear-gradient(90deg,#f2b544,#e08a1e);color:#3a2403;box-shadow:0 6px 16px rgba(224,138,30,.4)}
+.absence-hero{background:linear-gradient(100deg,rgba(8,32,64,.88),rgba(74,44,150,.82) 48%,rgba(10,120,110,.84) 78%,rgba(21,150,92,.84));border-bottom:4px solid #f2b544}
+.absence-control-strip{background:rgba(255,255,255,.66);border:1.5px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(11,42,74,.14)}
+.absence-grade-tabs button{border-width:2px;font-size:13px;padding:6px 14px}
+.absence-grade-tabs button:nth-child(1){border-color:#12a3ad;color:#0b6b72;background:rgba(224,248,248,.95)}
+.absence-grade-tabs button:nth-child(2){border-color:#7a4fd0;color:#5b34a8;background:rgba(240,233,255,.95)}
+.absence-grade-tabs button:nth-child(3){border-color:#e08a1e;color:#96690f;background:rgba(255,243,214,.95)}
+.absence-grade-tabs button.active{color:#fff;border-color:transparent;box-shadow:0 6px 15px rgba(11,42,74,.3)}
+.absence-grade-tabs button:nth-child(1).active{background:linear-gradient(90deg,#0e7c86,#17a869)}
+.absence-grade-tabs button:nth-child(2).active{background:linear-gradient(90deg,#6d3fd4,#2f7fd0)}
+.absence-grade-tabs button:nth-child(3).active{background:linear-gradient(90deg,#d97706,#d64069)}
+.absence-class-compact button{background:rgba(255,255,255,.95);border-color:#bcd6e8;color:#0b2a4a}
+.absence-class-compact button.selected{background:linear-gradient(135deg,#f2b544,#e0524a);color:#fff;box-shadow:0 6px 15px rgba(224,82,74,.45)}
+.absence-school-days button{background:rgba(255,255,255,.94);border-color:#bcd6e8;color:#33536e}
+.absence-school-days button.selected{background:linear-gradient(160deg,#6d3fd4,#0e7c86);color:#fff;box-shadow:0 6px 15px rgba(88,62,196,.4)}
+.absence-calendar-header button{background:linear-gradient(90deg,#e3f2f4,#e9e2ff);border-color:#bcd6e8;color:#0b2a4a}
+#absence-register .absence-operational-progress{background:linear-gradient(90deg,rgba(224,242,255,.82),rgba(220,245,231,.82));border:1.5px solid rgba(255,255,255,.95)}
+.absence-progress-track i{background:linear-gradient(90deg,#6d3fd4,#12a3ad,#17a869)}
+.absence-operational-progress>strong{color:#0b6b72;font-size:19px}
+.absence-metric-card{border:1.5px solid rgba(255,255,255,.95);border-top:5px solid #2f7fd0;min-height:56px;box-shadow:0 8px 18px rgba(11,42,74,.15)}
+.absence-dashboard-metrics .absence-metric-card:nth-child(1){background:linear-gradient(135deg,rgba(219,238,255,.92),rgba(255,255,255,.82))}
+.absence-dashboard-metrics .absence-metric-card:nth-child(1) strong{color:#14508f}
+.absence-dashboard-metrics .absence-metric-card:nth-child(1) .metric-icon{background:linear-gradient(135deg,#2f7fd0,#57b6e8);color:#fff}
+.absence-dashboard-metrics .absence-metric-card:nth-child(2){background:linear-gradient(135deg,rgba(209,247,225,.94),rgba(255,255,255,.82));border-top-color:#17a869}
+.absence-dashboard-metrics .absence-metric-card:nth-child(2) strong{color:#0c6b3e}
+.absence-dashboard-metrics .absence-metric-card:nth-child(2) .metric-icon{background:linear-gradient(135deg,#17a869,#34c759);color:#fff}
+.absence-dashboard-metrics .absence-metric-card:nth-child(3){background:linear-gradient(135deg,rgba(255,222,216,.94),rgba(255,255,255,.82));border-top-color:#e0524a}
+.absence-dashboard-metrics .absence-metric-card:nth-child(3) strong{color:#b42318}
+.absence-dashboard-metrics .absence-metric-card:nth-child(3) .metric-icon{background:linear-gradient(135deg,#e0524a,#d64069);color:#fff}
+.absence-dashboard-metrics .absence-metric-card:nth-child(4){background:linear-gradient(135deg,rgba(255,240,199,.95),rgba(255,255,255,.82));border-top-color:#e8a317}
+.absence-dashboard-metrics .absence-metric-card:nth-child(4) strong{color:#96690f}
+.absence-dashboard-metrics .absence-metric-card:nth-child(4) .metric-icon{background:linear-gradient(135deg,#f2b544,#e08a1e);color:#fff}
+.absence-metric-card small{color:#17324d;font-size:13.5px}
+.absence-metric-card strong{font-size:23px}
+#absence-register .absence-actions{background:rgba(255,255,255,.68);border:1.5px solid rgba(255,255,255,.95)}
+.absence-auto-state{background:linear-gradient(90deg,rgba(220,245,231,.95),rgba(224,242,255,.95));color:#0c4a3e;border-color:#a9dcc2;font-size:12.5px}
+.absence-actions button{padding:8px 18px;font-size:13px;box-shadow:0 6px 15px rgba(11,42,74,.25)}
+.absence-reset{background:linear-gradient(90deg,#5b7a99,#33536e)}
+.absence-report-link{background:linear-gradient(90deg,#6d3fd4,#2f7fd0)}
+.absence-print{background:linear-gradient(90deg,#d97706,#d64069)}
+#absence-register .absence-roster-heading{background:linear-gradient(90deg,rgba(11,42,74,.82),rgba(74,44,150,.78),rgba(10,120,110,.78));color:#fff;border:1px solid rgba(255,225,161,.6)}
+.absence-roster-heading small{color:#ffe9bd}
+.absence-roster-counter{background:linear-gradient(90deg,#f2b544,#e0524a);color:#fff;font-size:13.5px;padding:6px 17px}
+#absence-register .roster-v2{background:rgba(255,255,255,.34);backdrop-filter:blur(2px);border:1.5px solid rgba(255,255,255,.9)}
+.roster-v2-head{background:linear-gradient(90deg,#0b2a4a,#4a2c96 55%,#0a786e);font-size:14px;padding:11px 16px;border-bottom:3px solid #f2b544}
+#absence-register .roster-v2-row{background:rgba(255,255,255,.88);border-top:1px solid #d7e5f0;padding:8px 16px;min-height:52px}
+#absence-register .roster-v2-row:nth-child(even){background:rgba(224,248,238,.90)}
+#absence-register .roster-v2-row:nth-child(4n+1){background:rgba(233,226,255,.90)}
+#absence-register .roster-v2-row.is-absent{background:rgba(255,222,216,.94)}
+.roster-v2-person strong{font-size:16.5px;font-weight:900;color:#081f3a;letter-spacing:0}
+.roster-v2-index{width:31px;height:31px;font-size:13px;color:#fff;background:linear-gradient(135deg,#2f7fd0,#12a3ad);box-shadow:0 4px 10px rgba(47,127,208,.35)}
+.roster-v2-row:nth-child(3n) .roster-v2-index{background:linear-gradient(135deg,#7a4fd0,#d64069)}
+.roster-v2-row:nth-child(3n+1) .roster-v2-index{background:linear-gradient(135deg,#e08a1e,#e0524a)}
+.roster-v2-row.is-absent .roster-v2-index{background:linear-gradient(135deg,#d92d20,#d64069);color:#fff}
+.roster-v2-status button{padding:8px 0;font-size:13.5px;background:#fff}
+.roster-v2-status button.present{border-color:#17a869;color:#0c6b3e}
+.roster-v2-status button.absent{border-color:#e0524a;color:#b42318}
+.roster-v2-status button.selected.present{background:linear-gradient(90deg,#0e7c5c,#17a869);color:#fff}
+.roster-v2-status button.selected.absent{background:linear-gradient(90deg,#d92d20,#d64069);color:#fff}
+.roster-v2-note{background:#fff;border-color:#bcd6e8;font-size:13px;padding:8px 12px;color:#17324d}
+.absence-whatsapp{padding:9px 14px;font-size:13px;box-shadow:0 5px 13px rgba(37,211,102,.35)}
+.absence-whatsapp:disabled{background:rgba(229,237,243,.92);color:#6d8598;box-shadow:none}
+@media(max-width:1600px){
+ .absence-workspace-layout{grid-template-columns:226px minmax(0,1fr)}
+ .absence-sidebar{padding:11px 10px}
+ .absence-sidebar-nav button{font-size:13.5px;padding:6px 9px;gap:8px}
+ .absence-sidebar-nav button>span:first-child{width:30px;height:30px}
+ .absence-sidebar-head strong{font-size:16px}
+}
+@media(max-width:820px){.absence-workspace-layout{grid-template-columns:1fr}.absence-sidebar{width:262px}}
