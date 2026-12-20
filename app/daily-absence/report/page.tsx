@@ -423,11 +423,11 @@ export default function ReportPage() {
           td,th{font-size:12px;padding:8px 6px}
         }
         @media print{
-          @page{size:A4;margin:11mm}
+          @page{size:A4;margin:7mm}
           body{background:white!important}
           .report{background:white;padding:0;max-width:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
           .controls{display:none}
-          .sheet{border:none;box-shadow:none;border-radius:0;padding:0;margin:0}
+          .sheet{border:2px solid #0a7395;box-shadow:none;border-radius:0;padding:14px 16px;margin:0;min-height:282mm;box-sizing:border-box;display:flex;flex-direction:column}
           .grade-sheet{break-before:page;page-break-before:always}
           .signatures{break-inside:avoid;margin-top:18px}
           thead{display:table-header-group}

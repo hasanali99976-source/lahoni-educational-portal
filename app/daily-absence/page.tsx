@@ -67,10 +67,12 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
       });
       return [...map.entries()].sort((a,b)=>sectionOf(a[0])-sectionOf(b[0])).map(([,v])=>v);
     };
+    const logoData=async(url:string)=>{try{const t=await (await fetch(url)).text();const m=t.match(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/);return m?m[0]:url}catch{return url}};
+    const [schoolLogo,portalLogo]=await Promise.all([logoData("/icons/altahtheeb-bait-almawhiba-logo.svg"),logoData("/icons/ostadh-lahoni-logo.svg")]);
     const header=(subtitle:string)=>`
       <header style="display:grid;grid-template-columns:112px minmax(0,1fr) 112px;align-items:center;gap:14px;padding:16px 18px;background:linear-gradient(115deg,#063a63,#087f9a 55%,#0ea58c);border-bottom:5px solid #e8b64c;border-radius:16px">
         <div style="background:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px 8px;box-sizing:border-box">
-          <img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب" style="width:82px;height:82px;object-fit:contain"/>
+          <img src="${schoolLogo}" alt="شعار مدارس التهذيب" style="width:82px;height:82px;object-fit:contain"/>
           <span style="font-size:11px;font-weight:900;color:#075276">مدارس التهذيب</span>
         </div>
         <div style="text-align:center;line-height:1.5">
@@ -80,7 +82,7 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
           <div style="font-size:12.5px;color:#cdeee6;font-weight:700">منصة بيت الموهبة والإبداع · بوابة أستاذ لحوني التعليمية | شؤون الطلاب</div>
         </div>
         <div style="background:#fff;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px 8px;box-sizing:border-box">
-          <img src="/icons/ostadh-lahoni-logo.svg" alt="شعار بوابة أستاذ لحوني" style="width:82px;height:82px;object-fit:contain"/>
+          <img src="${portalLogo}" alt="شعار بوابة أستاذ لحوني" style="width:82px;height:82px;object-fit:contain"/>
           <span style="font-size:11px;font-weight:900;color:#075276">بوابة أستاذ لحوني</span>
         </div>
       </header>`;
@@ -141,7 +143,7 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
       ${!records.length?`<p style="text-align:center;padding:18px;border:1.5px dashed #e0b978;background:#fff8e6;border-radius:12px;font-weight:800;margin-top:14px">لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. لا يُعد عدم وجود سجل إثباتًا للحضور.</p>`:""}
       <p style="text-align:center;color:#52748a;font-weight:800;font-size:13.5px;margin:16px 0 0">تفاصيل أسماء الطلاب الغائبين في الصفحات التالية: صفحة مستقلة لكل صف ثانوي.</p>`;
 
-    const ROWS_PER_PAGE=24;
+    const ROWS_PER_PAGE=19;
     const gradePages=(g:number):string[]=>{
       const rows=gradeRows[g-1];
       const chunks:Row[][]=[];
@@ -167,10 +169,10 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
           </tr></thead>
           <tbody>${chunk.map((v,i)=>`
             <tr style="background:${i%2?COLORS[g]+"66":"#ffffff"}">
-              <td style="padding:8px 10px;border:1px solid #d6e5ee;text-align:center;font-weight:900;color:#075276">${ci*ROWS_PER_PAGE+i+1}</td>
-              <td style="padding:8px 10px;border:1px solid #d6e5ee;font-weight:900;font-size:14.5px">${esc(v.name)}</td>
-              <td style="padding:8px 10px;border:1px solid #d6e5ee">${esc(v.section)}</td>
-              ${multiDay?`<td style="padding:8px 10px;border:1px solid #d6e5ee">${esc(gregorian(v.date))}</td><td style="padding:8px 10px;border:1px solid #d6e5ee">${esc(hijri(v.date))}</td>`:""}
+              <td style="padding:10px;border:1px solid #d6e5ee;text-align:center;font-weight:900;color:#075276">${ci*ROWS_PER_PAGE+i+1}</td>
+              <td style="padding:10px;border:1px solid #d6e5ee;font-weight:900;font-size:14.5px">${esc(v.name)}</td>
+              <td style="padding:10px;border:1px solid #d6e5ee">${esc(v.section)}</td>
+              ${multiDay?`<td style="padding:10px;border:1px solid #d6e5ee">${esc(gregorian(v.date))}</td><td style="padding:10px;border:1px solid #d6e5ee">${esc(hijri(v.date))}</td>`:""}
             </tr>`).join("")}
           </tbody>
         </table>`:`<p style="text-align:center;padding:26px;border:1.5px dashed #9fd8b4;background:#e9f9f0;color:#146c43;border-radius:14px;font-weight:900;font-size:15px">لا توجد حالات غياب مسجلة في ${TITLES[g]} لهذه الفترة. 🎉</p>`}`);
@@ -179,21 +181,17 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
     const pages=[summaryPage,...gradePages(1),...gradePages(2),...gradePages(3)];
     node=document.createElement("div");
     node.setAttribute("dir","rtl");
-    Object.assign(node.style,{position:"fixed",left:"-12000px",top:"0",width:"794px",padding:"4px",background:"#ffffff",color:"#123650",fontFamily:"Tajawal,Tahoma,Arial,sans-serif",boxSizing:"border-box",zIndex:"-1"});
+    Object.assign(node.style,{position:"fixed",left:"-12000px",top:"0",width:"794px",height:"1123px",padding:"0",background:"#ffffff",color:"#123650",fontFamily:"Tajawal,Tahoma,Arial,sans-serif",boxSizing:"border-box",zIndex:"-1"});
     document.body.appendChild(node);
     const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
     for(let p=0;p<pages.length;p++){
       const last=p===pages.length-1;
-      node.innerHTML=`<main style="width:100%;min-height:1046px;box-sizing:border-box;background:#fff;border:2px solid #0a7395;border-radius:8px;padding:15px 17px;display:flex;flex-direction:column">${pages[p]}${last?`<div style="margin-top:auto;padding-top:16px">${signatures}</div>`:""}<div style="text-align:center;font-size:12px;color:#416780;font-weight:800;margin-top:10px">صفحة ${p+1} من ${pages.length} · السجلات المحفوظة فقط</div></main>`;
+      node.innerHTML=`<main style="width:100%;height:1123px;min-height:1123px;box-sizing:border-box;background:linear-gradient(180deg,#ffffff,#f4fbff);border:3px solid #0a7395;border-radius:0;padding:20px 22px;display:flex;flex-direction:column">${pages[p]}${last?`<div style="margin-top:auto;padding-top:16px">${signatures}</div>`:""}<div style="text-align:center;font-size:12px;color:#416780;font-weight:800;margin-top:10px">صفحة ${p+1} من ${pages.length} · السجلات المحفوظة فقط</div></main>`;
       await document.fonts.ready;
       await Promise.all(Array.from(node.querySelectorAll("img")).map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r})));
       const canvas=await html2canvas(node,{scale:1.2,backgroundColor:"#fff",logging:false});
       if(p)pdf.addPage("a4","portrait");
-      const printableW=194,printableH=277,marginX=8,marginY=10;
-      const renderedH=canvas.height*printableW/canvas.width;
-      const fitScale=Math.min(1,printableH/Math.max(renderedH,1));
-      const imageW=printableW*fitScale,imageH=renderedH*fitScale;
-      pdf.addImage(canvas.toDataURL("image/jpeg",.93),"JPEG",marginX+(printableW-imageW)/2,marginY,imageW,imageH);
+      pdf.addImage(canvas.toDataURL("image/jpeg",.93),"JPEG",0,0,210,297);
     }
     pdf.save("تقرير-الغياب-"+fromDay+"-"+toDay+".pdf");
     setMessage("✓ تم إنشاء ملف PDF: ملخص ثم صفحة لكل صف ثانوي");
