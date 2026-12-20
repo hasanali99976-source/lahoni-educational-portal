@@ -1,11 +1,11 @@
 /* بوابة الغياب — ملف تصميم واحد نظيف، هوية كحلي/تركوازي/ذهبي */
 .absence-modern{--navy:#0b2a4a;--teal:#0e7c86;--green:#15965c;--red:#d92d20;--gold:#c9962e;--ink:#17324d;--muted:#5b7288;--line:#dbe6f0;font-family:Tajawal,Tahoma,Arial,sans-serif;color:var(--ink);background:#dcecf3;min-height:100dvh;height:100dvh;overflow:hidden;position:relative;isolation:isolate}
-.absence-modern::before{content:"";position:fixed;inset:0;z-index:-2;background:url("/absence-teacher-background.svg") 18% 42%/cover no-repeat;transform:scaleX(-1)}
-.absence-modern::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(232,244,248,.06),rgba(232,244,248,.26) 55%,rgba(10,37,69,.10))}
+.absence-modern::before{content:"";position:fixed;inset:0;z-index:-2;background:url("/absence-teacher-background.svg") 82% 50%/cover no-repeat;filter:saturate(1.1) contrast(1.04)}
+.absence-modern::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(232,244,248,.02),rgba(232,244,248,.09) 55%,rgba(10,37,69,.03))}
 .absence-modern *{box-sizing:border-box}
 .absence-modern [hidden]{display:none!important}
 .absence-modern button{font-family:inherit;cursor:pointer}
-.absence-workspace-layout{display:grid;grid-template-columns:190px minmax(0,1fr);height:100dvh}
+.absence-workspace-layout{display:grid;grid-template-columns:208px minmax(0,1fr);height:100dvh}
 .absence-sidebar{background:linear-gradient(180deg,rgba(10,37,69,.84),rgba(14,58,92,.82) 60%,rgba(14,85,102,.82));backdrop-filter:blur(10px);color:#fff;padding:12px 10px;display:flex;flex-direction:column;gap:9px;position:sticky;top:0;height:100dvh;border-inline-end:3px solid var(--gold)}
 .absence-sidebar-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.18)}
 .absence-sidebar-symbol{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--green));display:grid;place-items:center;font-size:19px;flex:none}
@@ -13,9 +13,9 @@
 .absence-sidebar-head small{color:#bcd6e8;font-size:11px}
 .absence-sidebar-close{display:none;background:none;border:0;color:#fff;font-size:20px;margin-inline-start:auto}
 .absence-sidebar-nav{display:flex;flex-direction:column;gap:7px}
-.absence-sidebar-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:rgba(255,255,255,.06);border:1px solid transparent;color:#e6f0f8;border-radius:13px;height:42px;padding:5px 9px;font-size:13px;white-space:nowrap;font-weight:800;transition:.18s}
+.absence-sidebar-nav button{display:flex;align-items:center;gap:8px;width:100%;text-align:right;background:rgba(255,255,255,.06);border:1px solid transparent;color:#e6f0f8;border-radius:13px;height:42px;padding:5px 8px;font-size:12.5px;white-space:nowrap;font-weight:800;transition:.18s}
 .absence-sidebar-nav button small{display:none;font-size:10.5px;font-weight:600;color:#a9c4da;margin-top:1px}
-.absence-sidebar-nav button>span:first-child{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
+.absence-sidebar-nav button>span:first-child{width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none}
 .absence-sidebar-nav button:hover{background:rgba(255,255,255,.13)}
 .absence-sidebar-nav button.active{background:linear-gradient(90deg,var(--teal),var(--green));color:#fff;box-shadow:0 6px 16px rgba(14,124,134,.45)}
 .absence-sidebar-nav button.active small{color:#d8f3e6}
@@ -38,7 +38,7 @@
 .absence-date-symbol{font-size:24px}
 .absence-date-card small{display:block;color:#bcd6e8;font-size:11px}
 .absence-date-card strong{display:block;font-size:15px;margin:1px 0}
-.absence-control-strip{background:rgba(255,255,255,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.85);border-radius:13px;padding:6px 10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.absence-control-strip{background:rgba(255,255,255,.58);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.85);border-radius:13px;padding:6px 10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .absence-picker-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .absence-class-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.absence-picker-line>strong{display:none}
 .absence-grade-tabs{display:flex;gap:6px}
@@ -48,13 +48,13 @@
 .absence-class-compact button{min-width:36px;height:31px;border:1.5px solid var(--line);background:#f4f8fc;border-radius:11px;font-weight:900;font-size:14px;color:var(--ink)}
 .absence-class-compact button.selected{background:linear-gradient(135deg,var(--gold),#e0aa3e);color:#fff;border-color:transparent;box-shadow:0 5px 12px rgba(201,150,46,.4)}
 .absence-control-footer{display:flex;align-items:center;margin-inline-start:auto}.absence-calendar-header>strong{display:none}
-.absence-school-calendar{display:flex;align-items:center;gap:10px}
-.absence-calendar-header{display:flex;align-items:center;gap:8px;font-size:12.5px}
-.absence-calendar-header button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;font-weight:800;font-size:12px}
-.absence-school-days{display:flex;gap:5px}
-.absence-school-days button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;text-align:center;color:var(--muted)}
-.absence-school-days button small{font-weight:800;font-size:10px}
-.absence-school-days button strong{font-size:14px}
+.absence-school-calendar{display:flex;align-items:center;gap:13px}
+.absence-calendar-header{display:flex;align-items:center;gap:9px;font-size:12.5px}
+.absence-calendar-header button{border:1px solid var(--line);background:rgba(255,255,255,.9);border-radius:9px;padding:6px 12px;font-weight:800;font-size:12.5px}
+.absence-school-days{display:flex;gap:8px}
+.absence-school-days button{border:1.5px solid var(--line);background:rgba(255,255,255,.9);border-radius:11px;padding:6px 13px;min-width:60px;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15;text-align:center;color:var(--muted)}
+.absence-school-days button small{font-weight:800;font-size:11px;white-space:nowrap}
+.absence-school-days button strong{font-size:16.5px;line-height:1}
 .absence-school-days button.selected{background:var(--teal);color:#fff;border-color:transparent}
 .absence-school-days button:disabled{opacity:.35;cursor:not-allowed}
 .absence-stats{display:none}
@@ -63,37 +63,37 @@
 .absence-stats strong{font-size:17px}
 .stat-total{background:#e3eefb;color:var(--navy)}.stat-present{background:#dcf5e7;color:#0c6b3e}.stat-absent{background:#ffe3df;color:#b42318}
 .absence-date-inline{font-size:11.5px;color:var(--muted);font-weight:700}
-.absence-operational-progress{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.76);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.85);border-radius:11px;padding:3px 11px;min-height:32px}
+.absence-operational-progress{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.56);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.85);border-radius:11px;padding:3px 11px;min-height:32px}
 .absence-operational-progress b{font-size:13px}
 .absence-operational-progress small{margin-inline-start:7px;color:var(--muted);font-size:11.5px}
 .absence-progress-track{flex:1;height:11px;background:#e6eef6;border-radius:99px;overflow:hidden;direction:ltr}
 .absence-progress-track i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:99px;transition:.3s}
 .absence-operational-progress>strong{font-size:17px;color:var(--teal)}
-.absence-dashboard-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.absence-metric-card{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.80);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.88);border-top:3px solid var(--teal);border-radius:11px;padding:3px 10px;min-height:40px}
-.absence-metric-card .metric-icon{width:28px;height:28px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:#e3f2f4;flex:none}
-.absence-metric-card small{margin-inline-end:7px;color:var(--muted);font-size:11.5px;font-weight:800}
-.absence-metric-card strong{font-size:16px;line-height:1.1}
-.absence-metric-card div span{font-size:11px;color:var(--muted);margin-inline-start:4px}
+.absence-dashboard-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.absence-metric-card{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.58);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.88);border-top:3px solid var(--teal);border-radius:12px;padding:7px 13px;min-height:54px}
+.absence-metric-card .metric-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#e3f2f4;flex:none}
+.absence-metric-card>div{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}.absence-metric-card small{color:var(--muted);font-size:13px;font-weight:800}
+.absence-metric-card strong{font-size:22px;line-height:1.1}
+.absence-metric-card div span{font-size:12px;color:var(--muted)}
 .metric-present{border-top-color:var(--green)}.metric-present .metric-icon{background:#dcf5e7;color:#0c6b3e}
 .metric-absent{border-top-color:var(--red)}.metric-absent .metric-icon{background:#ffe3df;color:#b42318}
 .metric-note{border-top-color:var(--gold)}.metric-note .metric-icon{background:#fdf0d3;color:#96690f}
-.absence-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.85);border-radius:11px;padding:4px 8px}
-.absence-auto-state{font-size:12px;font-weight:800;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.absence-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.56);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.85);border-radius:11px;padding:4px 8px}
+.absence-auto-state{font-size:12px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.84);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
 .absence-actions button{border:0;border-radius:999px;padding:6px 15px;font-weight:900;font-size:12.5px;color:#fff}
 .absence-reset{background:#64798e}
 .absence-report-link{background:linear-gradient(90deg,var(--navy),var(--teal))}
 .absence-print{background:linear-gradient(90deg,#96690f,var(--gold))}
-.absence-roster-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);border-radius:10px;padding:3px 10px}
+.absence-roster-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.56);backdrop-filter:blur(4px);border-radius:10px;padding:3px 10px}
 .absence-roster-heading strong{font-size:15.5px}
 .absence-roster-heading small{margin-inline-start:8px;color:var(--muted);font-size:11.5px;margin-top:1px}
 .absence-roster-counter{background:var(--navy);color:#fff;border-radius:999px;padding:5px 15px;font-weight:900;font-size:12.5px}
-.roster-v2{background:rgba(255,255,255,.86);backdrop-filter:blur(9px);border:1px solid rgba(255,255,255,.9);border-radius:13px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;box-shadow:0 12px 28px rgba(11,42,74,.14)}
+.roster-v2{background:rgba(255,255,255,.58);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.9);border-radius:13px;overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;box-shadow:0 12px 28px rgba(11,42,74,.14)}
 .roster-v2-head,.roster-v2-row{display:grid;grid-template-columns:minmax(0,1fr) 220px 210px 118px;align-items:center;gap:12px;padding:7px 15px}
 .roster-v2-head{background:linear-gradient(90deg,var(--navy),var(--teal));color:#fff;font-weight:900;font-size:12.5px;padding:10px 15px;position:sticky;top:0;z-index:2}
 .roster-v2-row{border-top:1px solid #edf3f8}
-.roster-v2-row:nth-child(even){background:#f2f8f4}
-.roster-v2-row.is-absent{background:#fff1ef}
+.roster-v2-row:nth-child(even){background:rgba(242,248,244,.40)}
+.roster-v2-row.is-absent{background:rgba(255,241,239,.70)}
 .roster-v2-person{display:flex;align-items:center;gap:10px;min-width:0}
 .roster-v2-index{width:27px;height:27px;border-radius:50%;background:#e3eefb;color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}
 .roster-v2-row.is-absent .roster-v2-index{background:#ffd9d3;color:#b42318}
@@ -102,7 +102,7 @@
 .roster-v2-status button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 0;font-weight:900;font-size:12.5px;color:var(--muted);transition:.15s}
 .roster-v2-status button.selected.present{background:var(--green);border-color:transparent;color:#fff}
 .roster-v2-status button.selected.absent{background:var(--red);border-color:transparent;color:#fff}
-.roster-v2-note{border:1.5px solid var(--line);border-radius:10px;padding:7px 11px;font-family:inherit;font-size:12.5px;background:#fbfdff;width:100%}
+.roster-v2-note{border:1.5px solid var(--line);border-radius:10px;padding:7px 11px;font-family:inherit;font-size:12.5px;background:rgba(255,255,255,.88);width:100%}
 .absence-insights-title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .absence-section-eyebrow{color:var(--teal);font-weight:900;font-size:11.5px}
 .absence-insights-title h2{margin:2px 0;font-size:21px}
