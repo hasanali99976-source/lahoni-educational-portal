@@ -117,3 +117,48 @@ body{margin:0}.bridge-page *{box-sizing:border-box}
  .bridge-login{padding:24px}.bridge-login h2{font-size:29px}.bridge-login-logos img{width:52px;height:52px}
 }
 @media(max-width:900px){.bridge-login{order:-1}}
+
+/* مركز الاتصالات — تحسين العرض والأيقونات والخروج */
+.bridge-icon{width:19px;height:19px;flex:none}
+.bridge-topnav{align-items:center}
+.bridge-topnav .bridge-logout{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#b42335;border:2px solid #f3b8c1;box-shadow:0 8px 20px rgba(180,35,53,.14)}
+.bridge-topnav .bridge-logout:hover{background:#ffe8ec}
+.bridge-bar{justify-content:space-between}
+.bridge-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.bridge-refresh,.bridge-logout.solid{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;font:inherit;font-weight:900;padding:9px 16px;border-radius:999px}
+.bridge-refresh{background:#e7f7f1;color:#087a66}
+.bridge-logout.solid{background:linear-gradient(120deg,#b42335,#e04a5f);color:#fff;box-shadow:0 9px 20px rgba(180,35,53,.28)}
+.bridge-stats{grid-template-columns:repeat(6,1fr)}
+.bridge-stats .stat{min-height:82px;align-items:flex-start;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.bridge-stats .stat:after{content:"";position:absolute;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.16);left:-34px;bottom:-48px}
+.bridge-stats .stat span{display:flex;align-items:center;gap:7px;font-weight:900}
+.bridge-stats .stat b{font-size:27px;line-height:1.15}
+.bridge-stats .stat small{opacity:.88;font-weight:800}
+.bridge-stats .teal{background:linear-gradient(130deg,#07889b,#18b7a5)}
+.bridge-stats .gold{background:linear-gradient(130deg,#c98a12,#edb84d);color:#3a2a05}
+.student-card{border:1px solid rgba(255,255,255,.9);border-top-width:6px;transition:transform .18s ease,box-shadow .18s ease}
+.student-card:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(10,47,86,.18)}
+.card-identity{display:flex;align-items:center;gap:11px;min-width:0}
+.student-avatar{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:16px;color:#fff;font-size:21px;font-weight:900;background:linear-gradient(135deg,#0a2f56,#0a8a78);box-shadow:0 9px 18px rgba(10,47,86,.2)}
+.student-card:nth-child(4n+2) .student-avatar{background:linear-gradient(135deg,#5b3aa6,#b04fd0)}
+.student-card:nth-child(4n+3) .student-avatar{background:linear-gradient(135deg,#1477c9,#0aa2c0)}
+.student-card:nth-child(4n) .student-avatar{background:linear-gradient(135deg,#c98a12,#edb84d);color:#3a2a05}
+.sections{display:grid;gap:7px}
+.sections details,.case-events{background:#f1eafd;border:1px solid #e0d2fb;border-radius:14px;padding:8px 11px}
+.case-events{background:#fff4e5;border-color:#f3ddba}
+.sections summary,.case-events summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:900;color:#4c2a8f;list-style:none}
+.case-events summary{color:#8a5a08}
+.sections summary::-webkit-details-marker,.case-events summary::-webkit-details-marker{display:none}
+.sections summary span,.case-events summary span{display:flex;align-items:center;gap:7px}
+.sections ul,.case-events ul{margin:9px 0 2px;padding:0;list-style:none;display:grid;gap:6px}
+.sections li,.case-events li{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.72);border-radius:10px;padding:6px 9px;font-size:12.5px;font-weight:700}
+.card-notes p{display:flex;gap:8px;align-items:flex-start}
+.card-notes p small{display:block;color:#8a6d1f;margin-top:2px}
+.card-notes p.referral{background:#ffeef0;border-color:#f5c2cb;color:#8f1d2c}
+@media(max-width:1200px){.bridge-stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){
+ .bridge-topnav .bridge-logout{margin-inline-start:0;flex:1;justify-content:center;padding:12px}
+ .bridge-bar{align-items:stretch}.bridge-bar-actions{width:100%}.bridge-refresh,.bridge-logout.solid{flex:1;justify-content:center;padding:12px}
+ .bridge-stats{grid-template-columns:1fr 1fr}.bridge-stats .stat{min-height:92px;padding:12px 14px}.bridge-stats .stat b{font-size:24px}
+ .bridge-subjects{width:100%}.bridge-subjects button{flex:1}
+}

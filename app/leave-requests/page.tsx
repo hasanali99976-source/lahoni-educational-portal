@@ -2,19 +2,40 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { setGradePlanCurrentTeacher } from "../../lib/grade-plan-local";
+import { signOut } from "firebase/auth";
+import { auth } from "../../lib/firebase";
 import "./leave-requests.css";
 import { LeavePanel } from "./leave-panel";
 
 type Workspace = { workspaceKey: string; subjectId: string; subjectName: string; grade: number | null; gradeLabel: string };
-type Note = { label: string; message: string; createdAt: string };
+type Note = { label: string; message: string; createdAt: string; type?: string; status?: string };
+type GradeItem = { label: string; category?: string; earned: number; maximum: number; recorded?: boolean; percentage: number };
+type GradeSection = { label: string; earned: number; maximum: number; percentage: number; items?: GradeItem[] };
+type CaseEvent = { date: string; period: number | null; status: string };
 type Row = {
   code: string; name: string; className: string;
-  grade: { earned: number; maximum: number; percentage: number; completion: number; sections: Array<{ label: string; percentage: number }> };
-  attendance: { present: number; absent: number; late: number; excused: number; escaped: number; total: number; percentage: number };
-  notes: Note[]; alerts: Note[];
+  grade: { earned: number; maximum: number; percentage: number; completion: number; deductions?: number; sections: GradeSection[] };
+  attendance: { present: number; absent: number; late: number; excused: number; escaped: number; total: number; percentage: number; events?: CaseEvent[] };
+  notes: Note[]; alerts: Note[]; referrals?: Note[];
 };
 const pct = (n: number) => `${Math.round(n)}%`;
 const tone = (n: number) => n >= 85 ? "good" : n >= 65 ? "mid" : "low";
+const caseLabel: Record<string,string> = { absent:"غياب", late:"تأخر", excused:"استئذان", escaped:"هروب", present:"حضور" };
+function Icon({name}:{name:string}) {
+  const paths: Record<string, React.ReactNode> = {
+    users:<><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.5A4.5 4.5 0 0 1 8 14h2a4.5 4.5 0 0 1 4.5 4.5V20M16 5.2a3.5 3.5 0 0 1 0 6.1M17.5 14.3A4.5 4.5 0 0 1 20.5 18.5V20"/></>,
+    chart:<><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></>,
+    alert:<><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17.5v.1"/></>,
+    note:<><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></>,
+    phone:<><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></>,
+    logout:<><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M15 8l4 4-4 4M19 12H9"/></>,
+    refresh:<><path d="M20 12a8 8 0 1 1-2.3-5.7M20 3v5h-5"/></>,
+    book:<><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></>,
+    check:<><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></>,
+    clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  };
+  return <svg className="bridge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.note}</svg>;
+}
 
 export default function FamilyBridgePage() {
   const [tab, setTab] = useState<"bridge" | "leave">("bridge");
@@ -35,6 +56,7 @@ export default function FamilyBridgePage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
 
   async function loadData(ws: Workspace) {
     setBusy(true); setMessage("");
@@ -93,6 +115,16 @@ export default function FamilyBridgePage() {
     finally { setLoginBusy(false); }
   }
 
+  async function logout() {
+    if (logoutBusy) return;
+    setLogoutBusy(true);
+    try { await Promise.allSettled([fetch("/api/teacher-logout", { method: "POST", cache: "no-store", credentials: "include" }), signOut(auth)]); }
+    finally {
+      try { sessionStorage.removeItem("lahooni:teacher-entry-complete"); } catch {}
+      setTeacher(""); setSubjects([]); setActive(null); setRows([]); setHasPhone({}); setCls("all"); setQ(""); setFilter("all"); setMsgType({}); setMessage(""); setTab("bridge"); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
+    }
+  }
+
   async function switchSubject(ws: Workspace) {
     setActive(ws);
     await fetch("/api/teacher-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceKey: ws.workspaceKey }) }).catch(() => null);
@@ -103,11 +135,13 @@ export default function FamilyBridgePage() {
   const shown = useMemo(() => rows.filter((r) =>
     (cls === "all" || r.className === cls) &&
     (!q || r.name.includes(q.trim())) &&
-    (filter === "all" || (filter === "low" && r.grade.percentage < 65) || (filter === "absent" && (r.attendance.absent + r.attendance.escaped) > 0) || (filter === "notes" && (r.notes.length + r.alerts.length) > 0) || (filter === "nophone" && !hasPhone[r.code]))
+    (filter === "all" || (filter === "low" && r.grade.percentage < 65) || (filter === "absent" && (r.attendance.absent + r.attendance.escaped) > 0) || (filter === "notes" && (r.notes.length + r.alerts.length + (r.referrals?.length || 0)) > 0) || (filter === "nophone" && !hasPhone[r.code]))
   ), [rows, cls, q, filter, hasPhone]);
   const avg = rows.length ? rows.reduce((n, r) => n + r.grade.percentage, 0) / rows.length : 0;
   const cases = rows.reduce((n, r) => n + r.attendance.absent + r.attendance.late + r.attendance.escaped, 0);
-  const notesCount = rows.reduce((n, r) => n + r.notes.length + r.alerts.length, 0);
+  const notesCount = rows.reduce((n, r) => n + r.notes.length + r.alerts.length + (r.referrals?.length || 0), 0);
+  const attendanceAvg = rows.length ? rows.reduce((n, r) => n + r.attendance.percentage, 0) / rows.length : 0;
+  const phoneReady = rows.filter((r) => hasPhone[r.code]).length;
 
   function buildText(r: Row) {
     const type = msgType[r.code] || "summary";
@@ -133,7 +167,7 @@ export default function FamilyBridgePage() {
 
   if (tab === "leave") return (
     <div className="bridge-shell" dir="rtl">
-      <nav className="bridge-topnav"><button onClick={() => setTab("bridge")}>مركز الاتصالات</button><button className="active">طلبات الاستئذان</button></nav>
+      <nav className="bridge-topnav"><button onClick={() => setTab("bridge")}>مركز الاتصالات</button><button className="active">طلبات الاستئذان</button>{!needLogin && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}</nav>
       <LeavePanel />
     </div>
   );
@@ -157,6 +191,7 @@ export default function FamilyBridgePage() {
         <button onClick={() => setTab("leave")}>طلبات الاستئذان والغياب</button>
         <Link href="/teacher/dashboard">بوابة المعلم</Link>
         <Link href="/portal">البوابات</Link>
+        {!needLogin && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}
       </nav>
 
       {message && <p className="bridge-message" role="status">{message}</p>}
@@ -195,16 +230,19 @@ export default function FamilyBridgePage() {
         <>
           <section className="bridge-bar">
             <strong>{teacher ? `أهلًا ${teacher}` : "مركز الاتصالات"}</strong>
+            <div className="bridge-bar-actions"><button className="bridge-refresh" onClick={() => active && loadData(active)} disabled={busy || !active}><Icon name="refresh" />تحديث البيانات</button><button className="bridge-logout solid" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "خروج"}</button></div>
             <div className="bridge-subjects">
               {subjects.map((s) => <button key={s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} onClick={() => switchSubject(s)}>{s.subjectName} · {s.gradeLabel}</button>)}
             </div>
           </section>
 
           <section className="bridge-stats">
-            <div className="stat blue"><span>الطلاب</span><b>{rows.length}</b></div>
-            <div className="stat green"><span>متوسط التحصيل</span><b>{pct(avg)}</b></div>
-            <div className="stat red"><span>حالات الغياب والتأخر والهروب</span><b>{cases}</b></div>
-            <div className="stat purple"><span>الملاحظات والتنبيهات</span><b>{notesCount}</b></div>
+            <div className="stat blue"><span><Icon name="users" />الطلاب</span><b>{rows.length}</b><small>{classes.length} فصلًا</small></div>
+            <div className="stat green"><span><Icon name="chart" />متوسط التحصيل</span><b>{pct(avg)}</b><small>من بوابة المعلم</small></div>
+            <div className="stat teal"><span><Icon name="check" />متوسط الحضور</span><b>{pct(attendanceAvg)}</b><small>اكتمال المتابعة</small></div>
+            <div className="stat red"><span><Icon name="alert" />حالات تحتاج متابعة</span><b>{cases}</b><small>غياب وتأخر وهروب</small></div>
+            <div className="stat purple"><span><Icon name="note" />الملاحظات والإحالات</span><b>{notesCount}</b><small>مسجلة في المادة</small></div>
+            <div className="stat gold"><span><Icon name="phone" />أرقام أولياء الأمور</span><b>{phoneReady}/{rows.length}</b><small>جاهزة لواتساب</small></div>
           </section>
 
           <section className="bridge-tools">
@@ -220,7 +258,7 @@ export default function FamilyBridgePage() {
             {shown.map((r) => (
               <article className="student-card" key={r.code}>
                 <div className="card-head">
-                  <div><strong>{r.name}</strong><small>{r.className} · {active?.subjectName}</small></div>
+                  <div className="card-identity"><span className="student-avatar">{r.name.trim().charAt(0) || "ط"}</span><div><strong>{r.name}</strong><small>{r.className} · {active?.subjectName}</small></div></div>
                   <div className={`ring ${tone(r.grade.percentage)}`}><b>{pct(r.grade.percentage)}</b><small>التحصيل</small></div>
                 </div>
                 <div className="bar"><i style={{ width: `${Math.min(100, r.grade.percentage)}%` }} /></div>
@@ -228,16 +266,19 @@ export default function FamilyBridgePage() {
                   <span>الدرجة <b>{r.grade.earned}/{r.grade.maximum}</b></span>
                   <span>الحضور <b>{pct(r.attendance.percentage)}</b></span>
                   <span>اكتمال الرصد <b>{pct(r.grade.completion)}</b></span>
+                  {!!r.grade.deductions && <span>الخصم <b>{r.grade.deductions}</b></span>}
                 </div>
                 <div className="cases">
                   <span className="ok">حاضر {r.attendance.present}</span><span className="bad">غائب {r.attendance.absent}</span>
                   <span className="warn">متأخر {r.attendance.late}</span><span className="bad">هروب {r.attendance.escaped}</span><span>استئذان {r.attendance.excused}</span>
                 </div>
-                {!!r.grade.sections.length && <div className="sections">{r.grade.sections.slice(0, 4).map((s) => <span key={s.label}>{s.label} <b>{pct(s.percentage)}</b></span>)}</div>}
+                {!!r.grade.sections.length && <div className="sections">{r.grade.sections.map((s) => <details key={s.label}><summary><span><Icon name="book" />{s.label}</span><b>{s.earned}/{s.maximum} · {pct(s.percentage)}</b></summary>{!!s.items?.length && <ul>{s.items.map((item, i) => <li key={i}><span>{item.label}{item.category ? ` · ${item.category}` : ""}</span><b>{item.recorded === false ? "غير مرصود" : `${item.earned}/${item.maximum} · ${pct(item.percentage)}`}</b></li>)}</ul>}</details>)}</div>}
                 <div className="card-notes">
-                  {[...r.notes, ...r.alerts].slice(-2).map((n, i) => <p key={i}>📝 {n.message || n.label}</p>)}
-                  {!r.notes.length && !r.alerts.length && <p className="muted">لا ملاحظات مسجلة في المادة.</p>}
+                  {[...r.notes, ...r.alerts].map((n, i) => <p key={`n-${i}`}><Icon name="note" /><span>{n.label && n.message ? `${n.label}: ` : ""}{n.message || n.label}{n.createdAt ? <small>{n.createdAt.slice(0, 10)}</small> : null}</span></p>)}
+                  {(r.referrals || []).map((n, i) => <p className="referral" key={`r-${i}`}><Icon name="alert" /><span>إحالة: {n.message || n.label}{n.status ? ` · ${n.status}` : ""}{n.createdAt ? <small>{n.createdAt.slice(0, 10)}</small> : null}</span></p>)}
+                  {!r.notes.length && !r.alerts.length && !(r.referrals?.length) && <p className="muted">لا ملاحظات أو إحالات مسجلة في المادة.</p>}
                 </div>
+                {!!r.attendance.events?.length && <details className="case-events"><summary><span><Icon name="clock" />سجل الحالات</span><b>{r.attendance.events.length}</b></summary><ul>{[...r.attendance.events].reverse().map((e, i) => <li key={i}><span>{caseLabel[e.status] || e.status}</span><b>{e.date}{e.period ? ` · الحصة ${e.period}` : ""}</b></li>)}</ul></details>}
                 <div className="card-actions">
                   <select value={msgType[r.code] || "summary"} onChange={(e) => setMsgType({ ...msgType, [r.code]: e.target.value })}>
                     <option value="summary">رسالة ملخص التحصيل</option><option value="note">رسالة آخر ملاحظة</option><option value="cases">رسالة الحالات</option>
