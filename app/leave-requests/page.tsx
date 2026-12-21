@@ -67,6 +67,8 @@ export default function FamilyBridgePage() {
   const [loginError, setLoginError] = useState("");
   const [loginBusy, setLoginBusy] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [sort, setSort] = useState("priority");
 
   async function loadData(ws: Workspace) {
     setBusy(true); setMessage("");
@@ -143,7 +145,7 @@ export default function FamilyBridgePage() {
     try { await Promise.allSettled([fetch("/api/teacher-logout", { method: "POST", cache: "no-store", credentials: "include" }), signOut(auth)]); }
     finally {
       try { sessionStorage.removeItem("lahooni:teacher-entry-complete"); } catch {}
-      setTeacher(""); setSubjects([]); setActive(null); setRows([]); setHasPhone({}); setCls("all"); setQ(""); setFilter("all"); setMsgType({}); setMessage(""); setTab("bridge"); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
+      setTeacher(""); setSubjects([]); setActive(null); setRows([]); setHasPhone({}); setCls("all"); setQ(""); setFilter("all"); setMsgType({}); setSelected(null); setMessage(""); setTab("bridge"); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
     }
   }
 
@@ -154,11 +156,21 @@ export default function FamilyBridgePage() {
   }
 
   const classes = useMemo(() => [...new Set(rows.map((r) => r.className).filter(Boolean))], [rows]);
-  const shown = useMemo(() => rows.filter((r) =>
-    (cls === "all" || r.className === cls) &&
-    (!q || r.name.includes(q.trim())) &&
-    (filter === "all" || (filter === "low" && r.grade.percentage < 65) || (filter === "absent" && (r.attendance.absent + r.attendance.escaped) > 0) || (filter === "notes" && (r.notes.length + r.alerts.length + (r.referrals?.length || 0)) > 0) || (filter === "nophone" && !hasPhone[r.code]))
-  ), [rows, cls, q, filter, hasPhone]);
+  const shown = useMemo(() => {
+    const list = rows.filter((r) =>
+      (cls === "all" || r.className === cls) &&
+      (!q || r.name.includes(q.trim())) &&
+      (filter === "all" || (filter === "low" && r.grade.percentage < 65) || (filter === "absent" && (r.attendance.absent + r.attendance.escaped) > 0) || (filter === "notes" && (r.notes.length + r.alerts.length + (r.referrals?.length || 0)) > 0) || (filter === "nophone" && !hasPhone[r.code]))
+    );
+    const need = (r: Row) => (r.attendance.absent + r.attendance.escaped) * 3 + r.attendance.late + (r.notes.length + r.alerts.length + (r.referrals?.length || 0)) * 2 + (r.grade.percentage < 65 ? 4 : 0);
+    return [...list].sort((a, b) =>
+      sort === "name" ? a.name.localeCompare(b.name, "ar") :
+      sort === "low" ? a.grade.percentage - b.grade.percentage :
+      sort === "high" ? b.grade.percentage - a.grade.percentage :
+      sort === "cases" ? (b.attendance.absent + b.attendance.late + b.attendance.escaped) - (a.attendance.absent + a.attendance.late + a.attendance.escaped) :
+      need(b) - need(a));
+  }, [rows, cls, q, filter, hasPhone, sort]);
+  const detail = rows.find((r) => r.code === selected) || null;
   const avg = rows.length ? rows.reduce((n, r) => n + r.grade.percentage, 0) / rows.length : 0;
   const cases = rows.reduce((n, r) => n + r.attendance.absent + r.attendance.late + r.attendance.escaped, 0);
   const notesCount = rows.reduce((n, r) => n + r.notes.length + r.alerts.length + (r.referrals?.length || 0), 0);
@@ -251,66 +263,139 @@ export default function FamilyBridgePage() {
         </section>
       ) : (
         <>
-          <section className="bridge-bar">
-            <strong>{teacher ? `أهلًا ${teacher}` : "مركز الاتصالات"}</strong>
-            <div className="bridge-bar-actions"><button className="bridge-refresh" onClick={() => active && loadData(active)} disabled={busy || !active}><Icon name="refresh" />تحديث البيانات</button><button className="bridge-logout solid" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "خروج"}</button></div>
-            <div className="bridge-subjects">
-              {subjects.map((s) => <button key={s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} onClick={() => switchSubject(s)}>{s.subjectName} · {s.gradeLabel}</button>)}
+          <section className="bridge-workspace">
+            <div className="ws-toolbar">
+              <strong className="ws-teacher">{teacher ? `أهلًا ${teacher}` : "مركز الاتصالات"}</strong>
+              <div className="ws-subjects">
+                {subjects.map((s) => <button key={s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} onClick={() => switchSubject(s)}>{s.subjectName} · {s.gradeLabel}</button>)}
+              </div>
+              <div className="ws-actions">
+                <button className="ws-refresh" onClick={() => active && loadData(active)} disabled={busy || !active}><Icon name="refresh" />تحديث</button>
+                <button className="ws-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "خروج"}</button>
+              </div>
             </div>
-          </section>
 
-          <BridgeFlow compact />
-          <section className="bridge-stats">
-            <div className="stat blue"><span><Icon name="users" />الطلاب</span><b>{rows.length}</b><small>{classes.length} فصلًا</small></div>
-            <div className="stat green"><span><Icon name="chart" />متوسط التحصيل</span><b>{pct(avg)}</b><small>من بوابة المعلم</small></div>
-            <div className="stat teal"><span><Icon name="check" />متوسط الحضور</span><b>{pct(attendanceAvg)}</b><small>اكتمال المتابعة</small></div>
-            <div className="stat red"><span><Icon name="alert" />حالات تحتاج متابعة</span><b>{cases}</b><small>غياب وتأخر وهروب</small></div>
-            <div className="stat purple"><span><Icon name="note" />الملاحظات والإحالات</span><b>{notesCount}</b><small>مسجلة في المادة</small></div>
-            <div className="stat gold"><span><Icon name="phone" />أرقام أولياء الأمور</span><b>{phoneReady}/{rows.length}</b><small>جاهزة لواتساب</small></div>
-          </section>
+            <div className="ws-stats" aria-label="مؤشرات المادة">
+              <span><Icon name="users" />الطلاب <b>{rows.length}</b><small>{classes.length} فصلًا</small></span>
+              <span><Icon name="chart" />متوسط التحصيل <b>{pct(avg)}</b></span>
+              <span><Icon name="check" />متوسط الحضور <b>{pct(attendanceAvg)}</b></span>
+              <span className={cases ? "warn" : ""}><Icon name="alert" />حالات للمتابعة <b>{cases}</b></span>
+              <span><Icon name="note" />ملاحظات وإحالات <b>{notesCount}</b></span>
+              <span><Icon name="phone" />أرقام أولياء الأمور <b>{phoneReady}/{rows.length}</b></span>
+            </div>
 
-          <section className="bridge-tools">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الطالب…" />
-            <select value={cls} onChange={(e) => setCls(e.target.value)}><option value="all">كل الفصول</option>{classes.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-            {[["all", "الكل"], ["low", "تحصيل منخفض"], ["absent", "عنده غياب/هروب"], ["notes", "عنده ملاحظات"], ["nophone", "بلا رقم ولي أمر"]].map(([v, l]) => <button key={v} className={filter === v ? "active" : ""} onClick={() => setFilter(v)}>{l}</button>)}
-            <span>{shown.length} طالبًا</span>
-          </section>
+            <div className="ws-tools">
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الطالب…" aria-label="بحث باسم الطالب" />
+              <select value={cls} onChange={(e) => setCls(e.target.value)} aria-label="الفصل"><option value="all">كل الفصول</option>{classes.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+              <div className="ws-filters">
+                {[["all", "الكل"], ["low", "تحصيل منخفض"], ["absent", "غياب/هروب"], ["notes", "عنده ملاحظات"], ["nophone", "بلا رقم ولي أمر"]].map(([v, l]) => <button key={v} className={filter === v ? "active" : ""} onClick={() => setFilter(v)}>{l}</button>)}
+              </div>
+              <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="الترتيب">
+                <option value="priority">الأولوية للمتابعة</option><option value="name">الاسم</option>
+                <option value="low">التحصيل: الأقل أولًا</option><option value="high">التحصيل: الأعلى أولًا</option><option value="cases">الحالات: الأكثر أولًا</option>
+              </select>
+              <span className="ws-count">{shown.length} طالبًا</span>
+            </div>
 
-          <section className="bridge-grid">
-            {busy && <p className="bridge-empty">جارٍ تحميل طلاب المادة…</p>}
-            {!busy && !shown.length && <p className="bridge-empty">لا يوجد طلاب مطابقون في هذه المادة.</p>}
-            {shown.map((r) => (
-              <article className="student-card" key={r.code}>
-                <div className="card-head">
-                  <div className="card-identity"><span className="student-avatar">{r.name.trim().charAt(0) || "ط"}</span><div><strong>{r.name}</strong><small>{r.className} · {active?.subjectName}</small></div></div>
-                  <div className={`ring ${tone(r.grade.percentage)}`}><b>{pct(r.grade.percentage)}</b><small>التحصيل</small></div>
-                </div>
-                <div className="bar"><i style={{ width: `${Math.min(100, r.grade.percentage)}%` }} /></div>
-                <div className="card-nums">
-                  <span>الدرجة <b>{r.grade.earned}/{r.grade.maximum}</b></span>
-                  <span>الحضور <b>{pct(r.attendance.percentage)}</b></span>
-                  <span>اكتمال الرصد <b>{pct(r.grade.completion)}</b></span>
-                  {!!r.grade.deductions && <span>الخصم <b>{r.grade.deductions}</b></span>}
-                </div>
-                <div className="cases">
-                  <span className="ok">حاضر {r.attendance.present}</span><span className="bad">غائب {r.attendance.absent}</span>
-                  <span className="warn">متأخر {r.attendance.late}</span><span className="bad">هروب {r.attendance.escaped}</span><span>استئذان {r.attendance.excused}</span>
-                </div>
-                {!!r.grade.sections.length && <div className="sections">{r.grade.sections.map((s) => <details key={s.label}><summary><span><Icon name="book" />{s.label}</span><b>{s.earned}/{s.maximum} · {pct(s.percentage)}</b></summary>{!!s.items?.length && <ul>{s.items.map((item, i) => <li key={i}><span>{item.label}{item.category ? ` · ${item.category}` : ""}</span><b>{item.recorded === false ? "غير مرصود" : `${item.earned}/${item.maximum} · ${pct(item.percentage)}`}</b></li>)}</ul>}</details>)}</div>}
-                <div className="card-notes">
-                  {[...r.notes, ...r.alerts].map((n, i) => <p key={`n-${i}`}><Icon name="note" /><span>{n.label && n.message ? `${n.label}: ` : ""}{n.message || n.label}{n.createdAt ? <small>{n.createdAt.slice(0, 10)}</small> : null}</span></p>)}
-                  {(r.referrals || []).map((n, i) => <p className="referral" key={`r-${i}`}><Icon name="alert" /><span>إحالة: {n.message || n.label}{n.status ? ` · ${n.status}` : ""}{n.createdAt ? <small>{n.createdAt.slice(0, 10)}</small> : null}</span></p>)}
-                  {!r.notes.length && !r.alerts.length && !(r.referrals?.length) && <p className="muted">لا ملاحظات أو إحالات مسجلة في المادة.</p>}
-                </div>
-                {!!r.attendance.events?.length && <details className="case-events"><summary><span><Icon name="clock" />سجل الحالات</span><b>{r.attendance.events.length}</b></summary><ul>{[...r.attendance.events].reverse().map((e, i) => <li key={i}><span>{caseLabel[e.status] || e.status}</span><b>{e.date}{e.period ? ` · الحصة ${e.period}` : ""}</b></li>)}</ul></details>}
-                <div className="card-actions">
-                  <select value={msgType[r.code] || "summary"} onChange={(e) => setMsgType({ ...msgType, [r.code]: e.target.value })}>
-                    <option value="summary">رسالة ملخص التحصيل</option><option value="note">رسالة آخر ملاحظة</option><option value="cases">رسالة الحالات</option>
-                  </select>
-                  <button className="wa" disabled={!hasPhone[r.code]} onClick={() => sendWhatsApp(r)}><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>{hasPhone[r.code] ? " إرسال واتساب لولي الأمر" : " واتساب: الرقم غير مسجل بعد"}</button>
-                </div>
-              </article>
-            ))}
+            <div className="ws-table-wrap">
+              <table className="ws-table">
+                <thead><tr>
+                  <th className="col-student">الطالب</th><th>التحصيل</th><th>الحضور</th><th>الحالات</th>
+                  <th className="col-notes">آخر ملاحظة</th><th>ولي الأمر</th><th className="col-act">إجراء</th>
+                </tr></thead>
+                <tbody>
+                  {busy && <tr><td colSpan={7} className="ws-empty">جارٍ تحميل طلاب المادة…</td></tr>}
+                  {!busy && !shown.length && <tr><td colSpan={7} className="ws-empty">لا يوجد طلاب مطابقون في هذه المادة.</td></tr>}
+                  {shown.map((r) => {
+                    const latest = [...r.notes, ...r.alerts, ...(r.referrals || [])].slice(-1)[0];
+                    const noteTotal = r.notes.length + r.alerts.length + (r.referrals?.length || 0);
+                    return (
+                      <tr key={r.code} className={selected === r.code ? "sel" : ""} onClick={() => setSelected(r.code)}>
+                        <td className="col-student"><span className="ws-avatar">{r.name.trim().charAt(0) || "ط"}</span><span className="ws-name"><b>{r.name}</b><small>{r.className}</small></span></td>
+                        <td><span className={`ws-pct ${tone(r.grade.percentage)}`}>{pct(r.grade.percentage)}</span><span className="ws-bar"><i style={{ width: `${Math.min(100, r.grade.percentage)}%` }} /></span><small className="ws-sub">{r.grade.earned}/{r.grade.maximum} · رصد {pct(r.grade.completion)}</small></td>
+                        <td><b className="ws-att">{pct(r.attendance.percentage)}</b><small className="ws-sub">حاضر {r.attendance.present}</small></td>
+                        <td><span className="ws-cases">
+                          <i className={r.attendance.absent ? "bad" : ""}>غائب {r.attendance.absent}</i>
+                          <i className={r.attendance.late ? "warn" : ""}>متأخر {r.attendance.late}</i>
+                          <i className={r.attendance.escaped ? "bad" : ""}>هروب {r.attendance.escaped}</i>
+                          <i>استئذان {r.attendance.excused}</i>
+                        </span></td>
+                        <td className="col-notes">{latest ? <span className="ws-note"><b>{noteTotal}</b>{latest.message || latest.label}</span> : <span className="ws-none">لا ملاحظات</span>}</td>
+                        <td>{hasPhone[r.code] ? <span className="ws-phone ok">الرقم جاهز</span> : <span className="ws-phone no">غير مسجل</span>}</td>
+                        <td className="col-act" onClick={(e) => e.stopPropagation()}>
+                          <button className="ws-detail-btn" onClick={() => setSelected(r.code)}>التفاصيل</button>
+                          <button className="ws-wa-btn" disabled={!hasPhone[r.code]} title={hasPhone[r.code] ? "إرسال واتساب لولي الأمر" : "رقم ولي الأمر غير مسجل بعد"} onClick={() => sendWhatsApp(r)}>
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>
+                            واتساب
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {detail && (
+              <>
+                <button className="ws-backdrop" aria-label="إغلاق التفاصيل" onClick={() => setSelected(null)} />
+                <aside className="ws-drawer" aria-label={`تفاصيل ${detail.name}`}>
+                  <header>
+                    <span className="ws-avatar big">{detail.name.trim().charAt(0) || "ط"}</span>
+                    <div><strong>{detail.name}</strong><small>{detail.className} · {active?.subjectName} · {active?.gradeLabel}</small></div>
+                    <button className="ws-close" onClick={() => setSelected(null)} aria-label="إغلاق">✕</button>
+                  </header>
+                  <div className="ws-drawer-body">
+                    <section>
+                      <h3><Icon name="chart" />التحصيل في المادة</h3>
+                      <div className="ws-kpis">
+                        <span>النسبة<b className={tone(detail.grade.percentage)}>{pct(detail.grade.percentage)}</b></span>
+                        <span>الدرجة<b>{detail.grade.earned}/{detail.grade.maximum}</b></span>
+                        <span>اكتمال الرصد<b>{pct(detail.grade.completion)}</b></span>
+                        <span>الخصم<b>{detail.grade.deductions || 0}</b></span>
+                      </div>
+                      <span className="ws-bar big"><i style={{ width: `${Math.min(100, detail.grade.percentage)}%` }} /></span>
+                      {detail.grade.sections.length ? detail.grade.sections.map((sec) => (
+                        <details key={sec.label} className="ws-unit">
+                          <summary><span><Icon name="book" />{sec.label}</span><b>{sec.earned}/{sec.maximum} · {pct(sec.percentage)}</b></summary>
+                          {!!sec.items?.length && <ul>{sec.items.map((item, i) => <li key={i}><span>{item.label}{item.category ? ` · ${item.category}` : ""}</span><b>{item.recorded === false ? "غير مرصود" : `${item.earned}/${item.maximum} · ${pct(item.percentage)}`}</b></li>)}</ul>}
+                        </details>
+                      )) : <p className="ws-none">لا وحدات مرصودة بعد في المادة.</p>}
+                    </section>
+                    <section>
+                      <h3><Icon name="check" />الحضور والحالات</h3>
+                      <div className="ws-kpis">
+                        <span>الحضور<b>{pct(detail.attendance.percentage)}</b></span>
+                        <span>حاضر<b>{detail.attendance.present}</b></span>
+                        <span>غائب<b>{detail.attendance.absent}</b></span>
+                        <span>متأخر<b>{detail.attendance.late}</b></span>
+                        <span>هروب<b>{detail.attendance.escaped}</b></span>
+                        <span>استئذان<b>{detail.attendance.excused}</b></span>
+                      </div>
+                      {!!detail.attendance.events?.length && <ul className="ws-events">{[...detail.attendance.events].reverse().map((e, i) => <li key={i}><span className={e.status === "absent" || e.status === "escaped" ? "bad" : e.status === "late" ? "warn" : ""}>{caseLabel[e.status] || e.status}</span><b>{e.date}{e.period ? ` · الحصة ${e.period}` : ""}</b></li>)}</ul>}
+                    </section>
+                    <section>
+                      <h3><Icon name="note" />الملاحظات والتنبيهات والإحالات</h3>
+                      {[...detail.notes, ...detail.alerts].map((n, i) => <p className="ws-note-full" key={`n-${i}`}>{n.label && n.message ? `${n.label}: ` : ""}{n.message || n.label}{n.createdAt ? <small>{n.createdAt.slice(0, 10)}</small> : null}</p>)}
+                      {(detail.referrals || []).map((n, i) => <p className="ws-note-full referral" key={`r-${i}`}>إحالة: {n.message || n.label}{n.status ? ` · ${n.status}` : ""}{n.createdAt ? <small>{n.createdAt.slice(0, 10)}</small> : null}</p>)}
+                      {!detail.notes.length && !detail.alerts.length && !(detail.referrals?.length) && <p className="ws-none">لا ملاحظات أو إحالات مسجلة في المادة.</p>}
+                    </section>
+                  </div>
+                  <footer>
+                    <label>رسالة واتساب لولي الأمر
+                      <select value={msgType[detail.code] || "summary"} onChange={(e) => setMsgType({ ...msgType, [detail.code]: e.target.value })}>
+                        <option value="summary">ملخص التحصيل والحضور</option><option value="note">آخر ملاحظة</option><option value="cases">الحالات (غياب/تأخر/هروب)</option>
+                      </select>
+                    </label>
+                    <pre className="ws-preview">{buildText(detail)}</pre>
+                    <button className="ws-wa-send" disabled={!hasPhone[detail.code]} onClick={() => sendWhatsApp(detail)}>
+                      {hasPhone[detail.code] ? "إرسال واتساب لولي الأمر" : "واتساب: رقم ولي الأمر غير مسجل بعد"}
+                    </button>
+                    <small>الرقم محمي ولا يظهر هنا؛ يُفعَّل الإرسال تلقائيًا عند تسجيله في الإدارة.</small>
+                  </footer>
+                </aside>
+              </>
+            )}
           </section>
         </>
       )}
