@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { setGradePlanCurrentTeacher } from "../../lib/grade-plan-local";
 import "./leave-requests.css";
 import { LeavePanel } from "./leave-panel";
 
@@ -29,6 +30,11 @@ export default function FamilyBridgePage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
   const [needLogin, setNeedLogin] = useState(false);
+  const [loginName, setLoginName] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
 
   async function loadData(ws: Workspace) {
     setBusy(true); setMessage("");
@@ -45,21 +51,47 @@ export default function FamilyBridgePage() {
     finally { setBusy(false); }
   }
 
+  async function initSession() {
+    try {
+      const res = await fetch(`/api/teacher-session?t=${Date.now()}`, { cache: "no-store", credentials: "include" });
+      const data = await res.json();
+      if (!res.ok || !data.authenticated) { setNeedLogin(true); setBusy(false); return false; }
+      setNeedLogin(false);
+      setTeacher(data.teacherName || "");
+      const list: Workspace[] = data.subjects || [];
+      setSubjects(list);
+      const current = list.find((s) => s.workspaceKey === data.workspaceKey) || list[0] || null;
+      setActive(current);
+      if (current) await loadData(current); else setBusy(false);
+      return true;
+    } catch { setNeedLogin(true); setBusy(false); return false; }
+  }
+
   useEffect(() => {
-    (async () => {
-      try {
-        const res = await fetch("/api/teacher-session", { cache: "no-store" });
-        const data = await res.json();
-        if (!res.ok || !data.authenticated) { setNeedLogin(true); setBusy(false); return; }
-        setTeacher(data.teacherName || "");
-        const list: Workspace[] = data.subjects || [];
-        setSubjects(list);
-        const current = list.find((s) => s.workspaceKey === data.workspaceKey) || list[0] || null;
-        setActive(current);
-        if (current) await loadData(current); else setBusy(false);
-      } catch { setNeedLogin(true); setBusy(false); }
-    })();
+    try { const remembered = sessionStorage.getItem("lahooni:last-teacher-name"); if (remembered) setLoginName(remembered); } catch {}
+    void initSession();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  async function submitLogin(e: FormEvent) {
+    e.preventDefault();
+    if (loginBusy) return;
+    const name = loginName.trim();
+    if (name.includes("صادق") && name.includes("الخلف")) { setLoginError("مركز الاتصالات لمعلمي المواد؛ معلم الغياب يدخل بوابة الغياب"); return; }
+    setLoginError(""); setLoginBusy(true);
+    try {
+      const res = await fetch("/api/teacher-login", { method: "POST", credentials: "include", cache: "no-store", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ name, password: loginPassword }) });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) { setLoginError(data?.message || "اسم المعلم أو الرقم السري غير صحيح"); return; }
+      if (data?.isAbsenceOfficer) { setLoginError("مركز الاتصالات لمعلمي المواد؛ معلم الغياب يدخل بوابة الغياب"); return; }
+      if (data?.teacherId) setGradePlanCurrentTeacher(data.teacherId);
+      try { sessionStorage.setItem("lahooni:last-teacher-name", name); sessionStorage.setItem("lahooni:teacher-entry-complete", "1"); } catch {}
+      setLoginPassword("");
+      const ok = await initSession();
+      if (!ok) setLoginError("تم التحقق من الدخول لكن تعذر فتح المركز؛ حدّث الصفحة وحاول مرة أخرى");
+    } catch { setLoginError("تعذر تسجيل الدخول الآن. تحقق من الاتصال ثم حاول مرة أخرى."); }
+    finally { setLoginBusy(false); }
+  }
 
   async function switchSubject(ws: Workspace) {
     setActive(ws);
@@ -130,10 +162,34 @@ export default function FamilyBridgePage() {
       {message && <p className="bridge-message" role="status">{message}</p>}
 
       {needLogin ? (
-        <section className="bridge-login">
-          <h2>دخول المعلم</h2>
-          <p>مركز الاتصالات للمعلم بمواده وفصوله نفسها في بوابة المعلم. ولي الأمر لا يدخل هنا؛ تصله الرسالة واتساب فقط.</p>
-          <Link href="/teacher">تسجيل دخول المعلم</Link>
+        <section className="bridge-login-wrap">
+          <div className="bridge-login-visual" aria-hidden="true">
+            <span className="bridge-login-kicker">تواصل المدرسة مع الأسرة</span>
+            <h2>رسالة واضحة من المعلم<br />تصل ولي الأمر مباشرة</h2>
+            <p>درجات الطالب وملاحظاته وحالاته في المادة، جاهزة للإرسال واتساب من مكان واحد.</p>
+            <div className="bridge-chat">
+              <div className="chat-bubble school"><b>المعلم</b><span>ملخص تحصيل الطالب وملاحظاته في المادة جاهز للمتابعة.</span></div>
+              <div className="chat-bubble family"><b>ولي الأمر</b><span>تصله الرسالة واتساب فقط، دون دخول أو حساب.</span></div>
+              <div className="chat-bubble school small"><span>✓ تم تجهيز الرسالة من بيانات بوابة المعلم</span></div>
+            </div>
+            <div className="bridge-login-points"><span>📊 درجات وإحصائيات</span><span>📝 ملاحظات المادة</span><span>💬 واتساب مباشر</span></div>
+          </div>
+          <form className="bridge-login" onSubmit={submitLogin}>
+            <div className="bridge-login-logos">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons/ostadh-lahoni-logo.svg" alt="بوابة أستاذ لحوني" />
+            </div>
+            <span className="bridge-login-badge">دخول خاص بمركز الاتصالات</span>
+            <h2>دخول المعلم</h2>
+            <p>نفس اسم المعلم والرقم السري وموادك في بوابة المعلم، وتفتح مركز الاتصالات هنا دون انتقال لصفحة أخرى.</p>
+            <label>اسم المعلم<input value={loginName} onChange={(e) => { setLoginName(e.target.value); setLoginError(""); }} autoComplete="username" autoFocus required placeholder="اكتب اسم المعلم" /></label>
+            <label>الرقم السري<span className="bridge-password"><input type={showPassword ? "text" : "password"} value={loginPassword} onChange={(e) => { setLoginPassword(e.target.value); setLoginError(""); }} autoComplete="current-password" required placeholder="اكتب الرقم السري" /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "إخفاء" : "إظهار"}</button></span></label>
+            {loginError && <p className="bridge-login-error" role="alert">{loginError}</p>}
+            <button className="bridge-login-submit" disabled={loginBusy || !loginName.trim() || !loginPassword}>{loginBusy ? "جارٍ فتح مركز الاتصالات…" : "دخول مركز الاتصالات"}</button>
+            <small>ولي الأمر لا يدخل هنا؛ تصله الرسالة واتساب فقط.</small>
+          </form>
         </section>
       ) : (
         <>
