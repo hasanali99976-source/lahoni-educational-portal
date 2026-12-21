@@ -175,3 +175,40 @@ body{margin:0}.bridge-page *{box-sizing:border-box}
  .bridge-hero{padding:8px 11px}.bridge-hero img{width:38px;height:38px}
 }
 @media(prefers-reduced-motion:reduce){.bridge-page,.chat-bubble{animation:none}}
+
+/* جسر الاتصال — هوية بصرية: معلم ← بيانات الطالب ← واتساب ← ولي الأمر */
+.bridge-page{background:linear-gradient(180deg,rgba(5,28,48,.42),rgba(5,28,48,.18) 42%,rgba(5,28,48,.46)),url('/family-bridge-background.svg') center 46%/cover fixed;animation:none}
+.bridge-page:has(.bridge-login-wrap){background:linear-gradient(180deg,rgba(5,28,48,.30),rgba(5,28,48,.08) 45%,rgba(5,28,48,.38)),url('/family-bridge-background.svg') center 46%/cover fixed}
+.bridge-hero{background:linear-gradient(120deg,rgba(7,38,66,.78),rgba(55,48,128,.66),rgba(7,111,99,.72))}
+.bridge-login-visual{background:linear-gradient(180deg,rgba(5,28,48,.06) 34%,rgba(5,28,48,.78) 82%),url('/family-bridge-background.svg') center 46%/cover;justify-content:flex-end;padding-bottom:22px}
+.bridge-login-visual h2{font-size:clamp(28px,3.2vw,40px);margin:10px 0 6px}
+.bridge-login-kicker{background:rgba(7,111,99,.55);color:#d9fff4;border-color:rgba(255,255,255,.5)}
+.bridge-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(12px);border-radius:20px;padding:10px 12px;margin:14px 0 10px;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.bridge-flow-step{display:inline-flex;align-items:center;gap:7px;color:#fff;font-weight:900}
+.bridge-flow-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#d8a93c,#f0c96a);color:#12324a;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.bridge-flow-step:nth-child(2) .bridge-flow-icon{background:linear-gradient(135deg,#1477c9,#18b7a5);color:#fff}
+.bridge-flow-step:nth-child(3) .bridge-flow-icon{background:linear-gradient(135deg,#128c4b,#25d366);color:#fff}
+.bridge-flow-step:nth-child(4) .bridge-flow-icon{background:linear-gradient(135deg,#5b3aa6,#b04fd0);color:#fff}
+.bridge-flow-arrow{font-style:normal;color:#ffd98a;font-size:20px;margin-inline:2px;animation:bridgeArrow 1.6s ease-in-out infinite}
+.bridge-flow.compact{margin:0;padding:7px 12px;border-radius:16px;background:rgba(7,38,66,.58)}
+.bridge-flow.compact .bridge-flow-icon{width:30px;height:30px}
+.bridge-flow.compact .bridge-flow-step{font-size:13.5px}
+.bridge-chat{margin:4px 0 0}
+.chat-bubble{padding:9px 14px}
+.bridge-login{background:linear-gradient(165deg,rgba(255,255,255,.94),rgba(240,250,246,.88))}
+.student-card{background:rgba(255,255,255,.90)}
+@keyframes bridgeArrow{0%,100%{transform:translateX(0);opacity:.65}50%{transform:translateX(-4px);opacity:1}}
+@media(max-width:900px){
+ .bridge-page,.bridge-page:has(.bridge-login-wrap){background-attachment:scroll;background-position:center 30%}
+ .bridge-login-visual{min-height:340px}
+ .bridge-flow{gap:4px;padding:8px}
+ .bridge-flow-icon{width:32px;height:32px}
+ .bridge-flow-step{font-size:12.5px;gap:5px}
+ .bridge-flow-arrow{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.bridge-flow-arrow{animation:none}}
+.bridge-login-visual .bridge-flow{flex-wrap:nowrap;gap:4px;padding:9px 10px}
+.bridge-login-visual .bridge-flow-step{font-size:13px;gap:5px;white-space:nowrap}
+.bridge-login-visual .bridge-flow-icon{width:33px;height:33px}
+.bridge-login-visual .bridge-flow-arrow{font-size:16px}
+@media(max-width:900px){.bridge-login-visual .bridge-flow{flex-wrap:wrap}}

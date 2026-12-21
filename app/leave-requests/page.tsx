@@ -40,6 +40,13 @@ function Icon({name}:{name:string}) {
   return <svg className="bridge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.note}</svg>;
 }
 
+function BridgeFlow({compact=false}:{compact?:boolean}) {
+  const steps=[["users","المعلم"],["chart","بيانات الطالب"],["chat","واتساب"],["home","ولي الأمر"]];
+  return <div className={`bridge-flow${compact?" compact":""}`} aria-label="مسار التواصل من المعلم إلى ولي الأمر">
+    {steps.map(([icon,label],i)=><span className="bridge-flow-step" key={label}><span className="bridge-flow-icon"><Icon name={icon}/></span><b>{label}</b>{i<steps.length-1&&<i className="bridge-flow-arrow">←</i>}</span>)}
+  </div>;
+}
+
 export default function FamilyBridgePage() {
   const [tab, setTab] = useState<"bridge" | "leave">("bridge");
   const [teacher, setTeacher] = useState("");
@@ -205,12 +212,11 @@ export default function FamilyBridgePage() {
             <span className="bridge-login-kicker">تواصل المدرسة مع الأسرة</span>
             <h2>مركز اتصالات يجمع<br />المعلم بالأسرة</h2>
             <p>درجات الطالب وملاحظاته وحالاته في المادة، في مكان واحد وجاهزة للإرسال واتساب.</p>
+            <BridgeFlow />
             <div className="bridge-chat">
-              <div className="chat-bubble school"><b>المعلم</b><span>ملخص تحصيل الطالب وملاحظاته جاهز للمتابعة.</span></div>
-              <div className="chat-bubble family"><b>ولي الأمر</b><span>تصله الرسالة واتساب فقط.</span></div>
-              <div className="chat-bubble school small"><span>✓ تم تجهيز الرسالة من بيانات بوابة المعلم</span></div>
+              <div className="chat-bubble school"><b>من المعلم</b><span>درجات الطالب وملاحظاته وحالاته من بوابة المعلم.</span></div>
+              <div className="chat-bubble family"><b>إلى ولي الأمر</b><span>تصله رسالة واتساب جاهزة، دون دخول أو حساب.</span></div>
             </div>
-            <div className="bridge-login-points"><span>📊 درجات وإحصائيات</span><span>📝 ملاحظات المادة</span><span>💬 واتساب مباشر</span></div>
           </div>
           <form className="bridge-login" onSubmit={submitLogin}>
             <div className="bridge-login-logos">
@@ -239,6 +245,7 @@ export default function FamilyBridgePage() {
             </div>
           </section>
 
+          <BridgeFlow compact />
           <section className="bridge-stats">
             <div className="stat blue"><span><Icon name="users" />الطلاب</span><b>{rows.length}</b><small>{classes.length} فصلًا</small></div>
             <div className="stat green"><span><Icon name="chart" />متوسط التحصيل</span><b>{pct(avg)}</b><small>من بوابة المعلم</small></div>
