@@ -62,6 +62,9 @@ export async function POST(request: Request) {
         name: user.name,
         authVersion: user.updatedAt,
         expiresAt,
+        // Signed snapshot lets session checks survive a transient Firestore
+        // outage instead of bouncing the teacher back to login on refresh.
+        userSnapshot: { id: user.id, username: user.username, normalizedUsername: user.normalizedUsername, name: user.name, role: user.role, active: user.active, subjectIds: user.subjectIds, assignments: user.assignments, createdAt: user.createdAt, updatedAt: user.updatedAt },
       }),
       {
         httpOnly: true,

@@ -51,7 +51,17 @@ export async function requireSession(role?: PortalRole): Promise<VerifiedPortalS
   // Teacher assignments can be changed by administration while the teacher is
   // already signed in. Always read the current teacher record so assignment
   // changes are reflected immediately instead of serving the signed snapshot.
-  const user = await findUserById(session.userId);
+  let user: PortalUser | null = null;
+  try { user = await findUserById(session.userId); }
+  catch (error) {
+    // Transient Firestore failure must not log the teacher out on refresh:
+    // fall back to the signed snapshot embedded at login.
+    if (session.userSnapshot?.active && session.userSnapshot.role === session.role) {
+      const snapshot = session.userSnapshot as PortalUser;
+      return { ...session, name: snapshot.name, user: snapshot };
+    }
+    throw error;
+  }
   if (!user || !user.active || user.role !== session.role) return null;
   // Keep the authenticated session valid after an administrative assignment
   // edit. Password/account activation are still enforced by the live record.

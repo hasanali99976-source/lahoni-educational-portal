@@ -55,7 +55,7 @@ export async function GET() {
     const store = await cookies();
     const savedWorkspace = store.get(SUBJECT_COOKIE)?.value || "";
     const currentWorkspace = subjects.find(item => item.workspaceKey === savedWorkspace) || subjects[0] || null;
-    const selectedClassIds = await loadSelectedClassIds(user.id, currentWorkspace);
+    const selectedClassIds = await loadSelectedClassIds(user.id, currentWorkspace).catch(() => [] as string[]);
 
     const response = NextResponse.json({
       authenticated: true,

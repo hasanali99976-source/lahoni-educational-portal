@@ -60,7 +60,7 @@ export default function FamilyBridgePage() {
   const [msgType, setMsgType] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(true);
-  const [needLogin, setNeedLogin] = useState(false);
+  const [needLogin, setNeedLogin] = useState<boolean | null>(null);
   const [loginName, setLoginName] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -83,11 +83,19 @@ export default function FamilyBridgePage() {
     finally { setBusy(false); }
   }
 
-  async function initSession() {
+  async function initSession(attempt = 0): Promise<boolean> {
     try {
       const res = await fetch(`/api/teacher-session?t=${Date.now()}`, { cache: "no-store", credentials: "include" });
-      const data = await res.json();
-      if (!res.ok || !data.authenticated) { setNeedLogin(true); setBusy(false); return false; }
+      const data = await res.json().catch(() => ({}));
+      // Only a real 401 means logged out. A transient 503/network hiccup on
+      // refresh must not throw the teacher back to the login form: retry
+      // while keeping the checking state (or the open center) on screen.
+      if (res.status === 401 || (res.ok && !data.authenticated)) { setNeedLogin(true); setBusy(false); return false; }
+      if (!res.ok) {
+        if (attempt < 5) { await new Promise((r) => setTimeout(r, 700 * (attempt + 1))); return initSession(attempt + 1); }
+        setMessage("تعذر التحقق من الجلسة مؤقتًا؛ حدّث الصفحة بعد قليل ولن تحتاج تسجيل الدخول من جديد.");
+        setBusy(false); return false;
+      }
       setNeedLogin(false);
       setTeacher(data.teacherName || "");
       const list: Workspace[] = data.subjects || [];
@@ -96,7 +104,11 @@ export default function FamilyBridgePage() {
       setActive(current);
       if (current) await loadData(current); else setBusy(false);
       return true;
-    } catch { setNeedLogin(true); setBusy(false); return false; }
+    } catch {
+      if (attempt < 5) { await new Promise((r) => setTimeout(r, 700 * (attempt + 1))); return initSession(attempt + 1); }
+      setMessage("تعذر التحقق من الجلسة مؤقتًا؛ حدّث الصفحة بعد قليل ولن تحتاج تسجيل الدخول من جديد.");
+      setBusy(false); return false;
+    }
   }
 
   useEffect(() => {
@@ -177,7 +189,7 @@ export default function FamilyBridgePage() {
 
   if (tab === "leave") return (
     <div className="bridge-shell" dir="rtl">
-      <nav className="bridge-topnav"><button onClick={() => setTab("bridge")}><Icon name="chat" />مركز الاتصالات</button><button className="active"><Icon name="note" />طلبات الاستئذان</button>{!needLogin && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}</nav>
+      <nav className="bridge-topnav"><button onClick={() => setTab("bridge")}><Icon name="chat" />مركز الاتصالات</button><button className="active"><Icon name="note" />طلبات الاستئذان</button>{needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}</nav>
       <LeavePanel />
     </div>
   );
@@ -201,12 +213,14 @@ export default function FamilyBridgePage() {
         <button onClick={() => setTab("leave")}><Icon name="note" />طلبات الاستئذان والغياب</button>
         <Link href="/teacher/dashboard"><Icon name="book" />بوابة المعلم</Link>
         <Link href="/portal"><Icon name="grid" />البوابات</Link>
-        {!needLogin && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}
+        {needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}
       </nav>
 
       {message && <p className="bridge-message" role="status">{message}</p>}
 
-      {needLogin ? (
+      {needLogin === null ? (
+        <section className="bridge-checking" role="status"><span className="bridge-spinner" aria-hidden="true" /><strong>جارٍ فتح مركز الاتصالات…</strong><small>نتحقق من جلستك، لن تحتاج تسجيل الدخول من جديد.</small></section>
+      ) : needLogin ? (
         <section className="bridge-login-wrap">
           <div className="bridge-login-visual" aria-hidden="true">
             <span className="bridge-login-kicker">تواصل المدرسة مع الأسرة</span>
