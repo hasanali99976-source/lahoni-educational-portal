@@ -200,11 +200,11 @@ export default function FamilyBridgePage() {
         <section className="bridge-login-wrap">
           <div className="bridge-login-visual" aria-hidden="true">
             <span className="bridge-login-kicker">تواصل المدرسة مع الأسرة</span>
-            <h2>رسالة واضحة من المعلم<br />تصل ولي الأمر مباشرة</h2>
-            <p>درجات الطالب وملاحظاته وحالاته في المادة، جاهزة للإرسال واتساب من مكان واحد.</p>
+            <h2>مركز اتصالات يجمع<br />المعلم بالأسرة</h2>
+            <p>درجات الطالب وملاحظاته وحالاته في المادة، في مكان واحد وجاهزة للإرسال واتساب.</p>
             <div className="bridge-chat">
-              <div className="chat-bubble school"><b>المعلم</b><span>ملخص تحصيل الطالب وملاحظاته في المادة جاهز للمتابعة.</span></div>
-              <div className="chat-bubble family"><b>ولي الأمر</b><span>تصله الرسالة واتساب فقط، دون دخول أو حساب.</span></div>
+              <div className="chat-bubble school"><b>المعلم</b><span>ملخص تحصيل الطالب وملاحظاته جاهز للمتابعة.</span></div>
+              <div className="chat-bubble family"><b>ولي الأمر</b><span>تصله الرسالة واتساب فقط.</span></div>
               <div className="chat-bubble school small"><span>✓ تم تجهيز الرسالة من بيانات بوابة المعلم</span></div>
             </div>
             <div className="bridge-login-points"><span>📊 درجات وإحصائيات</span><span>📝 ملاحظات المادة</span><span>💬 واتساب مباشر</span></div>
@@ -218,7 +218,7 @@ export default function FamilyBridgePage() {
             </div>
             <span className="bridge-login-badge">دخول خاص بمركز الاتصالات</span>
             <h2>دخول المعلم</h2>
-            <p>نفس اسم المعلم والرقم السري وموادك في بوابة المعلم، وتفتح مركز الاتصالات هنا دون انتقال لصفحة أخرى.</p>
+            <p>بنفس اسمك ورقمك السري وموادك في بوابة المعلم، وتفتح المركز هنا مباشرة.</p>
             <label>اسم المعلم<input value={loginName} onChange={(e) => { setLoginName(e.target.value); setLoginError(""); }} autoComplete="username" autoFocus required placeholder="اكتب اسم المعلم" /></label>
             <label>الرقم السري<span className="bridge-password"><input type={showPassword ? "text" : "password"} value={loginPassword} onChange={(e) => { setLoginPassword(e.target.value); setLoginError(""); }} autoComplete="current-password" required placeholder="اكتب الرقم السري" /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "إخفاء" : "إظهار"}</button></span></label>
             {loginError && <p className="bridge-login-error" role="alert">{loginError}</p>}
