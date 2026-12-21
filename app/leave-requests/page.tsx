@@ -33,6 +33,9 @@ function Icon({name}:{name:string}) {
     book:<><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></>,
     check:<><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></>,
     clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+    chat:<><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></>,
+    home:<><path d="m3 11 9-8 9 8"/><path d="M5 9.5V21h14V9.5M10 21v-6h4v6"/></>,
+    grid:<><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></>,
   };
   return <svg className="bridge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.note}</svg>;
 }
@@ -167,7 +170,7 @@ export default function FamilyBridgePage() {
 
   if (tab === "leave") return (
     <div className="bridge-shell" dir="rtl">
-      <nav className="bridge-topnav"><button onClick={() => setTab("bridge")}>مركز الاتصالات</button><button className="active">طلبات الاستئذان</button>{!needLogin && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}</nav>
+      <nav className="bridge-topnav"><button onClick={() => setTab("bridge")}><Icon name="chat" />مركز الاتصالات</button><button className="active"><Icon name="note" />طلبات الاستئذان</button>{!needLogin && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}</nav>
       <LeavePanel />
     </div>
   );
@@ -187,10 +190,10 @@ export default function FamilyBridgePage() {
       </header>
 
       <nav className="bridge-topnav">
-        <button className="active">مركز الاتصالات</button>
-        <button onClick={() => setTab("leave")}>طلبات الاستئذان والغياب</button>
-        <Link href="/teacher/dashboard">بوابة المعلم</Link>
-        <Link href="/portal">البوابات</Link>
+        <button className="active"><Icon name="chat" />مركز الاتصالات</button>
+        <button onClick={() => setTab("leave")}><Icon name="note" />طلبات الاستئذان والغياب</button>
+        <Link href="/teacher/dashboard"><Icon name="book" />بوابة المعلم</Link>
+        <Link href="/portal"><Icon name="grid" />البوابات</Link>
         {!needLogin && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}
       </nav>
 
