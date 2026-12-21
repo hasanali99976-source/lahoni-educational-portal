@@ -1,184 +1,198 @@
 "use client";
-
 import Link from "next/link";
-import { FormEvent, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./leave-requests.css";
+import { LeavePanel } from "./leave-panel";
 
-type LeaveRequest = {
-  id: string; studentCode: string; studentName: string; className: string;
-  guardianName: string; guardianPhone: string; type: string; date: string; time: string;
-  reason: string; pickupPerson: string; status: string; adminNote: string; createdAt: string;
+type Workspace = { workspaceKey: string; subjectId: string; subjectName: string; grade: number | null; gradeLabel: string };
+type Note = { label: string; message: string; createdAt: string };
+type Row = {
+  code: string; name: string; className: string;
+  grade: { earned: number; maximum: number; percentage: number; completion: number; sections: Array<{ label: string; percentage: number }> };
+  attendance: { present: number; absent: number; late: number; excused: number; escaped: number; total: number; percentage: number };
+  notes: Note[]; alerts: Note[];
 };
-type Absence = { date: string; className: string; status: string };
+const pct = (n: number) => `${Math.round(n)}%`;
+const tone = (n: number) => n >= 85 ? "good" : n >= 65 ? "mid" : "low";
 
-const typeLabel: Record<string, string> = {
-  "early-leave": "استئذان خروج مبكر",
-  absence: "إشعار غياب",
-  "late-arrival": "تأخر عن الحضور",
-};
-const statusLabel: Record<string, string> = { pending: "قيد المراجعة", approved: "معتمد", rejected: "مرفوض" };
-const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-
-export default function LeaveRequestsPage() {
-  const [tab, setTab] = useState<"parent" | "admin">("parent");
-  const [code, setCode] = useState("");
-  const [guardianPhone, setGuardianPhone] = useState("");
-  const [student, setStudent] = useState<{ code: string; name: string; className: string } | null>(null);
-  const [requests, setRequests] = useState<LeaveRequest[]>([]);
-  const [absences, setAbsences] = useState<Absence[]>([]);
-  const [adminRequests, setAdminRequests] = useState<LeaveRequest[]>([]);
-  const [filter, setFilter] = useState("pending");
+export default function FamilyBridgePage() {
+  const [tab, setTab] = useState<"bridge" | "leave">("bridge");
+  const [teacher, setTeacher] = useState("");
+  const [subjects, setSubjects] = useState<Workspace[]>([]);
+  const [active, setActive] = useState<Workspace | null>(null);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [hasPhone, setHasPhone] = useState<Record<string, boolean>>({});
+  const [cls, setCls] = useState("all");
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [msgType, setMsgType] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ guardianName: "", guardianPhone: "", type: "early-leave", date: today(), time: "", reason: "", pickupPerson: "" });
+  const [busy, setBusy] = useState(true);
+  const [needLogin, setNeedLogin] = useState(false);
 
-  const shownAdmin = useMemo(() => adminRequests.filter((item) => filter === "all" || item.status === filter), [adminRequests, filter]);
-  const pendingCount = adminRequests.filter((item) => item.status === "pending").length;
-
-  async function loadStudent(event?: FormEvent) {
-    event?.preventDefault();
+  async function loadData(ws: Workspace) {
     setBusy(true); setMessage("");
     try {
-      const response = await fetch(`/api/leave-requests?code=${encodeURIComponent(code.trim().toUpperCase())}`, { cache: "no-store", headers: { "x-guardian-phone": guardianPhone } });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "تعذر تحميل بيانات الطالب");
-      setStudent(data.student); setForm((value) => ({ ...value, guardianPhone })); setRequests(data.requests || []); setAbsences(data.absences || []);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "تعذر التحميل"); }
+      const res = await fetch(`/api/teacher/certificates?subjectId=${encodeURIComponent(ws.subjectId)}&grade=${ws.grade || ""}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "تعذر تحميل بيانات الطلاب");
+      const list: Row[] = data.rows || [];
+      setRows(list); setCls("all");
+      const check = await fetch("/api/family-bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "check", codes: list.map((r) => r.code) }) });
+      const cd = await check.json().catch(() => ({}));
+      setHasPhone(cd.hasPhone || {});
+    } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر التحميل"); }
     finally { setBusy(false); }
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/leave-requests", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentCode: code.trim().toUpperCase(), ...form }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "تعذر إرسال الطلب");
-      setRequests((items) => [data.request, ...items]);
-      setForm((value) => ({ ...value, time: "", reason: "", pickupPerson: "" }));
-      setMessage("تم إرسال الطلب للمدرسة، وسيظهر قرار الاعتماد هنا.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "تعذر الإرسال"); }
-    finally { setBusy(false); }
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/teacher-session", { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || !data.authenticated) { setNeedLogin(true); setBusy(false); return; }
+        setTeacher(data.teacherName || "");
+        const list: Workspace[] = data.subjects || [];
+        setSubjects(list);
+        const current = list.find((s) => s.workspaceKey === data.workspaceKey) || list[0] || null;
+        setActive(current);
+        if (current) await loadData(current); else setBusy(false);
+      } catch { setNeedLogin(true); setBusy(false); }
+    })();
+  }, []);
+
+  async function switchSubject(ws: Workspace) {
+    setActive(ws);
+    await fetch("/api/teacher-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceKey: ws.workspaceKey }) }).catch(() => null);
+    await loadData(ws);
   }
 
-  async function loadAdmin() {
-    setTab("admin"); setBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/leave-requests", { cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "يلزم تسجيل دخول الإدارة");
-      setAdminRequests(data.requests || []);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "تعذر التحميل"); }
-    finally { setBusy(false); }
+  const classes = useMemo(() => [...new Set(rows.map((r) => r.className).filter(Boolean))], [rows]);
+  const shown = useMemo(() => rows.filter((r) =>
+    (cls === "all" || r.className === cls) &&
+    (!q || r.name.includes(q.trim())) &&
+    (filter === "all" || (filter === "low" && r.grade.percentage < 65) || (filter === "absent" && (r.attendance.absent + r.attendance.escaped) > 0) || (filter === "notes" && (r.notes.length + r.alerts.length) > 0) || (filter === "nophone" && !hasPhone[r.code]))
+  ), [rows, cls, q, filter, hasPhone]);
+  const avg = rows.length ? rows.reduce((n, r) => n + r.grade.percentage, 0) / rows.length : 0;
+  const cases = rows.reduce((n, r) => n + r.attendance.absent + r.attendance.late + r.attendance.escaped, 0);
+  const notesCount = rows.reduce((n, r) => n + r.notes.length + r.alerts.length, 0);
+
+  function buildText(r: Row) {
+    const type = msgType[r.code] || "summary";
+    const head = `السلام عليكم ورحمة الله وبركاته\nولي أمر الطالب ${r.name} (${r.className})`;
+    const subject = active?.subjectName || "المادة";
+    if (type === "note") {
+      const note = [...r.notes, ...r.alerts].slice(-1)[0];
+      return `${head}\nملاحظة من معلم مادة ${subject}: ${note ? (note.message || note.label) : "نرجو متابعة الطالب في المادة."}\nمع الشكر، مدارس التهذيب — جسر الأسرة والمعلم`;
+    }
+    if (type === "cases") return `${head}\nمتابعة حالات الطالب في مادة ${subject}: غياب ${r.attendance.absent}، تأخر ${r.attendance.late}، هروب ${r.attendance.escaped}، استئذان ${r.attendance.excused}.\nنرجو المتابعة، مع الشكر. مدارس التهذيب — جسر الأسرة والمعلم`;
+    return `${head}\nملخص تحصيل الطالب في مادة ${subject}: ${pct(r.grade.percentage)} (${r.grade.earned} من ${r.grade.maximum})، ونسبة الحضور ${pct(r.attendance.percentage)}.\nمع الشكر، مدارس التهذيب — جسر الأسرة والمعلم`;
   }
 
-  async function review(item: LeaveRequest, status: string) {
-    const adminNote = window.prompt(status === "approved" ? "ملاحظة الاعتماد (اختياري)" : "سبب الرفض أو ملاحظة الإدارة", item.adminNote || "");
-    if (adminNote === null) return;
-    setBusy(true); setMessage("");
+  async function sendWhatsApp(r: Row) {
+    setMessage("");
     try {
-      const response = await fetch("/api/leave-requests", {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: item.id, status, adminNote }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "تعذر حفظ القرار");
-      setAdminRequests((items) => items.map((row) => row.id === item.id ? data.request : row));
-      setMessage("تم حفظ القرار وسيظهر لولي الأمر.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "تعذر حفظ القرار"); }
-    finally { setBusy(false); }
+      const res = await fetch("/api/family-bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: r.code, text: buildText(r) }) });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.message || "تعذر تجهيز رسالة واتساب");
+      window.open(data.url, "_blank", "noopener");
+    } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر الإرسال"); }
   }
+
+  if (tab === "leave") return (
+    <div className="bridge-shell" dir="rtl">
+      <nav className="bridge-topnav"><button onClick={() => setTab("bridge")}>مركز الاتصالات</button><button className="active">طلبات الاستئذان</button></nav>
+      <LeavePanel />
+    </div>
+  );
 
   return (
-    <main dir="rtl" className="leave-page">
-      <header className="leave-hero">
-        <Link href="/portal">← بوابات لحوني التعليمية</Link>
-        <span>مدارس التهذيب · لحوني التعليمية</span>
-        <h1>جسر الأسرة والمعلم</h1>
-        <p>تواصل مباشر بين معلم المادة وولي أمر الطالب حول الغياب والهروب والتأخير والملاحظات والدرجات، ويقدر ولي الأمر يدخل ويرد على ما سجّله المعلم للطالب.</p>
-        <div className="leave-tabs">
-          <button className={tab === "parent" ? "active" : ""} onClick={() => setTab("parent")}>ولي الأمر</button>
-          <button className={tab === "admin" ? "active" : ""} onClick={loadAdmin}>إدارة المدرسة {pendingCount ? `(${pendingCount})` : ""}</button>
+    <main dir="rtl" className="bridge-page">
+      <header className="bridge-hero">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب" />
+        <div className="bridge-title">
+          <span>مدارس التهذيب · منصة بيت الموهبة والإبداع</span>
+          <h1>جسر الأسرة والمعلم</h1>
+          <p>مركز اتصالات المعلم: درجات كل طالب وملاحظاته وحالاته في المادة، وإرسال واتساب لولي أمره مباشرة.</p>
         </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/ostadh-lahoni-logo.svg" alt="بوابة أستاذ لحوني" />
       </header>
 
-      {message && <p className="leave-message" role="status">{message}</p>}
+      <nav className="bridge-topnav">
+        <button className="active">مركز الاتصالات</button>
+        <button onClick={() => setTab("leave")}>طلبات الاستئذان والغياب</button>
+        <Link href="/teacher/dashboard">بوابة المعلم</Link>
+        <Link href="/portal">البوابات</Link>
+      </nav>
 
-      {tab === "parent" ? (
-        <section className="leave-grid">
-          <div className="leave-card">
-            <h2>بيانات الطالب</h2>
-            <form onSubmit={loadStudent} className="leave-form">
-              <label>كود الطالب<input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="TH2001" required /></label>
-              <label>رقم جوال ولي الأمر المسجل<input inputMode="tel" value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} placeholder="05xxxxxxxx" required /></label>
-              <button disabled={busy}>{busy ? "جارٍ التحميل…" : "عرض الطالب وطلباته"}</button>
-            </form>
-            {student && <div className="student-box"><strong>{student.name}</strong><span>{student.className} · {student.code}</span></div>}
-            {student && (
-              <form onSubmit={submit} className="leave-form">
-                <h3>طلب جديد</h3>
-                <label>اسم ولي الأمر<input value={form.guardianName} onChange={(e) => setForm({ ...form, guardianName: e.target.value })} required /></label>
-                <label>رقم الجوال<input inputMode="tel" value={form.guardianPhone} onChange={(e) => setForm({ ...form, guardianPhone: e.target.value })} required /></label>
-                <label>نوع الطلب<select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-                  <option value="early-leave">استئذان خروج مبكر</option><option value="absence">إشعار غياب</option><option value="late-arrival">تأخر عن الحضور</option>
-                </select></label>
-                <div className="leave-row">
-                  <label>التاريخ<input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required /></label>
-                  <label>الوقت<input type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} required={form.type === "early-leave"} /></label>
-                </div>
-                <label>السبب<textarea value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} required /></label>
-                <label>الشخص الذي سيستلم الطالب<input value={form.pickupPerson} onChange={(e) => setForm({ ...form, pickupPerson: e.target.value })} placeholder="اختياري" /></label>
-                <button disabled={busy}>{busy ? "جارٍ الإرسال…" : "إرسال الطلب للمدرسة"}</button>
-              </form>
-            )}
-          </div>
+      {message && <p className="bridge-message" role="status">{message}</p>}
 
-          <div className="leave-card">
-            <h2>طلباتي وقرارات المدرسة</h2>
-            {!student && <p className="leave-empty">أدخل كود الطالب ورقم جوال ولي الأمر المسجل لعرض الطلبات وسجل الغياب.</p>}
-            {student && !requests.length && <p className="leave-empty">لا توجد طلبات سابقة.</p>}
-            {requests.map((item) => <RequestCard key={item.id} item={item} />)}
-            {student && <><h3>سجل الغياب المرصود</h3>{absences.length ? absences.map((item) => <div className="absence-row" key={`${item.date}-${item.className}`}><span>{item.date}</span><strong>غائب</strong><small>{item.className}</small></div>) : <p className="leave-empty">لا يوجد غياب مرصود في السجلات المتاحة.</p>}</>}
-          </div>
+      {needLogin ? (
+        <section className="bridge-login">
+          <h2>دخول المعلم</h2>
+          <p>مركز الاتصالات للمعلم بمواده وفصوله نفسها في بوابة المعلم. ولي الأمر لا يدخل هنا؛ تصله الرسالة واتساب فقط.</p>
+          <Link href="/teacher">تسجيل دخول المعلم</Link>
         </section>
       ) : (
-        <section className="leave-card admin-card">
-          <div className="admin-head"><h2>طلبات الاستئذان والغياب</h2><button onClick={loadAdmin} disabled={busy}>تحديث</button></div>
-          <div className="leave-filters">
-            {[["pending", "قيد المراجعة"], ["approved", "المعتمدة"], ["rejected", "المرفوضة"], ["all", "الكل"]].map(([value, label]) => (
-              <button key={value} className={filter === value ? "active" : ""} onClick={() => setFilter(value)}>{label}</button>
+        <>
+          <section className="bridge-bar">
+            <strong>{teacher ? `أهلًا ${teacher}` : "مركز الاتصالات"}</strong>
+            <div className="bridge-subjects">
+              {subjects.map((s) => <button key={s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} onClick={() => switchSubject(s)}>{s.subjectName} · {s.gradeLabel}</button>)}
+            </div>
+          </section>
+
+          <section className="bridge-stats">
+            <div className="stat blue"><span>الطلاب</span><b>{rows.length}</b></div>
+            <div className="stat green"><span>متوسط التحصيل</span><b>{pct(avg)}</b></div>
+            <div className="stat red"><span>حالات الغياب والتأخر والهروب</span><b>{cases}</b></div>
+            <div className="stat purple"><span>الملاحظات والتنبيهات</span><b>{notesCount}</b></div>
+          </section>
+
+          <section className="bridge-tools">
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الطالب…" />
+            <select value={cls} onChange={(e) => setCls(e.target.value)}><option value="all">كل الفصول</option>{classes.map((c) => <option key={c} value={c}>{c}</option>)}</select>
+            {[["all", "الكل"], ["low", "تحصيل منخفض"], ["absent", "عنده غياب/هروب"], ["notes", "عنده ملاحظات"], ["nophone", "بلا رقم ولي أمر"]].map(([v, l]) => <button key={v} className={filter === v ? "active" : ""} onClick={() => setFilter(v)}>{l}</button>)}
+            <span>{shown.length} طالبًا</span>
+          </section>
+
+          <section className="bridge-grid">
+            {busy && <p className="bridge-empty">جارٍ تحميل طلاب المادة…</p>}
+            {!busy && !shown.length && <p className="bridge-empty">لا يوجد طلاب مطابقون في هذه المادة.</p>}
+            {shown.map((r) => (
+              <article className="student-card" key={r.code}>
+                <div className="card-head">
+                  <div><strong>{r.name}</strong><small>{r.className} · {active?.subjectName}</small></div>
+                  <div className={`ring ${tone(r.grade.percentage)}`}><b>{pct(r.grade.percentage)}</b><small>التحصيل</small></div>
+                </div>
+                <div className="bar"><i style={{ width: `${Math.min(100, r.grade.percentage)}%` }} /></div>
+                <div className="card-nums">
+                  <span>الدرجة <b>{r.grade.earned}/{r.grade.maximum}</b></span>
+                  <span>الحضور <b>{pct(r.attendance.percentage)}</b></span>
+                  <span>اكتمال الرصد <b>{pct(r.grade.completion)}</b></span>
+                </div>
+                <div className="cases">
+                  <span className="ok">حاضر {r.attendance.present}</span><span className="bad">غائب {r.attendance.absent}</span>
+                  <span className="warn">متأخر {r.attendance.late}</span><span className="bad">هروب {r.attendance.escaped}</span><span>استئذان {r.attendance.excused}</span>
+                </div>
+                {!!r.grade.sections.length && <div className="sections">{r.grade.sections.slice(0, 4).map((s) => <span key={s.label}>{s.label} <b>{pct(s.percentage)}</b></span>)}</div>}
+                <div className="card-notes">
+                  {[...r.notes, ...r.alerts].slice(-2).map((n, i) => <p key={i}>📝 {n.message || n.label}</p>)}
+                  {!r.notes.length && !r.alerts.length && <p className="muted">لا ملاحظات مسجلة في المادة.</p>}
+                </div>
+                <div className="card-actions">
+                  <select value={msgType[r.code] || "summary"} onChange={(e) => setMsgType({ ...msgType, [r.code]: e.target.value })}>
+                    <option value="summary">رسالة ملخص التحصيل</option><option value="note">رسالة آخر ملاحظة</option><option value="cases">رسالة الحالات</option>
+                  </select>
+                  <button className="wa" disabled={!hasPhone[r.code]} onClick={() => sendWhatsApp(r)}><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>{hasPhone[r.code] ? " إرسال واتساب لولي الأمر" : " واتساب: الرقم غير مسجل بعد"}</button>
+                </div>
+              </article>
             ))}
-          </div>
-          {!shownAdmin.length && <p className="leave-empty">لا توجد طلبات في هذا التصنيف، أو يلزم تسجيل دخول الإدارة أولًا من <Link href="/admin">بوابة الإدارة</Link>.</p>}
-          {shownAdmin.map((item) => (
-            <article className="request-card" key={item.id}>
-              <RequestBody item={item} showGuardian />
-              <div className="request-actions">
-                <button className="approve" disabled={busy} onClick={() => review(item, "approved")}>اعتماد</button>
-                <button className="reject" disabled={busy} onClick={() => review(item, "rejected")}>رفض</button>
-                {item.guardianPhone && <a href={`tel:${item.guardianPhone}`}>اتصال بولي الأمر</a>}
-              </div>
-            </article>
-          ))}
-        </section>
+          </section>
+        </>
       )}
     </main>
   );
-}
-
-function RequestCard({ item }: { item: LeaveRequest }) {
-  return <article className="request-card"><RequestBody item={item} /></article>;
-}
-function RequestBody({ item, showGuardian = false }: { item: LeaveRequest; showGuardian?: boolean }) {
-  return <>
-    <div className="request-top"><strong>{typeLabel[item.type] || item.type}</strong><span className={`status ${item.status}`}>{statusLabel[item.status] || item.status}</span></div>
-    <p><b>{item.studentName}</b> · {item.className} · {item.studentCode}</p>
-    <p>{item.date}{item.time ? ` · الساعة ${item.time}` : ""}</p>
-    <p>{item.reason}</p>
-    {item.pickupPerson && <p>الاستلام: {item.pickupPerson}</p>}
-    {showGuardian && <p>ولي الأمر: {item.guardianName} · {item.guardianPhone}</p>}
-    {item.adminNote && <p className="admin-note">ملاحظة المدرسة: {item.adminNote}</p>}
-  </>;
 }
