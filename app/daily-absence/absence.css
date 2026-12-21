@@ -381,3 +381,108 @@
 #absence-analytics .absence-period-summary{text-align:center}
 #absence-analytics .absence-period-summary b{font-size:52px;background:linear-gradient(135deg,#e0524a,#d64069);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(max-width:1100px){#absence-analytics .absence-summary-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== جوال: بوابة الغياب كاملة بلا قص أو تجاوز أفقي ===== */
+@media(max-width:820px){
+ .absence-modern{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+ .absence-modern::before{background-size:cover;background-position:center top}
+ .absence-workspace-layout{display:block;height:auto;min-height:100dvh}
+ /* الشريط الجانبي يصير شريط تبويبات علوي */
+ .absence-sidebar{position:sticky;top:0;z-index:50;width:auto;height:auto;transform:none;padding:8px 10px;gap:7px;border-inline-end:0;border-bottom:3px solid #e8b64c}
+ .absence-sidebar-head{padding-bottom:6px}
+ .absence-sidebar-symbol{width:32px;height:32px;font-size:16px}
+ .absence-sidebar-head strong{font-size:15px}
+ .absence-sidebar-head small{font-size:10.5px}
+ .absence-sidebar-close{display:none!important}
+ .absence-sidebar-backdrop{display:none!important}
+ .absence-sidebar-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ .absence-sidebar-nav button{height:44px;padding:5px 4px;gap:5px;font-size:12px;justify-content:center;text-align:center}
+ .absence-sidebar-nav button>span:first-child{width:24px;height:24px;font-size:13px;border-radius:8px}
+ .absence-sidebar-nav button>span:last-child{white-space:normal;line-height:1.25}
+ .absence-sidebar-foot{display:none}
+ .absence-sidebar-logout{display:flex;gap:6px;justify-content:flex-start}.absence-sidebar-logout>*{flex:none}
+ .absence-logout-button{padding:7px 18px;font-size:12px;width:auto}
+ .absence-mobile-toolbar{display:none!important}
+ /* المحتوى */
+ .absence-workspace-content{height:auto;min-height:0;padding:8px;overflow:visible;gap:8px}
+ .absence-hero{min-height:0;padding:8px 10px;gap:8px;border-radius:14px}
+ .absence-hero img{width:34px;height:34px;border-radius:10px;padding:3px;flex:none}
+ .absence-hero-copy{gap:2px 8px}
+ .absence-hero-copy h1{font-size:16px}
+ .absence-hero-eyebrow{font-size:10px}
+ .absence-panel{overflow:visible;flex:none}
+ #absence-register{flex:none}
+ .absence-control-strip{flex-wrap:wrap;padding:8px;gap:8px}
+ .absence-picker-line,.absence-class-picker{flex-wrap:wrap;width:100%}
+ .absence-grade-tabs{flex-wrap:wrap}
+ .absence-grade-tabs button{padding:7px 12px;font-size:12.5px}
+ .absence-class-compact{flex-wrap:wrap}
+ .absence-class-compact button{min-width:38px;height:36px}
+ .absence-control-footer{flex-basis:100%;margin-inline-start:0}
+ .absence-school-calendar{flex-wrap:wrap;width:100%;gap:8px}
+ .absence-school-days{flex-wrap:wrap;flex:1;justify-content:flex-start}
+ .absence-school-days button{min-width:52px;padding:5px 6px}
+ .absence-operational-progress{flex-wrap:wrap;min-height:0;padding:7px 10px}
+ .absence-operational-progress small{white-space:normal}
+ .absence-progress-track{flex-basis:100%;order:3}
+ /* المؤشرات مربعات عمودين */
+ .absence-dashboard-metrics{grid-template-columns:repeat(2,1fr);gap:8px}
+ .absence-metric-card{min-height:64px;padding:8px 6px}.absence-metric-card>div{flex-wrap:wrap;justify-content:center;text-align:center}
+ .absence-metric-card small{white-space:normal;font-size:12px}
+ .absence-metric-card strong{font-size:21px}
+ .absence-actions{flex-wrap:wrap!important;padding:8px}
+ .absence-actions .absence-auto-state{flex-basis:100%}
+ .absence-actions button{flex:1;padding:10px 6px}
+ .absence-roster-heading{flex-wrap:wrap;padding:8px 10px}
+ .absence-roster-heading small{display:block;margin-inline-start:0}
+ /* كشف الأسماء: بطاقة لكل طالب */
+ .roster-v2{flex:none;max-height:none;overflow:visible}
+ .roster-v2-head{display:none}
+ #absence-register .roster-v2-row{display:grid;grid-template-columns:1fr auto;grid-template-areas:"person person" "status whatsapp" "note note";gap:8px;padding:11px 12px;min-height:0}
+ .roster-v2-person{grid-area:person}
+ .roster-v2-person strong{white-space:normal;font-size:15.5px;line-height:1.5}
+ .roster-v2-status{grid-area:status;display:flex;gap:7px}
+ .roster-v2-status button{padding:11px 20px;font-size:14px}
+ .absence-whatsapp{grid-area:whatsapp;padding:11px 16px;font-size:13.5px;align-self:center}
+ .roster-v2-note{grid-area:note;display:block;padding:10px 12px;font-size:13.5px}
+ /* المؤشرات والتحليل */
+ #absence-analytics{overflow:visible;padding:0 0 10px}
+ #absence-analytics .absence-insights-title{padding:12px 14px}
+ #absence-analytics .absence-insights-title h2{font-size:20px}
+ #absence-analytics .absence-insights-period{white-space:normal}
+ #absence-analytics .absence-analytics-filters{flex-wrap:wrap;padding:10px}
+ #absence-analytics .absence-period-switch{flex-wrap:wrap;width:100%}
+ #absence-analytics .absence-period-switch button{flex:1;padding:10px 6px;font-size:12.5px}
+ #absence-analytics .absence-analytics-filters label{flex:1 1 140px;flex-wrap:wrap}
+ #absence-analytics .absence-analytics-filters input,#absence-analytics .absence-analytics-filters select{width:100%;padding:10px}
+ #absence-analytics .absence-analytics-today{flex:1;padding:11px}
+ #absence-analytics .absence-period-report{flex-wrap:wrap;padding:12px 14px}
+ #absence-analytics .absence-period-report button{width:100%;padding:12px}
+ #absence-analytics .absence-summary-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+ #absence-analytics .absence-summary-card{aspect-ratio:auto;min-height:128px;padding:13px 8px;border-radius:20px}
+ #absence-analytics .absence-summary-card b{font-size:38px}
+ #absence-analytics .absence-summary-card strong{font-size:14px}
+ #absence-analytics .absence-chart-grid,#absence-analytics .absence-insights-columns{grid-template-columns:1fr}
+ #absence-analytics .absence-chart-card,#absence-analytics .absence-insights-block,#absence-analytics .absence-complete-report{padding:13px 14px}
+ .absence-grade-chart-row{grid-template-columns:88px 1fr 34px}
+ .absence-leader{grid-template-columns:26px minmax(0,1fr) 54px}
+ .absence-leader-track{display:none}
+ .absence-ranking-head,.absence-ranking-row{grid-template-columns:minmax(0,1fr) 76px 70px}
+ .absence-cumulative-panel ol{grid-template-columns:1fr;max-height:none}
+ /* التقارير والتصدير */
+ .absence-reports{overflow:visible}
+ .absence-report-settings{flex-wrap:wrap;padding:11px}
+ .absence-report-modes{flex-wrap:wrap;width:100%}
+ .absence-report-modes button{flex:1;padding:10px 6px}
+ .absence-report-settings label{flex:1 1 140px;flex-wrap:wrap}
+ .absence-report-settings input,.absence-report-settings select{width:100%;padding:10px}
+ .absence-export-actions{flex-direction:column}
+ .absence-export-actions button{width:100%;padding:14px}
+ .absence-welcome-toast{inset-inline:10px;bottom:10px;max-width:none}
+}
+@media(max-width:400px){
+ .absence-sidebar-nav button{font-size:11px}
+ .absence-sidebar-nav button>span:first-child{display:none}
+ .absence-hero-copy h1{font-size:15px}
+ .roster-v2-status button{padding:11px 14px}
+}
