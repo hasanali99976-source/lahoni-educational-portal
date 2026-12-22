@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import * as XLSX from "xlsx";
 import { createPortal } from "react-dom";
 import { collection, getDocs } from "firebase/firestore";
 import { usePathname } from "next/navigation";
@@ -25,7 +26,7 @@ export default function AttendanceInsightsRuntime(){
  const session=useTeacherClient();
  const teacherId=session?.teacherId||"", subjectKey=session?.subjectKey||"history", teacherName=session?.teacherName||"", subject=session?.subject||"";
  const [students,setStudents]=useState<Student[]>([]),[attendance,setAttendance]=useState<any[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState("");
- const [selectedClass,setSelectedClass]=useState("all"),[mode,setMode]=useState<Mode>("all"),[period,setPeriod]=useState<Period>("month"),[host,setHost]=useState<HTMLElement|null>(null);
+ const [selectedClasses,setSelectedClasses]=useState<string[]>([]),[mode,setMode]=useState<Mode>("all"),[period,setPeriod]=useState<Period>("month"),[host,setHost]=useState<HTMLElement|null>(null);
  const active=pathname==="/teacher/attendance";
  const attendancePath=useMemo(()=>teacherId?tenantCollection(teacherId,subjectKey as any,"attendance"):"",[teacherId,subjectKey]);
 
@@ -80,19 +81,27 @@ export default function AttendanceInsightsRuntime(){
  const rows=useMemo<Row[]>(()=>{
   const start=fromPeriod(period),today=iso(new Date());
   const map=new Map<string,Row>();
-  for(const s of students){if(selectedClass!=="all"&&s.className!==selectedClass)continue;map.set(s.id,{id:s.id,name:s.name,className:s.className,absent:0,late:0,escaped:0,total:0})}
-  for(const doc of attendance){const date=String(doc?.date||"");if(date<start||date>today)continue;const cls=cleanClass(doc?.class);if(selectedClass!=="all"&&cls!==selectedClass)continue;const records=doc?.records||{};for(const [studentId,value] of Object.entries(records)){if(value!=="absent"&&value!=="late"&&value!=="escaped")continue;const key=String(studentId).trim().toUpperCase();const r=map.get(key);if(!r)continue;r[value as Status]++;}}
+  for(const s of students){if(selectedClasses.length>0&&!selectedClasses.includes(s.className))continue;map.set(s.id,{id:s.id,name:s.name,className:s.className,absent:0,late:0,escaped:0,total:0})}
+  for(const doc of attendance){const date=String(doc?.date||"");if(date<start||date>today)continue;const cls=cleanClass(doc?.class);if(selectedClasses.length>0&&!selectedClasses.includes(cls))continue;const records=doc?.records||{};for(const [studentId,value] of Object.entries(records)){if(value!=="absent"&&value!=="late"&&value!=="escaped")continue;const key=String(studentId).trim().toUpperCase();const r=map.get(key);if(!r)continue;r[value as Status]++;}}
   for(const r of map.values())r.total=mode==="all"?r.absent+r.late+r.escaped:r[mode];
-  return Array.from(map.values()).filter(r=>r.total>0).sort((a,b)=>b.total-a.total||b.absent-a.absent||a.name.localeCompare(b.name,"ar"));
- },[students,attendance,selectedClass,mode,period]);
+  return Array.from(map.values()).sort((a,b)=>b.total-a.total||b.absent-a.absent||a.name.localeCompare(b.name,"ar"));
+ },[students,attendance,selectedClasses,mode,period]);
 
  const leaders=useMemo(()=>{
   const max=(k:Status)=>[...rows].filter(r=>r[k]>0).sort((a,b)=>b[k]-a[k])[0];
   return {absent:max("absent"),late:max("late"),escaped:max("escaped")};
  },[rows]);
 
+ function exportExcel(){
+  const label=mode==="all"?"الغياب والتأخير والهروب":AR[mode];
+  const data=rows.map((r,i)=>({"م":i+1,"اسم الطالب":r.name,"الفصل":r.className,"الغياب":r.absent,"التأخير":r.late,"الهروب":r.escaped,"الإجمالي":r.total}));
+  const ws=XLSX.utils.json_to_sheet(data);ws["!cols"]=[{wch:7},{wch:32},{wch:18},{wch:12},{wch:12},{wch:12},{wch:12}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"المؤشرات");
+  XLSX.writeFile(wb,`مؤشرات-الحضور-${label}.xlsx`);
+ }
+
  function printReport(){
-  const label=mode==="all"?"الغياب والتأخير والهروب":AR[mode];const classLabel=selectedClass==="all"?"جميع الفصول":selectedClass;const periodLabel=period==="day"?"اليوم":period==="week"?"آخر 7 أيام":period==="month"?"آخر 30 يومًا":"جميع السجلات";
+  const label=mode==="all"?"الغياب والتأخير والهروب":AR[mode];const classLabel=selectedClasses.length===0?"جميع الفصول":selectedClasses.join("، ");const periodLabel=period==="day"?"اليوم":period==="week"?"آخر 7 أيام":period==="month"?"آخر 30 يومًا":"جميع السجلات";
   const body=rows.map((r,i)=>`<tr><td>${i+1}</td><td class="n">${esc(r.name)}</td><td>${esc(r.className)}</td><td>${r.absent}</td><td>${r.late}</td><td>${r.escaped}</td><td><b>${r.total}</b></td></tr>`).join("");
   const w=window.open("","_blank","width=1100,height=800");if(!w)return;
   w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير ${label}</title><style>@page{size:A4 landscape;margin:8mm}body{font-family:Arial;color:#173b46;margin:0}.bar{background:#073f4d;color:#fff;padding:14px 18px;text-align:center}.meta{display:flex;gap:10px;justify-content:space-between;padding:10px;border:1px solid #dbe5e8;margin:10px 0;font-size:12px}table{width:100%;border-collapse:collapse}th{background:#0a5965;color:#fff}th,td{border:1px solid #d8e2e5;padding:8px;text-align:center}.n{text-align:right;font-weight:700}.foot{margin-top:10px;color:#71858d;font-size:10px}.tools{text-align:center;padding:8px}.tools button{padding:9px 20px;font-weight:bold}@media print{.tools{display:none}}</style></head><body><div class="tools"><button onclick="print()">طباعة / حفظ PDF</button></div><div class="bar"><b>بوابة أستاذ لحوني التعليمية</b><br/>تقرير ${label} — مرتب من الأكثر إلى الأقل</div><div class="meta"><span>المعلم: ${esc(teacherName)}</span><span>المادة: ${esc(subject)}</span><span>النطاق: ${esc(classLabel)}</span><span>الفترة: ${periodLabel}</span></div><table><thead><tr><th>م</th><th>اسم الطالب</th><th>الفصل</th><th>غياب</th><th>تأخير</th><th>هروب</th><th>الإجمالي المختار</th></tr></thead><tbody>${body||'<tr><td colspan="7">لا توجد سجلات مطابقة</td></tr>'}</tbody></table><div class="foot">تم إنشاء التقرير من سجل الحضور الحالي — ${new Date().toLocaleString("ar-SA")}</div></body></html>`);w.document.close();
@@ -108,11 +117,11 @@ export default function AttendanceInsightsRuntime(){
    </div>
    <div className="ai2-report-box"><div className="ai2-report-title"><strong>إنشاء تقرير مرتب</strong><small>اختر الحالة والفصل والفترة، وسيظهر الأكثر أولًا.</small></div><div className="ai2-filters">
     <label><span>نوع التقرير</span><select value={mode} onChange={e=>setMode(e.target.value as Mode)}><option value="all">الكل: غياب + تأخير + هروب</option><option value="absent">الغياب فقط</option><option value="late">التأخير فقط</option><option value="escaped">الهروب فقط</option></select></label>
-    <label><span>الفصل</span><select value={selectedClass} onChange={e=>setSelectedClass(e.target.value)}><option value="all">جميع الفصول</option>{classes.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+    <label><span>الفصول (يمكن تحديد أكثر من فصل)</span><select multiple value={selectedClasses} onChange={e=>setSelectedClasses(Array.from(e.target.selectedOptions,o=>o.value))} size={Math.min(5,Math.max(3,classes.length))}>{classes.map(c=><option key={c} value={c}>{c}</option>)}</select><small>اترك الاختيار فارغًا لعرض جميع الفصول، واستخدم Ctrl لتحديد مجموعة.</small></label>
     <label><span>الفترة</span><select value={period} onChange={e=>setPeriod(e.target.value as Period)}><option value="day">اليوم</option><option value="week">آخر 7 أيام</option><option value="month">آخر 30 يومًا</option><option value="all">جميع السجلات</option></select></label>
-    <button type="button" className="print" onClick={printReport} disabled={busy||!students.length}>طباعة التقرير</button>
+    <button type="button" className="excel" onClick={exportExcel} disabled={busy||!students.length}>تصدير Excel</button><button type="button" className="print" onClick={printReport} disabled={busy||!students.length}>طباعة التقرير</button>
    </div></div>
-   {error?<div className="ai2-empty">{error}</div>:<div className="ai2-ranking"><div className="ai2-ranking-head"><strong>الترتيب</strong><span>{rows.length} طالب لديهم حالات مطابقة</span></div><table><thead><tr><th>#</th><th>الطالب</th><th>الفصل</th><th>غياب</th><th>تأخير</th><th>هروب</th><th>الإجمالي</th></tr></thead><tbody>{rows.slice(0,40).map((r,i)=><tr key={r.id}><td>{i+1}</td><td className="name">{r.name}</td><td>{r.className}</td><td>{r.absent}</td><td>{r.late}</td><td>{r.escaped}</td><td><b>{r.total}</b></td></tr>)}{!busy&&rows.length===0?<tr><td colSpan={7} className="ai2-empty">لا توجد حالات مطابقة للاختيار الحالي.</td></tr>:null}</tbody></table></div>}
+   {error?<div className="ai2-empty">{error}</div>:<div className="ai2-ranking"><div className="ai2-ranking-head"><strong>الترتيب</strong><span>{rows.length} طالب في الفصول المحددة (يشمل من ليس لديهم حالات)</span></div><table><thead><tr><th>#</th><th>الطالب</th><th>الفصل</th><th>غياب</th><th>تأخير</th><th>هروب</th><th>الإجمالي</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.id}><td>{i+1}</td><td className="name">{r.name}</td><td>{r.className}</td><td>{r.absent}</td><td>{r.late}</td><td>{r.escaped}</td><td><b>{r.total}</b></td></tr>)}{!busy&&rows.length===0?<tr><td colSpan={7} className="ai2-empty">لا توجد حالات مطابقة للاختيار الحالي.</td></tr>:null}</tbody></table></div>}
  </section>;
  return createPortal(panel,host);
 }
