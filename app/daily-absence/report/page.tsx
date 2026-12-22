@@ -172,7 +172,7 @@ export default function ReportPage() {
         </label>
         <label>
           نطاق التقرير
-          <select value={scope} onChange={(e) => setScope(e.target.value)}>
+          <select value={gradeScope} onChange={(e) => { setGradeScope(e.target.value); setSelectedClassIds([]); }}>
             <option value="all">جميع الصفوف</option>
             <option value="1">الأول الثانوي – جميع فصوله</option>
             <option value="2">الثاني الثانوي – جميع فصوله</option>
