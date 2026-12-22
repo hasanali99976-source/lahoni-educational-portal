@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import * as XLSX from "xlsx";
 
 type Entry = { name: string; status: string };
 type RecordRow = { date: string; classId: string; className: string; records: Record<string, Entry> };
@@ -160,6 +161,37 @@ export default function ReportPage() {
   const rangeHijri = hijri(date) + (date !== endDate ? " — " + hijri(endDate) : "");
   const multiDay = date !== endDate;
 
+  const selectGradeClasses = (grade: number) => {
+    const ids = groupedClasses[grade - 1].items.map((c) => c.id);
+    setGradeScope(String(grade));
+    setSelectedClassIds(ids);
+  };
+
+  const exportExcel = () => {
+    const detail = absentRows.map((r, i) => ({
+      "م": i + 1,
+      "اسم الطالب": r.name,
+      "الصف": GRADE_TITLES[gradeOf(r.classId)] || "",
+      "الفصل": r.section,
+      "التاريخ الميلادي": r.date,
+      "التاريخ الهجري": hijri(r.date),
+    }));
+    const summary = grades.flatMap((g) => [
+      ...g.classCounts.map((c) => ({
+        "الصف": g.title,
+        "الفصل": c.name,
+        "عدد حالات الغياب": c.count,
+      })),
+      { "الصف": g.title, "الفصل": "إجمالي الصف", "عدد حالات الغياب": g.rows.length },
+    ]);
+    const wb = XLSX.utils.book_new();
+    const detailSheet = XLSX.utils.json_to_sheet(detail);
+    detailSheet["!cols"] = [{ wch: 7 }, { wch: 34 }, { wch: 20 }, { wch: 20 }, { wch: 16 }, { wch: 28 }];
+    XLSX.utils.book_append_sheet(wb, detailSheet, "تفاصيل الغياب");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), "ملخص الفصول");
+    XLSX.writeFile(wb, `تقرير-الغياب-${date}-إلى-${endDate}.xlsx`);
+  };
+
   return (
     <main dir="rtl" className="report">
       <nav className="controls">
@@ -179,6 +211,7 @@ export default function ReportPage() {
             <option value="3">الثالث الثانوي – جميع فصوله</option>
           </select>
         </label>
+        <div className="class-bulk-actions"><button type="button" onClick={() => setSelectedClassIds([])}>جميع الفصول المحددة في النطاق</button>{gradeScope !== "all" && <button type="button" onClick={() => selectGradeClasses(Number(gradeScope))}>تحديد كل فصول الصف</button>}<button type="button" onClick={() => setSelectedClassIds([])}>مسح التحديد</button>{gradeScope === "all" && groupedClasses.map((g) => <button type="button" key={g.grade} onClick={() => selectGradeClasses(g.grade)}>كل فصول {g.title}</button>)}</div>
         <label className="class-multi-label">
           تحديد فصول معينة (اختياري)
           <select multiple value={selectedClassIds} onChange={(e) => setSelectedClassIds(Array.from(e.target.selectedOptions, (o) => o.value))}>
@@ -190,6 +223,7 @@ export default function ReportPage() {
           </select>
           <small>اتركه دون تحديد لطباعة جميع فصول الصف المختار.</small>
         </label>
+        <button onClick={exportExcel} disabled={loading || !validRange || !selected.length}>📊 تصدير Excel</button>
         <button onClick={() => window.print()} disabled={loading || !validRange}>
           🖨️ طباعة / حفظ PDF
         </button>
@@ -359,6 +393,7 @@ export default function ReportPage() {
         .controls label{display:flex;gap:8px;align-items:center;font-weight:800}
         .controls input,.controls select{padding:8px;border:1px solid #bdd6e8;border-radius:9px;font-family:inherit}
         .class-multi-label{display:flex;flex-direction:column!important;align-items:stretch!important;gap:5px!important}
+        .class-bulk-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.class-bulk-actions button{border:1px solid #bdd6e8;background:#eef7fc;color:#075276;border-radius:8px;padding:6px 9px;font:700 11px inherit;cursor:pointer}
         .class-multi-label select{min-width:190px;min-height:82px;background:#fff}
         .class-multi-label small{font-size:10px;color:#55758a;font-weight:600}
         .controls button{background:linear-gradient(90deg,#087e70,#0ea58c);color:white;border:0;border-radius:10px;padding:11px 18px;font-weight:900;cursor:pointer;font-family:inherit}
