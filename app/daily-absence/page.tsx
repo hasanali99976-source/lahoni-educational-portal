@@ -150,7 +150,7 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
       ${!records.length?`<p style="text-align:center;padding:18px;border:1.5px dashed #e0b978;background:#fff8e6;border-radius:12px;font-weight:800;margin-top:14px">لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. لا يُعد عدم وجود سجل إثباتًا للحضور.</p>`:""}
       <p style="text-align:center;color:#52748a;font-weight:700;font-size:11.5px;margin-top:auto;padding-top:18px">تفاصيل أسماء الطلاب الغائبين في الصفحات التالية: صفحة مستقلة لكل صف ثانوي.</p>`;
 
-    const ROWS_PER_PAGE=27;
+    const ROWS_PER_PAGE=18;
     const gradePages=(g:number):string[]=>{
       const rows=gradeRows[g-1];
       const chunks:Row[][]=[];
@@ -188,17 +188,18 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
     const pages=[summaryPage,...gradePages(1),...gradePages(2),...gradePages(3)];
     node=document.createElement("div");
     node.setAttribute("dir","rtl");
-    Object.assign(node.style,{position:"fixed",left:"-12000px",top:"0",width:"794px",height:"1123px",padding:"0",background:"#ffffff",color:"#123650",fontFamily:"Tajawal,Tahoma,Arial,sans-serif",boxSizing:"border-box",zIndex:"-1"});
+    Object.assign(node.style,{position:"fixed",left:"-12000px",top:"0",width:"794px",height:"auto",padding:"0",background:"#ffffff",color:"#123650",fontFamily:"Tajawal,Tahoma,Arial,sans-serif",boxSizing:"border-box",zIndex:"-1",overflow:"visible"});
     document.body.appendChild(node);
     const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
     for(let p=0;p<pages.length;p++){
       const last=p===pages.length-1;
-      node.innerHTML=`<main style="width:100%;height:1123px;min-height:1123px;box-sizing:border-box;background:linear-gradient(180deg,#ffffff,#f4fbff);border:1.5px solid #9fc6da;border-radius:0;padding:26px 30px;display:flex;flex-direction:column">${pages[p]}${last?`<div style="margin-top:auto;padding-top:16px">${signatures}</div>`:""}<div style="text-align:center;font-size:10px;color:#416780;font-weight:700;margin-top:8px">صفحة ${p+1} من ${pages.length} · السجلات المحفوظة فقط</div></main>`;
+      node.innerHTML=`<main style="width:100%;height:auto;min-height:1050px;box-sizing:border-box;background:linear-gradient(180deg,#ffffff,#f4fbff);border:1.5px solid #9fc6da;border-radius:0;padding:26px 30px;display:flex;flex-direction:column;overflow:visible">${pages[p]}${last?`<div style="margin-top:auto;padding-top:16px">${signatures}</div>`:""}<div style="text-align:center;font-size:10px;color:#416780;font-weight:700;margin-top:8px">صفحة ${p+1} من ${pages.length} · السجلات المحفوظة فقط</div></main>`;
       await document.fonts.ready;
       await Promise.all(Array.from(node.querySelectorAll("img")).map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r})));
-      const canvas=await html2canvas(node,{scale:1.2,backgroundColor:"#fff",logging:false});
+      const canvas=await html2canvas(node,{scale:1.35,backgroundColor:"#fff",logging:false,height:node.scrollHeight,windowHeight:node.scrollHeight,scrollY:0});
       if(p)pdf.addPage("a4","portrait");
-      pdf.addImage(canvas.toDataURL("image/jpeg",.93),"JPEG",0,0,210,297);
+      const maxW=190,maxH=277;const fit=Math.min(maxW/canvas.width,maxH/canvas.height);const imageW=canvas.width*fit,imageH=canvas.height*fit;
+      pdf.addImage(canvas.toDataURL("image/jpeg",.94),"JPEG",(210-imageW)/2,(297-imageH)/2,imageW,imageH);
     }
     pdf.save("تقرير-الغياب-"+fromDay+"-"+toDay+".pdf");
     setMessage("✓ تم إنشاء ملف PDF: ملخص ثم صفحة لكل صف ثانوي");
