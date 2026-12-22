@@ -472,17 +472,27 @@ export default function ReportPage() {
           td,th{font-size:12px;padding:8px 6px}
         }
         @media print{
-          @page{size:A4;margin:10mm}
-          body{background:white!important}
-          .report{background:white;padding:0;max-width:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-          .controls{display:none}
-          .sheet{border:1px solid #9fc6da;box-shadow:none;border-radius:0;padding:8mm 9mm;margin:0;min-height:0;height:auto;box-sizing:border-box;display:flex;flex-direction:column;break-inside:auto;page-break-inside:auto}
+          @page{size:A4 portrait;margin:8mm}
+          html,body{width:100%;height:auto;background:#fff!important;margin:0!important;padding:0!important}
+          body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+          .report{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
+          .controls{display:none!important}
+          /* Avoid flex fragmentation: browsers can split flex children unpredictably in printed PDFs. */
+          .sheet{display:block!important;position:relative;overflow:visible!important;width:100%!important;min-height:0!important;height:auto!important;box-sizing:border-box;border:1px solid #9fc6da;box-shadow:none;border-radius:0;padding:7mm 7mm;margin:0!important;break-inside:auto;page-break-inside:auto}
           .summary-sheet{break-after:page;page-break-after:always}
           .grade-sheet{break-before:page;page-break-before:always}
-          .grade-sheet .absent-table{width:100%;table-layout:fixed}
-          .grade-sheet .absent-table th,.grade-sheet .absent-table td{padding:5px 7px;font-size:10.5pt;line-height:1.35}
-          .grade-sheet .absent-table tr{break-inside:avoid;page-break-inside:avoid}
-          .signatures{break-inside:avoid;margin-top:12px}
+          .grade-sheet .rep-head{break-inside:avoid;page-break-inside:avoid}
+          .grade-sheet .grade-bar,.grade-sheet .grade-chips{break-inside:avoid;page-break-inside:avoid}
+          .grade-sheet .absent-table{display:table!important;width:100%!important;table-layout:fixed;border-collapse:collapse;break-inside:auto;page-break-inside:auto;margin:0}
+          .grade-sheet .absent-table thead{display:table-header-group!important}
+          .grade-sheet .absent-table tfoot{display:table-footer-group!important}
+          .grade-sheet .absent-table th,.grade-sheet .absent-table td{padding:5px 6px;font-size:9.5pt;line-height:1.3;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+          .grade-sheet .absent-table th:first-child,.grade-sheet .absent-table td:first-child{width:9%;text-align:center}
+          .grade-sheet .absent-table th:nth-child(2),.grade-sheet .absent-table td:nth-child(2){width:34%}
+          .grade-sheet .absent-table tbody tr{break-inside:avoid!important;page-break-inside:avoid!important}
+          .grade-sheet .absent-table td{height:auto;max-height:none}
+          .signatures{display:flex!important;break-inside:avoid;page-break-inside:avoid;margin-top:12px}
+          .report footer{break-inside:avoid;page-break-inside:avoid}
           thead{display:table-header-group}
           tr{break-inside:avoid}
         }
