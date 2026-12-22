@@ -58,7 +58,7 @@ export default function ReportPage() {
     const classId = params.get("classId");
     if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) setDate(from);
     if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) setEndDate(to);
-    if (classId) setSelectedClassIds([classId]);
+    if (classId && classId !== "all") setSelectedClassIds([classId]);
     fetch("/api/daily-absence?action=roster", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
