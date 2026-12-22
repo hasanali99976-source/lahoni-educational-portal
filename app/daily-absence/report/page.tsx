@@ -43,7 +43,8 @@ export default function ReportPage() {
   const printed = useRef(false);
   const [date, setDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
-  const [scope, setScope] = useState("all");
+  const [gradeScope, setGradeScope] = useState("all");
+  const [selectedClassIds, setSelectedClassIds] = useState<string[]>([]);
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [records, setRecords] = useState<RecordRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -57,7 +58,7 @@ export default function ReportPage() {
     const classId = params.get("classId");
     if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) setDate(from);
     if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) setEndDate(to);
-    if (classId) setScope(classId);
+    if (classId) setSelectedClassIds([classId]);
     fetch("/api/daily-absence?action=roster", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
@@ -109,8 +110,11 @@ export default function ReportPage() {
   }));
 
   const selected = useMemo(
-    () => records.filter((r) => scope === "all" || r.classId === scope),
-    [records, scope]
+    () => records.filter((r) =>
+      (gradeScope === "all" || gradeOf(r.classId) === Number(gradeScope)) &&
+      (selectedClassIds.length === 0 || selectedClassIds.includes(r.classId))
+    ),
+    [records, gradeScope, selectedClassIds]
   );
 
   const absentRows: AbsentRow[] = useMemo(
@@ -137,9 +141,11 @@ export default function ReportPage() {
     [selected]
   );
 
-  const grades = [1, 2, 3].map((g) => {
+  const grades = [1, 2, 3].filter((g) => gradeScope === "all" || Number(gradeScope) === g).map((g) => {
     const rows = absentRows.filter((r) => gradeOf(r.classId) === g);
-    const classCounts = groupedClasses[g - 1].items.map((c) => ({
+    const classCounts = groupedClasses[g - 1].items
+      .filter((c) => selectedClassIds.length === 0 || selectedClassIds.includes(c.id))
+      .map((c) => ({
       id: c.id,
       name: c.name,
       count: rows.filter((r) => r.classId === c.id).length,
@@ -167,17 +173,22 @@ export default function ReportPage() {
         <label>
           نطاق التقرير
           <select value={scope} onChange={(e) => setScope(e.target.value)}>
-            <option value="all">جميع الفصول</option>
-            {groupedClasses.map((g) => (
+            <option value="all">جميع الصفوف</option>
+            <option value="1">الأول الثانوي – جميع فصوله</option>
+            <option value="2">الثاني الثانوي – جميع فصوله</option>
+            <option value="3">الثالث الثانوي – جميع فصوله</option>
+          </select>
+        </label>
+        <label className="class-multi-label">
+          تحديد فصول معينة (اختياري)
+          <select multiple value={selectedClassIds} onChange={(e) => setSelectedClassIds(Array.from(e.target.selectedOptions, (o) => o.value))}>
+            {groupedClasses.filter((g) => gradeScope === "all" || g.grade === Number(gradeScope)).map((g) => (
               <optgroup key={g.grade} label={g.title}>
-                {g.items.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
+                {g.items.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </optgroup>
             ))}
           </select>
+          <small>اتركه دون تحديد لطباعة جميع فصول الصف المختار.</small>
         </label>
         <button onClick={() => window.print()} disabled={loading || !validRange}>
           🖨️ طباعة / حفظ PDF
@@ -190,7 +201,7 @@ export default function ReportPage() {
 
       {/* ===== صفحة الملخص ===== */}
       <section className="sheet summary-sheet">
-        <ReportHeader subtitle="ملخص الغياب – جميع الصفوف الثانوية" />
+        <ReportHeader subtitle={"ملخص الغياب – " + (gradeScope === "all" ? "جميع الصفوف الثانوية" : GRADE_TITLES[Number(gradeScope)])} />
         <section className="dates">
           <div>
             <span>📅 التاريخ الميلادي</span>
@@ -347,6 +358,9 @@ export default function ReportPage() {
         .controls{display:flex;align-items:center;flex-wrap:wrap;gap:14px;background:white;padding:14px;border-radius:16px;margin-bottom:18px;box-shadow:0 4px 18px rgba(6,58,99,.08)}
         .controls label{display:flex;gap:8px;align-items:center;font-weight:800}
         .controls input,.controls select{padding:8px;border:1px solid #bdd6e8;border-radius:9px;font-family:inherit}
+        .class-multi-label{display:flex;flex-direction:column!important;align-items:stretch!important;gap:5px!important}
+        .class-multi-label select{min-width:190px;min-height:82px;background:#fff}
+        .class-multi-label small{font-size:10px;color:#55758a;font-weight:600}
         .controls button{background:linear-gradient(90deg,#087e70,#0ea58c);color:white;border:0;border-radius:10px;padding:11px 18px;font-weight:900;cursor:pointer;font-family:inherit}
         .controls button:disabled{opacity:.55;cursor:not-allowed}
         .sheet{background:#fff;border:1px solid #d3e6f2;border-radius:14px;padding:16px 18px;margin:0 0 22px;box-shadow:0 10px 30px rgba(6,58,99,.10)}
@@ -427,9 +441,13 @@ export default function ReportPage() {
           body{background:white!important}
           .report{background:white;padding:0;max-width:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
           .controls{display:none}
-          .sheet{border:1px solid #9fc6da;box-shadow:none;border-radius:0;padding:16px 18px;margin:0;min-height:276mm;box-sizing:border-box;display:flex;flex-direction:column}
+          .sheet{border:1px solid #9fc6da;box-shadow:none;border-radius:0;padding:8mm 9mm;margin:0;min-height:0;height:auto;box-sizing:border-box;display:flex;flex-direction:column;break-inside:auto;page-break-inside:auto}
+          .summary-sheet{break-after:page;page-break-after:always}
           .grade-sheet{break-before:page;page-break-before:always}
-          .signatures{break-inside:avoid;margin-top:18px}
+          .grade-sheet .absent-table{width:100%;table-layout:fixed}
+          .grade-sheet .absent-table th,.grade-sheet .absent-table td{padding:5px 7px;font-size:10.5pt;line-height:1.35}
+          .grade-sheet .absent-table tr{break-inside:avoid;page-break-inside:avoid}
+          .signatures{break-inside:avoid;margin-top:12px}
           thead{display:table-header-group}
           tr{break-inside:avoid}
         }
