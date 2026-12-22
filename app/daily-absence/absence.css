@@ -486,3 +486,18 @@
  .absence-hero-copy h1{font-size:15px}
  .roster-v2-status button{padding:11px 14px}
 }
+
+
+/* Complete analytics roster and multi-class filters */
+#absence-analytics .absence-analytics-filters select[multiple]{min-width:190px;min-height:104px}
+#absence-analytics .absence-analytics-class-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#absence-analytics .absence-analytics-class-actions button{border:1px solid #c7dbea;background:#eef7fc;color:#075276;border-radius:9px;padding:7px 10px;font:800 11px inherit;cursor:pointer}
+#absence-analytics .absence-analytics-export-actions{display:flex;gap:8px;flex-wrap:wrap}
+#absence-analytics .absence-analytics-export-actions button+button{background:linear-gradient(135deg,#b8f0d8,#43b98b);color:#064c3a}
+#absence-analytics .absence-analytics-all-students{background:rgba(255,255,255,.88);border:1.5px solid #d5e3f0;border-radius:18px;padding:16px 18px;box-shadow:0 10px 24px rgba(11,42,74,.12)}
+#absence-analytics .absence-analytics-student-table{width:100%;overflow:auto;max-height:620px}
+#absence-analytics .absence-analytics-student-table table{width:100%;border-collapse:collapse;min-width:680px;text-align:right}
+#absence-analytics .absence-analytics-student-table th{position:sticky;top:0;background:#0b5874;color:#fff;padding:10px;border:1px solid #d1e0e9}
+#absence-analytics .absence-analytics-student-table td{padding:8px 10px;border:1px solid #dce7ee;font-size:12px}
+#absence-analytics .absence-analytics-student-table tbody tr:nth-child(even){background:#f0f7fc}
+@media(max-width:700px){#absence-analytics .absence-analytics-class-actions{flex:1 1 100%}#absence-analytics .absence-analytics-export-actions{width:100%}#absence-analytics .absence-analytics-export-actions button{flex:1}}
