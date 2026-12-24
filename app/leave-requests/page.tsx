@@ -304,6 +304,7 @@ export default function FamilyBridgePage() {
   const detail = rows.find((r) => r.code === selected) || null;
   const avg = rows.length ? rows.reduce((n, r) => n + r.grade.percentage, 0) / rows.length : 0;
   const cases = rows.reduce((n, r) => n + r.attendance.absent + r.attendance.late + r.attendance.escaped, 0);
+  const studentsWithCases = new Set(rows.filter(r => r.attendance.absent + r.attendance.late + r.attendance.escaped > 0).map(r => r.code)).size;
   const notesCount = rows.reduce((n, r) => n + r.notes.length + r.alerts.length + (r.referrals?.length || 0), 0);
   const attendanceAvg = rows.length ? rows.reduce((n, r) => n + r.attendance.percentage, 0) / rows.length : 0;
   const phoneReady = rows.filter((r) => hasPhone[r.code]).length;
@@ -428,7 +429,7 @@ export default function FamilyBridgePage() {
               <article className="stat-card stat-students"><div className="stat-top"><span>الطلاب</span><i><Icon name="users" /></i></div><strong>{busy ? "—" : rows.length}<small>{classes.length} فصل</small></strong></article>
               <article className="stat-card stat-grade"><div className="stat-top"><span>متوسط التحصيل</span><i><Icon name="chart" /></i></div><div className="stat-value"><strong dir="ltr">{busy ? "—" : pct(avg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,avg))}%`}} /></div></div></article>
               <article className="stat-card stat-att"><div className="stat-top"><span>متوسط الحضور</span><i><Icon name="check" /></i></div><div className="stat-value"><strong dir="ltr">{busy ? "—" : pct(attendanceAvg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,attendanceAvg))}%`}} /></div></div></article>
-              <article className="stat-card stat-cases"><div className="stat-top"><span>حالات للمتابعة</span><i><Icon name="alert" /></i></div><strong>{busy ? "—" : cases}<small>حالات</small></strong></article>
+              <article className="stat-card stat-cases" title="عدد الطلاب الذين لديهم غياب أو تأخر أو هروب، وإجمالي مرات تسجيل هذه الحالات"><div className="stat-top"><span>طلاب لديهم حالات</span><i><Icon name="alert" /></i></div><strong>{busy ? "—" : studentsWithCases}<small>{busy ? "—" : cases} حالة مسجلة</small></strong></article>
               <article className="stat-card stat-notes"><div className="stat-top"><span>ملاحظات وإحالات</span><i><Icon name="note" /></i></div><strong>{busy ? "—" : notesCount}</strong></article>
               <article className="stat-card stat-phone"><div className="stat-top"><span>أرقام أولياء الأمور</span><i><Icon name="phone" /></i></div><strong>{busy || !phoneKnown ? "—" : phoneReady}<small> من {busy ? "—" : rows.length}</small></strong></article>
             </div>
