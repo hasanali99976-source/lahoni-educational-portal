@@ -368,3 +368,32 @@ html:has(.bridge-page),body:has(.bridge-page){background:#edf2f7;width:100%;max-
 .ws-note-entry.referral .ws-note-meta{color:#993c45}
 .ws-note-content{display:block;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;max-width:100%}
 .ws-note-status{color:#8d4050;font-size:10px}
+
+
+/* Compact notes viewport: every note is available without stretching the student row. */
+.ws-note-compact{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ws-note-scroll{max-height:92px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#a7b9cc #edf2f7;scrollbar-gutter:stable;overscroll-behavior:contain;border:1px solid #e1e8ef;border-radius:6px;padding:3px;background:#f8fafc}
+.ws-note-open{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;padding:3px 5px;border:1px solid #d4c8e9;border-radius:5px;background:#f1ebf8;color:#65428c;font-size:10px!important;font-weight:850!important;line-height:1.35}
+.ws-note-open .bridge-icon{width:13px;height:13px}.ws-note-open span{font-variant-numeric:tabular-nums;background:#e6dbf3;padding:1px 4px;border-radius:4px}
+.ws-note-open:not(:disabled):hover{background:#e6daf3}
+.ws-note-scroll:focus-visible{outline:2px solid #8260a4;outline-offset:1px}
+.ws-drawer-tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px;background:#f5f8fa;border:1px solid #d5e0ea;border-radius:9px;flex:none}
+.ws-drawer-tabs button{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:34px;padding:5px 3px;border:1px solid #d0dce7;background:white;color:#345875;border-radius:6px;font-size:11px!important;font-weight:800!important;white-space:normal}
+.ws-drawer-tabs button.active{background:#08776e;border-color:#08776e;color:white}
+.ws-drawer-tabs button span{border-radius:4px;background:#dfeaf1;padding:1px 4px;color:#38566c;font-size:10px}
+.ws-drawer-tabs .active span{background:#ffffff27;color:#fff}
+.ws-drawer-tabs .bridge-icon{width:14px;height:14px}
+.ws-drawer-body>section[hidden]{display:none!important}
+.ws-note-panel-heading{display:flex;align-items:start;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.ws-note-panel-heading h3{margin:0 0 5px!important}
+.ws-note-full-row{display:grid;gap:5px;padding:8px 9px;margin-top:6px}
+.ws-note-full-row .ws-note-meta{font-size:11px}
+.ws-note-full-row .ws-note-meta time{font-size:10px}
+.ws-note-full-row p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;font-weight:600;color:#2d485d;line-height:1.6}
+.ws-note-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+.ws-note-actions small{font-size:11px;font-weight:700;color:#963f48}
+.ws-note-actions button:disabled{opacity:1;color:#527065;background:#edf4f0;border-color:#cbded3}
+.ws-incident-summary{display:grid;gap:4px;background:#fff6e6;border:1px solid #e8d6b3;padding:9px;border-radius:8px;font-size:12px;color:#785824;line-height:1.5}
+.ws-incident-summary>strong{font-size:12px;color:#785824}
+.ws-composer .ws-note-template-hint{font-size:11px;line-height:1.45;color:#674395;text-align:right}
+@media(max-width:949px){.ws-note-scroll{max-height:105px}.ws-drawer-tabs button{min-height:32px;font-size:10.5px!important}}

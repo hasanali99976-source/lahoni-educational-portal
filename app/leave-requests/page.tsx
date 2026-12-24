@@ -23,8 +23,6 @@ const tone = (n: number) => n >= 85 ? "good" : n >= 65 ? "mid" : "low";
 const filters = [["all", "الكل"], ["low", "تحصيل منخفض"], ["absent", "غياب / هروب"], ["notes", "ملاحظات وإحالات"], ["nophone", "بدون رقم"]] as const;
 const totalNotes = (r: Row) => r.notes.length + r.alerts.length + (r.referrals?.length || 0);
 const hasCases = (r: Row) => r.attendance.absent + r.attendance.escaped > 0;
-const latestNote = (notes: Note[]) => notes.reduce<Note | undefined>((latest, next) =>
-  !latest || String(next.createdAt || "") >= String(latest.createdAt || "") ? next : latest, undefined);
 type DisplayNote = Note & { kind: "note" | "alert" | "referral" };
 const noteIdentity = (note: Note) => JSON.stringify([note.label || "", note.message || "", note.createdAt || ""]);
 const isReferralNote = (note: Note) => ["referral", "refer", "إحالة", "احالة"].includes((note.type || "").toLowerCase()) || /إحالة|احالة/.test(note.label || "");
@@ -39,6 +37,39 @@ function displayNotes(r: Row): DisplayNote[] {
   ].sort((a,b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
 }
 const noteDate = (date: string) => /^\d{4}-\d{2}-\d{2}/.test(date || "") ? date.slice(0, 10) : "";
+const guardianNotes = (r: Row) => displayNotes(r).filter(n => n.kind !== "referral" && (n.message || n.label || "").trim());
+const guardianNoteLine = (n: Note) => `• ${(n.message || n.label || "").trim()}${noteDate(n.createdAt) ? ` (${noteDate(n.createdAt)})` : ""}`;
+const uniqueNoteLines = (notes: Note[]) => [...new Set(notes.map(guardianNoteLine))];
+function attendanceDay(value: string) {
+  const day = noteDate(value);
+  if (!day) return "";
+  const date = new Date(day + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day ? day : "";
+}
+// The existing report counts lesson records. Only call them days when every event has a valid date.
+function attendanceIncidentLines(a: Row["attendance"]) {
+  const statuses = [["absent", "الغياب"], ["late", "التأخر"], ["escaped", "الخروج دون إذن (الهروب)"], ["excused", "الاستئذان"]] as const;
+  return statuses.flatMap(([status, label]) => {
+    const count = a[status];
+    if (!count || count < 0) return [];
+    const events = (a.events || []).filter(e => e.status === status);
+    const dates = events.map(e => attendanceDay(e.date));
+    const complete = events.length === count && dates.every(Boolean);
+    if (complete) {
+      const days = new Set(dates).size;
+      return [`• ${label}: عدد الأيام ${days}، عدد الحصص ${count}.`];
+    }
+    return [`• ${label}: ${count} حالة مسجلة (لا تتوفر تواريخ كاملة لحصر الأيام).`];
+  });
+}
+function attendanceIncidentText(a: Row["attendance"]) {
+  const lines = attendanceIncidentLines(a);
+  return lines.length ? ["الحالات المسجلة في حصص المادة:", ...lines].join("\n") : "";
+}
+function notesText(notes: Note[], heading: string) {
+  const lines = uniqueNoteLines(notes);
+  return lines.length ? [heading, ...lines].join("\n") : "";
+}
 
 const MAX_MESSAGE_LENGTH = 2400;
 const MESSAGE_SIGNOFF = "شاكرًا لكم تعاونكم ودعمكم، ومتطلعًا إلى مزيد من التقدم لابنكم.";
@@ -74,19 +105,15 @@ function buildGuardianMessage(r: Row, type: string, teacher: string, subject: st
   const a = r.attendance;
   const gradeRecorded = r.grade.maximum > 0 && r.grade.completion > 0;
   let body: string;
+  const notes = guardianNotes(r);
+  const incidents = attendanceIncidentText(a);
   if (type === "allNotes") {
-    const notes = displayNotes(r).filter(n => n.kind !== "referral");
-    body = ["الملاحظات والتنبيهات المسجلة في المادة:", ...(notes.length ? notes.map(n => `• ${n.message || n.label}${noteDate(n.createdAt) ? ` (${noteDate(n.createdAt)})` : ""}`) : ["لا توجد ملاحظات أو تنبيهات مسجلة حاليًا."]), "", "نأمل تعاونكم في متابعة ابنكم وتشجيعه على تطوير أدائه، بما يدعم نجاحه وتقدمه."].join("\\n");
+    body = [notesText(notes, "الملاحظات والتنبيهات المسجلة في المادة:") || "لا توجد ملاحظات أو تنبيهات مسجلة حاليًا.", "نأمل تعاونكم في متابعة ابنكم وتشجيعه على تطوير أدائه، بما يدعم نجاحه وتقدمه."].join("\n\n");
   } else if (type === "note") {
-    const note = latestNote(displayNotes(r).filter(n => n.kind !== "referral"));
-    const intro = "آخر ملاحظة مسجلة في المادة:";
-    const support = "نأمل تعاونكم في متابعة هذه الملاحظة وتشجيع ابنكم على تطوير أدائه، بما يدعم نجاحه وتقدمه.";
-    const raw = (note?.message || note?.label || "لا توجد ملاحظة مسجلة حاليًا.").trim();
-    body = [intro, raw, "", note ? support : "نثمّن دعمكم المستمر لابنكم."].join("\n");
+    const note = notes[0];
+    body = [note ? notesText([note], "آخر ملاحظة مسجلة في المادة:") : "لا توجد ملاحظة مسجلة حاليًا.", note ? "نأمل تعاونكم في متابعة هذه الملاحظة وتشجيع ابنكم على تطوير أدائه، بما يدعم نجاحه وتقدمه." : "نثمّن دعمكم المستمر لابنكم."].join("\n\n");
   } else if (type === "cases") {
-    body = a.total > 0
-      ? ["متابعة الانتظام في حصص المادة:", `• الغياب: ${a.absent}`, `• التأخر: ${a.late}`, `• الخروج دون إذن: ${a.escaped}`, `• الاستئذان: ${a.excused}`, "", "نأمل تعاونكم في تعزيز الانتظام والالتزام بمواعيد الحصص، لما لذلك من أثر إيجابي في التحصيل الدراسي."].join("\n")
-      : "لم تُسجّل بيانات حضور في حصص المادة حتى الآن.";
+    body = [incidents || (a.total > 0 ? "لا توجد حالات غياب أو تأخر أو خروج دون إذن أو استئذان مسجلة في حصص المادة." : "لم تُسجّل بيانات حضور في حصص المادة حتى الآن."), "نأمل تعاونكم في تعزيز الانتظام والالتزام بمواعيد الحصص، لما لذلك من أثر إيجابي في التحصيل الدراسي."].join("\n\n");
   } else {
     const guidance = gradeRecorded && r.grade.completion >= 100 && r.grade.percentage < 65
       ? "نأمل تشجيع ابنكم على مراجعة ما تمت دراسته ومتابعة الواجبات، وسنعمل معًا لدعم تقدمه."
@@ -101,9 +128,11 @@ function buildGuardianMessage(r: Row, type: string, teacher: string, subject: st
     if (type !== "grades") lines.push(attendanceLine);
     if (type !== "brief" && breakdown) lines.push("", breakdown);
     if (type === "grades" && !breakdown) lines.push("لا توجد درجات تفصيلية مرصودة حاليًا.");
+    const recentNotes = notesText(notes.slice(0, type === "brief" ? 1 : 2), "أحدث الملاحظات والتنبيهات:");
+    if (recentNotes) lines.push("", recentNotes);
     body = [...lines, "", guidance].join("\n");
   }
-  return [head, body, footer].join("\n\n");
+  return [head, type === "cases" ? "" : incidents, body, footer].filter(Boolean).join("\n\n");
 }
 const pageSizes = [20, 40, 80, 0];
 const caseLabel: Record<string,string> = { absent:"غياب", late:"تأخر", excused:"استئذان", escaped:"هروب", present:"حضور" };
@@ -161,6 +190,7 @@ export default function FamilyBridgePage() {
   const [loginBusy, setLoginBusy] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [drawerPanel, setDrawerPanel] = useState<"grades" | "attendance" | "notes">("grades");
   const [sort, setSort] = useState("priority");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -327,6 +357,15 @@ export default function FamilyBridgePage() {
   const attendanceAvg = rows.length ? rows.reduce((n, r) => n + r.attendance.percentage, 0) / rows.length : 0;
   const phoneReady = rows.filter((r) => hasPhone[r.code]).length;
 
+  function openStudent(r: Row, panel: "grades" | "attendance" | "notes" = "grades") {
+    setMessage("");
+    setDrawerPanel(panel);
+    setSelected(r.code);
+  }
+  function switchDrawerPanel(panel: "grades" | "attendance" | "notes") {
+    setDrawerPanel(panel);
+    document.getElementById("ws-drawer-detail")?.scrollTo({ top: 0 });
+  }
   const draftKey = (r: Row) => `${r.code}:${msgType[r.code] || "summary"}`;
   const automaticText = (r: Row) => buildGuardianMessage(r, msgType[r.code] || "summary", teacher, active?.subjectName || "المادة", plan);
   function buildText(r: Row) {
@@ -347,9 +386,25 @@ export default function FamilyBridgePage() {
     setDrafts(prev => ({ ...prev, [key]: insertMessageText(prev[key] ?? initial, text) }));
     document.getElementById("ws-message-editor")?.focus();
   }
+  function addNotesToMessage(r: Row, notes: DisplayNote[]) {
+    const lines = uniqueNoteLines(notes.filter(n => n.kind !== "referral" && (n.message || n.label || "").trim()));
+    const key = draftKey(r);
+    const initial = automaticText(r);
+    setDrafts(prev => {
+      const current = prev[key] ?? initial;
+      const missing = lines.filter(line => !current.includes(line));
+      const addition = current.includes("ملاحظات إضافية:") ? missing.join("\n") : ["ملاحظات إضافية:", ...missing].join("\n");
+      return missing.length ? { ...prev, [key]: insertMessageText(current, addition) } : prev;
+    });
+    document.getElementById("ws-message-editor")?.focus();
+  }
   const editedText = detail ? buildText(detail) : "";
   const messageTooLong = editedText.trim().length > MAX_MESSAGE_LENGTH;
   const recordedBreakdown = detail ? recordedGradeText(detail) : "";
+  const detailNotes = detail ? displayNotes(detail) : [];
+  const sendableNotes = detail ? guardianNotes(detail) : [];
+  const missingNoteCount = uniqueNoteLines(sendableNotes).filter(line => !editedText.includes(line)).length;
+  const incidentLines = detail ? attendanceIncidentLines(detail.attendance) : [];
 
   async function sendWhatsApp(r: Row) {
     if (sending || busy || !active || !phoneKnown || !hasPhone[r.code]) return;
@@ -488,7 +543,7 @@ export default function FamilyBridgePage() {
                       const numberChecked = phoneKnown && typeof hasPhone[r.code] === "boolean";
                       return (
                         <tr key={r.code} className={selected === r.code ? "sel" : ""}>
-                          <td className="col-student"><button type="button" className="ws-student-button" onClick={() => { setMessage(""); setSelected(r.code); }}><span className="ws-name"><b>{r.name}</b><small>{r.className}</small></span></button></td>
+                          <td className="col-student"><button type="button" className="ws-student-button" onClick={() => openStudent(r)}><span className="ws-name"><b>{r.name}</b><small>{r.className}</small></span></button></td>
                           <td data-label="التحصيل"><div className="ws-grade-main"><span className={`ws-pct ${tone(r.grade.percentage)}`} dir="ltr">{pct(r.grade.percentage)}</span><span className={`ws-bar ${tone(r.grade.percentage)}`}><i style={{ width: `${Math.max(0,Math.min(100,r.grade.percentage))}%` }} /></span></div><small className="ws-sub ws-grade-sub"><span>الدرجة <bdi>{r.grade.earned}/{r.grade.maximum}</bdi></span><span>الرصد <bdi>{pct(r.grade.completion)}</bdi></span></small></td>
                           <td data-label="الحضور"><b className={`ws-att ${tone(r.attendance.percentage)}`}>{pct(r.attendance.percentage)}</b><small className="ws-sub">حاضر {r.attendance.present}</small></td>
                           <td data-label="الحالات"><span className="ws-cases">
@@ -497,11 +552,11 @@ export default function FamilyBridgePage() {
                             <i className={r.attendance.escaped ? "bad" : ""}>هروب <b>{r.attendance.escaped}</b></i>
                             <i>استئذان <b>{r.attendance.excused}</b></i>
                           </span></td>
-                          <td className="col-notes" data-label="ملاحظات الطالب">{studentNotes.length ? <ul className="ws-note-list" aria-label={`جميع ملاحظات ${r.name}`}>{studentNotes.map((note, index) => <li key={index} className={`ws-note-entry ${note.kind}`}><button type="button" className="ws-note-item" onClick={() => { setMessage(""); setSelected(r.code); }}><span className="ws-note-meta"><b>{noteKindLabel[note.kind]}{note.label && note.label !== note.message && note.label !== noteKindLabel[note.kind] ? ` · ${note.label}` : ""}</b>{noteDate(note.createdAt) && <time dateTime={noteDate(note.createdAt)}>{noteDate(note.createdAt)}</time>}</span><span className="ws-note-content">{note.message || note.label || "—"}</span>{note.status && note.kind === "referral" && <small className="ws-note-status">{note.status}</small>}</button></li>)}</ul> : <span className="ws-none">لا ملاحظات</span>}</td>
+                          <td className="col-notes" data-label="ملاحظات الطالب">{studentNotes.length ? <div className="ws-note-compact"><div className="ws-note-scroll" tabIndex={0} role="region" aria-label={`ملاحظات ${r.name}، مرّر لعرض الجميع`}><ul className="ws-note-list" aria-label={`جميع ملاحظات ${r.name}`}>{studentNotes.map((note, index) => <li key={index} className={`ws-note-entry ${note.kind}`}><button type="button" className="ws-note-item" onClick={() => openStudent(r, "notes")}><span className="ws-note-meta"><b>{noteKindLabel[note.kind]}{note.label && note.label !== note.message && note.label !== noteKindLabel[note.kind] ? ` · ${note.label}` : ""}</b>{noteDate(note.createdAt) && <time dateTime={noteDate(note.createdAt)}>{noteDate(note.createdAt)}</time>}</span><span className="ws-note-content">{note.message || note.label || "—"}</span>{note.status && note.kind === "referral" && <small className="ws-note-status">{note.status}</small>}</button></li>)}</ul></div><button type="button" className="ws-note-open" onClick={() => openStudent(r, "notes")}><Icon name="note" /> عرض الكل وإضافة <span>{studentNotes.length}</span></button></div> : <span className="ws-none">لا ملاحظات</span>}</td>
                           <td data-label="ولي الأمر"><span className={`ws-phone ${!numberChecked ? "unknown" : ready ? "ok" : "no"}`}><i />{!numberChecked ? "غير متحقق" : ready ? "جاهز" : "غير مسجل"}</span></td>
                           <td className="col-act"><div className="ws-row-actions">
-                            <button className="ws-detail-btn" onClick={() => { setMessage(""); setSelected(r.code); }}><Icon name="note" />التفاصيل</button>
-                            <button className="ws-wa-btn" disabled={!ready} title={ready ? "معاينة رسالة واتساب لولي الأمر" : "رقم ولي الأمر غير متاح"} onClick={() => { setMessage(""); setSelected(r.code); }}><Icon name="chat" />واتساب</button>
+                            <button className="ws-detail-btn" onClick={() => openStudent(r)}><Icon name="note" />التفاصيل</button>
+                            <button className="ws-wa-btn" disabled={!ready} title={ready ? "معاينة رسالة واتساب لولي الأمر" : "رقم ولي الأمر غير متاح"} onClick={() => openStudent(r, studentNotes.length ? "notes" : "grades")}><Icon name="chat" />واتساب</button>
                           </div></td>
                         </tr>
                       );
@@ -525,8 +580,13 @@ export default function FamilyBridgePage() {
                     <div><strong id="ws-drawer-title">{detail.name}</strong><small>{detail.className} · {active?.subjectName} · {active?.gradeLabel}</small></div>
                     <button id="ws-drawer-close" className="ws-close" onClick={() => setSelected(null)} aria-label="إغلاق"><Icon name="x"/></button>
                   </header>
-                  <div className="ws-drawer-body">
-                    <section>
+                  <div className="ws-drawer-body" id="ws-drawer-detail">
+                    <nav className="ws-drawer-tabs" aria-label="تفاصيل الطالب">
+                      <button type="button" className={drawerPanel === "grades" ? "active" : ""} aria-pressed={drawerPanel === "grades"} onClick={() => switchDrawerPanel("grades")}><Icon name="chart" />الدرجات</button>
+                      <button type="button" className={drawerPanel === "attendance" ? "active" : ""} aria-pressed={drawerPanel === "attendance"} onClick={() => switchDrawerPanel("attendance")}><Icon name="check" />الحضور</button>
+                      <button type="button" className={drawerPanel === "notes" ? "active" : ""} aria-pressed={drawerPanel === "notes"} onClick={() => switchDrawerPanel("notes")}><Icon name="note" />الملاحظات <span>{detailNotes.length}</span></button>
+                    </nav>
+                    <section hidden={drawerPanel !== "grades"}>
                       <h3><Icon name="chart" />خطة المعلم والدرجات المرصودة</h3>
                       {plan ? <div className="ws-plan-info"><div><Icon name="book" /><strong>{GRADE_PLAN_MODE_LABELS[plan.mode]}</strong></div><span>الخطة المعتمدة · الإصدار {plan.version} · {plan.sections.length} {plan.sections.length === 1 ? "قسم" : "أقسام"}</span></div> : <p className="ws-plan-missing">لا توجد خطة درجات معتمدة محمّلة لهذه المادة. راجع خطة المادة في <Link href="/teacher/grade-plan">بوابة المعلم</Link>.</p>}
                       <div className="ws-kpis">
@@ -553,7 +613,7 @@ export default function FamilyBridgePage() {
                       }) : <p className="ws-none">لم تتوفر عناصر تقييم مرصودة لهذه المادة.</p>}
                       <p className="ws-grade-help">الدرجة الحالية ليست نهائية قبل اكتمال الرصد. الدرجة الصفرية المرصودة تظهر 0، وغير المرصود يظهر مستقلًا.</p>
                     </section>
-                    <section>
+                    <section hidden={drawerPanel !== "attendance"}>
                       <h3><Icon name="check" />الحضور والحالات</h3>
                       <div className="ws-kpis">
                         <span>الحضور<b>{pct(detail.attendance.percentage)}</b></span>
@@ -563,13 +623,21 @@ export default function FamilyBridgePage() {
                         <span>هروب<b>{detail.attendance.escaped}</b></span>
                         <span>استئذان<b>{detail.attendance.excused}</b></span>
                       </div>
+                      {incidentLines.length > 0 && <div className="ws-incident-summary"><strong>الأيام والحصص المرصودة</strong>{incidentLines.map((line,i) => <span key={i}>{line}</span>)}</div>}
                       {!!detail.attendance.events?.length && <ul className="ws-events">{[...detail.attendance.events].reverse().map((e, i) => <li key={i}><span className={e.status === "absent" || e.status === "escaped" ? "bad" : e.status === "late" ? "warn" : ""}>{caseLabel[e.status] || e.status}</span><b>{e.date}{e.period ? ` · الحصة ${e.period}` : ""}</b></li>)}</ul>}
                     </section>
-                    <section>
-                      <h3><Icon name="note" />الملاحظات والتنبيهات والإحالات</h3>
-                      {[...detail.notes, ...detail.alerts].map((n, i) => <p className="ws-note-full" key={`n-${i}`}>{n.label && n.message ? `${n.label}: ` : ""}{n.message || n.label}{n.createdAt ? <small>{n.createdAt.slice(0, 10)}</small> : null}</p>)}
-                      {(detail.referrals || []).map((n, i) => <p className="ws-note-full referral" key={`r-${i}`}>إحالة: {n.message || n.label}{n.status ? ` · ${n.status}` : ""}{n.createdAt ? <small>{n.createdAt.slice(0, 10)}</small> : null}</p>)}
-                      {!detail.notes.length && !detail.alerts.length && !(detail.referrals?.length) && <p className="ws-none">لا ملاحظات أو إحالات مسجلة في المادة.</p>}
+                    <section hidden={drawerPanel !== "notes"}>
+                      <div className="ws-note-panel-heading"><h3><Icon name="note" />الملاحظات والتنبيهات والإحالات</h3><button type="button" className="ws-insert-grade" disabled={!missingNoteCount || sending} onClick={() => addNotesToMessage(detail, sendableNotes)}>+ إضافة الكل للرسالة{missingNoteCount > 0 ? ` (${missingNoteCount})` : ""}</button></div>
+                      <p className="ws-grade-help">اختر الملاحظات المناسبة لإدراجها في الرسالة. الإحالات الداخلية تُعرض للمعلم فقط.</p>
+                      {detailNotes.map((n, i) => {
+                        const included = editedText.includes(guardianNoteLine(n));
+                        return <article className={`ws-note-entry ws-note-full-row ${n.kind}`} key={i}>
+                          <div className="ws-note-meta"><b>{noteKindLabel[n.kind]}{n.label && n.label !== n.message && n.label !== noteKindLabel[n.kind] ? ` · ${n.label}` : ""}</b>{noteDate(n.createdAt) && <time dateTime={noteDate(n.createdAt)}>{noteDate(n.createdAt)}</time>}</div>
+                          <p>{n.message || n.label || "—"}</p>
+                          <div className="ws-note-actions">{n.kind === "referral" ? <small>إحالة داخلية{n.status ? ` · ${n.status}` : ""}</small> : <button type="button" className="ws-insert-grade" disabled={included || sending || !(n.message || n.label || "").trim()} onClick={() => addNotesToMessage(detail, [n])}>{included ? "✓ مضافة إلى الرسالة" : "+ إضافة إلى الرسالة"}</button>}</div>
+                        </article>;
+                      })}
+                      {!detailNotes.length && <p className="ws-none">لا ملاحظات أو إحالات مسجلة في المادة.</p>}
                     </section>
                   </div>
                   <footer className="ws-composer">
@@ -581,8 +649,10 @@ export default function FamilyBridgePage() {
                     </label>
                     <div className="ws-composer-tools">
                       <button type="button" className="ws-insert-grade" disabled={!recordedBreakdown || editedText.includes(recordedBreakdown) || sending} onClick={() => addToMessage(detail, recordedBreakdown)}>+ كل الدرجات المرصودة</button>
+                      <button type="button" className="ws-insert-grade" disabled={!missingNoteCount || sending} onClick={() => addNotesToMessage(detail, sendableNotes)}>+ بقية الملاحظات{missingNoteCount > 0 ? ` (${missingNoteCount})` : ""}</button>
                       <button type="button" className="ws-reset" disabled={drafts[draftKey(detail)] === undefined || sending} onClick={() => restoreText(detail)}>استعادة القالب</button>
                     </div>
+                    {sendableNotes.length > 2 && (msgType[detail.code] || "summary") === "summary" && <small className="ws-note-template-hint">الملخص يبدأ بأحدث ملاحظتين. أضف البقية بالزر أو اختر ملاحظات بعينها.</small>}
                     <label className="ws-editor-label" htmlFor="ws-message-editor"><span>نص رسالة واتساب <small>يمكنك التعديل والإضافة والحذف بحرية</small></span>
                       <textarea id="ws-message-editor" className="ws-preview ws-message-editor" dir="rtl" value={editedText} onChange={e => editText(detail, e.target.value)} disabled={sending} aria-invalid={messageTooLong} aria-describedby="ws-message-length" spellCheck={false}/>
                     </label>
@@ -602,6 +672,7 @@ export default function FamilyBridgePage() {
     </main>
   );
 }
+
 
 
 
