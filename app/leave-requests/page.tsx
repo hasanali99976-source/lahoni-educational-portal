@@ -24,6 +24,46 @@ const totalNotes = (r: Row) => r.notes.length + r.alerts.length + (r.referrals?.
 const hasCases = (r: Row) => r.attendance.absent + r.attendance.escaped > 0;
 const latestNote = (notes: Note[]) => notes.reduce<Note | undefined>((latest, next) =>
   !latest || String(next.createdAt || "") >= String(latest.createdAt || "") ? next : latest, undefined);
+function buildGuardianMessage(r: Row, type: string, teacher: string, subject: string) {
+  const teacherName = teacher.trim();
+  const instructor = teacherName ? (/^(?:الأستاذ|أستاذ|أ\s*[./])/.test(teacherName) ? teacherName : `الأستاذ ${teacherName}`) : "معلم المادة";
+  const head = [
+    "السلام عليكم ورحمة الله وبركاته،",
+    "ولي أمر الطالب الكريم، حفظكم الله.",
+    "",
+    "حرصًا على تعزيز الشراكة بين المدرسة والأسرة، أضع بين أيديكم متابعة ابنكم في المادة.",
+    "",
+    `الطالب: ${r.name}`,
+    `الفصل: ${r.className}`,
+    `المادة: ${subject}`,
+    `معلم المادة: ${instructor}`,
+  ].join("\n");
+  const footer = "شاكرًا لكم تعاونكم ودعمكم، ومتطلعًا إلى مزيد من التقدم لابنكم.\nمع خالص التقدير والاحترام،\nمدارس التهذيب | مركز الاتصالات";
+  const a = r.attendance;
+  const gradeRecorded = r.grade.maximum > 0 && r.grade.completion > 0;
+  let body: string;
+  if (type === "note") {
+    const note = latestNote([...r.notes, ...r.alerts]);
+    const intro = "آخر ملاحظة مسجلة في المادة:";
+    const support = "نأمل تعاونكم في متابعة هذه الملاحظة وتشجيع ابنكم على تطوير أدائه، بما يدعم نجاحه وتقدمه.";
+    const raw = (note?.message || note?.label || "لا توجد ملاحظة مسجلة حاليًا.").trim();
+    const room = Math.max(0, 1170 - head.length - footer.length - intro.length - support.length - 12);
+    const noteText = raw.length > room ? raw.slice(0, room).trimEnd() + "…" : raw;
+    body = [intro, noteText, "", note ? support : "نثمّن دعمكم المستمر لابنكم."].join("\n");
+  } else if (type === "cases") {
+    body = a.total > 0
+      ? ["متابعة الانتظام في حصص المادة:", `• الغياب: ${a.absent}`, `• التأخر: ${a.late}`, `• الخروج دون إذن: ${a.escaped}`, `• الاستئذان: ${a.excused}`, "", "نأمل تعاونكم في تعزيز الانتظام والالتزام بمواعيد الحصص، لما لذلك من أثر إيجابي في التحصيل الدراسي."].join("\n")
+      : "لم تُسجّل بيانات حضور في حصص المادة حتى الآن.";
+  } else {
+    const guidance = gradeRecorded && r.grade.percentage < 65
+      ? "نأمل تشجيع ابنكم على مراجعة ما تمت دراسته ومتابعة الواجبات، وسنعمل معًا لدعم تقدمه."
+      : a.total > 0 && a.percentage < 85
+        ? "نأمل دعم ابنكم في الانتظام في الحصص ومتابعة ما فاته، بما يعزز تحصيله الدراسي."
+        : "نأمل مواصلة تشجيع ابنكم على الاجتهاد والانتظام في الحصص.";
+    body = ["ملخص المتابعة في المادة:", gradeRecorded ? `• التحصيل: ${pct(r.grade.percentage)} (${r.grade.earned} من ${r.grade.maximum})` : "• التحصيل: لم تُرصد درجات بعد.", a.total > 0 ? `• الحضور في حصص المادة: ${pct(a.percentage)}` : "• الحضور: لم تُسجّل بيانات حضور بعد.", "", guidance].join("\n");
+  }
+  return [head, body, footer].join("\n\n");
+}
 const pageSizes = [20, 40, 80, 0];
 const caseLabel: Record<string,string> = { absent:"غياب", late:"تأخر", excused:"استئذان", escaped:"هروب", present:"حضور" };
 function Icon({name}:{name:string}) {
@@ -244,15 +284,7 @@ export default function FamilyBridgePage() {
   const phoneReady = rows.filter((r) => hasPhone[r.code]).length;
 
   function buildText(r: Row) {
-    const type = msgType[r.code] || "summary";
-    const head = `السلام عليكم ورحمة الله وبركاته\nولي أمر الطالب ${r.name} (${r.className})`;
-    const subject = active?.subjectName || "المادة";
-    if (type === "note") {
-      const note = latestNote([...r.notes, ...r.alerts]);
-      return `${head}\nملاحظة من معلم مادة ${subject}: ${note ? (note.message || note.label) : "نرجو متابعة الطالب في المادة."}\nمع الشكر، مدارس التهذيب — مركز الاتصالات`;
-    }
-    if (type === "cases") return `${head}\nمتابعة حالات الطالب في مادة ${subject}: غياب ${r.attendance.absent}، تأخر ${r.attendance.late}، هروب ${r.attendance.escaped}، استئذان ${r.attendance.excused}.\nنرجو المتابعة، مع الشكر. مدارس التهذيب — مركز الاتصالات`;
-    return `${head}\nملخص تحصيل الطالب في مادة ${subject}: ${pct(r.grade.percentage)} (${r.grade.earned} من ${r.grade.maximum})، ونسبة الحضور ${pct(r.attendance.percentage)}.\nمع الشكر، مدارس التهذيب — مركز الاتصالات`;
+    return buildGuardianMessage(r, msgType[r.code] || "summary", teacher, active?.subjectName || "المادة");
   }
 
   async function sendWhatsApp(r: Row) {
@@ -343,10 +375,10 @@ export default function FamilyBridgePage() {
             </div>
 
             <div className="ws-stats" aria-label="مؤشرات المادة">
-              <article className="stat-card stat-students"><div className="stat-top"><span>الطلاب</span><i><Icon name="users" /></i></div><strong>{busy ? "—" : rows.length}<small> · {classes.length} فصل</small></strong></article>
+              <article className="stat-card stat-students"><div className="stat-top"><span>الطلاب</span><i><Icon name="users" /></i></div><strong>{busy ? "—" : rows.length}<small>{classes.length} فصل</small></strong></article>
               <article className="stat-card stat-grade"><div className="stat-top"><span>متوسط التحصيل</span><i><Icon name="chart" /></i></div><div className="stat-value"><strong dir="ltr">{busy ? "—" : pct(avg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,avg))}%`}} /></div></div></article>
               <article className="stat-card stat-att"><div className="stat-top"><span>متوسط الحضور</span><i><Icon name="check" /></i></div><div className="stat-value"><strong dir="ltr">{busy ? "—" : pct(attendanceAvg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,attendanceAvg))}%`}} /></div></div></article>
-              <article className="stat-card stat-cases"><div className="stat-top"><span>حالات للمتابعة</span><i><Icon name="alert" /></i></div><strong>{busy ? "—" : cases}<small> · حالات</small></strong></article>
+              <article className="stat-card stat-cases"><div className="stat-top"><span>حالات للمتابعة</span><i><Icon name="alert" /></i></div><strong>{busy ? "—" : cases}<small>حالات</small></strong></article>
               <article className="stat-card stat-notes"><div className="stat-top"><span>ملاحظات وإحالات</span><i><Icon name="note" /></i></div><strong>{busy ? "—" : notesCount}</strong></article>
               <article className="stat-card stat-phone"><div className="stat-top"><span>أرقام أولياء الأمور</span><i><Icon name="phone" /></i></div><strong>{busy || !phoneKnown ? "—" : phoneReady}<small> من {busy ? "—" : rows.length}</small></strong></article>
             </div>
@@ -388,8 +420,8 @@ export default function FamilyBridgePage() {
                       const numberChecked = phoneKnown && typeof hasPhone[r.code] === "boolean";
                       return (
                         <tr key={r.code} className={selected === r.code ? "sel" : ""}>
-                          <td className="col-student"><button type="button" className="ws-student-button" onClick={() => { setMessage(""); setSelected(r.code); }}><span className="ws-avatar">{r.name.trim().charAt(0) || "ط"}</span><span className="ws-name"><b>{r.name}</b><small>{r.className}</small></span></button></td>
-                          <td data-label="التحصيل"><div className="ws-grade-main"><span className={`ws-pct ${tone(r.grade.percentage)}`} dir="ltr">{pct(r.grade.percentage)}</span><span className={`ws-bar ${tone(r.grade.percentage)}`}><i style={{ width: `${Math.max(0,Math.min(100,r.grade.percentage))}%` }} /></span></div><small className="ws-sub"><bdi>{r.grade.earned}/{r.grade.maximum}</bdi> · رصد {pct(r.grade.completion)}</small></td>
+                          <td className="col-student"><button type="button" className="ws-student-button" onClick={() => { setMessage(""); setSelected(r.code); }}><span className="ws-name"><b>{r.name}</b><small>{r.className}</small></span></button></td>
+                          <td data-label="التحصيل"><div className="ws-grade-main"><span className={`ws-pct ${tone(r.grade.percentage)}`} dir="ltr">{pct(r.grade.percentage)}</span><span className={`ws-bar ${tone(r.grade.percentage)}`}><i style={{ width: `${Math.max(0,Math.min(100,r.grade.percentage))}%` }} /></span></div><small className="ws-sub ws-grade-sub"><span>الدرجة <bdi>{r.grade.earned}/{r.grade.maximum}</bdi></span><span>الرصد <bdi>{pct(r.grade.completion)}</bdi></span></small></td>
                           <td data-label="الحضور"><b className={`ws-att ${tone(r.attendance.percentage)}`}>{pct(r.attendance.percentage)}</b><small className="ws-sub">حاضر {r.attendance.present}</small></td>
                           <td data-label="الحالات"><span className="ws-cases">
                             <i className={r.attendance.absent ? "bad" : ""}>غياب <b>{r.attendance.absent}</b></i>
@@ -397,7 +429,7 @@ export default function FamilyBridgePage() {
                             <i className={r.attendance.escaped ? "bad" : ""}>هروب <b>{r.attendance.escaped}</b></i>
                             <i>استئذان <b>{r.attendance.excused}</b></i>
                           </span></td>
-                          <td className="col-notes" data-label="آخر ملاحظة">{latest ? <button type="button" className="ws-note" title={latest.message || latest.label} aria-label={`عرض ملاحظات ${r.name}`} onClick={() => { setMessage(""); setSelected(r.code); }}><b title={`${noteTotal} ملاحظات وإحالات`}>{noteTotal}</b><span>{latest.message || latest.label}</span></button> : <span className="ws-none">لا ملاحظات</span>}</td>
+                          <td className="col-notes" data-label="آخر ملاحظة">{latest ? <button type="button" className="ws-note" title={latest.message || latest.label} aria-label={`عرض ملاحظات ${r.name}`} onClick={() => { setMessage(""); setSelected(r.code); }}><b title={`${noteTotal} ملاحظات وإحالات`}>المجموع: {noteTotal}</b><span>{latest.message || latest.label}</span></button> : <span className="ws-none">لا ملاحظات</span>}</td>
                           <td data-label="ولي الأمر"><span className={`ws-phone ${!numberChecked ? "unknown" : ready ? "ok" : "no"}`}><i />{!numberChecked ? "غير متحقق" : ready ? "جاهز" : "غير مسجل"}</span></td>
                           <td className="col-act"><div className="ws-row-actions">
                             <button className="ws-detail-btn" onClick={() => { setMessage(""); setSelected(r.code); }}><Icon name="note" />التفاصيل</button>
@@ -468,7 +500,7 @@ export default function FamilyBridgePage() {
                         <option value="summary">ملخص التحصيل والحضور</option><option value="note">آخر ملاحظة</option><option value="cases">الحالات (غياب/تأخر/هروب)</option>
                       </select>
                     </label>
-                    <pre className="ws-preview" aria-label="معاينة نص الرسالة">{buildText(detail)}</pre>
+                    <pre className="ws-preview" dir="rtl" tabIndex={0} aria-label="معاينة نص الرسالة">{buildText(detail)}</pre>
                     {message && <p className="bridge-message" role="alert">{message}</p>}
                     <button className="ws-wa-send" disabled={!phoneKnown || !hasPhone[detail.code] || sending || busy} onClick={() => sendWhatsApp(detail)}>
                       {sending ? "جارٍ تجهيز الرسالة…" : (!phoneKnown || typeof hasPhone[detail.code] !== "boolean") ? "تعذر التحقق من الرقم" : hasPhone[detail.code] ? "فتح واتساب بالرسالة" : "رقم ولي الأمر غير مسجل"}
@@ -484,5 +516,6 @@ export default function FamilyBridgePage() {
     </main>
   );
 }
+
 
 
