@@ -25,6 +25,21 @@ const totalNotes = (r: Row) => r.notes.length + r.alerts.length + (r.referrals?.
 const hasCases = (r: Row) => r.attendance.absent + r.attendance.escaped > 0;
 const latestNote = (notes: Note[]) => notes.reduce<Note | undefined>((latest, next) =>
   !latest || String(next.createdAt || "") >= String(latest.createdAt || "") ? next : latest, undefined);
+type DisplayNote = Note & { kind: "note" | "alert" | "referral" };
+const noteIdentity = (note: Note) => JSON.stringify([note.label || "", note.message || "", note.createdAt || ""]);
+const isReferralNote = (note: Note) => ["referral", "refer", "إحالة", "احالة"].includes((note.type || "").toLowerCase()) || /إحالة|احالة/.test(note.label || "");
+const noteKindLabel: Record<DisplayNote["kind"], string> = { note: "ملاحظة", alert: "تنبيه", referral: "إحالة" };
+function displayNotes(r: Row): DisplayNote[] {
+  const referrals = r.referrals || [];
+  const linkedKeys = new Set(referrals.map(noteIdentity));
+  return [
+    ...r.notes.filter(n => !linkedKeys.has(noteIdentity(n))).map(n => ({ ...n, kind: isReferralNote(n) ? "referral" as const : "note" as const })),
+    ...r.alerts.map(n => ({ ...n, kind: isReferralNote(n) ? "referral" as const : "alert" as const })),
+    ...referrals.map(n => ({ ...n, kind: "referral" as const })),
+  ].sort((a,b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+}
+const noteDate = (date: string) => /^\d{4}-\d{2}-\d{2}/.test(date || "") ? date.slice(0, 10) : "";
+
 const MAX_MESSAGE_LENGTH = 2400;
 const MESSAGE_SIGNOFF = "شاكرًا لكم تعاونكم ودعمكم، ومتطلعًا إلى مزيد من التقدم لابنكم.";
 const scoreText = (item: GradeItem) => item.recorded === true ? `${item.earned} من ${item.maximum}` : "غير مرصود";
@@ -59,8 +74,11 @@ function buildGuardianMessage(r: Row, type: string, teacher: string, subject: st
   const a = r.attendance;
   const gradeRecorded = r.grade.maximum > 0 && r.grade.completion > 0;
   let body: string;
-  if (type === "note") {
-    const note = latestNote([...r.notes, ...r.alerts]);
+  if (type === "allNotes") {
+    const notes = displayNotes(r).filter(n => n.kind !== "referral");
+    body = ["الملاحظات والتنبيهات المسجلة في المادة:", ...(notes.length ? notes.map(n => `• ${n.message || n.label}${noteDate(n.createdAt) ? ` (${noteDate(n.createdAt)})` : ""}`) : ["لا توجد ملاحظات أو تنبيهات مسجلة حاليًا."]), "", "نأمل تعاونكم في متابعة ابنكم وتشجيعه على تطوير أدائه، بما يدعم نجاحه وتقدمه."].join("\\n");
+  } else if (type === "note") {
+    const note = latestNote(displayNotes(r).filter(n => n.kind !== "referral"));
     const intro = "آخر ملاحظة مسجلة في المادة:";
     const support = "نأمل تعاونكم في متابعة هذه الملاحظة وتشجيع ابنكم على تطوير أدائه، بما يدعم نجاحه وتقدمه.";
     const raw = (note?.message || note?.label || "لا توجد ملاحظة مسجلة حاليًا.").trim();
@@ -458,15 +476,14 @@ export default function FamilyBridgePage() {
               <div className="ws-table-wrap" tabIndex={0} aria-label="جدول الطلاب">
                 <table className="ws-table">
                   <colgroup><col className="w-student"/><col className="w-grade"/><col className="w-att"/><col className="w-cases"/><col className="w-note"/><col className="w-phone"/><col className="w-action"/></colgroup>
-                  <thead><tr><th scope="col">الطالب</th><th scope="col">التحصيل</th><th scope="col">الحضور</th><th scope="col">حالات الطالب</th><th scope="col">آخر ملاحظة</th><th scope="col">ولي الأمر</th><th scope="col">التواصل</th></tr></thead>
+                  <thead><tr><th scope="col">الطالب</th><th scope="col">التحصيل</th><th scope="col">الحضور</th><th scope="col">حالات الطالب</th><th scope="col">ملاحظات الطالب</th><th scope="col">ولي الأمر</th><th scope="col">التواصل</th></tr></thead>
                   <tbody>
                     {busy && <tr className="ws-empty-row"><td colSpan={7} className="ws-empty"><span className="bridge-spinner" />جارٍ تحميل بيانات المادة…</td></tr>}
                     {!busy && !shown.length && <tr className="ws-empty-row"><td colSpan={7} className="ws-empty">
                       {needsClassSelection ? <><Icon name="book"/><strong>لم تُحدد فصول لهذه المادة</strong><small>حدد فصولك واحفظها من بوابة المعلم، ثم حدّث مركز الاتصالات.</small><Link className="ws-scope-link" href="/teacher/students"><Icon name="book"/>إدارة فصولي</Link></> : <><Icon name="search"/><strong>لا يوجد طلاب مطابقون</strong><small>جرّب تغيير البحث أو الفلاتر.</small><button className="ws-reset" onClick={resetFilters}>عرض جميع الطلاب</button></>}
                     </td></tr>}
                     {!busy && pageRows.map((r) => {
-                      const latest = latestNote([...r.notes, ...r.alerts, ...(r.referrals || [])]);
-                      const noteTotal = totalNotes(r);
+                      const studentNotes = displayNotes(r);
                       const ready = phoneKnown && hasPhone[r.code] === true;
                       const numberChecked = phoneKnown && typeof hasPhone[r.code] === "boolean";
                       return (
@@ -480,7 +497,7 @@ export default function FamilyBridgePage() {
                             <i className={r.attendance.escaped ? "bad" : ""}>هروب <b>{r.attendance.escaped}</b></i>
                             <i>استئذان <b>{r.attendance.excused}</b></i>
                           </span></td>
-                          <td className="col-notes" data-label="آخر ملاحظة">{latest ? <button type="button" className="ws-note" title={latest.message || latest.label} aria-label={`عرض ملاحظات ${r.name}`} onClick={() => { setMessage(""); setSelected(r.code); }}><b title={`${noteTotal} ملاحظات وإحالات`}>المجموع: {noteTotal}</b><span>{latest.message || latest.label}</span></button> : <span className="ws-none">لا ملاحظات</span>}</td>
+                          <td className="col-notes" data-label="ملاحظات الطالب">{studentNotes.length ? <ul className="ws-note-list" aria-label={`جميع ملاحظات ${r.name}`}>{studentNotes.map((note, index) => <li key={index} className={`ws-note-entry ${note.kind}`}><button type="button" className="ws-note-item" onClick={() => { setMessage(""); setSelected(r.code); }}><span className="ws-note-meta"><b>{noteKindLabel[note.kind]}{note.label && note.label !== note.message && note.label !== noteKindLabel[note.kind] ? ` · ${note.label}` : ""}</b>{noteDate(note.createdAt) && <time dateTime={noteDate(note.createdAt)}>{noteDate(note.createdAt)}</time>}</span><span className="ws-note-content">{note.message || note.label || "—"}</span>{note.status && note.kind === "referral" && <small className="ws-note-status">{note.status}</small>}</button></li>)}</ul> : <span className="ws-none">لا ملاحظات</span>}</td>
                           <td data-label="ولي الأمر"><span className={`ws-phone ${!numberChecked ? "unknown" : ready ? "ok" : "no"}`}><i />{!numberChecked ? "غير متحقق" : ready ? "جاهز" : "غير مسجل"}</span></td>
                           <td className="col-act"><div className="ws-row-actions">
                             <button className="ws-detail-btn" onClick={() => { setMessage(""); setSelected(r.code); }}><Icon name="note" />التفاصيل</button>
@@ -559,7 +576,7 @@ export default function FamilyBridgePage() {
                     <h3><Icon name="chat"/> تجهيز رسالة ولي الأمر</h3>
                     <label>نوع الرسالة
                       <select disabled={sending} value={msgType[detail.code] || "summary"} onChange={(e) => setMsgType({ ...msgType, [detail.code]: e.target.value })}>
-                        <option value="summary">التحصيل والحضور مع تفصيل الدرجات</option><option value="grades">الدرجات المرصودة حسب الخطة</option><option value="brief">ملخص مختصر</option><option value="note">آخر ملاحظة</option><option value="cases">الحالات (غياب/تأخر/هروب)</option>
+                        <option value="summary">التحصيل والحضور مع تفصيل الدرجات</option><option value="grades">الدرجات المرصودة حسب الخطة</option><option value="brief">ملخص مختصر</option><option value="note">آخر ملاحظة</option><option value="allNotes">جميع الملاحظات والتنبيهات</option><option value="cases">الحالات (غياب/تأخر/هروب)</option>
                       </select>
                     </label>
                     <div className="ws-composer-tools">
