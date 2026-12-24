@@ -5,7 +5,6 @@ import { setGradePlanCurrentTeacher } from "../../lib/grade-plan-local";
 import { signOut } from "firebase/auth";
 import { auth } from "../../lib/firebase";
 import "./leave-requests.css";
-import { LeavePanel } from "./leave-panel";
 
 type Workspace = { workspaceKey: string; subjectId: string; subjectName: string; grade: number | null; gradeLabel: string };
 type Note = { label: string; message: string; createdAt: string; type?: string; status?: string };
@@ -48,7 +47,6 @@ function BridgeFlow({compact=false}:{compact?:boolean}) {
 }
 
 export default function FamilyBridgePage() {
-  const [tab, setTab] = useState<"bridge" | "leave">("bridge");
   const [teacher, setTeacher] = useState("");
   const [subjects, setSubjects] = useState<Workspace[]>([]);
   const [active, setActive] = useState<Workspace | null>(null);
@@ -145,7 +143,7 @@ export default function FamilyBridgePage() {
     try { await Promise.allSettled([fetch("/api/teacher-logout", { method: "POST", cache: "no-store", credentials: "include" }), signOut(auth)]); }
     finally {
       try { sessionStorage.removeItem("lahooni:teacher-entry-complete"); } catch {}
-      setTeacher(""); setSubjects([]); setActive(null); setRows([]); setHasPhone({}); setCls("all"); setQ(""); setFilter("all"); setMsgType({}); setSelected(null); setMessage(""); setTab("bridge"); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
+      setTeacher(""); setSubjects([]); setActive(null); setRows([]); setHasPhone({}); setCls("all"); setQ(""); setFilter("all"); setMsgType({}); setSelected(null); setMessage(""); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
     }
   }
 
@@ -199,13 +197,6 @@ export default function FamilyBridgePage() {
     } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر الإرسال"); }
   }
 
-  if (tab === "leave") return (
-    <div className="bridge-shell" dir="rtl">
-      <nav className="bridge-topnav"><button onClick={() => setTab("bridge")}><Icon name="chat" />مركز الاتصالات</button><button className="active"><Icon name="note" />طلبات الاستئذان</button>{needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}</nav>
-      <LeavePanel />
-    </div>
-  );
-
   return (
     <main dir="rtl" className="bridge-page">
       <header className="bridge-hero">
@@ -222,7 +213,6 @@ export default function FamilyBridgePage() {
 
       <nav className="bridge-topnav">
         <button className="active"><Icon name="chat" />مركز الاتصالات</button>
-        <button onClick={() => setTab("leave")}><Icon name="note" />طلبات الاستئذان والغياب</button>
         <Link href="/teacher/dashboard"><Icon name="book" />بوابة المعلم</Link>
         <Link href="/portal"><Icon name="grid" />البوابات</Link>
         {needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "تسجيل الخروج"}</button>}

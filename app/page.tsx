@@ -4,7 +4,7 @@ const roles = [
   { icon: "👨‍🏫", title: "المعلم", text: "التحضير والتقارير" },
   { icon: "🎓", title: "الطالب", text: "التحصيل والأنشطة" },
   { icon: "🏫", title: "المدرسة", text: "الإدارة والمتابعة" },
-  { icon: "👨‍👩‍👦", title: "ولي الأمر", text: "الاستئذان والاطلاع" },
+  { icon: "👨‍👩‍👦", title: "ولي الأمر", text: "التواصل والمتابعة" },
 ];
 
 export default function Home() {
