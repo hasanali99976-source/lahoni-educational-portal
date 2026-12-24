@@ -321,8 +321,8 @@ export default function FamilyBridgePage() {
   }
 
   const classes = useMemo(() => [...new Set(scopedClasses)].sort((a,b) => a.localeCompare(b,"ar",{numeric:true})), [scopedClasses]);
-  const matches = useMemo(() => rows.filter((r) => (cls === "all" || r.className === cls) &&
-    (!q.trim() || r.name.includes(q.trim()) || r.code.toLowerCase().includes(q.trim().toLowerCase()))), [rows, cls, q]);
+  const classRows = useMemo(() => cls === "all" ? rows : rows.filter(r => r.className === cls), [rows, cls]);
+  const matches = useMemo(() => classRows.filter(r => !q.trim() || r.name.includes(q.trim()) || r.code.toLowerCase().includes(q.trim().toLowerCase())), [classRows, q]);
   const filterCounts = useMemo(() => ({
     all: matches.length,
     low: matches.filter(r => r.grade.percentage < 65).length,
@@ -350,12 +350,12 @@ export default function FamilyBridgePage() {
   const pageRows = pageSize ? shown.slice(startRow, startRow + pageSize) : shown;
   const resetFilters = () => { setQ(""); setCls("all"); setFilter("all"); setSort("priority"); setPage(1); };
   const detail = rows.find((r) => r.code === selected) || null;
-  const avg = rows.length ? rows.reduce((n, r) => n + r.grade.percentage, 0) / rows.length : 0;
-  const cases = rows.reduce((n, r) => n + r.attendance.absent + r.attendance.late + r.attendance.escaped, 0);
-  const studentsWithCases = new Set(rows.filter(r => r.attendance.absent + r.attendance.late + r.attendance.escaped > 0).map(r => r.code)).size;
-  const notesCount = rows.reduce((n, r) => n + r.notes.length + r.alerts.length + (r.referrals?.length || 0), 0);
-  const attendanceAvg = rows.length ? rows.reduce((n, r) => n + r.attendance.percentage, 0) / rows.length : 0;
-  const phoneReady = rows.filter((r) => hasPhone[r.code]).length;
+  const avg = classRows.length ? classRows.reduce((n, r) => n + r.grade.percentage, 0) / classRows.length : 0;
+  const cases = classRows.reduce((n, r) => n + r.attendance.absent + r.attendance.late + r.attendance.escaped, 0);
+  const studentsWithCases = new Set(classRows.filter(r => r.attendance.absent + r.attendance.late + r.attendance.escaped > 0).map(r => r.code)).size;
+  const notesCount = classRows.reduce((n, r) => n + r.notes.length + r.alerts.length + (r.referrals?.length || 0), 0);
+  const attendanceAvg = classRows.length ? classRows.reduce((n, r) => n + r.attendance.percentage, 0) / classRows.length : 0;
+  const phoneReady = classRows.filter((r) => hasPhone[r.code]).length;
 
   function openStudent(r: Row, panel: "grades" | "attendance" | "notes" = "grades") {
     setMessage("");
@@ -498,13 +498,13 @@ export default function FamilyBridgePage() {
               <button className="ws-refresh" onClick={() => active && loadData(active)} disabled={busy || !active}><Icon name="refresh" />{busy ? "جارٍ التحديث" : "تحديث"}</button>
             </div>
 
-            <div className="ws-stats" aria-label="مؤشرات المادة">
-              <article className="stat-card stat-students"><div className="stat-top"><span>الطلاب</span><i><Icon name="users" /></i></div><strong>{busy ? "—" : rows.length}<small>{classes.length} فصل</small></strong></article>
-              <article className="stat-card stat-grade"><div className="stat-top"><span>متوسط التحصيل</span><i><Icon name="chart" /></i></div><div className="stat-value"><strong dir="ltr">{busy ? "—" : pct(avg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,avg))}%`}} /></div></div></article>
-              <article className="stat-card stat-att"><div className="stat-top"><span>متوسط الحضور</span><i><Icon name="check" /></i></div><div className="stat-value"><strong dir="ltr">{busy ? "—" : pct(attendanceAvg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,attendanceAvg))}%`}} /></div></div></article>
+            <div className="ws-stats" aria-label={cls === "all" ? "مؤشرات جميع فصول المادة" : `مؤشرات الفصل ${cls}`}>
+              <article className="stat-card stat-students"><div className="stat-top"><span>الطلاب</span><i><Icon name="users" /></i></div><strong>{busy ? "—" : classRows.length}<small>{busy ? "—" : cls === "all" ? `${classes.length} ${classes.length === 1 ? "فصل" : "فصول"}` : cls}</small></strong></article>
+              <article className="stat-card stat-grade"><div className="stat-top"><span>متوسط التحصيل</span><i><Icon name="chart" /></i></div><div className="stat-value"><strong dir="ltr">{busy || !classRows.length ? "—" : pct(avg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,avg))}%`}} /></div></div></article>
+              <article className="stat-card stat-att"><div className="stat-top"><span>متوسط الحضور</span><i><Icon name="check" /></i></div><div className="stat-value"><strong dir="ltr">{busy || !classRows.length ? "—" : pct(attendanceAvg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,attendanceAvg))}%`}} /></div></div></article>
               <article className="stat-card stat-cases" title="عدد الطلاب الذين لديهم غياب أو تأخر أو هروب، وإجمالي مرات تسجيل هذه الحالات"><div className="stat-top"><span>طلاب لديهم حالات</span><i><Icon name="alert" /></i></div><strong>{busy ? "—" : studentsWithCases}<small>{busy ? "—" : cases} حالة مسجلة</small></strong></article>
               <article className="stat-card stat-notes"><div className="stat-top"><span>ملاحظات وإحالات</span><i><Icon name="note" /></i></div><strong>{busy ? "—" : notesCount}</strong></article>
-              <article className="stat-card stat-phone"><div className="stat-top"><span>أرقام أولياء الأمور</span><i><Icon name="phone" /></i></div><strong>{busy || !phoneKnown ? "—" : phoneReady}<small> من {busy ? "—" : rows.length}</small></strong></article>
+              <article className="stat-card stat-phone"><div className="stat-top"><span>أرقام أولياء الأمور</span><i><Icon name="phone" /></i></div><strong>{busy || !phoneKnown ? "—" : phoneReady}<small> من {busy ? "—" : classRows.length}</small></strong></article>
             </div>
 
             <section className="ws-directory" aria-labelledby="ws-directory-title">
