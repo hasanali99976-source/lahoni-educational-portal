@@ -15,7 +15,7 @@ export const metadata:Metadata={
   manifest:"/manifest.webmanifest?v=2026-mobile-v129",
   appleWebApp:{capable:true,title:"أستاذ لحوني",statusBarStyle:"default"},
   formatDetection:{telephone:false},
-  icons:{icon:[{url:"/icons/lahooni-identity-320.jpg?v=20261224-portrait",sizes:"320x320",type:"image/jpeg"}],shortcut:[{url:"/icons/lahooni-identity-320.jpg?v=20261224-portrait",sizes:"320x320",type:"image/jpeg"}],apple:[{url:"/icons/lahooni-identity-320.jpg?v=20261224-portrait",sizes:"320x320",type:"image/jpeg"}]}
+  icons:{icon:[{url:"/icons/lahooni-tab-20261224.png",sizes:"64x64",type:"image/png"},{url:"/favicon.ico?v=20261224-portrait-final",sizes:"16x16 32x32 48x48 64x64",type:"image/x-icon"}],shortcut:"/favicon.ico?v=20261224-portrait-final",apple:[{url:"/icons/lahooni-apple-20261224.png",sizes:"180x180",type:"image/png"}]}
 };
 export const viewport:Viewport={width:"device-width",initialScale:1,maximumScale:5,viewportFit:"cover",themeColor:"#061d2b",colorScheme:"light"};
 
