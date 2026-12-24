@@ -248,128 +248,55 @@ export default function ReportPage() {
         </section>
 
         <section className="stats">
-          {grades.map((g) => (
-            <div key={g.grade} className={"stat " + GRADE_CLASS[g.grade]}>
-              <span className="stat-title">{g.title}</span>
-              <strong>{g.rows.length}</strong>
-              <span>حالة غياب</span>
+          {grades.flatMap((g) => {
+        const pageSize = 16;
+        const chunks = Array.from({ length: Math.max(1, Math.ceil(g.rows.length / pageSize)) }, (_, index) =>
+          g.rows.slice(index * pageSize, (index + 1) * pageSize)
+        );
+        return chunks.map((chunk, pageIndex) => (
+          <section key={g.grade + "-" + pageIndex} className={"sheet grade-sheet " + GRADE_CLASS[g.grade]}>
+            <ReportHeader subtitle={"كشف الطلاب الغائبين – " + g.title + (chunks.length > 1 ? " · صفحة " + (pageIndex + 1) + " من " + chunks.length : "")} />
+            <div className="grade-bar">
+              <h2>{g.title}</h2>
+              <div className="grade-bar-stats">
+                <span>حالات الغياب: <b>{g.rows.length}</b></span>
+                <span>الفصول: <b>{g.classCounts.length}</b></span>
+                <span>{rangeLabel}</span>
+              </div>
             </div>
-          ))}
-          <div className="stat total">
-            <span className="stat-title">إجمالي الغياب</span>
-            <strong>{total}</strong>
-            <span>حالة غياب</span>
-          </div>
-        </section>
-
-        <section className="summary-table-wrap">
-          <div className="sheet-heading">
-            <h2>ملخص الغياب حسب الصف والفصل</h2>
-            <span>{total} حالة غياب مسجلة</span>
-          </div>
-          <table className="summary-table">
-            <thead>
-              <tr>
-                <th>الصف</th>
-                <th>الفصول وحالات الغياب فيها</th>
-                <th>المجموع</th>
-              </tr>
-            </thead>
-            <tbody>
-              {grades.map((g) => (
-                <tr key={g.grade} className={GRADE_CLASS[g.grade]}>
-                  <td className="grade-name">{g.title}</td>
-                  <td>
-                    <div className="class-chips">
-                      {g.classCounts.length ? (
-                        g.classCounts.map((c) => (
-                          <span key={c.id} className={"chip" + (c.count ? " has" : "")}>
-                            {c.name}: <b>{c.count}</b>
-                          </span>
-                        ))
-                      ) : (
-                        <span className="chip">لا توجد فصول محملة</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="grade-total">{g.rows.length}</td>
-                </tr>
-              ))}
-              <tr className="grand">
-                <td className="grade-name">الإجمالي العام</td>
-                <td>جميع الصفوف الثانوية</td>
-                <td className="grade-total">{total}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        {!loading && !selected.length && (
-          <p className="empty">
-            لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. لا يُعد عدم وجود سجل إثباتًا للحضور.
-          </p>
-        )}
-        {!loading && selected.length > 0 && total === 0 && (
-          <p className="empty ok">لا توجد حالات غياب مسجلة في السجلات المحددة. 🎉</p>
-        )}
-
-        <p className="sheet-note">
-          تفاصيل أسماء الطلاب الغائبين في الصفحات التالية: صفحة مستقلة لكل صف ثانوي.
-        </p>
-      </section>
-
-      {/* ===== صفحة مستقلة لكل صف ===== */}
-      {grades.map((g) => (
-        <section key={g.grade} className={"sheet grade-sheet " + GRADE_CLASS[g.grade]}>
-          <ReportHeader subtitle={"كشف الطلاب الغائبين – " + g.title} />
-          <div className="grade-bar">
-            <h2>{g.title}</h2>
-            <div className="grade-bar-stats">
-              <span>
-                حالات الغياب: <b>{g.rows.length}</b>
-              </span>
-              <span>
-                الفصول: <b>{g.classCounts.length}</b>
-              </span>
-              <span>{rangeLabel}</span>
-            </div>
-          </div>
-          <div className="class-chips grade-chips">
-            {g.classCounts.map((c) => (
-              <span key={c.id} className={"chip" + (c.count ? " has" : "")}>
-                {c.name}: <b>{c.count}</b>
-              </span>
-            ))}
-          </div>
-
-          {g.rows.length ? (
-            <table className="absent-table">
-              <thead>
-                <tr>
+            {pageIndex === 0 && (
+              <div className="class-chips grade-chips">
+                {g.classCounts.map((c) => (
+                  <span key={c.id} className={"chip" + (c.count ? " has" : "")}>{c.name}: <b>{c.count}</b></span>
+                ))}
+              </div>
+            )}
+            {chunk.length ? (
+              <table className="absent-table">
+                <thead><tr>
                   <th className="num">م</th>
                   <th className="student-name">اسم الطالب</th>
                   <th>الصف والفصل</th>
                   {multiDay && <th>التاريخ الميلادي</th>}
                   {multiDay && <th>التاريخ الهجري</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {g.rows.map((row, i) => (
-                  <tr key={row.id}>
-                    <td className="num">{i + 1}</td>
-                    <td className="student-name">{row.name}</td>
-                    <td>{row.section}</td>
-                    {multiDay && <td>{gregorian(row.date)}</td>}
-                    {multiDay && <td>{hijri(row.date)}</td>}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <p className="empty ok">لا توجد حالات غياب مسجلة في {g.title} لهذه الفترة. 🎉</p>
-          )}
-        </section>
-      ))}
+                </tr></thead>
+                <tbody>
+                  {chunk.map((row, i) => (
+                    <tr key={row.id}>
+                      <td className="num">{pageIndex * pageSize + i + 1}</td>
+                      <td className="student-name">{row.name}</td>
+                      <td>{row.section}</td>
+                      {multiDay && <td>{gregorian(row.date)}</td>}
+                      {multiDay && <td>{hijri(row.date)}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : <p className="empty ok">لا توجد حالات غياب مسجلة في {g.title} لهذه الفترة. 🎉</p>}
+            <footer>صفحة كشف {g.title} · {pageIndex + 1} / {chunks.length} · إجمالي الحالات: {g.rows.length}</footer>
+          </section>
+        ));
+      })}
 
       <section className="signatures">
         <div>
@@ -480,7 +407,7 @@ export default function ReportPage() {
           /* Avoid flex fragmentation: browsers can split flex children unpredictably in printed PDFs. */
           .sheet{display:block!important;position:relative;overflow:visible!important;width:100%!important;min-height:0!important;height:auto!important;box-sizing:border-box;border:1px solid #9fc6da;box-shadow:none;border-radius:0;padding:7mm 7mm;margin:0!important;break-inside:auto;page-break-inside:auto}
           .summary-sheet{break-after:page;page-break-after:always}
-          .grade-sheet{break-before:page;page-break-before:always}
+          .grade-sheet{break-before:page;page-break-before:always;break-after:page;page-break-after:always;min-height:0!important;height:auto!important;overflow:visible!important}
           .grade-sheet .rep-head{break-inside:avoid;page-break-inside:avoid}
           .grade-sheet .grade-bar,.grade-sheet .grade-chips{break-inside:avoid;page-break-inside:avoid}
           .grade-sheet .absent-table{display:table!important;width:100%!important;table-layout:fixed;border-collapse:collapse;break-inside:auto;page-break-inside:auto;margin:0}
