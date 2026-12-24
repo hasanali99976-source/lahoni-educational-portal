@@ -3,6 +3,7 @@ import { isSubjectKey } from "../../../../../lib/subject-config";
 import { normalizeAssignments } from "../../../../../lib/teacher-assignments";
 import { normalizeClass } from "../../../../../lib/unified-roster";
 import { adminDb } from "../../../../../lib/server/firebase-admin";
+import { attendanceTag, expireReadTag } from "../../../../../lib/server/shared-read-cache";
 import { requireSession } from "../../../../../lib/server/portal-auth";
 
 type AttendanceStatus = "present" | "absent" | "late" | "excused" | "escaped";
@@ -77,7 +78,7 @@ export async function PUT(request: Request) {
   const updatedAt = new Date().toISOString();
   const rawPeriod = Number(body.period || 0); const period = Number.isFinite(rawPeriod) && rawPeriod > 0 ? rawPeriod : null;
   const payload = { class: ctx.className, date: ctx.date, hijriDate: clean(body.hijriDate), records, period, teacherId: ctx.session.userId, teacherName: ctx.session.name || "", subjectKey: ctx.subjectId, subject: clean(body.subject), manualEdited: true, updatedAt, savedThroughApiAt: updatedAt };
-  try { await withTimeout(ctx.reference.set(payload, { merge: true })); cacheSaved(ctx.cacheKey, payload); return NextResponse.json({ ok: true, data: payload }, { headers: { "Cache-Control": "no-store, max-age=0" } }); }
+  try { await withTimeout(ctx.reference.set(payload, { merge: true })); cacheSaved(ctx.cacheKey, payload); expireReadTag(attendanceTag(ctx.session.userId, ctx.subjectId)); return NextResponse.json({ ok: true, data: payload }, { headers: { "Cache-Control": "no-store, max-age=0" } }); }
   catch { return NextResponse.json({ ok: false, message: "تعذر حفظ الحضور في السحابة الآن. بقيت النسخة المحلية محفوظة." }, { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } }); }
 }
 export async function PATCH(request: Request) {
@@ -102,12 +103,13 @@ export async function PATCH(request: Request) {
       tx.set(ctx.reference, saved, { merge: true });
     }));
     cacheSaved(ctx.cacheKey, saved);
+    expireReadTag(attendanceTag(ctx.session.userId, ctx.subjectId));
     return NextResponse.json({ ok: true, studentCode, status, updatedAt }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch { invalidate(ctx.cacheKey); return NextResponse.json({ ok: false, message: "تعذر مزامنة حالة الطالب سحابيًا الآن." }, { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } }); }
 }
 
 export async function DELETE(request: Request) {
   const ctx = await context(request); if ("error" in ctx) return ctx.error;
-  try { await withTimeout(ctx.reference.delete()); readCache.set(ctx.cacheKey, { at: Date.now(), exists: false }); return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store, max-age=0" } }); }
+  try { await withTimeout(ctx.reference.delete()); readCache.set(ctx.cacheKey, { at: Date.now(), exists: false }); expireReadTag(attendanceTag(ctx.session.userId, ctx.subjectId)); return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store, max-age=0" } }); }
   catch { return NextResponse.json({ ok: false, message: "تعذر حذف سجل الحضور السحابي الآن." }, { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } }); }
 }

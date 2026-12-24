@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { unstable_cache } from "next/cache";
-import { adminDb } from "../../../../lib/server/firebase-admin";
+import { readSubjectAttendance } from "../../../../lib/server/shared-read-cache";
 import { requireSession } from "../../../../lib/server/portal-auth";
 import { normalizeAssignments } from "../../../../lib/teacher-assignments";
 import { isSubjectKey } from "../../../../lib/subject-config";
@@ -21,18 +20,18 @@ function timestampValue(value: unknown) {
   if (value && typeof value === "object" && "toMillis" in value && typeof (value as { toMillis?: unknown }).toMillis === "function") {
     try { return (value as { toMillis: () => number }).toMillis(); } catch { return 0; }
   }
+  if (value && typeof value === "object") {
+    const t=value as {seconds?:unknown;_seconds?:unknown;nanoseconds?:unknown;_nanoseconds?:unknown};
+    const seconds=Number(t.seconds??t._seconds);if(Number.isFinite(seconds))return seconds*1000+Number(t.nanoseconds??t._nanoseconds??0)/1e6;
+  }
   return 0;
 }
 
-const readDisciplineAttendance = unstable_cache(
-  async (teacherId: string, subjectId: string) => {
-    const snapshot = await adminDb()
-      .collection(`portalV2Data/${teacherId}/subjects/${subjectId}/attendance`)
-      .where("date", ">=", ATTENDANCE_START_DATE)
-      .get();
+async function readDisciplineAttendance(teacherId: string, subjectId: string) {
+    const snapshot = await readSubjectAttendance(teacherId, subjectId, ATTENDANCE_START_DATE);
 
-    const raw: AttendanceRow[] = snapshot.docs.map(document => {
-      const data = document.data() as Record<string, unknown>;
+    const raw: AttendanceRow[] = snapshot.map(document => {
+      const data = document.data;
       return {
         id: document.id,
         ...data,
@@ -63,10 +62,7 @@ const readDisciplineAttendance = unstable_cache(
       });
       return { ...latest, class: normalizedClass(latest.class), date: latest.date, records, duplicateDocumentsMerged: items.length };
     }).sort((a, b) => a.date.localeCompare(b.date));
-  },
-  ["teacher-discipline-attendance-v2"],
-  { revalidate: 15 },
-);
+}
 
 export async function GET(request: Request) {
   const session = await requireSession("teacher");

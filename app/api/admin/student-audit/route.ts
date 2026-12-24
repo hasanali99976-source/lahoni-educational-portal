@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { guardQuery } from "../../../../lib/server/drain-guard";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { requireSession } from "../../../../lib/server/portal-auth";
 import { SCHOOL_STUDENTS_COLLECTION, normalizeStudentRecord, normalizeArabic } from "../../../../lib/school-roster";
@@ -16,7 +17,7 @@ export async function GET(request:Request){
   const url=new URL(request.url);
   const filter=codeOf(url.searchParams.get("code"));
   const db=adminDb();
-  const [officialSnap,teacherSnap]=await Promise.all([db.collection(SCHOOL_STUDENTS_COLLECTION).get(),db.collection("portalV2Users").where("role","==","teacher").get()]);
+  const [officialSnap,teacherSnap]=await Promise.all([guardQuery("admin-audit-official","admin-audit:official",()=>db.collection(SCHOOL_STUDENTS_COLLECTION).get()),guardQuery("admin-audit-teachers","admin-audit:teachers",()=>db.collection("portalV2Users").where("role","==","teacher").get())]);
   const official=officialSnap.docs.map(doc=>normalizeStudentRecord(doc.data() as Record<string,unknown>,doc.id)).filter((v):v is NonNullable<typeof v>=>!!v);
   const active=new Map(official.filter(v=>v.active!==false).map(v=>[codeOf(v.code),v]));
   const archived=new Set(official.filter(v=>v.active===false).map(v=>codeOf(v.code)));
@@ -24,7 +25,7 @@ export async function GET(request:Request){
   const rows:Row[]=[];const seen=new Set<string>();const limit=3000;
   for(let i=0;i<teachers.length;i+=4){
    const batch=teachers.slice(i,i+4);
-   const results=await Promise.all(batch.map(async t=>({t,snapshot:await db.collection(`portalV2Data/${t.id}/subjects/${t.subject}/students`).get()})));
+   const results=await Promise.all(batch.map(async t=>({t,snapshot:await guardQuery("admin-audit-teacher-students",JSON.stringify(["audit",t.id,t.subject]),()=>db.collection(`portalV2Data/${t.id}/subjects/${t.subject}/students`).get())})));
    for(const {t,snapshot} of results){
     for(const doc of snapshot.docs){
      const d=doc.data() as Record<string,unknown>;

@@ -8,6 +8,8 @@ type RecordRow = { date: string; classId: string; className: string; records: Re
 type ClassRow = { id: string; name: string };
 type AbsentRow = { id: string; name: string; section: string; date: string; classId: string };
 
+const validDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d));
+const reportRangeValid = (from: string, to: string) => validDate(from) && validDate(to) && from >= "2026-10-11" && from <= to && (Date.parse(to)-Date.parse(from))/86400000 <= 30;
 const GRADE_TITLES = ["", "الأول الثانوي", "الثاني الثانوي", "الثالث الثانوي"];
 const GRADE_CLASS = ["", "grade-1", "grade-2", "grade-3"];
 const today = () =>
@@ -42,6 +44,7 @@ function ReportHeader({ subtitle }: { subtitle: string }) {
 
 export default function ReportPage() {
   const printed = useRef(false);
+  const reportCache = useRef(new Map<string,{at:number;rows:RecordRow[]}>());
   const [date, setDate] = useState(today);
   const [endDate, setEndDate] = useState(today);
   const [gradeScope, setGradeScope] = useState("all");
@@ -60,7 +63,7 @@ export default function ReportPage() {
     if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) setDate(from);
     if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) setEndDate(to);
     if (classId && classId !== "all") setSelectedClassIds([classId]);
-    fetch("/api/daily-absence?action=roster", { cache: "no-store" })
+    fetch("/api/daily-absence?action=classes", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (d.ok) setClasses(d.classes || []);
@@ -70,8 +73,12 @@ export default function ReportPage() {
   }, []);
 
   useEffect(() => {
+    if(!reportRangeValid(date,endDate)){setRecords([]);setLoading(false);setError("اختر فترة صحيحة لا تتجاوز شهرًا بدءًا من 11/10/2026.");return;}
+    const key=date+"|"+endDate;const cached=reportCache.current.get(key);
+    if(cached&&Date.now()-cached.at<60_000){setRecords(cached.rows);setLoading(false);setError("");return;}
     let active = true;
     const controller = new AbortController();
+    setRecords([]);setLoading(true);setError("");
     const timer = window.setTimeout(() => {
       if (!active) return;
       setLoading(true);
@@ -80,7 +87,7 @@ export default function ReportPage() {
         .then(async (r) => {
           const d = await r.json();
           if (!r.ok) throw Error(d.message || "تعذر تحميل التقرير");
-          if (active) setRecords(d.records || []);
+          if (active) { const rows:RecordRow[]=Array.isArray(d.records)?d.records:[];if(reportCache.current.size>=12)reportCache.current.delete(reportCache.current.keys().next().value!);reportCache.current.set(key,{at:Date.now(),rows});setRecords(rows); }
         })
         .catch((e) => {
           if (active && e?.name !== "AbortError") setError(e.message);
@@ -154,11 +161,10 @@ export default function ReportPage() {
     return { grade: g, title: GRADE_TITLES[g], rows, classCounts };
   });
   const total = absentRows.length;
-  const validRange =
-    Date.parse(endDate) >= Date.parse(date) && (Date.parse(endDate) - Date.parse(date)) / 86400000 <= 30;
+  const validRange = reportRangeValid(date,endDate);
   const rangeLabel =
-    gregorian(date) + (date !== endDate ? " — " + gregorian(endDate) : "");
-  const rangeHijri = hijri(date) + (date !== endDate ? " — " + hijri(endDate) : "");
+    validRange ? gregorian(date) + (date !== endDate ? " — " + gregorian(endDate) : "") : "اختر الفترة";
+  const rangeHijri = validRange ? hijri(date) + (date !== endDate ? " — " + hijri(endDate) : "") : "";
   const multiDay = date !== endDate;
 
   const selectGradeClasses = (grade: number) => {

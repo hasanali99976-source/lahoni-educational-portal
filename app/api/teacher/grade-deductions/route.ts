@@ -1,3 +1,4 @@
+import { gradeDataTag, expireReadTag } from "../../../../lib/server/shared-read-cache";
 import { NextResponse } from "next/server";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { requireSession } from "../../../../lib/server/portal-auth";
@@ -107,6 +108,7 @@ export async function POST(request: Request) {
       gradeDeductionUpdatedAt: createdAt,
       updatedAt: createdAt,
     }, { merge: true });
+    expireReadTag(gradeDataTag(session.userId,subjectId));
 
     return NextResponse.json({ ok: true, deduction: entry, deductions: next });
   } catch (error) {
@@ -183,6 +185,7 @@ export async function PUT(request: Request) {
       gradeDeductionUpdatedAt: changedAt,
       updatedAt: changedAt,
     }, { merge: true });
+    expireReadTag(gradeDataTag(session.userId,subjectId));
 
     return NextResponse.json({ ok: true, deduction: entry, deductions: next });
   } catch (error) {
@@ -222,6 +225,7 @@ export async function DELETE(request: Request) {
       gradeDeductionUpdatedAt: reversedAt,
       updatedAt: reversedAt,
     }, { merge: true });
+    expireReadTag(gradeDataTag(session.userId,subjectId));
 
     return NextResponse.json({ ok: true, deductions: next });
   } catch (error) {

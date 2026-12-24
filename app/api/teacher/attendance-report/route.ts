@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminDb } from "../../../../lib/server/firebase-admin";
+import { readSubjectAttendance, readSubjectTimetable } from "../../../../lib/server/shared-read-cache";
 import { requireSession } from "../../../../lib/server/portal-auth";
 import { normalizeAssignments } from "../../../../lib/teacher-assignments";
 import { isSubjectKey } from "../../../../lib/subject-config";
@@ -7,13 +7,8 @@ import { canonicalClassName, gradeNumber, sectionNumber } from "../../../../lib/
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
-const REPORT_CACHE_TTL_MS = 15 * 1000;
-const TIMETABLE_CACHE_TTL_MS = 60 * 60 * 1000;
-const timetableCache = new Map<string, { expiresAt: number; lessons: Record<string, { className?: string }> }>();
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 type ReportRow = Record<string, unknown> & { id: string };
-const reportCache = new Map<string, { expiresAt: number; rows: ReportRow[] }>();
-const reportInflight = new Map<string, Promise<ReportRow[]>>();
 
 function validDate(value: string) {
   return DATE_PATTERN.test(value) && !Number.isNaN(Date.parse(`${value}T12:00:00Z`));
@@ -27,33 +22,8 @@ function normalizedClass(value: unknown) {
   const section = sectionNumber(undefined, raw);
   return grade && section ? canonicalClassName(grade, section) : raw;
 }
-async function readReport(key: string, query: FirebaseFirestore.Query) {
-  const now = Date.now();
-  const cached = reportCache.get(key);
-  if (cached && cached.expiresAt > now) return cached.rows;
-  const running = reportInflight.get(key);
-  if (running) return running;
-  const promise = query.get().then(snapshot => {
-    const rows = snapshot.docs.map(document => {
-      const data = document.data() as Record<string, unknown>;
-      return { id: document.id, ...data, class: normalizedClass(data.class || data.className) };
-    });
-    reportCache.set(key, { expiresAt: Date.now() + REPORT_CACHE_TTL_MS, rows });
-    return rows;
-  }).finally(() => reportInflight.delete(key));
-  reportInflight.set(key, promise);
-  return promise;
-}
-
 async function readTimetable(teacherId: string, subjectId: string) {
-  const key = teacherId + ":" + subjectId;
-  const cached = timetableCache.get(key);
-  if (cached && cached.expiresAt > Date.now()) return cached.lessons;
-  const snapshot = await adminDb().doc(`portalV2Data/${teacherId}/subjects/${subjectId}/timetable/weekly`).get();
-  const raw = snapshot.data()?.lessons;
-  const lessons = raw && typeof raw === "object" ? raw as Record<string, { className?: string }> : {};
-  timetableCache.set(key, { expiresAt: Date.now() + TIMETABLE_CACHE_TTL_MS, lessons });
-  return lessons;
+  return await readSubjectTimetable(teacherId, subjectId) as Record<string, { className?: string }>;
 }
 
 function expandScheduledLessons(rows: ReportRow[], lessons: Record<string, { className?: string }>, from: string, to: string) {
@@ -97,28 +67,22 @@ export async function GET(request: Request) {
   const assignments = normalizeAssignments(session.user.assignments, session.user.subjectIds);
   if (!assignments.some(item => item.subjectId === subjectId)) return NextResponse.json({ ok: false, message: "المادة غير مسندة إلى الحساب." }, { status: 403 });
 
-  const collection = adminDb().collection(`portalV2Data/${session.userId}/subjects/${subjectId}/attendance`);
-  let query: FirebaseFirestore.Query = collection;
-  let cacheKey = `${session.userId}:${subjectId}:${mode}`;
+  let start = "", end = "";
   if (mode === "daily") {
     const date = String(url.searchParams.get("date") || "");
     if (!validDate(date)) return NextResponse.json({ ok: false, message: "تاريخ التقرير غير صحيح." }, { status: 400 });
-    query = collection.where("date", "==", date);
-    cacheKey += `:${date}`;
+    start = date; end = date;
   } else {
     const from = String(url.searchParams.get("from") || "");
     const to = String(url.searchParams.get("to") || "");
     const all = url.searchParams.get("all") === "1";
-    if (all) {
-      cacheKey += ":all";
-    } else {
+    if (!all) {
       if (!validDate(from) || !validDate(to) || from > to || inclusiveDays(from, to) > 31) return NextResponse.json({ ok: false, message: "فترة التقرير غير صحيحة أو تتجاوز 31 يومًا." }, { status: 400 });
-      query = collection.where("date", ">=", from).where("date", "<=", to);
-      cacheKey += `:${from}:${to}`;
+      start = from; end = to;
     }
   }
   try {
-    const attendance = await readReport(cacheKey, query);
+    const attendance = (await readSubjectAttendance(session.userId, subjectId, start, end)).map(document => ({ id: document.id, ...document.data, class: normalizedClass(document.data.class || document.data.className) }));
     // One cached timetable document, not one Firestore read per class/day/student.
     // Empty records mean "present by default" only in the report; never persist inferred attendance.
     if (mode === "daily") {

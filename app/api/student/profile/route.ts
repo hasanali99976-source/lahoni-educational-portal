@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { calculateGradePlanResult, type GradeStudentLike } from "../../../../lib/grade-plan";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { readStudentAccessToken } from "../../../../lib/server/portal-auth";
+import { readSubjectAttendance, readSubjectTimetable, readSubjectTimetableHistory } from "../../../../lib/server/shared-read-cache";
 import { readActiveGradePlanForSubject } from "../../../../lib/server/grade-plan-store";
 import { normalizeClass } from "../../../../lib/unified-roster";
 import { normalizeStudentRecord, SCHOOL_STUDENTS_COLLECTION } from "../../../../lib/school-roster";
@@ -87,16 +88,15 @@ export async function GET(request: Request) {
 
   // Read attendance records from the same subject cloud collection used by the teacher.
   // Filter class after normalization so legacy/canonical class spellings cannot hide saved attendance.
-  const attendanceQuery = adminDb().collection(`${root}/attendance`);
   const referralQuery = aliasList.length
     ? adminDb().collection(`${root}/counselorReferrals`).where("studentId", "in", aliasList)
     : adminDb().collection(`${root}/counselorReferrals`).where("studentId", "==", access.studentId);
   const [attendance, timetable, gradePlanState, referralSnapshot, timetableHistory] = await Promise.all([
-    attendanceQuery.get(),
-    adminDb().collection(`${root}/timetable`).doc("weekly").get(),
+    readSubjectAttendance(access.teacherId, access.subjectId),
+    readSubjectTimetable(access.teacherId, access.subjectId),
     readActiveGradePlanForSubject(access.teacherId, access.subjectId),
     referralQuery.get(),
-    adminDb().collection(`${root}/timetableHistory`).get().catch(() => null),
+    readSubjectTimetableHistory(access.teacherId, access.subjectId).catch(() => null),
   ]);
 
   const counselorReferrals = referralSnapshot.docs
@@ -124,8 +124,8 @@ export async function GET(request: Request) {
   // Recover old and current attendance records using every known student identifier.
   // This reads the existing records in place; it does not rename, migrate or delete attendance data.
   const explicitEntries: Array<{date:string;status:AttendanceStatus;updatedAt:string;period?:number;className?:string;docId?:string}> = [];
-  for (const record of attendance.docs) {
-    const data = record.data() as Record<string, any>;
+  for (const record of attendance) {
+    const data = record.data as Record<string, any>;
     const date = typeof data.date === "string" ? data.date : "";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
     const recordClass = normalizeClass(data.class || data.className || "");
@@ -150,7 +150,7 @@ export async function GET(request: Request) {
   }
 
   const timetableWeekdays = new Set<number>();
-  const lessons = timetable.exists && timetable.data()?.lessons && typeof timetable.data()?.lessons === "object" ? timetable.data()!.lessons as Record<string, TimetableLesson> : {};
+  const lessons = timetable as Record<string, TimetableLesson>;
   const timetableLessons: Array<{ dayKey: string; dayLabel: string; dayIndex: number; period: number; className: string; subject: string; notes: string }> = [];
   Object.entries(lessons).forEach(([cell, lesson]) => {
     const match = cell.match(/^(sunday|monday|tuesday|wednesday|thursday)-([1-7])$/);
@@ -175,7 +175,7 @@ export async function GET(request: Request) {
     });
   };
   addLessonsToHistory(lessons);
-  timetableHistory?.docs?.forEach((doc:any) => { const data=(doc.data()||{}) as HistoricalTimetable; addLessonsToHistory(data.lessons); });
+  timetableHistory?.forEach(doc => { const data=doc.data as HistoricalTimetable; addLessonsToHistory(data.lessons); });
 
   const expectedWeekdays = timetableWeekdays.size ? timetableWeekdays : new Set<number>(SCHOOL_WEEKDAYS);
   const attendanceSource = "teacher_saved_with_scheduled_default";

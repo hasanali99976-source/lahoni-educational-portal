@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isSubjectKey } from "../../../../../lib/subject-config";
 import { normalizeAssignments } from "../../../../../lib/teacher-assignments";
-import { adminDb } from "../../../../../lib/server/firebase-admin";
+import { readSubjectAttendance } from "../../../../../lib/server/shared-read-cache";
 import { requireSession } from "../../../../../lib/server/portal-auth";
 
 function clean(value: unknown) { return String(value || "").trim(); }
@@ -15,8 +15,10 @@ export async function GET(request: Request) {
   const assignments = normalizeAssignments(session.user.assignments, session.user.subjectIds);
   if (!assignments.some(item => item.subjectId === subjectId)) return NextResponse.json({ ok:false, message:"المادة غير مسندة إلى الحساب." }, { status:403 });
   try {
-    const snapshot = await adminDb().collection(`portalV2Data/${session.userId}/subjects/${subjectId}/attendance`).get();
-    const records = snapshot.docs.map(doc => ({ id:doc.id, ...doc.data() }));
+    const date = clean(url.searchParams.get("date"));
+    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))) return NextResponse.json({ok:false,message:"التاريخ غير صحيح."},{status:400});
+    const rows = await readSubjectAttendance(session.userId, subjectId, date, date);
+    const records = rows.map(doc => ({ id:doc.id, ...doc.data }));
     return NextResponse.json({ ok:true, records }, { headers:{ "Cache-Control":"no-store, max-age=0, must-revalidate" } });
   } catch {
     return NextResponse.json({ ok:false, message:"تعذر تحميل سجل الحضور التراكمي." }, { status:503, headers:{ "Cache-Control":"no-store, max-age=0" } });

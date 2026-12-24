@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
+import { readCentralRosterDocuments } from "../../../../lib/server/shared-read-cache";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { findUserById, requireSession } from "../../../../lib/server/portal-auth";
 import { normalizeAssignments } from "../../../../lib/teacher-assignments";
 import { defaultSelectedClassIds } from "../../../../lib/teacher-class-scope";
-import { SCHOOL_CLASSES_COLLECTION, SCHOOL_STUDENTS_COLLECTION, classId, gradeNumber, normalizeClassRecord, normalizeStudentRecord, type SchoolClass, type SchoolStudent } from "../../../../lib/school-roster";
+import { classId, gradeNumber, normalizeClassRecord, normalizeStudentRecord, type SchoolClass, type SchoolStudent } from "../../../../lib/school-roster";
 import { TEACHER_CLASS_SCOPES_COLLECTION, normalizeClassIds, teacherClassScopeId } from "../../../../lib/teacher-class-scope";
 
 type Grade = 1 | 2 | 3;
@@ -15,9 +16,9 @@ function parseGrade(value: unknown): Grade | null { const number=Number(value||0
 function classFromStudent(student: SchoolStudent): SchoolClass { return {id:classId(student.grade,student.section,student.stage),stage:student.stage,grade:student.grade,section:student.section,name:student.className,active:true}; }
 async function loadClassOptions(teacherId:string,subjectId:string,grade:Grade,stage:"middle"|"secondary",assignments:ReturnType<typeof normalizeAssignments>,refresh:boolean){
  const key=`${teacherId}:${subjectId}:${grade}:${stage}`;const now=Date.now();const cached=classOptionsCache.get(key);if(!refresh&&cached&&cached.expiresAt>now)return cached.payload;const pending=classOptionsInflight.get(key);if(pending)return pending;
- const work=(async()=>{const database=adminDb();const scopeRef=database.collection(TEACHER_CLASS_SCOPES_COLLECTION).doc(teacherClassScopeId(teacherId,subjectId,grade,stage));const[classSnapshot,studentSnapshot,scopeSnapshot]=await Promise.all([database.collection(SCHOOL_CLASSES_COLLECTION).get(),database.collection(SCHOOL_STUDENTS_COLLECTION).get(),scopeRef.get()]);const classMap=new Map<string,SchoolClass>();
- classSnapshot.docs.forEach(document=>{const normalized=normalizeClassRecord({id:document.id,...(document.data() as Record<string,unknown>)} as Partial<SchoolClass>);if(!normalized||normalized.active===false||normalized.stage!==stage||normalized.grade!==grade)return;classMap.set(normalized.id,normalized);});
- studentSnapshot.docs.forEach(document=>{const student=normalizeStudentRecord(document.data() as Record<string,unknown>,document.id);if(!student||student.active===false||student.stage!==stage||student.grade!==grade)return;classMap.set(classId(student.grade,student.section,stage),classFromStudent(student));});
+ const work=(async()=>{const database=adminDb();const scopeRef=database.collection(TEACHER_CLASS_SCOPES_COLLECTION).doc(teacherClassScopeId(teacherId,subjectId,grade,stage));const[classSnapshot,studentSnapshot,scopeSnapshot]=await Promise.all([readCentralRosterDocuments("classes"),readCentralRosterDocuments("students"),scopeRef.get()]);const classMap=new Map<string,SchoolClass>();
+ classSnapshot.forEach(document=>{const normalized=normalizeClassRecord({id:document.id,...(document.data as Record<string,unknown>)} as Partial<SchoolClass>);if(!normalized||normalized.active===false||normalized.stage!==stage||normalized.grade!==grade)return;classMap.set(normalized.id,normalized);});
+ studentSnapshot.forEach(document=>{const student=normalizeStudentRecord(document.data as Record<string,unknown>,document.id);if(!student||student.active===false||student.stage!==stage||student.grade!==grade)return;classMap.set(classId(student.grade,student.section,stage),classFromStudent(student));});
  const availableClasses=[...classMap.values()].filter(item=>/^(?:middle-)?\d+-\d+$/.test(item.id)).sort((a,b)=>Number(a.section)-Number(b.section));const availableIds=new Set(availableClasses.map(item=>item.id));const selectedClassIds=scopeSnapshot.exists&&scopeSnapshot.data()?.customized===true?normalizeClassIds(scopeSnapshot.data()?.selectedClassIds).filter(item=>availableIds.has(item)):defaultSelectedClassIds(assignments,subjectId,availableClasses,grade);const payload={ok:true,subjectId,grade,stage,availableClasses,selectedClassIds,hiddenOwnedByOtherTeachers:0,totalClasses:availableClasses.length,manualClassSelection:true,officialAdminRoster:true,persistedInDatabase:scopeSnapshot.exists};classOptionsCache.set(key,{expiresAt:Date.now()+CLASS_OPTIONS_TTL_MS,payload});return payload;})();
  classOptionsInflight.set(key,work);try{return await work;}finally{classOptionsInflight.delete(key);}
 }
