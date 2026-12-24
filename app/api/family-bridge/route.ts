@@ -7,6 +7,7 @@ import { communicationAssignmentAllowed, communicationStage, readCommunicationCl
 import { guardianPhoneOf } from "../../../lib/server/guardian-phone";
 
 const clean = (v: unknown) => String(v ?? "").trim();
+const MAX_MESSAGE_LENGTH = 2400;
 export async function POST(request: Request) {
   const session = await requireSession("teacher");
   if (!session?.user?.active) return NextResponse.json({ ok: false, message: "يلزم تسجيل دخول المعلم" }, { status: 401 });
@@ -18,7 +19,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, message: "حدّث مركز الاتصالات للحصول على أرقام الفصول المختارة." }, { status: 409, headers: { "Cache-Control": "private, no-store" } });
     }
     const code = clean(body.code).toUpperCase();
-    const text = clean(body.text).slice(0, 1200);
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (text.length > MAX_MESSAGE_LENGTH) return NextResponse.json({ ok: false, message: `اختصر الرسالة إلى ${MAX_MESSAGE_LENGTH} حرفًا قبل فتح واتساب.` }, { status: 400 });
     if (!/^TH[123][0-9]{3}$/.test(code) || !text) return NextResponse.json({ ok: false, message: "بيانات غير صالحة" }, { status: 400 });
     const subjectId = clean(body.subjectId).split("--")[0];
     const grade = gradeNumber(body.grade) || 0;
@@ -43,4 +45,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "تعذر تنفيذ الطلب مؤقتًا" }, { status: 503 });
   }
 }
+
 

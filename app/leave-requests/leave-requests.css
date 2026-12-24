@@ -305,3 +305,50 @@ html:has(.bridge-page),body:has(.bridge-page){background:#edf2f7;width:100%;max-
 }
 @media(prefers-reduced-motion:reduce){.ws-drawer,.bridge-spinner{animation:none}}
 
+
+/* Grade plan and editable message side by side. All values come from the scoped report. */
+.ws-plan-info{display:grid;gap:4px;background:#e7f4f1;border:1px solid #bfded6;border-radius:9px;padding:9px 11px;color:#126b60;margin-bottom:10px}
+.ws-plan-info>div{display:flex;align-items:center;gap:6px;font-size:13px}
+.ws-plan-info>span{color:#496e6b;font-size:11px;font-weight:700}
+.ws-plan-missing{margin:0 0 9px;color:#82571d;background:#fff4df;border:1px solid #ead6af;border-radius:8px;padding:8px;font-size:12px;line-height:1.5}
+.ws-plan-missing a{text-decoration:underline;font-weight:800}
+.ws-plan-unit summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.ws-plan-unit summary>span{display:flex;gap:5px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.ws-plan-unit summary small{font-size:10px;color:#596f82;font-weight:700}
+.ws-grade-grid{margin-top:8px;border:1px solid #cbdce7;border-radius:7px;overflow:hidden}
+.ws-grade-grid-head,.ws-grade-grid-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(58px,.65fr);text-align:center;align-items:stretch}
+.ws-grade-grid-head{background:#234b6e;color:#fff;font-size:10px;font-weight:800}
+.ws-grade-grid-head>span,.ws-grade-grid-row>span,.ws-grade-grid-row>button{min-width:0;overflow-wrap:anywhere;padding:6px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;border-inline-end:1px solid #d0dfe9}
+.ws-grade-grid-head>span:last-child,.ws-grade-grid-row>button:last-child{border-inline-end:0}
+.ws-grade-grid-row{border-top:1px solid #d0dfe9;background:#fff;font-size:12px;font-weight:700}
+.ws-grade-grid-row:nth-child(odd){background:#f3f7fa}
+.ws-grade-label small,.ws-grade-score small{display:block;font-size:10px;font-weight:600;color:#647c8d;margin-top:2px}
+.ws-grade-score.recorded{color:#087355;font-weight:900;font-size:14px}
+.ws-grade-score.missing{color:#8a6330;font-size:10px}
+.ws-insert-grade{min-height:30px;display:inline-flex;align-items:center;justify-content:center;background:#e5f5f0;color:#126d5d;border:1px solid #b8dacf;border-radius:6px;padding:5px 8px;font-size:11px!important;font-weight:800!important;text-align:center}
+.ws-insert-grade:not(:disabled):hover{background:#cae9df}
+.ws-grade-grid-row>.ws-insert-grade{margin:3px;border-radius:5px;min-height:27px;align-self:center}
+.ws-grade-help{font-size:11px;color:#657888;margin:8px 0 0;line-height:1.5}
+.ws-composer-tools{display:flex;flex-wrap:wrap;gap:6px}
+.ws-composer-tools>button{flex:1}
+.ws-composer .ws-editor-label{display:flex;flex-direction:column;min-height:0;gap:5px}
+.ws-editor-label>span{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--navy);font-size:12px}
+.ws-editor-label>span small{font-size:10px;font-weight:600;color:var(--muted)}
+.ws-preview.ws-message-editor{display:block;width:100%;min-height:145px;height:clamp(145px,25dvh,240px);max-height:none;resize:vertical;outline:0;background:#f5fcf8;border:1px solid #9ecfba;color:#174c36;line-height:1.7;font-size:13px;font-weight:500}
+.ws-message-editor:focus{border-color:#0a8065;box-shadow:0 0 0 2px #198d6d26}
+.ws-message-editor[aria-invalid="true"]{border-color:#bf474f;background:#fff8f8}
+.ws-message-length{display:flex;align-items:flex-start;gap:7px;justify-content:space-between;font-size:10px;color:var(--muted);line-height:1.4;font-weight:700}
+.ws-message-length>span:first-child{flex:none;font-variant-numeric:tabular-nums}
+.ws-message-length.over{color:#a32d3a}
+@media(min-width:950px){
+  .ws-drawer{width:min(1000px,100%);display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .ws-drawer>header{grid-column:1/-1}
+  .ws-drawer-body{min-width:0;padding:12px;gap:9px}
+  .ws-composer{min-width:0;min-height:0;max-height:none;border-top:0;border-inline-start:1px solid #c4d8e2;padding:12px 15px;gap:9px}
+  .ws-composer .ws-editor-label{flex:1 1 240px;min-height:190px}
+  .ws-preview.ws-message-editor{flex:1;min-height:180px;height:auto;resize:none}
+}
+@media(max-width:949px){
+  .ws-composer{max-height:63dvh;overflow-y:auto;gap:6px}
+  .ws-composer .ws-editor-label{flex-shrink:0}
+}

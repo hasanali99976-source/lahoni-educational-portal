@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { setGradePlanCurrentTeacher } from "../../lib/grade-plan-local";
+import { GRADE_PLAN_MODE_LABELS, GRADE_CATEGORY_LABELS, type GradePlan, type GradeCategory } from "../../lib/grade-plan";
 import { signOut } from "firebase/auth";
 import { auth } from "../../lib/firebase";
 import "./leave-requests.css";
@@ -24,7 +25,23 @@ const totalNotes = (r: Row) => r.notes.length + r.alerts.length + (r.referrals?.
 const hasCases = (r: Row) => r.attendance.absent + r.attendance.escaped > 0;
 const latestNote = (notes: Note[]) => notes.reduce<Note | undefined>((latest, next) =>
   !latest || String(next.createdAt || "") >= String(latest.createdAt || "") ? next : latest, undefined);
-function buildGuardianMessage(r: Row, type: string, teacher: string, subject: string) {
+const MAX_MESSAGE_LENGTH = 2400;
+const MESSAGE_SIGNOFF = "شاكرًا لكم تعاونكم ودعمكم، ومتطلعًا إلى مزيد من التقدم لابنكم.";
+const scoreText = (item: GradeItem) => item.recorded === true ? `${item.earned} من ${item.maximum}` : "غير مرصود";
+function recordedGradeText(r: Row) {
+  const sections = r.grade.sections.map(section => {
+    const items = (section.items || []).filter(item => item.recorded === true);
+    return items.length ? [section.label + ":", ...items.map(item => `• ${item.label}: ${scoreText(item)}`)].join("\n") : "";
+  }).filter(Boolean);
+  return sections.length ? ["الدرجات المرصودة حسب خطة المعلم:", ...sections].join("\n") : "";
+}
+function insertMessageText(current: string, addition: string) {
+  if (!addition.trim() || current.includes(addition)) return current;
+  const signoff = current.indexOf(MESSAGE_SIGNOFF);
+  if (signoff < 0) return [current.trimEnd(), addition].filter(Boolean).join("\n\n");
+  return [current.slice(0, signoff).trimEnd(), addition, current.slice(signoff)].filter(Boolean).join("\n\n");
+}
+function buildGuardianMessage(r: Row, type: string, teacher: string, subject: string, plan?: GradePlan | null) {
   const teacherName = teacher.trim();
   const instructor = teacherName ? (/^(?:الأستاذ|أستاذ|أ\s*[./])/.test(teacherName) ? teacherName : `الأستاذ ${teacherName}`) : "معلم المادة";
   const head = [
@@ -38,7 +55,7 @@ function buildGuardianMessage(r: Row, type: string, teacher: string, subject: st
     `المادة: ${subject}`,
     `معلم المادة: ${instructor}`,
   ].join("\n");
-  const footer = "شاكرًا لكم تعاونكم ودعمكم، ومتطلعًا إلى مزيد من التقدم لابنكم.\nمع خالص التقدير والاحترام،\nمدارس التهذيب | مركز الاتصالات";
+  const footer = MESSAGE_SIGNOFF + "\nمع خالص التقدير والاحترام،\nمدارس التهذيب | مركز الاتصالات";
   const a = r.attendance;
   const gradeRecorded = r.grade.maximum > 0 && r.grade.completion > 0;
   let body: string;
@@ -47,20 +64,26 @@ function buildGuardianMessage(r: Row, type: string, teacher: string, subject: st
     const intro = "آخر ملاحظة مسجلة في المادة:";
     const support = "نأمل تعاونكم في متابعة هذه الملاحظة وتشجيع ابنكم على تطوير أدائه، بما يدعم نجاحه وتقدمه.";
     const raw = (note?.message || note?.label || "لا توجد ملاحظة مسجلة حاليًا.").trim();
-    const room = Math.max(0, 1170 - head.length - footer.length - intro.length - support.length - 12);
-    const noteText = raw.length > room ? raw.slice(0, room).trimEnd() + "…" : raw;
-    body = [intro, noteText, "", note ? support : "نثمّن دعمكم المستمر لابنكم."].join("\n");
+    body = [intro, raw, "", note ? support : "نثمّن دعمكم المستمر لابنكم."].join("\n");
   } else if (type === "cases") {
     body = a.total > 0
       ? ["متابعة الانتظام في حصص المادة:", `• الغياب: ${a.absent}`, `• التأخر: ${a.late}`, `• الخروج دون إذن: ${a.escaped}`, `• الاستئذان: ${a.excused}`, "", "نأمل تعاونكم في تعزيز الانتظام والالتزام بمواعيد الحصص، لما لذلك من أثر إيجابي في التحصيل الدراسي."].join("\n")
       : "لم تُسجّل بيانات حضور في حصص المادة حتى الآن.";
   } else {
-    const guidance = gradeRecorded && r.grade.percentage < 65
+    const guidance = gradeRecorded && r.grade.completion >= 100 && r.grade.percentage < 65
       ? "نأمل تشجيع ابنكم على مراجعة ما تمت دراسته ومتابعة الواجبات، وسنعمل معًا لدعم تقدمه."
       : a.total > 0 && a.percentage < 85
         ? "نأمل دعم ابنكم في الانتظام في الحصص ومتابعة ما فاته، بما يعزز تحصيله الدراسي."
         : "نأمل مواصلة تشجيع ابنكم على الاجتهاد والانتظام في الحصص.";
-    body = ["ملخص المتابعة في المادة:", gradeRecorded ? `• التحصيل: ${pct(r.grade.percentage)} (${r.grade.earned} من ${r.grade.maximum})` : "• التحصيل: لم تُرصد درجات بعد.", a.total > 0 ? `• الحضور في حصص المادة: ${pct(a.percentage)}` : "• الحضور: لم تُسجّل بيانات حضور بعد.", "", guidance].join("\n");
+    const gradeSummary = gradeRecorded ? `• الدرجة الحالية وفق الخطة: ${r.grade.earned} من ${r.grade.maximum} (اكتمال الرصد: ${pct(r.grade.completion)})` : "• التحصيل: لم تُرصد درجات بعد.";
+    const breakdown = recordedGradeText(r);
+    const planSummary = plan ? `خطة تقييم المادة: ${GRADE_PLAN_MODE_LABELS[plan.mode]}` : "";
+    const attendanceLine = a.total > 0 ? `• الحضور في حصص المادة: ${pct(a.percentage)}` : "• الحضور: لم تُسجّل بيانات حضور بعد.";
+    const lines = [type === "grades" ? "متابعة التحصيل الدراسي:" : "ملخص المتابعة في المادة:", ...(planSummary ? [planSummary] : []), gradeSummary];
+    if (type !== "grades") lines.push(attendanceLine);
+    if (type !== "brief" && breakdown) lines.push("", breakdown);
+    if (type === "grades" && !breakdown) lines.push("لا توجد درجات تفصيلية مرصودة حاليًا.");
+    body = [...lines, "", guidance].join("\n");
   }
   return [head, body, footer].join("\n\n");
 }
@@ -101,6 +124,8 @@ export default function FamilyBridgePage() {
   const [subjects, setSubjects] = useState<Workspace[]>([]);
   const [active, setActive] = useState<Workspace | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
+  const [plan, setPlan] = useState<GradePlan | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [scopedClasses, setScopedClasses] = useState<string[]>([]);
   const [needsClassSelection, setNeedsClassSelection] = useState(false);
   const [hasPhone, setHasPhone] = useState<Record<string, boolean>>({});
@@ -133,7 +158,7 @@ export default function FamilyBridgePage() {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelected(null);
       if (event.key === "Tab") {
-        const items = Array.from(document.querySelectorAll<HTMLElement>(".ws-drawer button:not(:disabled), .ws-drawer select:not(:disabled), .ws-drawer summary, .ws-drawer a[href]"));
+        const items = Array.from(document.querySelectorAll<HTMLElement>(".ws-drawer button:not(:disabled), .ws-drawer select:not(:disabled), .ws-drawer textarea:not(:disabled), .ws-drawer summary, .ws-drawer a[href]"));
         const first = items[0], last = items[items.length - 1];
         if (first && last && event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (first && last && !event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
@@ -149,7 +174,7 @@ export default function FamilyBridgePage() {
   }, [selected]);
 
   async function loadData(ws: Workspace) {
-    setBusy(true); setMessage(""); setSelected(null); setRows([]); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setPage(1);
+    setBusy(true); setMessage(""); setSelected(null); setRows([]); setPlan(null); setDrafts({}); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setPage(1);
     try {
       const stage = ws.stage || (ws.workspaceKey.includes("--middle") ? "middle" : "secondary");
       const res = await fetch(`/api/teacher/certificates?subjectId=${encodeURIComponent(ws.subjectId)}&grade=${ws.grade || ""}&stage=${stage}&scope=communications`, { cache: "no-store" });
@@ -160,7 +185,7 @@ export default function FamilyBridgePage() {
       const allowed = new Set(names);
       const list: Row[] = Array.isArray(data.rows) ? data.rows.filter((row: Row) => allowed.has(row.className)) : [];
       setScopedClasses(names); setNeedsClassSelection(data.needsClassSelection === true);
-      setRows(list); setCls(current => allowed.has(current) ? current : "all");
+      setRows(list); setPlan(data.plan && Array.isArray(data.plan.sections) ? data.plan as GradePlan : null); setCls(current => allowed.has(current) ? current : "all");
       if (data.hasPhone && typeof data.hasPhone === "object") {
         setHasPhone(data.hasPhone);
         setPhoneKnown(true);
@@ -232,7 +257,7 @@ export default function FamilyBridgePage() {
     try { await Promise.allSettled([fetch("/api/teacher-logout", { method: "POST", cache: "no-store", credentials: "include" }), signOut(auth)]); }
     finally {
       try { sessionStorage.removeItem("lahooni:teacher-entry-complete"); } catch {}
-      setTeacher(""); setSubjects([]); setActive(null); setRows([]); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setCls("all"); setQ(""); setFilter("all"); setMsgType({}); setSelected(null); setMessage(""); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
+      setTeacher(""); setSubjects([]); setActive(null); setRows([]); setPlan(null); setDrafts({}); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setCls("all"); setQ(""); setFilter("all"); setMsgType({}); setSelected(null); setMessage(""); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
     }
   }
 
@@ -283,19 +308,44 @@ export default function FamilyBridgePage() {
   const attendanceAvg = rows.length ? rows.reduce((n, r) => n + r.attendance.percentage, 0) / rows.length : 0;
   const phoneReady = rows.filter((r) => hasPhone[r.code]).length;
 
+  const draftKey = (r: Row) => `${r.code}:${msgType[r.code] || "summary"}`;
+  const automaticText = (r: Row) => buildGuardianMessage(r, msgType[r.code] || "summary", teacher, active?.subjectName || "المادة", plan);
   function buildText(r: Row) {
-    return buildGuardianMessage(r, msgType[r.code] || "summary", teacher, active?.subjectName || "المادة");
+    return drafts[draftKey(r)] ?? automaticText(r);
   }
+  function editText(r: Row, value: string) {
+    const key = draftKey(r);
+    setDrafts(prev => ({ ...prev, [key]: value }));
+  }
+  function restoreText(r: Row) {
+    if (!window.confirm("استعادة النص التلقائي؟ سيُستبدل النص الذي عدّلته لهذا القالب.")) return;
+    const key = draftKey(r);
+    setDrafts(prev => { const next = { ...prev }; delete next[key]; return next; });
+  }
+  function addToMessage(r: Row, text: string) {
+    const key = draftKey(r);
+    const initial = automaticText(r);
+    setDrafts(prev => ({ ...prev, [key]: insertMessageText(prev[key] ?? initial, text) }));
+    document.getElementById("ws-message-editor")?.focus();
+  }
+  const editedText = detail ? buildText(detail) : "";
+  const messageTooLong = editedText.trim().length > MAX_MESSAGE_LENGTH;
+  const recordedBreakdown = detail ? recordedGradeText(detail) : "";
 
   async function sendWhatsApp(r: Row) {
     if (sending || busy || !active || !phoneKnown || !hasPhone[r.code]) return;
+    const text = buildText(r).trim();
+    if (!text || text.length > MAX_MESSAGE_LENGTH) {
+      setMessage(!text ? "اكتب نص الرسالة أولًا." : `اختصر الرسالة إلى ${MAX_MESSAGE_LENGTH} حرفًا قبل فتح واتساب.`);
+      return;
+    }
     setMessage("");
     const popup = window.open("about:blank", "_blank");
     if (!popup) { setMessage("اسمح بفتح نافذة واتساب من المتصفح ثم أعد المحاولة."); return; }
     popup.opener = null;
     setSending(true);
     try {
-      const res = await fetch("/api/family-bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: r.code, text: buildText(r), subjectId: active.subjectId, grade: active.grade, stage: active.stage || (active.workspaceKey.includes("--middle") ? "middle" : "secondary") }) });
+      const res = await fetch("/api/family-bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: r.code, text, subjectId: active.subjectId, grade: active.grade, stage: active.stage || (active.workspaceKey.includes("--middle") ? "middle" : "secondary") }) });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.message || "تعذر تجهيز رسالة واتساب");
       const url = new URL(data.url);
@@ -433,7 +483,7 @@ export default function FamilyBridgePage() {
                           <td data-label="ولي الأمر"><span className={`ws-phone ${!numberChecked ? "unknown" : ready ? "ok" : "no"}`}><i />{!numberChecked ? "غير متحقق" : ready ? "جاهز" : "غير مسجل"}</span></td>
                           <td className="col-act"><div className="ws-row-actions">
                             <button className="ws-detail-btn" onClick={() => { setMessage(""); setSelected(r.code); }}><Icon name="note" />التفاصيل</button>
-                            <button className="ws-wa-btn" disabled={!ready} title={ready ? "معاينة رسالة واتساب لولي الأمر" : "رقم ولي الأمر غير متاح"} onClick={() => { setMsgType(prev => ({...prev, [r.code]: "summary"})); setMessage(""); setSelected(r.code); }}><Icon name="chat" />واتساب</button>
+                            <button className="ws-wa-btn" disabled={!ready} title={ready ? "معاينة رسالة واتساب لولي الأمر" : "رقم ولي الأمر غير متاح"} onClick={() => { setMessage(""); setSelected(r.code); }}><Icon name="chat" />واتساب</button>
                           </div></td>
                         </tr>
                       );
@@ -459,20 +509,31 @@ export default function FamilyBridgePage() {
                   </header>
                   <div className="ws-drawer-body">
                     <section>
-                      <h3><Icon name="chart" />التحصيل في المادة</h3>
+                      <h3><Icon name="chart" />خطة المعلم والدرجات المرصودة</h3>
+                      {plan ? <div className="ws-plan-info"><div><Icon name="book" /><strong>{GRADE_PLAN_MODE_LABELS[plan.mode]}</strong></div><span>الخطة المعتمدة · الإصدار {plan.version} · {plan.sections.length} {plan.sections.length === 1 ? "قسم" : "أقسام"}</span></div> : <p className="ws-plan-missing">لا توجد خطة درجات معتمدة محمّلة لهذه المادة. راجع خطة المادة في <Link href="/teacher/grade-plan">بوابة المعلم</Link>.</p>}
                       <div className="ws-kpis">
-                        <span>النسبة<b className={tone(detail.grade.percentage)}>{pct(detail.grade.percentage)}</b></span>
-                        <span>الدرجة<b>{detail.grade.earned}/{detail.grade.maximum}</b></span>
+                        <span>النسبة الحالية<b className={detail.grade.completion > 0 ? tone(detail.grade.percentage) : ""}>{detail.grade.completion > 0 ? pct(detail.grade.percentage) : "—"}</b></span>
+                        <span>الدرجة الحالية<b dir="ltr">{detail.grade.completion > 0 ? `${detail.grade.earned}/${detail.grade.maximum}` : "—"}</b></span>
                         <span>اكتمال الرصد<b>{pct(detail.grade.completion)}</b></span>
                         <span>الخصم<b>{detail.grade.deductions || 0}</b></span>
                       </div>
                       <span className="ws-bar big"><i style={{ width: `${Math.min(100, detail.grade.percentage)}%` }} /></span>
-                      {detail.grade.sections.length ? detail.grade.sections.map((sec) => (
-                        <details key={sec.label} className="ws-unit">
-                          <summary><span><Icon name="book" />{sec.label}</span><b>{sec.earned}/{sec.maximum} · {pct(sec.percentage)}</b></summary>
-                          {!!sec.items?.length && <ul>{sec.items.map((item, i) => <li key={i}><span>{item.label}{item.category ? ` · ${item.category}` : ""}</span><b>{item.recorded === false ? "غير مرصود" : `${item.earned}/${item.maximum} · ${pct(item.percentage)}`}</b></li>)}</ul>}
-                        </details>
-                      )) : <p className="ws-none">لا وحدات مرصودة بعد في المادة.</p>}
+                      {detail.grade.sections.length ? detail.grade.sections.map((sec, sectionIndex) => {
+                        const items = sec.items || [];
+                        const recorded = items.filter(item => item.recorded === true);
+                        return <details key={`${sec.label}-${sectionIndex}`} className="ws-unit ws-plan-unit" open>
+                          <summary><span><Icon name="book" />{sec.label}<small>{recorded.length} من {items.length} مرصود</small></span><b dir="ltr">{recorded.length ? `${sec.earned}/${sec.maximum}` : "—"}</b></summary>
+                          {!!items.length && <div className="ws-grade-grid">
+                            <div className="ws-grade-grid-head"><span>عنصر التقييم</span><span>الدرجة المرصودة</span><span>الرسالة</span></div>
+                            {items.map((item, i) => <div key={i} className="ws-grade-grid-row">
+                              <span className="ws-grade-label"><strong>{item.label}</strong>{item.category && GRADE_CATEGORY_LABELS[item.category as GradeCategory] && GRADE_CATEGORY_LABELS[item.category as GradeCategory] !== item.label && <small>{GRADE_CATEGORY_LABELS[item.category as GradeCategory]}</small>}</span>
+                              <span className={`ws-grade-score ${item.recorded === true ? "recorded" : "missing"}`}>{item.recorded === true ? <bdi>{item.earned}/{item.maximum}</bdi> : <><b>غير مرصود</b><small>من {item.maximum}</small></>}</span>
+                              <button className="ws-insert-grade" disabled={item.recorded !== true || sending} onClick={() => addToMessage(detail, `${sec.label} — ${item.label}: ${scoreText(item)}`)} aria-label={`إدراج ${sec.label} ${item.label} في الرسالة`}>+ إدراج</button>
+                            </div>)}
+                          </div>}
+                        </details>;
+                      }) : <p className="ws-none">لم تتوفر عناصر تقييم مرصودة لهذه المادة.</p>}
+                      <p className="ws-grade-help">الدرجة الحالية ليست نهائية قبل اكتمال الرصد. الدرجة الصفرية المرصودة تظهر 0، وغير المرصود يظهر مستقلًا.</p>
                     </section>
                     <section>
                       <h3><Icon name="check" />الحضور والحالات</h3>
@@ -496,13 +557,20 @@ export default function FamilyBridgePage() {
                   <footer className="ws-composer">
                     <h3><Icon name="chat"/> تجهيز رسالة ولي الأمر</h3>
                     <label>نوع الرسالة
-                      <select value={msgType[detail.code] || "summary"} onChange={(e) => setMsgType({ ...msgType, [detail.code]: e.target.value })}>
-                        <option value="summary">ملخص التحصيل والحضور</option><option value="note">آخر ملاحظة</option><option value="cases">الحالات (غياب/تأخر/هروب)</option>
+                      <select disabled={sending} value={msgType[detail.code] || "summary"} onChange={(e) => setMsgType({ ...msgType, [detail.code]: e.target.value })}>
+                        <option value="summary">التحصيل والحضور مع تفصيل الدرجات</option><option value="grades">الدرجات المرصودة حسب الخطة</option><option value="brief">ملخص مختصر</option><option value="note">آخر ملاحظة</option><option value="cases">الحالات (غياب/تأخر/هروب)</option>
                       </select>
                     </label>
-                    <pre className="ws-preview" dir="rtl" tabIndex={0} aria-label="معاينة نص الرسالة">{buildText(detail)}</pre>
+                    <div className="ws-composer-tools">
+                      <button type="button" className="ws-insert-grade" disabled={!recordedBreakdown || editedText.includes(recordedBreakdown) || sending} onClick={() => addToMessage(detail, recordedBreakdown)}>+ كل الدرجات المرصودة</button>
+                      <button type="button" className="ws-reset" disabled={drafts[draftKey(detail)] === undefined || sending} onClick={() => restoreText(detail)}>استعادة القالب</button>
+                    </div>
+                    <label className="ws-editor-label" htmlFor="ws-message-editor"><span>نص رسالة واتساب <small>يمكنك التعديل والإضافة والحذف بحرية</small></span>
+                      <textarea id="ws-message-editor" className="ws-preview ws-message-editor" dir="rtl" value={editedText} onChange={e => editText(detail, e.target.value)} disabled={sending} aria-invalid={messageTooLong} aria-describedby="ws-message-length" spellCheck={false}/>
+                    </label>
+                    <div id="ws-message-length" className={`ws-message-length ${messageTooLong ? "over" : ""}`}><span dir="ltr">{editedText.trim().length} / {MAX_MESSAGE_LENGTH}</span><span>{messageTooLong ? "اختصر النص قبل فتح واتساب؛ لن تُحذف أي أحرف تلقائيًا." : "تعديلاتك مؤقتة حتى تحديث البيانات أو تبديل المادة."}</span></div>
                     {message && <p className="bridge-message" role="alert">{message}</p>}
-                    <button className="ws-wa-send" disabled={!phoneKnown || !hasPhone[detail.code] || sending || busy} onClick={() => sendWhatsApp(detail)}>
+                    <button className="ws-wa-send" disabled={!phoneKnown || !hasPhone[detail.code] || sending || busy || !editedText.trim() || messageTooLong} onClick={() => sendWhatsApp(detail)}>
                       {sending ? "جارٍ تجهيز الرسالة…" : (!phoneKnown || typeof hasPhone[detail.code] !== "boolean") ? "تعذر التحقق من الرقم" : hasPhone[detail.code] ? "فتح واتساب بالرسالة" : "رقم ولي الأمر غير مسجل"}
                     </button>
                     <small>الرقم محمي. تفتح الرسالة في واتساب لتراجعها وترسلها بنفسك.</small>
