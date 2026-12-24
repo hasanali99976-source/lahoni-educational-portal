@@ -248,7 +248,78 @@ export default function ReportPage() {
         </section>
 
         <section className="stats">
-          {grades.flatMap((g) => {
+          {grades.map((g) => (
+            <div key={g.grade} className={"stat " + GRADE_CLASS[g.grade]}>
+              <span className="stat-title">{g.title}</span>
+              <strong>{g.rows.length}</strong>
+              <span>حالة غياب</span>
+            </div>
+          ))}
+          <div className="stat total">
+            <span className="stat-title">إجمالي الغياب</span>
+            <strong>{total}</strong>
+            <span>حالة غياب</span>
+          </div>
+        </section>
+
+        <section className="summary-table-wrap">
+          <div className="sheet-heading">
+            <h2>ملخص الغياب حسب الصف والفصل</h2>
+            <span>{total} حالة غياب مسجلة</span>
+          </div>
+          <table className="summary-table">
+            <thead>
+              <tr>
+                <th>الصف</th>
+                <th>الفصول وحالات الغياب فيها</th>
+                <th>المجموع</th>
+              </tr>
+            </thead>
+            <tbody>
+              {grades.map((g) => (
+                <tr key={g.grade} className={GRADE_CLASS[g.grade]}>
+                  <td className="grade-name">{g.title}</td>
+                  <td>
+                    <div className="class-chips">
+                      {g.classCounts.length ? (
+                        g.classCounts.map((c) => (
+                          <span key={c.id} className={"chip" + (c.count ? " has" : "")}>
+                            {c.name}: <b>{c.count}</b>
+                          </span>
+                        ))
+                      ) : (
+                        <span className="chip">لا توجد فصول محملة</span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="grade-total">{g.rows.length}</td>
+                </tr>
+              ))}
+              <tr className="grand">
+                <td className="grade-name">الإجمالي العام</td>
+                <td>جميع الصفوف الثانوية</td>
+                <td className="grade-total">{total}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        {!loading && !selected.length && (
+          <p className="empty">
+            لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. لا يُعد عدم وجود سجل إثباتًا للحضور.
+          </p>
+        )}
+        {!loading && selected.length > 0 && total === 0 && (
+          <p className="empty ok">لا توجد حالات غياب مسجلة في السجلات المحددة. 🎉</p>
+        )}
+
+        <p className="sheet-note">
+          تفاصيل أسماء الطلاب الغائبين في الصفحات التالية: صفحة مستقلة لكل صف ثانوي.
+        </p>
+      </section>
+
+      {/* ===== صفحة مستقلة لكل صف ===== */}
+      {grades.flatMap((g) => {
         const pageSize = 16;
         const chunks = Array.from({ length: Math.max(1, Math.ceil(g.rows.length / pageSize)) }, (_, index) =>
           g.rows.slice(index * pageSize, (index + 1) * pageSize)
