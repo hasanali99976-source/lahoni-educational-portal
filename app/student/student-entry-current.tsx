@@ -3,10 +3,11 @@
 import type {FormEvent,ReactNode} from "react";
 import "./student-entry-current.css";
 
-type IconName="user"|"key"|"arrow"|"chart"|"check"|"note"|"award";
+type IconName="student"|"user"|"key"|"arrow"|"chart"|"check"|"note"|"award";
 function EntryIcon({name}:{name:IconName}){
  const paths:Record<IconName,ReactNode>={
 
+  student:<><path d="m2 9 10-5 10 5-10 5-10-5ZM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></>,
   user:<><circle cx="12" cy="8" r="3.2"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></>,
   key:<><rect x="4" y="9" width="16" height="12" rx="2.5"/><path d="M8 9V7a4 4 0 1 1 8 0v2M12 14v3"/></>,
   arrow:<><path d="M20 12H4m6-6-6 6 6 6"/></>,
@@ -48,15 +49,15 @@ export default function StudentEntry({code,loading,message,onCodeChange,onSubmit
      <section className="student-entry-login" aria-labelledby="student-login-title">
        <div className="student-entry-login-content">
 
-        <div className="student-entry-login-heading"><span className="student-entry-login-symbol"><EntryIcon name="user"/></span><div><h2 id="student-login-title">تسجيل الدخول</h2><p>أهلًا بك في بوابة الطالب وولي الأمر</p></div></div>
+        <div className="student-entry-login-heading"><span className="student-entry-login-symbol"><EntryIcon name="student"/></span><div><h2 id="student-login-title">تسجيل الدخول</h2><p>مرحبًا بك! ابدأ متابعة رحلتك التعليمية.</p></div></div>
         <form className="student-entry-form" onSubmit={onSubmit}>
          <label htmlFor="student-access-code">كود الطالب</label>
          <div className="student-entry-field"><EntryIcon name="key"/><input id="student-access-code" name="accessCode" value={code} onChange={e=>onCodeChange(e.target.value)} placeholder="TH1001" autoCapitalize="characters" autoComplete="off" inputMode="text" enterKeyHint="go" spellCheck={false} dir="ltr" disabled={loading} aria-invalid={!!message} aria-describedby={message?"student-entry-error":"student-entry-help"}/></div>
-         <small id="student-entry-help" className="student-entry-code-help">أدخل الكود الذي حصلت عليه من إدارة المدرسة.</small>
+         <small id="student-entry-help" className="student-entry-code-help">استخدم كود الطالب المعتمد من إدارة المدرسة.</small>
          {message&&<p id="student-entry-error" className="student-entry-error" role="alert">{message}</p>}
          <button type="submit" className="student-entry-submit" disabled={loading} aria-busy={loading}>{loading?<span className="student-entry-spinner" aria-hidden="true"/>:null}<span>{loading?"جارٍ التحقق…":"دخول بوابة الطالب"}</span>{!loading&&<EntryIcon name="arrow"/>}</button>
         </form>
-        <div className="student-entry-support"><EntryIcon name="note"/><p><b>ليس لديك كود الطالب؟</b><span>يرجى التواصل مع إدارة المدرسة.</span></p></div>
+        <div className="student-entry-support"><EntryIcon name="note"/><p><b>ليس لديك كود الدخول؟</b><span>يرجى التواصل مع إدارة المدرسة.</span></p></div>
        </div>
      </section>
    </div>
