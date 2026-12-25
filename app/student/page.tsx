@@ -89,7 +89,35 @@ export default function StudentPage(){
 
   if(!matches.length){preload("/student-learning-background-v1.webp",{as:"image",fetchPriority:"high"});return <StudentEntry code={accessCode} loading={loading} message={message} onCodeChange={value=>setAccessCode(normalizeStudentCode(value))} onSubmit={submit}/>;}
 
-  if(subjectGate||!selectedKey)return <main className={`student-current-gate ${accessCode.startsWith("MT")?"middle-girls-theme":""}`} dir="rtl"><div className="student-scene"/><section className="scg-shell"><header><div className="scg-brand scg-brand-lock"><img src={LOGO} alt="هوية البوابة"/><span><small>بوابة أستاذ لحوني التعليمية</small><strong>اختر مسارك الدراسي</strong></span></div><div className="scg-student"><img src={AVATAR} alt="طالب"/><span><small>مرحبًا</small><strong>{studentName}</strong><b>{className}</b></span><button onClick={()=>speakWelcome(studentName)} title="تشغيل الترحيب">🔊</button></div></header>{scored.length>0&&<section className="lahoni-student-awards" aria-label="أوسمة التحفيز التعليمي"><strong>🏆 أوسمة تقدمك الدراسي</strong><div>{scored.filter(item=>item.completion>=80&&item.percentage>=90).map(item=><span key={item.match.subjectKey} title={item.match.subjectLabel}>🥇 وسام التفوق · {item.match.subjectLabel}</span>)}{scored.filter(item=>item.completion>=80&&item.percentage>=75&&item.percentage<90).map(item=><span key={item.match.subjectKey}>⭐ وسام الإنجاز · {item.match.subjectLabel}</span>)}{!scored.some(item=>item.completion>=80&&item.percentage>=75)&&<small>استمر في التعلم ورصد أعمالك لتظهر أوسمتك عند تحقيقها.</small>}</div></section>}<section className="scg-title"><span>موادك المرتبطة</span><h1>اختر المادة وابدأ متابعة تقدمك</h1><p>كل بطاقة تعرض قراءة سريعة للتحصيل، وبعد الدخول تظهر لك الإحصائيات التفصيلية وخطة المعلم.</p></section>{message&&<p role="alert" className="scl-error">{message}</p>}<div className="scg-subjects">{metrics.map((item,index)=><button key={item.match.subjectKey} disabled={Boolean(subjectLoading)} onClick={()=>void chooseSubject(item.match.subjectKey)} style={{"--delay":`${index*55}ms`} as CSSProperties}><i>{subjectSymbol(item.match.subjectKey)}</i><span><small>المادة</small><b>{item.match.subjectLabel}</b><em>{subjectLoading===item.match.subjectKey?"جارٍ تحميل التفاصيل…":item.match.teacherName}</em></span><div className="scg-score"><strong>{item.hasData?`${ar(item.percentage)}٪`:"—"}</strong><small>{statusLabel(item)}</small></div><u style={{"--p":`${item.percentage}%`} as CSSProperties}/></button>)}</div><footer><button onClick={logout}>تسجيل الخروج</button></footer></section></main>;
+  if(subjectGate||!selectedKey)return <main className={`student-current-gate ${accessCode.startsWith("MT")?"middle-girls-theme":""}`} dir="rtl">
+    <div className="student-scene" aria-hidden="true"/>
+    <section className="scg-shell">
+      <header className="scg-header">
+        <div className="scg-brand scg-brand-lock">
+          <div className="scg-logos"><img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب"/><img src="/icons/bait-almawhiba-192.png" alt="شعار المنصة"/></div>
+          <span><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب وولي الأمر</small></span>
+        </div>
+        <div className="scg-account">
+          <div className="scg-student"><img src={AVATAR} alt=""/><span><strong>{studentName}</strong><b>{className}</b></span><button onClick={()=>speakWelcome(studentName)} title="تشغيل الترحيب" aria-label="تشغيل الترحيب">🔊</button></div>
+          <button className="scg-logout" onClick={logout}><span aria-hidden="true">↪</span> تسجيل الخروج</button>
+        </div>
+      </header>
+      <div className="scg-content">
+        <section className="scg-title"><h1>اختر مادتك الدراسية</h1><p>تابع درجاتك وحضورك وملاحظات معلمك في كل مادة.</p></section>
+        {scored.length>0&&<section className="lahoni-student-awards" aria-label="أوسمة التحفيز التعليمي">
+          <strong>🏆 أوسمة تقدمك الدراسي</strong><div>{scored.filter(item=>item.completion>=80&&item.percentage>=90).map(item=><span key={item.match.subjectKey} title={item.match.subjectLabel}>🥇 وسام التفوق · {item.match.subjectLabel}</span>)}{scored.filter(item=>item.completion>=80&&item.percentage>=75&&item.percentage<90).map(item=><span key={item.match.subjectKey}>⭐ وسام الإنجاز · {item.match.subjectLabel}</span>)}{!scored.some(item=>item.completion>=80&&item.percentage>=75)&&<small>استمر في التعلم ورصد أعمالك لتظهر أوسمتك عند تحقيقها.</small>}</div>
+        </section>}
+        <div className="scg-section-heading"><h2>موادي الدراسية</h2><span>{ar(metrics.length)} مادة</span></div>
+        {message&&<p role="alert" className="scl-error">{message}</p>}
+        <div className="scg-subjects">
+          {metrics.map(item=><button className="scg-subject-card" key={item.match.subjectKey} disabled={Boolean(subjectLoading)} aria-busy={subjectLoading===item.match.subjectKey} onClick={()=>void chooseSubject(item.match.subjectKey)}>
+            <div className="scg-card-top"><i aria-hidden="true">{subjectSymbol(item.match.subjectKey)}</i><span className="scg-subject-info"><b>{item.match.subjectLabel}</b><em>{subjectLoading===item.match.subjectKey?"جارٍ تحميل التفاصيل…":item.match.teacherName}</em></span><span className="scg-card-arrow" aria-hidden="true">←</span></div>
+            <div className="scg-card-bottom"><div className={`scg-score ${!item.hasData?"scg-score-pending":item.percentage>=80?"scg-score-high":item.percentage>=70?"scg-score-good":"scg-score-low"}`}><strong>{item.hasData?`${ar(item.percentage)}٪`:"—"}</strong><small>{statusLabel(item)}</small></div>{item.hasData?<div className="scg-progress" aria-hidden="true"><span style={{"--p":`${item.percentage}%`} as CSSProperties}/></div>:<span className="scg-pending-indicator">لم ترصد الدرجة بعد</span>}</div>
+          </button>)}
+        </div>
+      </div>
+    </section>
+  </main>;
 
   if(!selectedMetric)return null;
   const plan=selectedMetric.plan;const result=selectedMetric.result;const sections=result?.sections||[];const dimensions=result?.dimensions||[];
