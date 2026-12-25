@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Cairo } from "next/font/google";
 import CreativeExperience from "./CreativeExperience";
 import { defaultSettings, readTeacherAppearance, type ThemeSettings } from "./TeacherThemeStudio";
 import { usePathname, useRouter } from "next/navigation";
@@ -12,6 +13,8 @@ import { auth } from "../../lib/firebase";
 import { getSubjectConfig, type SubjectKey } from "../../lib/subject-config";
 import { readLocalGradePlan, setGradePlanCurrentTeacher } from "../../lib/grade-plan-local";
 import { TeacherClientContext, type TeacherClientAssignment, type TeacherClientSubject } from "../../lib/teacher-client";
+
+const teacherHeaderFont = Cairo({subsets:["arabic"],display:"swap",preload:false,variable:"--teacher-header-arabic"});
 
 type TeacherTab = { href: string; key: string; label: string; note: string; badge?: string };
 type TeacherSession = { teacherId?: string; teacherName?: string; subjectKey?: SubjectKey; workspaceKey?: string; activeGrade?: number | null; activeGradeLabel?: string; subject?: string; subjects?: TeacherClientSubject[]; assignments?: TeacherClientAssignment[]; };
@@ -93,7 +96,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
     <div className="teacher-student-shell teacher-shell-compact" dir="rtl" data-teacher-theme={appearance.theme} data-teacher-density={appearance.density} data-subject={subjectKey} data-stage={(activeGradeLabel||"").includes("المتوسط")?"middle":"secondary"}>
       <main className="tss-main">
         <header className="tss-hero-header" aria-label="هوية بوابة المعلم">
-          <div className="teacher-workspace-top">
+          <div className={`teacher-workspace-top ${teacherHeaderFont.variable}`}>
             <div className="teacher-workspace-identity">
               <img src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" width={52} height={52}/>
               <div className="teacher-workspace-name"><strong>أ. {cleanTeacherName}</strong><div className="teacher-workspace-meta"><span>معلم {subjectName}</span>{activeGradeLabel&&<span className="teacher-workspace-grade">{activeGradeLabel}</span>}</div></div>
