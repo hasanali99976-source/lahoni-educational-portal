@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState, type CSSProperties } f
 import { preload } from "react-dom";
 import { calculateGradePlanResult, normalizeGradePlan, type GradePlan, type GradeValueMap } from "../../lib/grade-plan";
 import "./student-design-c.css";
+import "./student-dashboard-current.css";
 import StudentEntry from "./student-entry-current";
 
 type GradeDeduction={id?:string;planId?:string;scope?:"plan"|"section"|"item";sectionId?:string;itemId?:string;amount?:number;reason?:string;note?:string;reversedAt?:string};
@@ -128,23 +129,23 @@ export default function StudentPage(){
   const firstName=studentName.split(" ")[0];
   const weakSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>a.percentage-b.percentage)[0];
   const strongSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>b.percentage-a.percentage)[0];
-  const go=(key:StudentView)=>{setView(key);if(key==="notes")void hydrateNotes();requestAnimationFrame(()=>stageRef.current?.querySelectorAll(".ob-home,.ob-page").forEach(el=>{el.scrollTop=0}));};
-  return <main className="dc-shell" dir="rtl">
+  const go=(key:StudentView)=>{setView(key);if(key==="notes")void hydrateNotes();requestAnimationFrame(()=>stageRef.current?.querySelectorAll(".dc-home,.ob-page").forEach(el=>{el.scrollTop=0}));};
+  return <main className="dc-shell" data-view={view} dir="rtl">
     <div className="dc-scene" aria-hidden="true"/>
     <aside className="dc-sidebar">
       <div className="dc-brand">
-        <span className="dc-logos"><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/><img src={LOGO} alt="لحوني التعليمية"/></span>
+        <span className="dc-logos"><img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب"/><img src="/icons/bait-almawhiba-192.png" alt="شعار المنصة"/></span>
         <span className="dc-brand-text"><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب الأكاديمية</small></span>
       </div>
       <nav className="dc-nav" aria-label="أقسام بوابة الطالب">
-        {nav.map(item=><button key={item.key} className={`dc-tab tab-${item.key} ${view===item.key?"active":""}`} onClick={()=>go(item.key)}><i>{item.icon}</i><span>{item.label}</span>{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
-        <button className="dc-tab plain" onClick={()=>setSubjectGate(true)}><i>📚</i><span>المواد</span></button>
-        <button className="dc-tab plain" onClick={logout}><i>↪</i><span>خروج</span></button>
+        {nav.map(item=><button key={item.key} className={`dc-tab tab-${item.key} ${view===item.key?"active":""}`} aria-current={view===item.key?"page":undefined} onClick={()=>go(item.key)}><i>{item.icon}</i><span>{item.label}</span>{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
+        <button className="dc-tab tab-subjects plain" onClick={()=>setSubjectGate(true)}><i>📚</i><span>المواد</span></button>
+        <button className="dc-tab tab-logout plain" onClick={logout}><i>↪</i><span>خروج</span></button>
       </nav>
       <div className="dc-help">
         <span className="dc-help-icon">🎓</span>
-        <strong>تحتاج مساعدة؟</strong>
-        <small>شهادتك وإنجازك في مكان واحد</small>
+        <strong>احتفل بإنجازك</strong>
+        <small>اطّلع على شهاداتك التعليمية</small>
         <button onClick={()=>go("certificate")}>شهادتي ‹</button>
       </div>
     </aside>
@@ -158,32 +159,41 @@ export default function StudentPage(){
         <section className="dc-hero">
           <div className="dc-hero-text">
             <h2>أكمل رحلتك التعليمية</h2>
-            <p>أنجزت <b dir="ltr">{pct(selectedMetric.completion)}</b> من خطة {selectedMetric.match.subjectLabel}، واصل التقدم!</p>
-            <button onClick={()=>go("grades")}>عرض الخطة الكاملة ←</button>
+            <p>{plan?<>اكتمال رصد خطة {selectedMetric.match.subjectLabel}: <b dir="ltr">{pct(selectedMetric.completion)}</b></>:"بانتظار اعتماد خطة التحصيل من المعلم."}</p>
+            <button onClick={()=>go("grades")}>عرض خطة التحصيل <span aria-hidden="true">←</span></button>
           </div>
-          <div className="dc-ring" style={{"--p":`${selectedMetric.percentage}%`} as CSSProperties}><span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b><small>في المادة</small></span></div>
-          <div className="dc-hero-art" aria-hidden="true"><span className="cap">🎓</span><span className="books">📚</span></div>
+          <div className="dc-ring" style={{"--p":`${selectedMetric.hasData?Math.max(0,Math.min(100,selectedMetric.percentage)):0}%`} as CSSProperties}><span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b><small>تحصيل المادة</small></span></div>
+          <div className="dc-hero-art" aria-hidden="true"/>
         </section>
 
-        <div className="dc-simple">
-          <section className="dc-card dc-units-card">
-            <header><div><h3>وحدات {selectedMetric.match.subjectLabel}</h3><small>درجاتك في كل وحدة</small></div><button onClick={()=>go("grades")}>كل التفاصيل ←</button></header>
-            <div className="dc-unit-list">
-              {(sections.length?sections:[{id:"none",label:"بانتظار اعتماد الخطة",percentage:0,earned:0,maximum:0}]).map((section:any,index:number)=><div key={section.id} className={`tone-${index%5}`}>
-                <i>{["🏛️","📘","🌟","🗺️","🎓"][index%5]}</i>
-                <div><strong>{section.label}</strong><u><b style={{width:`${Math.min(100,section.percentage||0)}%`}}/></u></div>
-                <em dir="ltr">{pct(section.percentage||0)}</em>
-              </div>)}
-            </div>
-          </section>
-          <section className="dc-card dc-summary">
-            <header><div><h3>موجز تقدمي</h3><small>أهم أرقامك في نظرة واحدة</small></div></header>
-            <div className="dc-sum-row"><span>⭐ تحصيل المادة</span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b><small>{gradeWord(selectedMetric.percentage)} • {ar(selectedMetric.earned)} / {ar(selectedMetric.maximum)}</small></div>
-            <div className="dc-sum-row"><span>✓ الانضباط</span><b dir="ltr">{pct(Number(attendance?.disciplineRate??100))}</b><small>حضور {ar(Number(attendance?.present||0))} • غياب {ar(Number(attendance?.absent||0))} • تأخر {ar(Number(attendance?.late||0))}</small></div>
-            <div className="dc-sum-row"><span>💬 ملاحظاتي</span><b>{ar(feed.length)}</b><small>{feed[0]?feed[0].title:"لا ملاحظات جديدة 🌟"}</small></div>
-            <p className="dc-sum-note">{strongSection?`✨ أقوى وحدة: ${strongSection.label}`:"استمر، إنجازك قادم"}{weakSection&&weakSection!==strongSection?` — ركّز على: ${weakSection.label} (${pct(weakSection.percentage)})`:""}</p>
-          </section>
-        </div>
+        <section className="dc-kpi-grid" aria-label="مؤشرات تقدمي">
+          <button className="dc-metric-card metric-grade" onClick={()=>go("grades")}>
+            <div className="dc-metric-top"><i aria-hidden="true">★</i><span>التحصيل العلمي</span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b></div>
+            <small>{selectedMetric.hasData?`${gradeWord(selectedMetric.percentage)} · ${ar(selectedMetric.earned)} من ${ar(selectedMetric.maximum)}`:"بانتظار رصد الدرجات"}</small>
+          </button>
+          <button className="dc-metric-card metric-discipline" onClick={()=>go("discipline")}>
+            <div className="dc-metric-top"><i aria-hidden="true">✓</i><span>الحضور والانضباط</span><b dir="ltr">{typeof attendance?.disciplineRate==="number"?pct(attendance.disciplineRate):"—"}</b></div>
+            <small>{attendance?`حضور ${ar(Number(attendance.present||0))} · غياب ${ar(Number(attendance.absent||0))} · تأخر ${ar(Number(attendance.late||0))}`:"لا يوجد سجل حضور بعد"}</small>
+          </button>
+          <button className="dc-metric-card metric-notes" onClick={()=>go("notes")}>
+            <div className="dc-metric-top"><i aria-hidden="true">✎</i><span>ملاحظاتي</span><b dir="ltr">{ar(feed.length)}</b></div>
+            <small>{feed[0]?feed[0].title:"لا توجد ملاحظات مسجلة"}</small>
+          </button>
+        </section>
+
+        <section className="dc-card dc-units-card">
+          <header><div><h3>وحدات {selectedMetric.match.subjectLabel}</h3><small>درجاتك وتقدمك في كل وحدة</small></div><button onClick={()=>go("grades")}>كل التفاصيل <span aria-hidden="true">←</span></button></header>
+          {sections.length?<div className="dc-unit-list">
+            {sections.map((section:any,index:number)=><article key={section.id} className={`dc-unit-tile tone-${index%5}`}>
+              <div className="dc-unit-top"><i aria-hidden="true">{["📖","📘","🌟","🗺️","🎓"][index%5]}</i><div className="dc-unit-label"><strong>{section.label}</strong><small>{section.recordedMaximum>0?`${ar(section.earned)} من ${ar(section.maximum)}`:"بانتظار الرصد"}</small></div><em dir="ltr">{section.recordedMaximum>0?pct(section.percentage||0):"—"}</em></div>
+              <u aria-hidden="true"><b style={{width:`${section.recordedMaximum>0?Math.min(100,Math.max(0,Number(section.percentage)||0)):0}%`}}/></u>
+            </article>)}
+          </div>:<p className="dc-unit-empty">لم تعتمد خطة تحصيل لهذه المادة حتى الآن.</p>}
+        </section>
+        {(strongSection||weakSection)&&<section className="dc-coach" aria-label="خطوات تقدمي">
+          {strongSection&&<div className="dc-coach-strength"><i aria-hidden="true">✦</i><div><strong>نقطة قوتك</strong><p>{strongSection.label} · {pct(strongSection.percentage)}</p></div></div>}
+          {weakSection&&weakSection!==strongSection&&<div className="dc-coach-next"><i aria-hidden="true">↗</i><div><strong>خطوتك القادمة</strong><p>ركّز على {weakSection.label} · {pct(weakSection.percentage)}</p></div></div>}
+        </section>}
       </div>}
 
       {view==="grades"&&<div className="ob-page ob-grades">
@@ -202,7 +212,7 @@ export default function StudentPage(){
               </div>}
 
       {view==="discipline"&&<div className="ob-page">
-        <header className="ob-page-head"><div><small>انضباطي • حضوري وغيابي</small><h1>سجل الحضور والانضباط</h1></div><div className="ob-orb"><b dir="ltr">{pct(Number(attendance?.disciplineRate??100))}</b><span>مؤشر الانضباط</span></div></header>
+        <header className="ob-page-head"><div><small>انضباطي • حضوري وغيابي</small><h1>سجل الحضور والانضباط</h1></div><div className="ob-orb"><b dir="ltr">{typeof attendance?.disciplineRate==="number"?pct(attendance.disciplineRate):"—"}</b><span>مؤشر الانضباط</span></div></header>
         <section className="ob-stat-row">
           <article className="teal"><i>✓</i><span>حضور</span><b>{ar(Number(attendance?.present||0))}</b></article>
           <article className="red"><i>×</i><span>غياب</span><b>{ar(Number(attendance?.absent||0))}</b></article>
