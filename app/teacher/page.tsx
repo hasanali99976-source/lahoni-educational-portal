@@ -35,7 +35,7 @@ export default function TeacherLoginPage(){
      if(!r.ok){setError(d?.message||"اسم المعلم أو الرقم السري غير صحيح");return;}
      if(d?.teacherId)setGradePlanCurrentTeacher(d.teacherId);
      try{sessionStorage.setItem("lahooni:last-teacher-name",name.trim())}catch{}
-     sessionStorage.setItem("lahooni:teacher-entry-complete","1");
+     try{sessionStorage.removeItem("lahooni:teacher-subject-picked");sessionStorage.setItem("lahooni:teacher-entry-complete","1");}catch{}
      const next=new URLSearchParams(window.location.search).get("next");
      window.location.replace(d?.isAbsenceOfficer ? "/daily-absence" : next&&next.startsWith("/teacher/")&&!next.startsWith("//")?next:"/teacher/dashboard");
    }catch{setError("تعذر تسجيل الدخول الآن. تحقق من الاتصال ثم حاول مرة أخرى.")}
@@ -56,10 +56,10 @@ export default function TeacherLoginPage(){
        </div>
        <div className="teacher-entry-intro">
          <h1 id="teacher-entry-title">بوابة المعلم</h1>
-         <p className="teacher-entry-tagline">مساحتك لإدارة المواد الدراسية والعمل الأكاديمي، من التحضير إلى متابعة تقدم طلابك.</p>
+         <p className="teacher-entry-tagline">مساحتك لإدارة المواد الدراسية والعمل الأكاديمي، لمتابعة تقدم طلابك.</p>
        </div>
        <ul className="teacher-entry-features" aria-label="خدمات بوابة المعلم">
-         <li className="teacher-feature-prep"><i><EntryIcon name="book"/></i><span><b>تحضير الدروس</b><small>إعداد الخطط والحصص</small></span></li>
+         <li className="teacher-feature-prep"><i><EntryIcon name="book"/></i><span><b>الجدول الدراسي</b><small>تنظيم الحصص والفصول</small></span></li>
          <li className="teacher-feature-grades"><i><EntryIcon name="chart"/></i><span><b>التحصيل والدرجات</b><small>رصد الدرجات وفق خطتك</small></span></li>
          <li className="teacher-feature-attendance"><i><EntryIcon name="check"/></i><span><b>الحضور والغياب</b><small>متابعة الانضباط اليومي</small></span></li>
          <li className="teacher-feature-notes"><i><EntryIcon name="note"/></i><span><b>الملاحظات والتقارير</b><small>متابعة أداء الطلاب</small></span></li>
