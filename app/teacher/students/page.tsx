@@ -1,74 +1,107 @@
 "use client";
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import { QRCodeSVG } from "qrcode.react";
 import { useTeacherClient } from "../../../lib/teacher-client";
 import { saveLocalClasses, saveLocalRoster, type UnifiedStudent } from "../../../lib/unified-roster";
-import "./students-v9.css";
+import "./students-management.css";
 
-type Student = { id:string;code:string;name:string;grade:number;section:string;className:string;active:boolean };
-type SchoolClass = { id:string;grade:number;section:string;name:string;active:boolean };
-type RosterPayload = Record<string, unknown> & { students?: Student[]; classes?: SchoolClass[] };
-type RosterCacheEntry = { expiresAt:number; data:RosterPayload };
-
-const ROSTER_CACHE_TTL_MS = 5 * 60 * 1000;
-const rosterCache = new Map<string,RosterCacheEntry>();
-const rosterInflight = new Map<string,Promise<RosterPayload>>();
-
-async function fetchJson(input:RequestInfo|URL,init:RequestInit={},timeoutMs=10000){const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),timeoutMs);try{const response=await fetch(input,{...init,cache:"no-store",signal:controller.signal});const data=await response.json().catch(()=>({}));if(!response.ok){const error=new Error(data.message||"تعذر تنفيذ العملية") as Error&{status?:number};error.status=response.status;throw error;}return data;}finally{window.clearTimeout(timer);}}
-async function fetchRoster(subjectId:string,grade:number|null,force=false){
-  const key=`${subjectId}:${grade||"all"}`;
-  const cached=rosterCache.get(key);
-  if(!force&&cached&&cached.expiresAt>Date.now())return cached.data;
-  if(!force){const existing=rosterInflight.get(key);if(existing)return existing;}
-  const params=new URLSearchParams({subjectId});if(grade)params.set("grade",String(grade));
-  const pending=fetchJson(`/api/teacher/students?${params}`) as Promise<RosterPayload>;
-  rosterInflight.set(key,pending);
-  try{const data=await pending;rosterCache.set(key,{data,expiresAt:Date.now()+ROSTER_CACHE_TTL_MS});return data;}finally{rosterInflight.delete(key);}
+type Student={id:string;code:string;name:string;grade:number;section:string;className:string;active:boolean};
+type SchoolClass={id:string;grade:number;section:string;name:string;active:boolean};
+type RosterPayload={students?:Student[];classes?:SchoolClass[];selectedClassIds?:string[];scopeCustomized?:boolean};
+const rosterCache=new Map<string,{data:RosterPayload;expiresAt:number}>();
+const rosterInflight=new Map<string,Promise<RosterPayload>>();
+const pageSize=25;
+async function fetchJson(url:string,init:RequestInit={}){
+  const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),15000);
+  try{const response=await fetch(url,{...init,cache:"no-store",signal:controller.signal});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||"تعذر تنفيذ العملية");return data;}finally{window.clearTimeout(timer);}
 }
-async function fetchClassOptions(subjectId:string,grade:number|null,refresh=false){if(!grade)return{availableClasses:[],selectedClassIds:[]};return fetchJson(`/api/teacher/class-options?subjectId=${encodeURIComponent(subjectId)}&grade=${grade}${refresh?"&refresh=1":""}`);}
-
+async function fetchRoster(key:string,subjectId:string,grade:number|null,stage:string,force=false){
+  const cached=rosterCache.get(key);if(!force&&cached&&cached.expiresAt>Date.now())return cached.data;
+  const existing=rosterInflight.get(key);if(existing)return existing;
+  const params=new URLSearchParams({subjectId,stage});if(grade)params.set("grade",String(grade));
+  const pending=fetchJson("/api/teacher/students?"+params) as Promise<RosterPayload>;rosterInflight.set(key,pending);
+  try{const data=await pending;rosterCache.set(key,{data,expiresAt:Date.now()+300000});return data;}finally{rosterInflight.delete(key);}
+}
+function classMatches(s:Student,c:SchoolClass){return s.grade===c.grade&&String(s.section)===String(c.section);}
+function Dialog({children,label,onClose}:{children:React.ReactNode;label:string;onClose:()=>void}){
+  const ref=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close();};},[]);
+  return <dialog ref={ref} className="sm-dialog" aria-label={label} onCancel={event=>{event.preventDefault();onClose();}}>{children}</dialog>;
+}
 export default function StudentsPage(){
   const session=useTeacherClient();
-  const subjectId=session?.subjectKey||"";const activeGrade=session?.activeGrade||null;const workspaceKey=session?.workspaceKey||subjectId;const teacherId=session?.teacherId||"";
-  const [students,setStudents]=useState<Student[]>([]);const [classes,setClasses]=useState<SchoolClass[]>([]);const [availableClasses,setAvailableClasses]=useState<SchoolClass[]>([]);const [selectedClassIds,setSelectedClassIds]=useState<string[]>([]);const [selectedClass,setSelectedClass]=useState("");const [search,setSearch]=useState("");const [message,setMessage]=useState("");const [loading,setLoading]=useState(false);const [loadingOptions,setLoadingOptions]=useState(false);const [savingScope,setSavingScope]=useState(false);const [managing,setManaging]=useState(false);const [qrStudent,setQrStudent]=useState<Student|null>(null);const [pdfBusy,setPdfBusy]=useState(false);
+  const subjectId=String(session?.subjectKey||"");const activeGrade=session?.activeGrade||null;const workspaceKey=String(session?.workspaceKey||subjectId);const teacherId=String(session?.teacherId||"");
+  const stage=workspaceKey.includes("--middle")||(session?.activeGradeLabel||"").includes("المتوسط")?"middle":"secondary";
+  const cacheKey=[teacherId,workspaceKey,activeGrade,stage].join(":");
+  const [students,setStudents]=useState<Student[]>([]);const [classes,setClasses]=useState<SchoolClass[]>([]);
+  const [customized,setCustomized]=useState(false);const [selectedClass,setSelectedClass]=useState("");const [search,setSearch]=useState("");const [page,setPage]=useState(1);
+  const [message,setMessage]=useState("");const [error,setError]=useState(false);const [loading,setLoading]=useState(true);
+  const [availableClasses,setAvailableClasses]=useState<SchoolClass[]>([]);const [draftIds,setDraftIds]=useState<string[]>([]);const [committedIds,setCommittedIds]=useState<string[]>([]);
+  const [managing,setManaging]=useState(false);const [loadingOptions,setLoadingOptions]=useState(false);const [optionError,setOptionError]=useState("");const [savingScope,setSavingScope]=useState(false);
+  const [qrStudent,setQrStudent]=useState<Student|null>(null);const [copied,setCopied]=useState(false);const [pdfBusy,setPdfBusy]=useState(false);
   const autoLoadKeyRef=useRef("");
-
-  async function load(showMessage=false,force=false){if(!subjectId)return;setLoading(true);if(!showMessage)setMessage("");try{const data=await fetchRoster(subjectId,activeGrade,force);const nextStudents=Array.isArray(data.students)?data.students:[];const nextClasses=Array.isArray(data.classes)?data.classes:[];setStudents(nextStudents);setClasses(nextClasses);setSelectedClass(current=>current&&nextClasses.some((item:SchoolClass)=>item.id===current)?current:(nextClasses[0]?.id||""));if(teacherId){saveLocalRoster(teacherId,nextStudents as UnifiedStudent[],workspaceKey);saveLocalClasses(teacherId,nextClasses.map((item:SchoolClass)=>item.name),workspaceKey);}}catch(error){setMessage(error instanceof Error?error.message:"تعذر تحميل قائمة الطلاب");}finally{setLoading(false);}}
-  async function loadClassOptions(refresh=false){if(!subjectId||!activeGrade)return;setLoadingOptions(true);try{const data=await fetchClassOptions(subjectId,activeGrade,refresh);setAvailableClasses(Array.isArray(data.availableClasses)?data.availableClasses:[]);setSelectedClassIds(Array.isArray(data.selectedClassIds)?data.selectedClassIds:[]);}catch(error){setMessage(error instanceof Error?error.message:"تعذر تحميل فصول المرحلة");}finally{setLoadingOptions(false);}}
-  useEffect(()=>{if(!subjectId||!teacherId)return;const key=`${teacherId}:${subjectId}:${activeGrade||"all"}`;if(autoLoadKeyRef.current===key)return;autoLoadKeyRef.current=key;void load();},[subjectId,activeGrade,teacherId]);
-
-  const activeClass=classes.find(item=>item.id===selectedClass);
-  const visible=useMemo(()=>students.filter(student=>{const classMatch=!activeClass||(student.grade===activeClass.grade&&student.section===activeClass.section);const query=search.trim().toLocaleLowerCase("ar");return classMatch&&(!query||student.name.toLocaleLowerCase("ar").includes(query)||student.code.toLowerCase().includes(query));}).sort((a,b)=>a.name.localeCompare(b.name,"ar")),[students,activeClass,search]);
-  const classMetrics=useMemo(()=>classes.map(item=>({ ...item,count:students.filter(student=>student.grade===item.grade&&student.section===item.section).length })),[classes,students]);
-  const averageClassSize=classes.length?Math.round(students.length/classes.length):0;
-
-  function toggleClass(classId:string){setSelectedClassIds(current=>current.includes(classId)?current.filter(item=>item!==classId):[...current,classId]);}
-  async function openManager(){setManaging(true);await loadClassOptions();}
-  async function saveClassScope(){if(!subjectId||!activeGrade)return;setSavingScope(true);setMessage("");try{await fetchJson("/api/teacher/class-scope",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({subjectId,grade:activeGrade,selectedClassIds})});rosterCache.delete(`${subjectId}:${activeGrade||"all"}`);setMessage("تم حفظ فصولك. ستظهر نفس الفصول في المتابعة والتحصيل والتقارير.");setManaging(false);await Promise.all([load(true,true),loadClassOptions(true)]);}catch(error){setMessage(error instanceof Error?error.message:"تعذر حفظ الفصول");}finally{setSavingScope(false);}}
-
-  function exportExcel(){const rows=visible.map((student,index)=>({م:index+1,"اسم الطالب":student.name,"الفصل":student.className,"كود الطالب":student.code}));if(!rows.length)return setMessage("لا توجد أسماء للتصدير");const workbook=XLSX.utils.book_new();const sheet=XLSX.utils.json_to_sheet(rows);sheet["!cols"]=[{wch:6},{wch:34},{wch:18},{wch:16}];XLSX.utils.book_append_sheet(workbook,sheet,"الطلاب");XLSX.writeFile(workbook,`طلاب-${activeClass?.name||session?.activeGradeLabel||"المادة"}.xlsx`);}
-
-  async function exportPdf(){const target=document.getElementById("teacher-student-roster-print");if(!target||!visible.length)return setMessage("اختر فصلًا يحتوي على طلاب أولًا.");setPdfBusy(true);setMessage("");try{const html2canvas=(await import("html2canvas")).default;const{jsPDF}=await import("jspdf");const canvas=await html2canvas(target,{scale:1.8,backgroundColor:"#ffffff",useCORS:true});const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});const margin=7,usableW=196,usableH=283,imgW=usableW,imgH=canvas.height*imgW/canvas.width,data=canvas.toDataURL("image/png");const pages=Math.max(1,Math.ceil(imgH/usableH));for(let page=0;page<pages;page++){if(page)pdf.addPage();pdf.addImage(data,"PNG",margin,margin-page*usableH,imgW,imgH);}pdf.save(`كشف-${activeClass?.name||"الطلاب"}.pdf`);setMessage("تم إنشاء كشف الفصل PDF.");}catch{setMessage("تعذر إنشاء PDF الآن.");}finally{setPdfBusy(false);}}
-
-  return <main className="students-v9" dir="rtl">
-    <section className="sv9-hero"><div><small>إدارة الطلاب</small><h1>فصولك أولًا، ثم الطلاب</h1><p>الأسماء تأتي من سجل الإدارة المركزي. أنت تختار الفصول التي تدرّسها، وبعدها تستخدم نفس القوائم في المتابعة والتحصيل والتقارير.</p></div><button type="button" onClick={()=>void openManager()}>إدارة فصولي</button></section>
-    {message?<p className="sv9-message">{message}</p>:null}
-
-    <section className="sv9-overview"><article><small>الطلاب المرتبطون</small><b>{students.length}</b><span>في المادة الحالية</span></article><article><small>فصولي</small><b>{classes.length}</b><span>{session?.activeGradeLabel||"المرحلة الحالية"}</span></article><article><small>متوسط حجم الفصل</small><b>{averageClassSize}</b><span>طالب تقريبًا</span></article><article><small>جاهزية القوائم</small><b>{classes.length&&students.length?"جاهزة":"تحتاج إعداد"}</b><span>للمتابعة والتحصيل</span></article></section>
-
-    <section className="sv9-section-head"><div><small>فصولي التعليمية</small><h2>اختر الفصل الذي تريد العمل عليه</h2></div><button type="button" onClick={()=>void load(false,true)} disabled={loading}>{loading?"جارٍ التحديث...":"تحديث القوائم"}</button></section>
-    <section className="sv9-class-grid">{classMetrics.map(item=><button type="button" key={item.id} className={selectedClass===item.id?"active":""} onClick={()=>setSelectedClass(item.id)}><span>{item.grade}/{item.section}</span><div><small>فصل تعليمي</small><b>{item.name}</b><em>{item.count} طالب</em></div><i>فتح ←</i></button>)}{!classes.length&&!loading?<div className="sv9-empty"><b>لم تحدد فصولك بعد</b><span>اضغط «إدارة فصولي» واختر الفصول التي تدرّسها.</span><button type="button" onClick={()=>void openManager()}>اختيار الفصول</button></div>:null}</section>
-
-    {activeClass?<section className="sv9-roster">
-      <header><div><small>القائمة الحالية</small><h2>{activeClass.name}</h2><p>{visible.length} طالب ظاهر الآن</p></div><div className="sv9-roster-actions"><button type="button" onClick={exportExcel}>Excel</button><button type="button" onClick={()=>void exportPdf()} disabled={pdfBusy}>{pdfBusy?"جارٍ PDF...":"PDF"}</button></div></header>
-      <div className="sv9-search"><label><span>بحث سريع</span><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="اسم الطالب أو الكود"/></label><div><b>{activeClass.name}</b><small>{students.filter(student=>student.grade===activeClass.grade&&student.section===activeClass.section).length} طالب في السجل</small></div></div>
-      <div id="teacher-student-roster-print" className="sv9-print-area"><div className="sv9-print-head"><div><small>بوابة أستاذ لحوني التعليمية</small><h3>كشف طلاب {activeClass.name}</h3><p>{session?.subject||"المادة"} • {session?.activeGradeLabel||""} • المعلم: {session?.teacherName||"المعلم"}</p></div><img src="/icons/lahooni-identity-320.jpg" alt="هوية البوابة"/></div><div className="sv9-student-list">{visible.map((student,index)=><article key={student.id}><b>{index+1}</b><div><strong>{student.name}</strong><small>{student.className}</small></div><code>{student.code}</code><button className="no-print" type="button" onClick={()=>setQrStudent(student)}>بطاقة الدخول</button></article>)}</div></div>
-    </section>:null}
-
-    {managing?<div className="sv9-modal" role="dialog" aria-modal="true"><section><header><div><small>إدارة الفصول</small><h2>ما الفصول التي تدرّسها؟</h2><p>حددها مرة واحدة، وستستخدمها جميع صفحات بوابة المعلم.</p></div><button type="button" onClick={()=>setManaging(false)}>×</button></header><div className="sv9-class-options">{loadingOptions?<p>جارٍ تحميل الفصول…</p>:availableClasses.map(item=><label key={item.id} className={selectedClassIds.includes(item.id)?"selected":""}><input type="checkbox" checked={selectedClassIds.includes(item.id)} onChange={()=>toggleClass(item.id)}/><span>{item.grade}/{item.section}</span><div><b>{item.name}</b><small>{selectedClassIds.includes(item.id)?"محدد ضمن فصولك":"متاح للاختيار"}</small></div></label>)}</div><footer><button type="button" onClick={()=>setManaging(false)}>إلغاء</button><button className="primary" type="button" onClick={()=>void saveClassScope()} disabled={savingScope||loadingOptions}>{savingScope?"جارٍ الحفظ...":"اعتماد فصولي"}</button></footer></section></div>:null}
-
-    {qrStudent?<div className="sv9-modal" role="dialog" aria-modal="true"><section className="sv9-qr"><header><div><small>بطاقة دخول الطالب</small><h2>{qrStudent.name}</h2><p>{qrStudent.className}</p></div><button type="button" onClick={()=>setQrStudent(null)}>×</button></header><QRCodeSVG value={`${window.location.origin}/student/qr/${qrStudent.code}`} size={220}/><strong>{qrStudent.code}</strong><small>يمكن للطالب وولي الأمر استخدام الرمز نفسه.</small></section></div>:null}
+  function notify(text:string,failed=false){setMessage(text);setError(failed);}
+  async function load(force=false){
+    if(!teacherId||!subjectId)return;setLoading(true);if(!force)notify("");
+    try{const data=await fetchRoster(cacheKey,subjectId,activeGrade,stage,force);
+      const adopted=data.scopeCustomized===true;const nextClasses=adopted&&Array.isArray(data.classes)?data.classes:[];const nextStudents=adopted&&Array.isArray(data.students)?data.students.filter(s=>nextClasses.some(c=>classMatches(s,c))):[];
+      setCustomized(adopted);setClasses(nextClasses);setStudents(nextStudents);setCommittedIds(adopted?(data.selectedClassIds||nextClasses.map(c=>c.id)):[]);
+      setSelectedClass(current=>nextClasses.some(c=>c.id===current)?current:"");setPage(1);
+      if(adopted){try{saveLocalRoster(teacherId,nextStudents as UnifiedStudent[],workspaceKey);saveLocalClasses(teacherId,nextClasses.map(c=>c.name),workspaceKey);}catch{}}
+    }catch(e){notify(e instanceof Error?e.message:"تعذر تحميل قائمة الطلاب",true);}finally{setLoading(false);}
+  }
+  useEffect(()=>{if(!teacherId||!subjectId||autoLoadKeyRef.current===cacheKey)return;autoLoadKeyRef.current=cacheKey;void load();},[cacheKey,teacherId,subjectId]);
+  const activeClass=classes.find(c=>c.id===selectedClass);
+  const visible=useMemo(()=>{const q=search.trim().toLocaleLowerCase("ar");return students.filter(s=>(!activeClass||classMatches(s,activeClass))&&(!q||s.name.toLocaleLowerCase("ar").includes(q)||s.code.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,"ar"));},[students,activeClass,search]);
+  const metrics=useMemo(()=>classes.map(c=>({...c,count:students.filter(s=>classMatches(s,c)).length})),[classes,students]);
+  const pages=Math.max(1,Math.ceil(visible.length/pageSize));const currentPage=Math.min(page,pages);const pageRows=visible.slice((currentPage-1)*pageSize,currentPage*pageSize);
+  const scopeLabel=activeClass?.name||"جميع فصولي";
+  function selectClass(id:string){setSelectedClass(id);setPage(1);}
+  async function openManager(){
+    if(!activeGrade||!subjectId)return;setManaging(true);setLoadingOptions(true);setOptionError("");setAvailableClasses([]);setDraftIds([]);
+    try{const params=new URLSearchParams({subjectId,grade:String(activeGrade),stage});const data=await fetchJson("/api/teacher/class-options?"+params);const available:SchoolClass[]=Array.isArray(data.availableClasses)?data.availableClasses:[];setAvailableClasses(available);const ids=customized?committedIds:Array.isArray(data.selectedClassIds)?data.selectedClassIds:[];setDraftIds(ids.filter((id:string)=>available.some(c=>c.id===id)));}catch(e){setOptionError(e instanceof Error?e.message:"تعذر تحميل الفصول");}finally{setLoadingOptions(false);}
+  }
+  async function saveClassScope(){
+    if(!subjectId||!activeGrade||savingScope||loadingOptions||optionError)return;
+    if(!draftIds.length&&!window.confirm("إلغاء تحديد جميع الفصول لا يحذف سجلات الطلاب. هل تريد المتابعة؟"))return;
+    setSavingScope(true);setOptionError("");
+    try{await fetchJson("/api/teacher/class-scope",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({subjectId,grade:activeGrade,stage,selectedClassIds:draftIds})});rosterCache.delete(cacheKey);setCommittedIds(draftIds);setCustomized(true);setManaging(false);notify("تم اعتماد فصولك. تُستخدم القوائم نفسها في المتابعة والتحصيل والتقارير.");await load(true);}catch(e){setOptionError(e instanceof Error?e.message:"تعذر حفظ الفصول");}finally{setSavingScope(false);}
+  }
+  function exportExcel(){
+    if(!visible.length)return;try{const workbook=XLSX.utils.book_new();const sheet=XLSX.utils.json_to_sheet(visible.map((s,i)=>({م:i+1,"اسم الطالب":s.name,"الفصل":s.className,"كود الطالب":s.code})));sheet["!cols"]=[{wch:6},{wch:34},{wch:22},{wch:18}];XLSX.utils.book_append_sheet(workbook,sheet,"الطلاب");XLSX.writeFile(workbook,"طلاب-"+scopeLabel+".xlsx");}catch{notify("تعذر تصدير Excel.",true);}
+  }
+  async function exportPdf(){
+    if(!visible.length||pdfBusy)return;setPdfBusy(true);notify("");let target:HTMLDivElement|null=null;
+    try{
+      const html2canvas=(await import("html2canvas")).default;const{jsPDF}=await import("jspdf");const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+      await document.fonts?.ready;
+      target=document.createElement("div");target.id="sm-pdf-page";Object.assign(target.style,{position:"fixed",left:"-10000px",top:"0",width:"760px",padding:"24px",background:"#fff",color:"#12334a",fontFamily:getComputedStyle(document.body).fontFamily,direction:"rtl",boxSizing:"border-box"});document.body.appendChild(target);
+      const chunks=Math.ceil(visible.length/25);
+      for(let p=0;p<chunks;p++){
+        target.replaceChildren();const title=document.createElement("h2");title.textContent="كشف الطلاب — "+scopeLabel;Object.assign(title.style,{color:"#103c55",fontSize:"24px",margin:"0 0 8px"});target.appendChild(title);
+        const info=document.createElement("p");info.textContent="مدارس التهذيب | "+(session?.subject||"المادة")+" | المعلم: "+(session?.teacherName||"")+" | "+visible.length+" طالب";Object.assign(info.style,{fontSize:"14px",margin:"0 0 16px"});target.appendChild(info);
+        const table=document.createElement("table");Object.assign(table.style,{width:"100%",borderCollapse:"collapse",fontSize:"14px",tableLayout:"fixed"});
+        const head=table.createTHead().insertRow();["م","اسم الطالب","الفصل","كود الطالب"].forEach((label,i)=>{const th=document.createElement("th");th.textContent=label;Object.assign(th.style,{background:"#124b5d",color:"#fff",padding:"10px 6px",border:"1px solid #c9d8df",width:["7%","46%","26%","21%"][i]});head.appendChild(th);});
+        const body=table.createTBody();visible.slice(p*25,(p+1)*25).forEach((s,i)=>{const row=body.insertRow();[String(p*25+i+1),s.name,s.className,s.code].forEach((value,j)=>{const cell=row.insertCell();cell.textContent=value;Object.assign(cell.style,{padding:"8px 6px",border:"1px solid #c9d8df",textAlign:j===1?"right":"center",background:i%2?"#f1f6f7":"#fff",overflowWrap:"anywhere"});});});target.appendChild(table);
+        const footer=document.createElement("p");footer.textContent="صفحة "+(p+1)+" من "+chunks;Object.assign(footer.style,{textAlign:"center",color:"#4c6879",fontSize:"13px",margin:"13px 0 0"});target.appendChild(footer);
+        const canvas=await html2canvas(target,{scale:1.7,backgroundColor:"#ffffff",onclone:doc=>{const clone=doc.getElementById("sm-pdf-page");if(clone){clone.style.position="absolute";clone.style.left="0";clone.style.top="0";}}});const ratio=Math.min(196/canvas.width,283/canvas.height);if(p)pdf.addPage();pdf.addImage(canvas.toDataURL("image/png"),"PNG",7,7,canvas.width*ratio,canvas.height*ratio);
+      }pdf.save("كشف-"+scopeLabel+".pdf");notify("تم إنشاء كشف الطلاب كاملًا.");
+    }catch{notify("تعذر تصدير PDF الآن.",true);}finally{target?.remove();setPdfBusy(false);}
+  }
+  return <main className="teacher-students-management" dir="rtl">
+    <header className="sm-header"><div><h1>إدارة الطلاب</h1><p>{session?.subject||"المادة"} · {session?.activeGradeLabel||"الصف الحالي"}</p></div><div className="sm-actions"><button type="button" className="sm-btn sm-outline" onClick={()=>void load(true)} disabled={loading}>{loading?"جارٍ التحميل…":"↻ تحديث"}</button><button type="button" className="sm-btn sm-primary" onClick={()=>void openManager()} disabled={!activeGrade||loading}>إدارة فصولي</button></div></header>
+    {message&&<p className={"sm-alert"+(error?" sm-alert-error":"")} role={error?"alert":"status"}>{message}</p>}
+    <section className="sm-metrics" aria-label="إحصائيات الطلاب"><article className="sm-stat blue"><span>إجمالي الطلاب</span><strong>{loading&&!students.length?"—":students.length}</strong></article><article className="sm-stat teal"><span>الفصول المعتمدة</span><strong>{loading&&!classes.length?"—":classes.length}</strong></article><article className="sm-stat violet"><span>طلاب القائمة الحالية</span><strong>{loading&&!students.length?"—":visible.length}</strong></article><article className="sm-stat gold"><span>متوسط عدد الطلاب بالفصل</span><strong>{classes.length?Math.round(students.length/classes.length):"—"}</strong></article></section>
+    <section className="sm-panel"><div className="sm-panel-head"><h2>فصولي</h2><span>{classes.length} فصل معتمد</span></div>
+      {classes.length>0?<div className="sm-classes"><button type="button" aria-pressed={!selectedClass} className={!selectedClass?"sm-class active":"sm-class"} onClick={()=>selectClass("")}><b>جميع فصولي</b><small>{students.length} طالب</small></button>{metrics.map(c=><button type="button" key={c.id} className={selectedClass===c.id?"sm-class active":"sm-class"} aria-pressed={selectedClass===c.id} onClick={()=>selectClass(c.id)}><b>{c.name}</b><small>{c.count} طالب</small></button>)}</div>:<div className="sm-empty">{loading?"جارٍ تحميل الفصول…":<><b>{customized?"لا توجد فصول معتمدة":"اعتمد فصولك للبدء"}</b><span>اختر الفصول التي تدرّسها من سجل الإدارة المركزي.</span><button type="button" className="sm-btn sm-primary" onClick={()=>void openManager()} disabled={!activeGrade}>اختيار الفصول</button></>}</div>}
+    </section>
+    {classes.length>0&&<section className="sm-panel sm-roster"><div className="sm-panel-head sm-list-head"><div><h2>قائمة الطلاب</h2><p>{scopeLabel} · {visible.length} طالب</p></div><div className="sm-actions"><button type="button" className="sm-btn sm-export" onClick={exportExcel} disabled={!visible.length}>Excel</button><button type="button" className="sm-btn sm-pdf" onClick={()=>void exportPdf()} disabled={pdfBusy||!visible.length}>{pdfBusy?"جارٍ التصدير…":"PDF"}</button></div></div>
+      <div className="sm-toolbar"><label><span>البحث</span><input value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="ابحث باسم الطالب أو الكود" /></label><label><span>الفصل</span><select value={selectedClass} onChange={e=>selectClass(e.target.value)}><option value="">جميع فصولي</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>{(search||selectedClass)&&<button type="button" className="sm-btn sm-outline" onClick={()=>{setSearch("");selectClass("");}}>إعادة ضبط</button>}</div>
+      <div className="sm-table-wrap"><table className="sm-table"><thead><tr><th scope="col">م</th><th scope="col">اسم الطالب</th><th scope="col">الفصل</th><th scope="col">كود الطالب</th><th scope="col">الإجراء</th></tr></thead><tbody>{pageRows.map((s,i)=><tr key={s.id}><td data-label="م">{(currentPage-1)*pageSize+i+1}</td><td data-label="الطالب" className="sm-student-name">{s.name}</td><td data-label="الفصل">{s.className}</td><td data-label="كود الطالب"><code dir="ltr">{s.code}</code></td><td data-label="الإجراء"><button type="button" className="sm-card-button" onClick={()=>{setQrStudent(s);setCopied(false);}}>بطاقة الدخول</button></td></tr>)}</tbody></table>{!visible.length&&<div className="sm-empty">لا توجد نتائج مطابقة.</div>}</div>
+      <footer className="sm-table-footer"><span>{visible.length?((currentPage-1)*pageSize+1)+"–"+Math.min(currentPage*pageSize,visible.length)+" من "+visible.length:"0 طالب"}</span><div><button type="button" className="sm-btn sm-outline" disabled={currentPage<=1} onClick={()=>setPage(currentPage-1)}>السابق</button><span>{currentPage} / {pages}</span><button type="button" className="sm-btn sm-outline" disabled={currentPage>=pages} onClick={()=>setPage(currentPage+1)}>التالي</button></div></footer>
+    </section>}
+    {managing&&<Dialog label="إدارة فصولي" onClose={()=>{if(!savingScope)setManaging(false);}}><div className="sm-dialog-head"><div><h2>اعتماد فصولي</h2><p>حدد الفصول التي تدرّسها في {session?.activeGradeLabel||"الصف الحالي"}.</p></div><button type="button" className="sm-close" aria-label="إغلاق" onClick={()=>setManaging(false)} disabled={savingScope}>×</button></div>{optionError&&<p className="sm-alert sm-alert-error" role="alert">{optionError}</p>}{loadingOptions?<div className="sm-empty">جارٍ تحميل خيارات الفصول…</div>:<><div className="sm-selection-toolbar"><b>{draftIds.length} محدد</b><div><button type="button" onClick={()=>setDraftIds(availableClasses.map(c=>c.id))} disabled={savingScope}>تحديد الكل</button><button type="button" onClick={()=>setDraftIds([])} disabled={savingScope}>إلغاء التحديد</button></div></div><div className="sm-options">{availableClasses.map(c=><label key={c.id} className={draftIds.includes(c.id)?"selected":""}><input type="checkbox" checked={draftIds.includes(c.id)} disabled={savingScope} onChange={()=>setDraftIds(old=>old.includes(c.id)?old.filter(id=>id!==c.id):[...old,c.id])}/><b>{c.name}</b></label>)}{!availableClasses.length&&!optionError&&<p>لا توجد فصول متاحة في سجل الإدارة.</p>}</div></>}<footer className="sm-dialog-footer"><button type="button" className="sm-btn sm-outline" disabled={savingScope} onClick={()=>setManaging(false)}>إلغاء</button><button type="button" className="sm-btn sm-primary" disabled={savingScope||loadingOptions||!!optionError} onClick={()=>void saveClassScope()}>{savingScope?"جارٍ الحفظ…":"اعتماد فصولي"}</button></footer></Dialog>}
+    {qrStudent&&<Dialog label="بطاقة دخول الطالب" onClose={()=>setQrStudent(null)}><div className="sm-dialog-head"><div><h2>{qrStudent.name}</h2><p>{qrStudent.className}</p></div><button type="button" className="sm-close" aria-label="إغلاق" onClick={()=>setQrStudent(null)}>×</button></div><div className="sm-qr"><QRCodeSVG value={"https://tahdheeb-history.vercel.app/student/qr/"+encodeURIComponent(qrStudent.code)} size={216}/><strong dir="ltr">{qrStudent.code}</strong><button type="button" className="sm-btn sm-outline" onClick={()=>{void navigator.clipboard.writeText(qrStudent.code).then(()=>setCopied(true)).catch(()=>setCopied(false));}}>{copied?"تم النسخ":"نسخ الكود"}</button><p>رمز الدخول للطالب وولي الأمر.</p></div></Dialog>}
   </main>;
 }

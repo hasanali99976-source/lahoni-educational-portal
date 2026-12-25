@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
+import { readCentralRosterDocuments, expireReadTag } from "../../../../lib/server/shared-read-cache";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { requireSession } from "../../../../lib/server/portal-auth";
 import { normalizeAssignments } from "../../../../lib/teacher-assignments";
 import {
-  SCHOOL_CLASSES_COLLECTION,
-  SCHOOL_STUDENTS_COLLECTION,
   classId,
   gradeNumber,
   normalizeClassRecord,
@@ -58,21 +56,21 @@ export async function PATCH(request: Request) {
 
     const database = adminDb();
     const [classSnapshot, studentSnapshot] = await Promise.all([
-      database.collection(SCHOOL_CLASSES_COLLECTION).get(),
-      database.collection(SCHOOL_STUDENTS_COLLECTION).get(),
+      readCentralRosterDocuments("classes"),
+      readCentralRosterDocuments("students"),
     ]);
     const officialClassIds = new Set<string>();
-    classSnapshot.docs.forEach(document => {
+    classSnapshot.forEach(document => {
       const schoolClass = normalizeClassRecord({
         id: document.id,
-        ...(document.data() as Record<string, unknown>),
+        ...document.data,
       } as Partial<SchoolClass>);
       if (schoolClass && schoolClass.active !== false && schoolClass.grade === activeGrade && schoolClass.stage === stage) {
         officialClassIds.add(schoolClass.id);
       }
     });
-    studentSnapshot.docs.forEach(document => {
-      const student = normalizeStudentRecord(document.data() as Record<string, unknown>, document.id);
+    studentSnapshot.forEach(document => {
+      const student = normalizeStudentRecord(document.data, document.id);
       if (student && student.active !== false && student.grade === activeGrade && student.stage === stage) {
         officialClassIds.add(classId(student.grade, student.section, stage));
       }
@@ -104,7 +102,7 @@ export async function PATCH(request: Request) {
       officialAdminRoster: true,
       updatedAt: now,
     }, { merge: true });
-    revalidateTag("teacher-class-scopes", { expire: 0 });
+    expireReadTag("teacher-class-scopes");
 
     return NextResponse.json({
       ok: true,

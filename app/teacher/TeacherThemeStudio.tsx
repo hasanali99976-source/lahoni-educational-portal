@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "./teacher-themes.css";
 
 export const themeOptions=[
@@ -14,19 +14,21 @@ export const themeOptions=[
 export type ThemeId=(typeof themeOptions)[number]["id"];
 export type ThemeDensity="comfortable"|"compact";
 export const themeKey=(id:string)=>"lahooni:teacher-appearance:v1:"+id;
-type ThemeSettings={theme:ThemeId;density:ThemeDensity};
-const defaultSettings:ThemeSettings={theme:"original",density:"comfortable"};
+export type ThemeSettings={theme:ThemeId;density:ThemeDensity};
+export const defaultSettings:ThemeSettings={theme:"original",density:"comfortable"};
 function validSettings(value:unknown):ThemeSettings{
  const obj=value&&typeof value==="object"?value as Record<string,unknown>:{};
  return {theme:themeOptions.some(t=>t.id===obj.theme)?obj.theme as ThemeId:"original",density:obj.density==="compact"?"compact":"comfortable"};
 }
-export default function TeacherThemeStudio({teacherId}:{teacherId:string}){
- const[settings,setSettings]=useState<ThemeSettings>(defaultSettings);
+export function readTeacherAppearance(teacherId:string):ThemeSettings {
+ try{return validSettings(JSON.parse(localStorage.getItem(themeKey(teacherId))||"null"))}catch{return defaultSettings}
+}
+export function saveTeacherAppearance(teacherId:string,settings:ThemeSettings){
+ try{localStorage.setItem(themeKey(teacherId),JSON.stringify(settings))}catch{}
+}
+export default function TeacherThemeStudio({settings,onChange}:{settings:ThemeSettings;onChange:(next:ThemeSettings)=>void}){
  const[open,setOpen]=useState(false);
- const[loaded,setLoaded]=useState(false);
- useEffect(()=>{if(!teacherId)return;let saved=defaultSettings;try{saved=validSettings(JSON.parse(localStorage.getItem(themeKey(teacherId))||"null"))}catch{}setSettings(saved);setLoaded(true)},[teacherId]);
- useEffect(()=>{if(!loaded)return;const shell=document.querySelector(".teacher-student-shell");if(!(shell instanceof HTMLElement))return;shell.dataset.teacherTheme=settings.theme;shell.dataset.teacherDensity=settings.density;return()=>{delete shell.dataset.teacherTheme;delete shell.dataset.teacherDensity}},[settings,loaded]);
- function change(next:ThemeSettings){setSettings(next);try{localStorage.setItem(themeKey(teacherId),JSON.stringify(next))}catch{}}
+ function change(next:ThemeSettings){onChange(next)}
  return <>
   <button type="button" className="teacher-theme-launch" onClick={()=>setOpen(true)} aria-label="تخصيص تصميم بوابة المعلم">🎨 هويتي</button>
   {open&&<div className="teacher-theme-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setOpen(false)}}>

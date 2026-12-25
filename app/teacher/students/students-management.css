@@ -1,0 +1,42 @@
+.teacher-students-management{--sm-navy:#143951;--sm-teal:#087c76;--sm-line:#d6e2e8;--sm-muted:#557085;color:var(--sm-navy);display:grid;gap:12px;width:100%;min-width:0;font-size:14px}
+.teacher-students-management *{box-sizing:border-box}
+.teacher-students-management h1,.teacher-students-management h2,.teacher-students-management p{margin:0}
+.teacher-students-management h1{font-size:clamp(21px,2vw,30px);line-height:1.4}.teacher-students-management h2{font-size:18px}
+.sm-header,.sm-panel-head,.sm-actions,.sm-toolbar,.sm-table-footer,.sm-dialog-head,.sm-dialog-footer,.sm-selection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sm-header,.sm-panel{background:#fff;border:1px solid var(--sm-line);border-radius:14px;box-shadow:0 3px 12px #16384d08}
+.sm-header{padding:14px 18px}.sm-header p,.sm-panel-head p,.sm-panel-head>span,.sm-dialog-head p{color:var(--sm-muted);font-size:13px}
+.sm-actions{justify-content:flex-end;gap:7px}
+.teacher-students-management button,.sm-dialog button{font:inherit;cursor:pointer}
+.teacher-students-management button:disabled,.sm-dialog button:disabled{opacity:.5;cursor:not-allowed}
+.sm-btn{border:1px solid transparent;border-radius:8px;padding:8px 13px;font-weight:700!important;min-height:40px;white-space:nowrap}
+.sm-primary{background:#087972;color:white;border-color:#087972}
+.sm-outline{background:#f6f9fb;color:var(--sm-navy);border-color:#c5d6e0}
+.sm-export{background:#e4f3ea;color:#176b4d;border-color:#b5d9c8}
+.sm-pdf{background:#fbeaec;color:#a93642;border-color:#ebc0c5}
+.sm-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.sm-stat{display:grid;align-content:center;gap:3px;min-height:88px;border-radius:11px;padding:11px 14px;background:var(--stat-bg);color:var(--stat-color);border:1px solid color-mix(in srgb,var(--stat-color) 20%,white);border-inline-start:4px solid var(--stat-color)}
+.sm-stat span{font-size:13px;font-weight:700}.sm-stat strong{font-size:27px;font-variant-numeric:tabular-nums;line-height:1.1}
+.sm-stat.blue{--stat-bg:#e9f1fa;--stat-color:#285c94}.sm-stat.teal{--stat-bg:#e2f4ef;--stat-color:#09786b}.sm-stat.violet{--stat-bg:#f1eafa;--stat-color:#76529a}.sm-stat.gold{--stat-bg:#fff3d9;--stat-color:#956718}
+.sm-panel{overflow:hidden;min-width:0}.sm-panel-head{padding:12px 15px;border-bottom:1px solid var(--sm-line)}
+.sm-classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;padding:12px}
+.sm-class{background:#f4f8fa;color:var(--sm-navy);border:1px solid var(--sm-line);border-radius:9px;min-width:0;padding:9px 10px;display:grid;gap:4px;text-align:center;line-height:1.4}
+.sm-class b{font-size:13px;overflow-wrap:anywhere}.sm-class small{font-size:12px;color:var(--sm-muted)}
+.sm-class.active{background:#e0f3ef;border-color:#128c84;box-shadow:inset 0 0 0 1px #128c84;color:#08726b}.sm-class.active small{color:#08726b}
+.sm-toolbar{padding:11px 15px;justify-content:flex-start;align-items:end;background:#fbfdfe;gap:10px}
+.sm-toolbar label{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:700;color:var(--sm-muted)}.sm-toolbar label:first-child{flex:2 1 250px}.sm-toolbar label:nth-child(2){flex:1 1 180px}
+.sm-toolbar input,.sm-toolbar select{font:inherit;font-size:14px;background:white;border:1px solid #c3d5e0;border-radius:8px;color:var(--sm-navy);min-height:40px;width:100%;padding:8px 11px}
+.sm-table-wrap{width:100%;overflow-x:auto}.sm-table{width:100%;min-width:650px;border-collapse:collapse;table-layout:fixed;font-size:14px;color:var(--sm-navy)}
+.sm-table th{background:#173f58;color:white;font-weight:750;padding:12px 8px;border:1px solid #3e6274;text-align:center}
+.sm-table th:nth-child(1){width:7%}.sm-table th:nth-child(2){width:37%}.sm-table th:nth-child(3){width:22%}.sm-table th:nth-child(4){width:17%}.sm-table th:nth-child(5){width:17%}
+.sm-table td{padding:10px 9px;border:1px solid var(--sm-line);text-align:center;vertical-align:middle;overflow-wrap:anywhere;line-height:1.5}.sm-table tr:nth-child(even) td{background:#f4f8fa}.sm-table tbody tr:hover td{background:#e9f5f3}.sm-table .sm-student-name{text-align:right;font-weight:750;padding-inline-start:14px}
+.sm-table code{display:inline-block;background:#eaf1f5;border:1px solid #d4e2e8;border-radius:5px;padding:3px 6px;color:#214d65;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+.sm-card-button{border:1px solid #bdd9d7;border-radius:7px;padding:7px 10px;color:#086e68;background:#edf8f4;font-weight:700!important;font-size:13px!important}
+.sm-table-footer{padding:9px 13px;color:var(--sm-muted);font-size:12px}.sm-table-footer>div{display:flex;align-items:center;gap:9px}.sm-table-footer .sm-btn{min-height:32px;padding:5px 10px;font-size:12px}
+.sm-empty{padding:24px 14px;display:grid;justify-items:center;text-align:center;gap:8px;color:var(--sm-muted)}.sm-empty b{color:var(--sm-navy)}
+.sm-alert{border-radius:8px;padding:9px 13px!important;background:#e3f5eb;color:#176044;border:1px solid #b7ddc9}.sm-alert-error{background:#fff0f0;color:#ad303a;border-color:#edc3c7}
+.sm-dialog{direction:rtl;width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;border:1px solid #c5d7e0;border-radius:14px;background:#fff;color:#173b52;padding:0;box-shadow:0 18px 60px #102f4d30;--sm-navy:#143951;--sm-muted:#557085;font-size:14px}.sm-dialog::backdrop{background:#102d46a0}
+.sm-dialog-head{padding:16px;border-bottom:1px solid #d6e2e8}.sm-dialog-head h2,.sm-dialog-head p{margin:0}.sm-dialog-head h2{font-size:19px}.sm-close{font-size:22px!important;width:34px;height:34px;border:1px solid #ccdbe3;border-radius:8px;color:#315068;background:#f4f8fa}
+.sm-selection-toolbar{padding:12px 16px;color:#426375}.sm-selection-toolbar>div{display:flex;gap:8px}.sm-selection-toolbar button{background:#edf6f5;color:#087972;border:1px solid #bfdbd7;border-radius:6px;padding:6px 9px;font-size:12px}
+.sm-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 16px 16px}.sm-options label{display:flex;align-items:center;gap:8px;padding:12px 9px;border:1px solid #d3e1e7;border-radius:8px;background:#f8fafb;cursor:pointer;overflow-wrap:anywhere}.sm-options label.selected{background:#e4f4ef;border-color:#7dbbb0}.sm-options input{accent-color:#087972;width:18px;height:18px;flex-shrink:0}.sm-dialog-footer{padding:13px 16px;border-top:1px solid #d6e2e8;justify-content:flex-end}.sm-dialog .sm-alert{margin:12px 16px}.sm-qr{padding:22px;display:grid;justify-items:center;gap:12px}.sm-qr svg{width:min(216px,100%);height:auto}.sm-qr strong{font-size:20px;overflow-wrap:anywhere}.sm-qr p{color:#557085;margin:0}
+@media(max-width:800px){.sm-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sm-header{padding:12px}.sm-stat{min-height:74px}.sm-classes{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}}
+@media(max-width:600px){.teacher-students-management{gap:9px}.sm-header,.sm-panel-head{padding:10px}.sm-header>div:first-child{width:100%}.sm-header .sm-actions{width:100%;justify-content:stretch}.sm-header .sm-actions button{flex:1}.sm-stat{padding:10px}.sm-stat strong{font-size:23px}.sm-stat span{font-size:12px}.sm-toolbar{padding:10px}.sm-toolbar label:first-child,.sm-toolbar label:nth-child(2){flex:1 1 100%}.sm-table{display:block;min-width:0}.sm-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sm-table tbody{display:grid;gap:8px;padding:9px;background:#edf3f6}.sm-table tr{display:grid;grid-template-columns:1fr 1fr;background:white;border:1px solid #d2e1e8;border-radius:8px;overflow:hidden}.sm-table td{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;background:white!important;font-size:12px;padding:8px;border:0;border-bottom:1px solid #e4edf1}.sm-table td::before{content:attr(data-label);color:#557085;font-size:10px;font-weight:600}.sm-table td:nth-child(2){grid-column:1/-1;grid-row:1;font-size:15px;padding:10px;text-align:right}.sm-table td:nth-child(2)::before{display:none}.sm-table td:last-child{grid-column:1/-1;border-bottom:0}.sm-table td:last-child .sm-card-button{flex:1}.sm-options{grid-template-columns:1fr}.sm-table-footer{justify-content:center}}
