@@ -12,9 +12,9 @@
     <application
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
-        android:icon="@drawable/app_icon"
-        android:roundIcon="@drawable/app_icon"
-        android:label="أستاذ لحوني"
+        android:icon="@drawable/bait_almawhiba_icon"
+        android:roundIcon="@drawable/bait_almawhiba_icon"
+        android:label="منصة بيت الموهبة والإبداع"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
         <activity
