@@ -52,7 +52,7 @@ html:has(.home-v19),body:has(.home-v19){margin:0!important;padding:0!important;b
 export default function ApprovedHomeClient(){
   const moving=[...subjects,...subjects];
   return <main className="home-v19" dir="rtl"><style>{styles}</style><div className="home-shell">
-    <header className="home-top"><Link href="/" className="home-brand"><img src={IDENTITY} alt="هوية بوابة أستاذ لحوني التعليمية"/><span><strong>بوابة أستاذ لحوني التعليمية</strong><small>منصة مدرسية ذكية للتعليم والمتابعة والتواصل</small></span></Link><div className="home-state"><i/> المنصة جاهزة للعمل</div></header>
+    <header className="home-top"><Link href="/" className="home-brand"><img src={IDENTITY} alt="هوية منصة بيت الموهبة والإبداع"/><span><strong>منصة بيت الموهبة والإبداع</strong><small>منصة مدرسية ذكية للتعليم والمتابعة والتواصل</small></span></Link><div className="home-state"><i/> المنصة جاهزة للعمل</div></header>
 
     <section className="home-hero"><div className="home-hero-copy"><span className="home-kicker">منصة تعليمية مدرسية موحدة</span><h1>التعليم والمتابعة والتحصيل في مساحة واحدة واضحة.</h1><p>تجمع البوابة الإدارة والمعلم والطالب وولي الأمر في تجربة واحدة مترابطة، وتحوّل البيانات اليومية إلى متابعة أكاديمية أسهل وأسرع.</p><div className="home-hero-actions"><Link href="/teacher" className="primary">دخول المعلم</Link><Link href="/student" className="secondary">دخول الطالب وولي الأمر</Link></div></div><div className="home-scene"><img src={CLASSROOM} alt="معلم وطلاب في بيئة تعليمية سعودية"/><div className="home-scene-badge"><b>بيئة تعليمية ذكية</b>تعلم • قياس • متابعة</div></div></section>
 
@@ -60,6 +60,6 @@ export default function ApprovedHomeClient(){
 
     <section className="home-access"><div className="portal-grid">{portals.map(portal=><Link key={portal.key} href={portal.href} className={`portal-card ${portal.tone}`}><span className="icon"><PortalIcon kind={portal.key}/></span><div><h2>{portal.title}</h2><p>{portal.text}</p></div><footer><span>فتح البوابة</span><span>←</span></footer></Link>)}</div><aside className="home-qr"><small>دخول مباشر</small><strong>الطالب وولي الأمر</strong><StudentDirectQr/></aside></section>
 
-    <footer className="home-footer"><b>بوابة أستاذ لحوني التعليمية</b><span>إعداد الأستاذ حسن علي الطويل</span></footer>
+    <footer className="home-footer"><b>منصة بيت الموهبة والإبداع</b><span>إعداد الأستاذ حسن علي الطويل</span></footer>
   </div></main>;
 }

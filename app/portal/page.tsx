@@ -1,9 +1,9 @@
-export const metadata = { title: "بوابة المعلم والطالب | منصة بيت الموهبة والإبداع" };
+export const metadata = { title: "بوابة المعلم والطالب" };
 import Link from "next/link";
 
 const tabs = [
   { href: "/admin", icon: "🏛️", label: "إدارة المنصة", title: "الإدارة", text: "الطلاب والفصول والمعلمون والإسناد والتقارير العامة.", chips: ["الطلاب", "المعلمون", "التقارير"], cls: "admin" },
-  { href: "/teacher", icon: "👨‍🏫", label: "مساحة عمل المعلم", title: "المعلم", text: "الجدول والتحضير والحضور والتحصيل والمتابعة اليومية للطلاب.", chips: ["التحضير", "الحضور", "التحصيل"], cls: "teacher" },
+  { href: "/teacher", icon: "👨‍🏫", label: "مساحة عمل المعلم", title: "المعلم", text: "الجدول والحضور والتحصيل والتقارير والمتابعة اليومية للطلاب.", chips: ["المتابعة", "الحضور", "التحصيل"], cls: "teacher" },
   { href: "/student", icon: "🎓", label: "مساحة الطالب", title: "الطالب", text: "الحضور والنتائج والاختبارات والمتابعة الأكاديمية وشهادات الإنجاز.", chips: ["النتائج", "الحضور", "الشهادات"], cls: "student" },
 ];
 
@@ -55,7 +55,8 @@ export default function PortalPage() {
 .ts-copy::after{content:'✧ ✦';position:absolute;bottom:0;inset-inline-end:5%;color:rgba(10,125,140,.5);font-size:14px;letter-spacing:22px;animation:tsBob 6s 1s ease-in-out infinite;pointer-events:none}
 .ts-footer{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.ts-home,.ts-copy,.ts-tabs,.ts-tab .ico,.ts-top::after,.ts-home::before,.ts-home::after,.ts-copy::before,.ts-copy::after{animation:none}}
-@media(max-width:1100px){.ts-nav{display:none}.ts-tabs{grid-template-columns:1fr}.ts-tab{min-height:0}}
+@media(max-width:1100px){.ts-top{flex-wrap:wrap;gap:10px}.ts-nav{order:3;width:100%;margin:0;justify-content:center;flex-wrap:wrap}.ts-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.ts-tab{min-height:0}}
+@media(max-width:700px){.ts-tabs{grid-template-columns:1fr}.ts-wrap{padding-block:20px}.ts-top{border-radius:0 0 15px 15px}.ts-nav{gap:4px}.ts-nav a{font-size:13px;padding:5px 9px}.ts-brand{min-width:0;flex:1}.ts-brand strong{line-height:1.4}.ts-copy h1{white-space:normal}.ts-footer{gap:7px}}
 @media(max-width:820px){.ts-top{padding:10px 16px;gap:14px}.ts-brand strong{font-size:19px}.ts-brand span{font-size:11px}.ts-logos .tahdheeb img{height:36px}.ts-logos .lahoni{width:42px;height:42px}.ts-copy h1{font-size:38px}.ts-tab{padding:20px}.ts-tab .ico{width:64px;height:64px;font-size:32px}}
       `}</style>
 
@@ -68,7 +69,7 @@ export default function PortalPage() {
         </nav>
         <div className="ts-logos">
           <span className="tahdheeb"><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب بيت الموهبة والإبداع" /></span>
-          <img className="lahoni" src="/icons/lahooni-identity-320.jpg" alt="شعار منصة أستاذ لحوني التعليمية" />
+          <img className="lahoni" src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />
         </div>
       </header>
 
@@ -92,7 +93,7 @@ export default function PortalPage() {
 
       <footer className="ts-footer">
         <span>مدارس التهذيب</span><span className="dot">◆</span>
-        <span>منصة أستاذ لحوني التعليمية</span><span className="dot">◆</span>
+        <span>منصة بيت الموهبة والإبداع</span><span className="dot">◆</span>
         <span>تنفيذ <b>الأستاذ حسن علي الطويل</b></span>
       </footer>
     </main>

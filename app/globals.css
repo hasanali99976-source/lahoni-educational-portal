@@ -68,7 +68,14 @@
 @media screen {
   html { min-height: 100%; min-height: 100dvh; background: #061d2b; }
   body { min-height: 100%; min-height: 100dvh; margin: 0; }
-  html:has(.lahoni-home),body:has(.lahoni-home) { background: #edf6ff; }
+  html:has(.lahoni-home),body:has(.lahoni-home),html:has(.uni-home),body:has(.uni-home),html:has(.ts-home),body:has(.ts-home) { background: #edf6ff; }
+  /* The landing pages already fill the viewport: the nav is not rendered here. */
+  body:has(> .uni-home),body:has(> .ts-home) { padding:0!important; }
+  .uni-home,.ts-home { width:100%; min-width:0; max-width:100%; }
+  @supports (padding: env(safe-area-inset-top)) {
+    .uni-top,.ts-top { padding-top: max(10px,env(safe-area-inset-top,0px)); }
+    .uni-footer,.ts-footer { padding-bottom: max(12px,env(safe-area-inset-bottom,0px)); }
+  }
   html:has(.school-system),body:has(.school-system) { background: #edf4ff; }
   html:has(.teacher-entry-page),body:has(.teacher-entry-page) { background: #061d2b; }
   @supports (padding: env(safe-area-inset-bottom)) {
