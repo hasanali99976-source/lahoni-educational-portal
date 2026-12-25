@@ -1,0 +1,40 @@
+/* Shared teacher header: fixed platform identity, flexible subjects, one exit action. */
+@media screen{
+.teacher-student-shell.teacher-shell-compact .teacher-workspace-top{display:grid!important;grid-template-columns:minmax(195px,1fr) minmax(180px,.9fr) minmax(235px,1.3fr) auto;grid-template-areas:"identity brand subjects tools";align-items:center;gap:12px;box-sizing:border-box;min-width:0;width:100%;max-width:100%;padding:11px 15px;border:1px solid #1e5263;border-bottom:3px solid #d8b365;border-radius:13px;background:linear-gradient(108deg,#102e48,#145662);color:#fff;box-shadow:0 4px 12px #163d5119}
+.teacher-workspace-top *{box-sizing:border-box;min-width:0}
+.teacher-workspace-identity{grid-area:identity;display:flex;align-items:center;gap:11px;min-width:0}
+.teacher-workspace-identity>img{display:block;width:49px!important;height:49px!important;flex:0 0 49px;object-fit:contain;border:2px solid #e9c477;border-radius:12px;background:#fff;padding:2px}
+.teacher-workspace-name{display:flex;flex-direction:column;gap:5px;min-width:0}
+.teacher-workspace-name>strong{display:block;color:#fff!important;font-size:clamp(15px,1.25vw,20px)!important;font-weight:850;line-height:1.4;overflow-wrap:anywhere}
+.teacher-workspace-meta{display:flex;align-items:center;gap:5px 7px;flex-wrap:wrap;font-size:12.5px;font-weight:700;line-height:1.4;color:#d6edf0}
+.teacher-workspace-meta>.teacher-workspace-grade{display:inline-flex;align-items:center;padding:3px 6px;color:#ffdc99;background:#c4a26120;border:1px solid #e2c17d45;border-radius:5px;font-size:11.5px}
+.teacher-workspace-brand{grid-area:brand;display:flex;justify-content:center;align-items:center;gap:9px;text-align:start;min-width:0}
+.teacher-workspace-brand>img{display:block;width:42px!important;height:42px!important;flex:0 0 42px;object-fit:contain;background:#fff;padding:3px;border-radius:10px}
+.teacher-workspace-brand h1{font-size:clamp(17px,1.38vw,22px)!important;font-weight:850!important;color:#fff!important;line-height:1.3!important;margin:0!important;overflow-wrap:anywhere}
+.teacher-workspace-brand h1 em{font-style:normal;color:#f3ce84}
+.teacher-workspace-brand small{display:block;color:#d0e8eb!important;font-size:11.5px!important;line-height:1.4!important;margin-top:3px;font-weight:700}
+.teacher-workspace-subjects{grid-area:subjects;display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:6px;min-width:0}
+.teacher-workspace-subjects button{display:flex!important;align-items:center;gap:7px;flex:0 1 auto;min-width:0;max-width:100%;min-height:43px;padding:5px 8px;border:1px solid #ffffff47;border-radius:8px;color:#f5fafa!important;background:#ffffff12;box-shadow:none!important;font-family:inherit;font-size:13px;line-height:1.3;text-align:start;cursor:pointer;transition:background .15s}
+.teacher-workspace-subjects button.active{background:#e8c478;color:#153e4f!important;border-color:#f3d794}
+.teacher-workspace-subjects button:hover:not(:disabled):not(.active){background:#ffffff27}
+.teacher-workspace-subjects button:disabled{opacity:.7;cursor:wait}
+.teacher-workspace-subject-symbol{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:6px;background:#ffffff20;color:#cbe6e8}
+.teacher-workspace-subject-symbol svg{width:17px;height:17px}
+.teacher-workspace-subjects button.active .teacher-workspace-subject-symbol{background:#173e4b18;color:#215767}
+.teacher-workspace-subject-text{display:flex;flex-direction:column;gap:1px;min-width:0}
+.teacher-workspace-subject-text b{font-size:13px!important;font-weight:850;line-height:1.35;overflow-wrap:anywhere;color:inherit!important}
+.teacher-workspace-subject-text small{font-size:11.5px!important;font-weight:650;color:#d0e7ea!important;line-height:1.35;overflow-wrap:anywhere}
+.teacher-workspace-subjects button.active .teacher-workspace-subject-text small{color:#315768!important}
+.teacher-workspace-subject-check{font-size:15px;font-weight:900;color:#166154;flex-shrink:0}
+.teacher-workspace-switch-status{flex-basis:100%;text-align:center;font-size:11px;font-weight:650;color:#d6edf0}
+.teacher-workspace-tools{grid-area:tools;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px}
+.teacher-workspace-date{display:flex;align-items:center;gap:5px;color:#e2eff2;font-size:11.5px;font-weight:700;line-height:1.35;white-space:nowrap}
+.teacher-workspace-date svg{width:15px;height:15px;flex-shrink:0;color:#e8c478}
+.teacher-workspace-exit{display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:33px;padding:5px 12px;background:#ffffff14;border:1px solid #f5d7d057;border-radius:7px;color:#ffe4dd!important;font:inherit;font-size:13px!important;font-weight:800!important;white-space:nowrap;cursor:pointer;box-shadow:none!important}
+.teacher-workspace-exit:hover{background:#b03c402f;border-color:#f5bcb4}
+.teacher-workspace-top button:focus-visible{outline:3px solid #f2d18c!important;outline-offset:2px}
+@media(max-width:1200px){.teacher-student-shell.teacher-shell-compact .teacher-workspace-top{grid-template-columns:minmax(175px,1fr) minmax(165px,1fr) auto;grid-template-areas:"identity brand tools" "subjects subjects subjects";gap:8px 12px;padding:10px 13px}.teacher-workspace-subjects{justify-content:flex-start;border-top:1px solid #ffffff26;padding-top:7px}.teacher-workspace-tools{flex-direction:row;align-items:center}}
+@media(max-width:700px){.teacher-student-shell.teacher-shell-compact .teacher-workspace-top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"identity tools" "brand brand" "subjects subjects";gap:9px;padding:10px}.teacher-workspace-brand{justify-content:flex-start;padding-top:7px;border-top:1px solid #ffffff25}.teacher-workspace-brand>img{width:33px!important;height:33px!important;flex-basis:33px;border-radius:7px}.teacher-workspace-brand h1{font-size:17px!important}.teacher-workspace-brand small{font-size:10.5px!important}.teacher-workspace-tools{flex-direction:column;align-items:flex-end;gap:5px}.teacher-workspace-identity>img{width:42px!important;height:42px!important;flex-basis:42px}.teacher-workspace-identity{gap:7px}.teacher-workspace-name>strong{font-size:15px!important}.teacher-workspace-meta{font-size:11.5px}.teacher-workspace-meta>.teacher-workspace-grade{font-size:10.5px}.teacher-workspace-subjects button{flex:1 1 135px;min-height:43px}.teacher-workspace-date{font-size:10.5px}.teacher-workspace-exit{padding:5px 10px;min-height:30px}}
+@media(max-width:370px){.teacher-workspace-date{white-space:normal;max-width:95px;text-align:end}.teacher-workspace-subject-symbol{flex-basis:23px;width:23px;height:23px}.teacher-workspace-subjects button{flex-basis:110px;padding:5px 6px}.teacher-workspace-subject-text b{font-size:12px!important}.teacher-workspace-subject-text small{font-size:10.5px!important}}
+}
+@media print{.teacher-workspace-top{display:none!important}}
