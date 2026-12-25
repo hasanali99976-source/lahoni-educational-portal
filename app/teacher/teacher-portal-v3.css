@@ -147,7 +147,7 @@ body .teacher-student-shell .tss-hero-shortcuts{margin:0 22px}
 .row-action button{width:auto!important;height:auto!important;border-radius:999px!important;padding:9px 18px!important;display:inline-flex!important;gap:6px!important;align-items:center!important;white-space:nowrap!important}
 .gv11-table-wrap td.name{min-width:190px!important}
 /* Grades life: colored tabs and page */
-.grades-v11{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(244,249,248,.96)),url('/classroom-work-background.svg') center/cover!important}
+.grades-v11{background:rgba(248,251,251,.96)!important}
 .gv11-section-tabs button:nth-child(5n+1){background:#e7f6ee!important;border-color:#9fd8bb!important}
 .gv11-section-tabs button:nth-child(5n+2){background:#fdf6e3!important;border-color:#ecd28f!important}
 .gv11-section-tabs button:nth-child(5n+3){background:#eaf2fd!important;border-color:#a9c6f2!important}
