@@ -5,6 +5,8 @@ import { preload } from "react-dom";
 import { calculateGradePlanResult, normalizeGradePlan, type GradePlan, type GradeValueMap } from "../../lib/grade-plan";
 import "./student-design-c.css";
 import "./student-dashboard-current.css";
+import "./student-certificate-current.css";
+import { printStudentCertificates, downloadStudentCertificates } from "./student-certificate-print";
 import StudentEntry from "./student-entry-current";
 
 type GradeDeduction={id?:string;planId?:string;scope?:"plan"|"section"|"item";sectionId?:string;itemId?:string;amount?:number;reason?:string;note?:string;reversedAt?:string};
@@ -49,7 +51,7 @@ function feedDate(value:string){if(!value)return"بدون تاريخ";const date
 
 export default function StudentPage(){
   const [accessCode,setAccessCode]=useState("");const [message,setMessage]=useState("");const [loading,setLoading]=useState(false);
-  const [matches,setMatches]=useState<Match[]>([]);const [selectedKey,setSelectedKey]=useState("");const [subjectGate,setSubjectGate]=useState(false);const [view,setView]=useState<StudentView>("home");const [certificateSections,setCertificateSections]=useState<string[]>([]);const automaticLoginStarted=useRef(false);const stageRef=useRef<HTMLElement>(null);
+  const [matches,setMatches]=useState<Match[]>([]);const [selectedKey,setSelectedKey]=useState("");const [subjectGate,setSubjectGate]=useState(false);const [view,setView]=useState<StudentView>("home");const [certificateSections,setCertificateSections]=useState<string[]>([]);const [certificateAction,setCertificateAction]=useState<"print"|"pdf"|null>(null);const [certificateError,setCertificateError]=useState("");const automaticLoginStarted=useRef(false);const stageRef=useRef<HTMLElement>(null);
   const sessionEpoch=useRef(0);const subjectBusy=useRef(false);const notesBusy=useRef(false);const [subjectLoading,setSubjectLoading]=useState("");const [notesLoading,setNotesLoading]=useState(false);const [notesError,setNotesError]=useState("");
 
   async function hydrate(match:Match){const key=profileKey(match);const cached=profileCache.get(key);if(cached&&cached.expiresAt>Date.now())return cached.match;const pending=profileInflight.get(key);if(pending)return pending;const request=(async()=>{const response=await fetch("/api/student/profile",{headers:{Authorization:`Bearer ${match.accessToken}`},cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok||!payload.data)throw new Error(payload.message||"تعذر تحميل تفاصيل المادة الآن.");const next={...match,data:payload.data as StudentRecord};if(profileCache.size>=60)profileCache.delete(profileCache.keys().next().value!);profileCache.set(key,{expiresAt:Date.now()+PROFILE_CACHE_TTL_MS,match:next});return next;})();profileInflight.set(key,request);try{return await request;}finally{profileInflight.delete(key);}}
@@ -130,6 +132,13 @@ export default function StudentPage(){
   const weakSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>a.percentage-b.percentage)[0];
   const strongSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>b.percentage-a.percentage)[0];
   const go=(key:StudentView)=>{setView(key);if(key==="notes")void hydrateNotes();requestAnimationFrame(()=>stageRef.current?.querySelectorAll(".dc-home,.ob-page").forEach(el=>{el.scrollTop=0}));};
+  async function runCertificateAction(action:"print"|"pdf"){
+    if(certificateAction||!certificateSections.length)return;
+    setCertificateAction(action);setCertificateError("");
+    try{if(action==="pdf")await downloadStudentCertificates();else await printStudentCertificates();}
+    catch{setCertificateError("تعذّر تجهيز الشهادة. يرجى المحاولة مرة أخرى.");}
+    finally{setCertificateAction(null);}
+  }
   return <main className="dc-shell" data-view={view} dir="rtl">
     <div className="dc-scene" aria-hidden="true"/>
     <aside className="dc-sidebar">
@@ -243,40 +252,59 @@ export default function StudentPage(){
         </article>)}</div>:<div className="ob-empty">لا توجد ملاحظات أو تنبيهات أو إحالات مسجلة حاليًا.</div>}
       </div>}
 
-      {view==="certificate"&&<div className="ob-page">
-        <header className="ob-page-head"><div><small>شهادتي • اطبع إنجازي</small><h1>شهادة {selectedMetric.match.subjectLabel}</h1></div>
-        <button className="ob-print" onClick={()=>window.print()} disabled={!certificateSections.length}>🖨 طباعة المحدد</button></header>
+      {view==="certificate"&&<div className="ob-page student-certificate-view">
+        <header className="ob-page-head"><div><small>شهادتي</small><h1>شهادة {selectedMetric.match.subjectLabel}</h1></div>
+          <div className="student-cert-actions">
+            <button className="ob-print" onClick={()=>void runCertificateAction("print")} disabled={!certificateSections.length||!!certificateAction} aria-busy={certificateAction==="print"}>{certificateAction==="print"?"جارٍ تجهيز الطباعة…":"طباعة الشهادة"}</button>
+            <button className="student-cert-pdf-button" onClick={()=>void runCertificateAction("pdf")} disabled={!certificateSections.length||!!certificateAction} aria-busy={certificateAction==="pdf"}>{certificateAction==="pdf"?"جارٍ تجهيز PDF…":"تحميل PDF"}</button>
+          </div>
+        </header>
+        {certificateError&&<p className="ob-alert" role="alert">{certificateError}</p>}
         <div className="ob-cert-picks">{sections.map((section:any,index:number)=><label key={section.id} className={certificateSections.includes(section.id)?"chosen":""}>
           <span>{["📘","🏛️","🌟","🗺️","🎓","📚"][index%6]}</span>
           <span><small>الوحدة {ar(index+1)}</small><strong>{section.label}</strong></span>
           <input type="checkbox" aria-label={`اختيار ${section.label}`} checked={certificateSections.includes(section.id)} onChange={e=>setCertificateSections(current=>e.target.checked?[...current,section.id]:current.filter(id=>id!==section.id))}/>
         </label>)}</div>
-        <div className="student-cert-print">{sections.filter((section:any)=>certificateSections.includes(section.id)).map((section:any)=><article className="ob-certificate student-cert-sheet" key={section.id}>
-          <header><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/><div><small>منصة بيت الموهبة والإبداع • بوابة أستاذ لحوني التعليمية</small><h2>شهادة التحصيل والانضباط</h2><span>{selectedMetric.match.subjectLabel} • {section.label}</span></div><img src={LOGO} alt="لحوني التعليمية"/></header>
-          <section className="ob-cert-student">
+        <div className="student-cert-print">{sections.filter((section:any)=>certificateSections.includes(section.id)).map((section:any)=><article className="student-cert-sheet" key={section.id} data-dense={section.items.length>12?"true":"false"} dir="rtl">
+          <header className="student-cert-header">
+            <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب"/>
+            <div><small>مدارس التهذيب · منصة بيت الموهبة والإبداع</small><h2>شهادة التحصيل والانضباط</h2><p>{selectedMetric.match.subjectLabel} · {section.label}</p></div>
+            <img src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع"/>
+          </header>
+          <div className="student-cert-identity">
             <div><small>اسم الطالب</small><b>{studentName}</b></div>
             <div><small>الصف / الفصل</small><b>{className}</b></div>
             <div><small>المادة</small><b>{selectedMetric.match.subjectLabel}</b></div>
             <div><small>المعلم</small><b>{selectedMetric.match.teacherName}</b></div>
-          </section>
-          <section className="ob-cert-summary">
-            <div className="ob-ring small" style={{"--p":`${section.percentage}%`} as CSSProperties}><span><b dir="ltr">{pct(section.percentage)}</b></span></div>
-            <div><small>تحصيل {section.label}</small><h3>{section.recordedMaximum?gradeWord(section.percentage):"بانتظار الرصد"}</h3><p>الدرجة {ar(section.earned)} من {ar(section.maximum)} • المسجل {ar(section.recordedMaximum)} من {ar(section.maximum)} • خصومات المادة {ar(selectedMetric.deducted)}</p></div>
-          </section>
-          <section className="ob-cert-items">
-            <div className="head"><span>عنصر التقييم</span><span>الدرجة</span><span>من</span><span>النسبة</span></div>
-            {section.items.map((item:any)=><div key={item.key}><b>{item.item.label}</b><span>{item.recorded?ar(item.counted):"—"}</span><span>{ar(item.maximum)}</span><strong dir="ltr">{item.recorded?pct(item.maximum?item.counted/item.maximum*100:0):"لم يرصد"}</strong></div>)}
-          </section>
-          <section className="ob-cert-attendance">
-            <div><small>حضور</small><b>{ar(Number(attendance?.present||0))}</b></div>
-            <div><small>غياب</small><b>{ar(Number(attendance?.absent||0))}</b></div>
-            <div><small>تأخر</small><b>{ar(Number(attendance?.late||0))}</b></div>
-            <div><small>استئذان</small><b>{ar(Number(attendance?.excused||0))}</b></div>
-            <div><small>هروب</small><b>{ar(Number(attendance?.escaped||0))}</b></div>
-          </section>
-          <footer><p>شهادة خاصة بـ {section.label} وفق خطة المعلم المعتمدة. تاريخ الإصدار: {compactDate()}.</p><div className="ob-cert-seal"><span>ختم البوابة</span><b>أستاذ لحوني</b><small>معتمد إلكترونيًا</small></div><div><small>المعلم</small><b>{selectedMetric.match.teacherName}</b><span>{selectedMetric.match.subjectLabel}</span></div></footer>
+          </div>
+          <div className="student-cert-achievement">
+            <div className="student-cert-percentage"><b dir="ltr">{section.recordedMaximum?pct(section.percentage):"—"}</b><small>نسبة التحصيل</small></div>
+            <div className="student-cert-achievement-text"><h3>{section.recordedMaximum?gradeWord(section.percentage):"بانتظار الرصد"}</h3><div className="student-cert-grade-metrics"><div><small>الدرجة</small><b>{ar(section.earned)} من {ar(section.maximum)}</b></div><div><small>الدرجات المرصودة</small><b>{ar(section.recordedMaximum)} من {ar(section.maximum)}</b></div><div><small>خصومات المادة</small><b>{ar(selectedMetric.deducted)}</b></div></div></div>
+          </div>
+          <div className="student-cert-evaluation">
+            <h3>عناصر التقييم</h3>
+            <table className="student-cert-table"><colgroup><col className="cert-col-name"/><col className="cert-col-grade"/><col className="cert-col-max"/><col className="cert-col-percentage"/></colgroup><thead><tr><th scope="col">عنصر التقييم</th><th scope="col">الدرجة</th><th scope="col">من</th><th scope="col">النسبة</th></tr></thead><tbody>
+              {section.items.map((item:any)=><tr key={item.key}><td>{item.item.label}</td><td>{item.recorded?ar(item.counted):"—"}</td><td>{ar(item.maximum)}</td><td dir="ltr">{item.recorded?pct(item.maximum?item.counted/item.maximum*100:0):"لم يرصد"}</td></tr>)}
+            </tbody></table>
+          </div>
+          <div className="student-cert-attendance">
+            <h3>الحضور والانضباط في المادة</h3>
+            <div className="student-cert-attendance-grid">
+              <div className="cert-present"><small>حضور</small><b>{ar(Number(attendance?.present||0))}</b></div>
+              <div className="cert-absent"><small>غياب</small><b>{ar(Number(attendance?.absent||0))}</b></div>
+              <div className="cert-late"><small>تأخر</small><b>{ar(Number(attendance?.late||0))}</b></div>
+              <div className="cert-excused"><small>استئذان</small><b>{ar(Number(attendance?.excused||0))}</b></div>
+              <div className="cert-escaped"><small>هروب</small><b>{ar(Number(attendance?.escaped||0))}</b></div>
+            </div>
+            {!attendance&&<small className="student-cert-no-attendance">لا يوجد سجل حضور مرصود لهذه المادة حتى الآن.</small>}
+          </div>
+          <footer className="student-cert-footer">
+            <div className="student-cert-issue"><small>تاريخ الإصدار</small><b>{compactDate()}</b><p>وفق خطة التحصيل المعتمدة لدى المعلم.</p></div>
+            <div className="student-cert-seal" aria-label="ختم منصة بيت الموهبة والإبداع"><span>ختم المنصة</span><img src="/icons/bait-almawhiba-192.png" alt=""/><b>منصة بيت الموهبة والإبداع</b><small>سجل الطالب</small></div>
+            <div className="student-cert-teacher"><small>معلم المادة</small><b>{selectedMetric.match.teacherName}</b><span>{selectedMetric.match.subjectLabel}</span></div>
+          </footer>
         </article>)}</div>
-        {!certificateSections.length&&<div className="ob-empty">اختر وحدة أو فترة واحدة على الأقل لعرضها وطباعتها.</div>}
+        {!certificateSections.length&&<div className="ob-empty">اختر وحدة أو فترة واحدة على الأقل لعرض الشهادة. تُطبع كل شهادة في صفحة A4 مستقلة.</div>}
       </div>}
       </section>
 

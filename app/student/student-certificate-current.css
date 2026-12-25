@@ -1,0 +1,118 @@
+/* The certificate has its own A4 print surface, independent of portal layout. */
+.student-cert-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dc-shell .student-cert-pdf-button{border:1px solid #b3dfd5;background:#e2f3ec;color:#12675d;border-radius:8px;font-size:13px;font-weight:850;padding:9px 15px;cursor:pointer;white-space:nowrap}
+.dc-shell .student-cert-pdf-button:disabled,.dc-shell .student-cert-actions .ob-print:disabled{opacity:.55;cursor:not-allowed}
+.student-cert-print{display:grid;justify-items:center;gap:16px;width:100%;min-width:0}
+
+.student-cert-sheet,.student-cert-sheet *{box-sizing:border-box;font-family:inherit!important}
+.student-cert-sheet{display:flex;flex-direction:column;gap:3.1mm;position:relative;width:100%;max-width:184mm;min-width:0;flex:none;margin:0 auto;padding:5mm;border:1.6px solid #b99a54;border-top:4px solid #17665f;border-radius:4px;background:#fff;color:#17394d;font-size:13px!important;line-height:1.4!important;text-align:start;direction:rtl;box-shadow:0 8px 25px #17394d18;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+.student-cert-sheet h2,.student-cert-sheet h3,.student-cert-sheet p,.student-cert-sheet small,.student-cert-sheet b,.student-cert-sheet span{margin:0;max-width:100%;overflow-wrap:anywhere;text-shadow:none!important}
+.student-cert-sheet p{font-size:12px!important;line-height:1.4!important;color:#456374!important}
+.student-cert-sheet b{font-weight:800!important}
+.student-cert-sheet small{font-size:11px!important;color:#496b78!important;line-height:1.35!important;font-weight:700}
+.student-cert-sheet .student-cert-header{display:grid;grid-template-columns:15mm minmax(0,1fr) 15mm;gap:3mm;align-items:center;text-align:center;padding-bottom:3mm;border-bottom:1px solid #c8d9d7}
+.student-cert-header>img{width:14mm!important;height:14mm!important;max-width:14mm!important;object-fit:contain;border-radius:7px;display:block;margin:auto}
+.student-cert-header>div{min-width:0}
+.student-cert-header small{display:block;color:#22726d!important;font-weight:800;font-size:11px!important}
+.student-cert-sheet .student-cert-header h2{font-size:23px!important;line-height:1.3!important;color:#11384e!important;font-weight:900;margin:1.3mm 0 .8mm!important}
+.student-cert-header p{color:#486677!important;font-size:12px!important;font-weight:700}
+.student-cert-identity{display:grid;grid-template-columns:1.55fr .9fr 1fr 1fr;gap:1.6mm;min-width:0}
+.student-cert-identity>div{padding:2mm 2.2mm;min-width:0;border:1px solid #d2e2e0;border-radius:5px;background:#f0f7f6}
+.student-cert-identity small{display:block}
+.student-cert-identity b{display:block;color:#17394d!important;font-size:13px!important;line-height:1.4!important;margin-top:.6mm}
+.student-cert-achievement{display:grid;grid-template-columns:29mm minmax(0,1fr);gap:3mm;align-items:stretch;border:1px solid #a8ceca;border-radius:6px;overflow:hidden;background:#f5faf9;padding:2.2mm}
+.student-cert-percentage{min-height:22mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;background:#17675e;color:#fff;border-radius:5px;text-align:center;padding:2mm}
+.student-cert-percentage b{color:#fff!important;font-size:27px!important;line-height:1.1!important;white-space:nowrap}
+.student-cert-percentage small{color:#e5f5ef!important;font-size:10.5px!important}
+.student-cert-achievement-text{display:flex;flex-direction:column;justify-content:center;gap:1.6mm;min-width:0}
+.student-cert-sheet .student-cert-achievement-text h3{color:#12675c!important;font-size:16px!important;line-height:1.25!important}
+.student-cert-grade-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5mm}
+.student-cert-grade-metrics>div{padding:1.3mm 1.8mm;background:#e9f3f1;border-radius:4px;min-width:0;border:1px solid #d6e6e3}
+.student-cert-grade-metrics small,.student-cert-grade-metrics b{display:block;line-height:1.35!important}
+.student-cert-grade-metrics b{font-size:13px!important;color:#153e51!important;margin-top:.5mm}
+.student-cert-sheet .student-cert-evaluation h3,.student-cert-sheet .student-cert-attendance h3{font-size:15px!important;font-weight:850;color:#16465a!important;line-height:1.35!important;margin-bottom:1.5mm!important}
+.student-cert-table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border:1px solid #bdd3d1!important;font-size:12px!important;line-height:1.35!important}
+.cert-col-name{width:49%}.cert-col-grade{width:17%}.cert-col-max{width:14%}.cert-col-percentage{width:20%}
+.student-cert-table th,.student-cert-table td{border:1px solid #c6d9d7!important;padding:1.7mm 2mm!important;vertical-align:middle!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;font-size:12px!important;line-height:1.35!important;text-align:center}
+.student-cert-table th{background:#1b5766!important;color:#fff!important;font-weight:800!important}
+.student-cert-table :is(th,td):first-child{text-align:start;font-weight:750}
+.student-cert-table td{background:#fff;color:#173a4d!important;font-weight:650}
+.student-cert-table tbody tr:nth-child(even) td{background:#edf6f4!important}
+.student-cert-table td:last-child{font-weight:800!important;color:#1c7566!important}
+.student-cert-sheet[data-dense="true"] .student-cert-table th,.student-cert-sheet[data-dense="true"] .student-cert-table td{padding:1.1mm 1.8mm!important;font-size:11px!important;line-height:1.28!important}
+.student-cert-attendance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.7mm}
+.student-cert-attendance-grid>div{--attendance-color:#1f7161;--attendance-tint:#e9f5ee;--attendance-border:#bdded0;display:flex;flex-direction:column;gap:.5mm;align-items:center;justify-content:center;padding:1.6mm 1mm;min-width:0;border:1px solid var(--attendance-border);border-radius:5px;background:var(--attendance-tint);text-align:center}
+.student-cert-attendance-grid>div.cert-absent{--attendance-color:#9a3346;--attendance-tint:#f9e5e8;--attendance-border:#e7bdc4}
+.student-cert-attendance-grid>div.cert-late{--attendance-color:#86591d;--attendance-tint:#fbefd7;--attendance-border:#e5cfa5}
+.student-cert-attendance-grid>div.cert-excused{--attendance-color:#70528d;--attendance-tint:#f0eaf6;--attendance-border:#d8c6e3}
+.student-cert-attendance-grid>div.cert-escaped{--attendance-color:#955071;--attendance-tint:#f8e8ef;--attendance-border:#e8c6d5}
+.student-cert-attendance-grid>div small{color:var(--attendance-color)!important;font-size:11px!important}
+.student-cert-attendance-grid>div b{color:var(--attendance-color)!important;font-size:19px!important;line-height:1.15!important}
+.student-cert-no-attendance{display:block;margin-top:1.2mm!important}
+.student-cert-footer{display:grid;grid-template-columns:minmax(0,1fr) 29mm minmax(0,1fr);gap:3mm;align-items:center;margin-top:auto;padding-top:3mm;border-top:1px solid #c8d9d7;min-width:0}
+.student-cert-issue,.student-cert-teacher{min-width:0;line-height:1.45}
+.student-cert-issue b,.student-cert-teacher b,.student-cert-teacher span{display:block;font-size:13px!important;color:#193d50!important;line-height:1.4!important;margin-top:.4mm}
+.student-cert-issue p{font-size:11px!important;margin-top:1.2mm!important}
+.student-cert-teacher{text-align:center}
+.student-cert-teacher span{font-size:11px!important;color:#4b6b79!important}
+.student-cert-seal{width:28mm;height:28mm;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.5mm;border-radius:50%;border:3px double #1c6e68;background:#f6fcfa;color:#12665e;text-align:center;padding:2mm;outline:1px solid #d7bc78;outline-offset:1mm;margin:auto;flex-shrink:0}
+.student-cert-seal span{font-size:9px!important;line-height:1.1!important;color:#28726c!important;font-weight:800}
+.student-cert-seal img{width:8mm!important;height:8mm!important;max-width:8mm!important;object-fit:contain;border-radius:3px}
+.student-cert-seal b{font-size:10px!important;line-height:1.15!important;color:#17665e!important;font-weight:900!important}
+.student-cert-seal small{font-size:8.5px!important;line-height:1!important;color:#36736d!important}
+
+/* A fixed off-screen surface is measured before print or PDF export. Both
+   outputs use identical physical dimensions; every page is independent. */
+.student-cert-print-root{position:fixed;left:-10000px;right:auto;top:0;bottom:auto;z-index:-1000;display:block;width:184mm;height:auto;max-width:none;overflow:visible;background:#fff;pointer-events:none;direction:rtl;visibility:visible}
+.student-cert-page{width:184mm;height:265mm;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-sizing:border-box;overflow:hidden;background:#fff;flex:none;margin:0;padding:0}
+.student-cert-print-root .student-cert-sheet{width:100%!important;max-width:none!important;min-height:263mm!important;height:auto!important;flex:none!important;margin:0!important;padding:5mm!important;position:relative!important;overflow:visible!important;box-shadow:none!important;transform:scale(var(--cert-print-scale,1))!important;transform-origin:top center!important}
+@media screen and (max-width:600px){
+  .dc-shell .student-cert-actions{gap:6px;flex-basis:100%}
+  .dc-shell .student-cert-actions button{flex:1;white-space:normal;padding:8px;font-size:12px}
+  .dc-shell .student-cert-sheet{padding:10px;gap:12px;border-radius:5px}
+  .dc-shell .student-cert-header{grid-template-columns:35px minmax(0,1fr) 35px;gap:7px;padding-bottom:9px}
+  .dc-shell .student-cert-header>img{width:35px!important;height:35px!important;max-width:35px!important}
+  .dc-shell .student-cert-header h2{font-size:18px!important}
+  .dc-shell .student-cert-header small,.dc-shell .student-cert-header p{font-size:10px!important}
+  .dc-shell .student-cert-identity{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .dc-shell .student-cert-identity>div{padding:6px}
+  .dc-shell .student-cert-identity b{font-size:12px!important}
+  .dc-shell .student-cert-achievement{grid-template-columns:71px minmax(0,1fr);gap:6px;padding:6px}
+  .dc-shell .student-cert-percentage{padding:6px;min-height:70px}
+  .dc-shell .student-cert-percentage b{font-size:21px!important}
+  .dc-shell .student-cert-grade-metrics{gap:4px}
+  .dc-shell .student-cert-grade-metrics>div{padding:4px}
+  .dc-shell .student-cert-grade-metrics small{font-size:9px!important}
+  .dc-shell .student-cert-grade-metrics b{font-size:11px!important}
+  .dc-shell .student-cert-table td,.dc-shell .student-cert-table th{padding:6px 4px!important;font-size:11px!important}
+  .dc-shell .student-cert-attendance-grid{gap:4px}
+  .dc-shell .student-cert-attendance-grid>div{padding:6px 3px}
+  .dc-shell .student-cert-attendance-grid>div small{font-size:10px!important}
+  .dc-shell .student-cert-attendance-grid>div b{font-size:17px!important}
+  .dc-shell .student-cert-footer{grid-template-columns:minmax(0,1fr) 77px minmax(0,1fr);gap:6px;padding-top:9px}
+  .dc-shell .student-cert-seal{width:74px;height:74px;gap:1px;padding:4px;outline-offset:1px}
+  .dc-shell .student-cert-seal img{width:21px!important;height:21px!important;max-width:21px!important}
+  .dc-shell .student-cert-seal b{font-size:8px!important}
+  .dc-shell .student-cert-seal small,.dc-shell .student-cert-seal span{font-size:7px!important}
+  .dc-shell .student-cert-teacher b,.dc-shell .student-cert-issue b{font-size:11px!important}
+  .dc-shell .student-cert-issue p,.dc-shell .student-cert-teacher span{font-size:10px!important}
+}
+@page studentCertificateA4{size:A4 portrait;margin:14mm 12mm 16mm}
+@media print{
+  html.student-cert-printing,body.student-cert-printing{width:auto!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;overflow:visible!important;background:#fff!important}
+  body.student-cert-printing > :not(.student-cert-print-root){display:none!important}
+  body.student-cert-printing .student-cert-print-root{position:static!important;display:block!important;height:auto!important;width:184mm!important;max-width:none!important;min-height:0!important;overflow:visible!important;padding:0!important;margin:0 auto!important;z-index:auto!important;visibility:visible!important;page:studentCertificateA4}
+  body.student-cert-printing .student-cert-print-root *{visibility:visible!important}
+  body.student-cert-printing .student-cert-page{width:184mm!important;height:265mm!important;max-height:265mm!important;min-height:265mm!important;margin:0!important;padding:0!important;display:flex!important;overflow:hidden!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important;page:studentCertificateA4}
+  body.student-cert-printing .student-cert-page:last-child{break-after:auto!important;page-break-after:auto!important}
+  body.student-cert-printing .student-cert-page .student-cert-sheet{position:relative!important;width:100%!important;max-width:none!important;height:auto!important;min-height:263mm!important;margin:0!important;padding:5mm!important;box-shadow:none!important;transform:scale(var(--cert-print-scale,1))!important;transform-origin:top center!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important}
+  body.student-cert-printing .student-cert-sheet h2,body.student-cert-printing .student-cert-sheet h3{break-after:auto!important;page-break-after:auto!important}
+  /* A conventional print shortcut also shows certificates only. The
+     dedicated print action above additionally fits unusually long plans. */
+  html:has(.student-certificate-view):not(.student-cert-printing),body:has(.student-certificate-view):not(.student-cert-printing){width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;background:#fff!important}
+  body:not(.student-cert-printing) .dc-shell[data-view="certificate"],body:not(.student-cert-printing) .dc-shell[data-view="certificate"] :is(.dc-main,.ob-stage,.student-certificate-view){display:block!important;width:auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;margin:0!important;padding:0!important;position:static!important;transform:none!important}
+  body:not(.student-cert-printing) .dc-shell[data-view="certificate"] :is(.dc-sidebar,.dc-scene,.dc-top,.ob-page-head,.ob-cert-picks,.ob-empty,.ob-alert){display:none!important}
+  body:not(.student-cert-printing) .dc-shell[data-view="certificate"] .student-cert-print{display:block!important;position:static!important;width:184mm!important;max-width:100%!important;margin:0 auto!important;padding:0!important;page:studentCertificateA4}
+  body:not(.student-cert-printing) .student-cert-print .student-cert-sheet{min-height:0!important;max-width:184mm!important;padding:5mm!important;margin:0!important;break-after:page!important;page-break-after:always!important;box-shadow:none!important}
+  body:not(.student-cert-printing) .student-cert-print .student-cert-sheet:last-child{page-break-after:auto!important;break-after:auto!important}
+}
