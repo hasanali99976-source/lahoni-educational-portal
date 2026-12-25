@@ -21,7 +21,7 @@ const gregorian = (s: string) =>
 const gradeOf = (id: string) => Number(id.split("-")[0]);
 const sectionOf = (id: string) => Number(id.split("-")[1] || 0);
 
-function ReportHeader({ subtitle }: { subtitle: string }) {
+function ReportHeader({ subtitle,title }: { subtitle: string;title:string }) {
   return (
     <header className="rep-head">
       <div className="crest">
@@ -30,12 +30,12 @@ function ReportHeader({ subtitle }: { subtitle: string }) {
       </div>
       <div className="rep-head-text">
         <small>مدارس التهذيب الأهلية – المرحلة الثانوية</small>
-        <h1>التقرير الرسمي للغياب اليومي</h1>
+        <h1>{title}</h1>
         <p>{subtitle}</p>
         <p className="rep-platform">منصة بيت الموهبة والإبداع | شؤون الطلاب</p>
       </div>
       <div className="crest">
-        <img alt="شعار منصة بيت الموهبة والإبداع" src="/icons/ostadh-lahoni-logo.svg" />
+        <img alt="شعار منصة بيت الموهبة والإبداع" src="/icons/bait-almawhiba-192.png" />
         <span>منصة بيت الموهبة والإبداع</span>
       </div>
     </header>
@@ -53,6 +53,7 @@ export default function ReportPage() {
   const [records, setRecords] = useState<RecordRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [loadedRange,setLoadedRange]=useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -62,7 +63,7 @@ export default function ReportPage() {
     const classId = params.get("classId");
     if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) setDate(from);
     if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) setEndDate(to);
-    if (classId && classId !== "all") setSelectedClassIds([classId]);
+    if (classId && classId !== "all") setSelectedClassIds(classId.split(",").filter(Boolean));
     fetch("/api/daily-absence?action=classes", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
@@ -75,10 +76,10 @@ export default function ReportPage() {
   useEffect(() => {
     if(!reportRangeValid(date,endDate)){setRecords([]);setLoading(false);setError("اختر فترة صحيحة لا تتجاوز شهرًا بدءًا من 11/10/2026.");return;}
     const key=date+"|"+endDate;const cached=reportCache.current.get(key);
-    if(cached&&Date.now()-cached.at<60_000){setRecords(cached.rows);setLoading(false);setError("");return;}
+    if(cached&&Date.now()-cached.at<60_000){setRecords(cached.rows);setLoadedRange(key);setLoading(false);setError("");return;}
     let active = true;
     const controller = new AbortController();
-    setRecords([]);setLoading(true);setError("");
+    setRecords([]);setLoadedRange("");setLoading(true);setError("");
     const timer = window.setTimeout(() => {
       if (!active) return;
       setLoading(true);
@@ -87,7 +88,7 @@ export default function ReportPage() {
         .then(async (r) => {
           const d = await r.json();
           if (!r.ok) throw Error(d.message || "تعذر تحميل التقرير");
-          if (active) { const rows:RecordRow[]=Array.isArray(d.records)?d.records:[];if(reportCache.current.size>=12)reportCache.current.delete(reportCache.current.keys().next().value!);reportCache.current.set(key,{at:Date.now(),rows});setRecords(rows); }
+          if (active) { const rows:RecordRow[]=Array.isArray(d.records)?d.records:[];if(reportCache.current.size>=12)reportCache.current.delete(reportCache.current.keys().next().value!);reportCache.current.set(key,{at:Date.now(),rows});setRecords(rows);setLoadedRange(key); }
         })
         .catch((e) => {
           if (active && e?.name !== "AbortError") setError(e.message);
@@ -104,12 +105,12 @@ export default function ReportPage() {
   }, [date, endDate]);
 
   useEffect(() => {
-    if (!loading && !error && records.length && !printed.current && new URLSearchParams(window.location.search).get("print") === "1") {
+    if (!loading && !error && loadedRange===date+"|"+endDate && !printed.current && new URLSearchParams(window.location.search).get("print") === "1") {
       printed.current = true;
       const t = setTimeout(() => window.print(), 900);
       return () => clearTimeout(t);
     }
-  }, [loading, error, records]);
+  }, [loading, error, loadedRange, date, endDate]);
 
   const groupedClasses = [1, 2, 3].map((g) => ({
     grade: g,
@@ -118,7 +119,7 @@ export default function ReportPage() {
   }));
 
   const selected = useMemo(
-    () => records.filter((r) =>
+    () => [...new Map(records.map(r=>[r.date+"__"+r.classId,r])).values()].filter((r) =>
       (gradeScope === "all" || gradeOf(r.classId) === Number(gradeScope)) &&
       (selectedClassIds.length === 0 || selectedClassIds.includes(r.classId))
     ),
@@ -166,6 +167,8 @@ export default function ReportPage() {
     validRange ? gregorian(date) + (date !== endDate ? " — " + gregorian(endDate) : "") : "اختر الفترة";
   const rangeHijri = validRange ? hijri(date) + (date !== endDate ? " — " + hijri(endDate) : "") : "";
   const multiDay = date !== endDate;
+  const scopeLabel=selectedClassIds.length===1?(classes.find(c=>c.id===selectedClassIds[0])?.name||selectedClassIds[0]):selectedClassIds.length>1?selectedClassIds.length+" فصول محددة":gradeScope==="all"?"جميع الصفوف الثانوية":GRADE_TITLES[Number(gradeScope)];
+  const shortHijri=(s:string)=>new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{year:"numeric",month:"2-digit",day:"2-digit",timeZone:"Asia/Riyadh"}).format(new Date(s+"T12:00:00+03:00"));
 
   const selectGradeClasses = (grade: number) => {
     const ids = groupedClasses[grade - 1].items.map((c) => c.id);
@@ -239,266 +242,54 @@ export default function ReportPage() {
       {error && <p className="error">{error}</p>}
       {loading && <p className="loading">جارٍ تحميل التقرير…</p>}
 
-      {/* ===== صفحة الملخص ===== */}
-      <section className="sheet summary-sheet">
-        <ReportHeader subtitle={"ملخص الغياب – " + (gradeScope === "all" ? "جميع الصفوف الثانوية" : GRADE_TITLES[Number(gradeScope)])} />
-        <section className="dates">
-          <div>
-            <span>📅 التاريخ الميلادي</span>
-            <strong>{rangeLabel}</strong>
-          </div>
-          <div>
-            <span>🌙 التاريخ الهجري (أم القرى)</span>
-            <strong>{rangeHijri}</strong>
-          </div>
-        </section>
-
-        <section className="stats">
-          {grades.map((g) => (
-            <div key={g.grade} className={"stat " + GRADE_CLASS[g.grade]}>
-              <span className="stat-title">{g.title}</span>
-              <strong>{g.rows.length}</strong>
-              <span>حالة غياب</span>
-            </div>
-          ))}
-          <div className="stat total">
-            <span className="stat-title">إجمالي الغياب</span>
-            <strong>{total}</strong>
-            <span>حالة غياب</span>
-          </div>
-        </section>
-
-        <section className="summary-table-wrap">
-          <div className="sheet-heading">
-            <h2>ملخص الغياب حسب الصف والفصل</h2>
-            <span>{total} حالة غياب مسجلة</span>
-          </div>
-          <table className="summary-table">
-            <thead>
-              <tr>
-                <th>الصف</th>
-                <th>الفصول وحالات الغياب فيها</th>
-                <th>المجموع</th>
-              </tr>
-            </thead>
-            <tbody>
-              {grades.map((g) => (
-                <tr key={g.grade} className={GRADE_CLASS[g.grade]}>
-                  <td className="grade-name">{g.title}</td>
-                  <td>
-                    <div className="class-chips">
-                      {g.classCounts.length ? (
-                        g.classCounts.map((c) => (
-                          <span key={c.id} className={"chip" + (c.count ? " has" : "")}>
-                            {c.name}: <b>{c.count}</b>
-                          </span>
-                        ))
-                      ) : (
-                        <span className="chip">لا توجد فصول محملة</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="grade-total">{g.rows.length}</td>
-                </tr>
-              ))}
-              <tr className="grand">
-                <td className="grade-name">الإجمالي العام</td>
-                <td>جميع الصفوف الثانوية</td>
-                <td className="grade-total">{total}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
-
-        {!loading && !selected.length && (
-          <p className="empty">
-            لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. لا يُعد عدم وجود سجل إثباتًا للحضور.
-          </p>
-        )}
-        {!loading && selected.length > 0 && total === 0 && (
-          <p className="empty ok">لا توجد حالات غياب مسجلة في السجلات المحددة. 🎉</p>
-        )}
-
-        <p className="sheet-note">
-          تفاصيل أسماء الطلاب الغائبين في الصفحات التالية: صفحة مستقلة لكل صف ثانوي.
-        </p>
-      </section>
-
-      {/* ===== صفحة مستقلة لكل صف ===== */}
-      {grades.flatMap((g) => {
-        const pageSize = 16;
-        const chunks = Array.from({ length: Math.max(1, Math.ceil(g.rows.length / pageSize)) }, (_, index) =>
-          g.rows.slice(index * pageSize, (index + 1) * pageSize)
-        );
-        return chunks.map((chunk, pageIndex) => (
-          <section key={g.grade + "-" + pageIndex} className={"sheet grade-sheet " + GRADE_CLASS[g.grade]}>
-            <ReportHeader subtitle={"كشف الطلاب الغائبين – " + g.title + (chunks.length > 1 ? " · صفحة " + (pageIndex + 1) + " من " + chunks.length : "")} />
-            <div className="grade-bar">
-              <h2>{g.title}</h2>
-              <div className="grade-bar-stats">
-                <span>حالات الغياب: <b>{g.rows.length}</b></span>
-                <span>الفصول: <b>{g.classCounts.length}</b></span>
-                <span>{rangeLabel}</span>
-              </div>
-            </div>
-            {pageIndex === 0 && (
-              <div className="class-chips grade-chips">
-                {g.classCounts.map((c) => (
-                  <span key={c.id} className={"chip" + (c.count ? " has" : "")}>{c.name}: <b>{c.count}</b></span>
-                ))}
-              </div>
-            )}
-            {chunk.length ? (
-              <table className="absent-table">
-                <thead><tr>
-                  <th className="num">م</th>
-                  <th className="student-name">اسم الطالب</th>
-                  <th>الصف والفصل</th>
-                  {multiDay && <th>التاريخ الميلادي</th>}
-                  {multiDay && <th>التاريخ الهجري</th>}
-                </tr></thead>
-                <tbody>
-                  {chunk.map((row, i) => (
-                    <tr key={row.id}>
-                      <td className="num">{pageIndex * pageSize + i + 1}</td>
-                      <td className="student-name">{row.name}</td>
-                      <td>{row.section}</td>
-                      {multiDay && <td>{gregorian(row.date)}</td>}
-                      {multiDay && <td>{hijri(row.date)}</td>}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : <p className="empty ok">لا توجد حالات غياب مسجلة في {g.title} لهذه الفترة. 🎉</p>}
-            <footer>صفحة كشف {g.title} · {pageIndex + 1} / {chunks.length} · إجمالي الحالات: {g.rows.length}</footer>
-          </section>
-        ));
-      })}
-
-      <section className="signatures">
-        <div>
-          <strong>مشرف متابعة الغياب</strong>
-          <span>الأستاذ صادق الخلف</span>
-          <small>التوقيع: ______________</small>
-        </div>
-        <div>
-          <strong>وكيل شؤون الطلاب</strong>
-          <span>الأستاذ جهاد الهاشم</span>
-          <small>التوقيع: ______________</small>
-        </div>
-      </section>
-      <footer>
-        تقرير صادر من نظام إدارة الغياب اليومي • {rangeLabel} | {rangeHijri}
-      </footer>
+      {!loading&&!error&&validRange&&loadedRange===date+"|"+endDate&&<section className="sheet detail-sheet">
+        <ReportHeader title={multiDay?"كشف الغياب للفترة المحددة":"كشف الغياب اليومي"} subtitle={scopeLabel}/>
+        <section className="report-dates"><span>الميلادي: {rangeLabel}</span><span>الهجري: {rangeHijri}</span></section>
+        {absentRows.length?<table className="absent-table">
+          <colgroup><col style={{width:"7%"}}/><col style={{width:multiDay?"43%":"62%"}}/><col style={{width:multiDay?"24%":"31%"}}/>{multiDay&&<><col style={{width:"13%"}}/><col style={{width:"13%"}}/></>}</colgroup>
+          <thead><tr><th className="num">م</th><th>اسم الطالب</th><th className="center">الصف والفصل</th>{multiDay&&<><th className="center">ميلادي</th><th className="center">هجري</th></>}</tr></thead>
+          <tbody>{absentRows.map((row,i)=><tr key={row.id} className={(i>0&&absentRows[i-1].classId!==row.classId?"class-start ":"")+GRADE_CLASS[gradeOf(row.classId)]}><td className="num">{i+1}</td><td className="student-name">{row.name}</td><td className="class-cell center">{row.section}</td>{multiDay&&<><td className="center compact-date" dir="ltr">{row.date}</td><td className="center compact-date">{shortHijri(row.date)}</td></>}</tr>)}</tbody>
+        </table>:<p className="empty">{selected.length?"لا توجد حالات غياب مسجلة في السجلات المحددة.":"لا توجد سجلات محفوظة للنطاق والتاريخ المحددين. عدم وجود سجل لا يعني حضور الطلاب."}</p>}
+        <div className="signatures"><div><strong>مشرف متابعة الغياب: الأستاذ صادق الخلف</strong><small>التوقيع: __________________</small></div><div><strong>وكيل شؤون الطلاب: الأستاذ جهاد الهاشم</strong><small>التوقيع: __________________</small></div></div>
+        <footer className="report-footer"><span>منصة بيت الموهبة والإبداع · السجلات المحفوظة فقط</span><strong>إجمالي الحالات: {total}</strong></footer>
+      </section>}
 
       <style jsx global>{`
-        .report{font-family:Tajawal,Tahoma,Arial,sans-serif;max-width:920px;margin:auto;padding:20px;color:#173a55;background:linear-gradient(180deg,#eef6fd,#f7fbff);min-height:100vh}
-        .controls{display:flex;align-items:center;flex-wrap:wrap;gap:14px;background:white;padding:14px;border-radius:16px;margin-bottom:18px;box-shadow:0 4px 18px rgba(6,58,99,.08)}
-        .controls label{display:flex;gap:8px;align-items:center;font-weight:800}
-        .controls input,.controls select{padding:8px;border:1px solid #bdd6e8;border-radius:9px;font-family:inherit}
-        .class-multi-label{display:flex;flex-direction:column!important;align-items:stretch!important;gap:5px!important}
-        .class-bulk-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.class-bulk-actions button{border:1px solid #bdd6e8;background:#eef7fc;color:#075276;border-radius:8px;padding:6px 9px;font:700 11px inherit;cursor:pointer}
-        .class-multi-label select{min-width:190px;min-height:82px;background:#fff}
-        .class-multi-label small{font-size:10px;color:#55758a;font-weight:600}
-        .controls button{background:linear-gradient(90deg,#087e70,#0ea58c);color:white;border:0;border-radius:10px;padding:11px 18px;font-weight:900;cursor:pointer;font-family:inherit}
-        .controls button:disabled{opacity:.55;cursor:not-allowed}
-        .sheet{background:#fff;border:1px solid #d3e6f2;border-radius:14px;padding:16px 18px;margin:0 0 22px;box-shadow:0 10px 30px rgba(6,58,99,.10)}
-        .rep-head{background:linear-gradient(115deg,#063a63,#087f9a 55%,#0ea58c);border-bottom:3px solid #e8b64c;border-radius:12px;padding:11px 16px;color:white;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:12px;text-align:center}
-        .crest{width:60px;justify-self:center;border-radius:10px;background:white;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 3px 5px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-        .crest img{width:42px;height:42px;object-fit:contain}
-        .crest span{font-size:8.5px;text-align:center;font-weight:900;color:#075276;line-height:1.3}
-        .rep-head-text small{color:#ffd98a;font-weight:800;font-size:10.5px}
-        .rep-head-text h1{font-size:clamp(18px,2.6vw,23px);margin:2px 0;line-height:1.3}
-        .rep-head-text p{margin:1px 0;font-weight:700;font-size:12px;color:#e6f7f2}
-        .rep-head-text .rep-platform{font-size:10px;color:#cdeee6;font-weight:700}
-        .dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:11px 0}
-        .dates div{background:linear-gradient(180deg,#fff,#f0f8ff);border:1px solid #cfe5f5;border-radius:10px;padding:9px 13px;display:flex;flex-direction:column;gap:3px}
-        .dates span{color:#47748e;font-weight:800}
-        .dates strong{font-size:14px}
-        .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:11px 0}
-        .stat{border-radius:11px;padding:10px 8px;border:1.5px solid;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;text-align:center}
-        .stat strong{font-size:25px;line-height:1.1}
-        .stat .stat-title{font-size:13px;font-weight:900}
-        .stat span{font-size:12.5px}
-        .stat.grade-1{background:linear-gradient(180deg,#fff,#dff0ff);border-color:#2486c0;border-top:4px solid #2486c0;color:#0c5486}
-        .stat.grade-2{background:linear-gradient(180deg,#fff,#e9e0ff);border-color:#8656bf;border-top:4px solid #8656bf;color:#5c2e99}
-        .stat.grade-3{background:linear-gradient(180deg,#fff,#fff0d2);border-color:#d38a24;border-top:4px solid #d38a24;color:#976008}
-        .stat.total{background:linear-gradient(180deg,#fff,#ffe2e5);border-color:#d65e75;border-top:4px solid #d65e75;color:#ad2438}
-        .sheet-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(100deg,#063a63,#087f9a,#0ea58c);padding:9px 14px;color:#fff;border-radius:10px 10px 0 0}
-        .sheet-heading h2{font-size:14.5px;margin:0}
-        .sheet-heading span{font-size:11px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:999px}
-        .summary-table-wrap{border:1px solid #c5dcea;border-radius:14px;overflow:hidden}
-        table{width:100%;border-collapse:collapse;text-align:right}
-        th{background:linear-gradient(90deg,#0a4d7a,#0b7d94);color:#fff;font-weight:800;padding:8px 11px;border:1px solid #c4dce9;font-size:12px}
-        td{padding:7px 11px;border:1px solid #d7e5ee;font-size:12px;vertical-align:middle}
-        .summary-table tr.grade-1 td{background:#f2f9ff}
-        .summary-table tr.grade-2 td{background:#f7f2ff}
-        .summary-table tr.grade-3 td{background:#fffaf0}
-        .summary-table tr.grand td{background:#ffeef1;font-weight:900}
-        .grade-name{font-weight:800;font-size:13px;white-space:nowrap}
-        .grade-total{font-weight:900;font-size:16px;text-align:center;width:90px}
-        .class-chips{display:flex;flex-wrap:wrap;gap:7px}
-        .chip{background:#fff;border:1px solid #c9dcea;color:#416780;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
-        .chip.has{border-color:#e8b64c;background:#fff8e6;color:#7a5200}
-        .chip b{font-size:14px}
-        .sheet-note{text-align:center;color:#52748a;font-weight:700;margin:16px 0 2px}
-        .grade-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 9px;padding:9px 14px;border-radius:10px;color:#fff}
-        .grade-1 .grade-bar{background:linear-gradient(100deg,#0c5486,#2486c0)}
-        .grade-2 .grade-bar{background:linear-gradient(100deg,#5c2e99,#8656bf)}
-        .grade-3 .grade-bar{background:linear-gradient(100deg,#976008,#d38a24)}
-        .grade-bar h2{margin:0;font-size:17px}
-        .grade-bar-stats{display:flex;gap:8px;flex-wrap:wrap;font-weight:700;font-size:11.5px}
-        .grade-bar-stats span{background:rgba(255,255,255,.2);padding:3px 10px;border-radius:999px}
-        .grade-chips{margin:0 0 10px}
-        .absent-table{border:1px solid #c5dcea}
-        .absent-table .num{width:52px;text-align:center;font-weight:900;color:#075276}
-        .absent-table .student-name{font-weight:800;font-size:12.5px}
-        .grade-1 .absent-table tbody tr:nth-child(even){background:#eaf5ff}
-        .grade-2 .absent-table tbody tr:nth-child(even){background:#f3edff}
-        .grade-3 .absent-table tbody tr:nth-child(even){background:#fff6e2}
-        .absent-table tbody tr{break-inside:avoid}
-        .empty,.error{background:#fff2e6;border:1px solid #f3d9b8;border-radius:12px;padding:18px;font-weight:800;text-align:center}
-        .empty.ok{background:#e9f9f0;border-color:#bfe8cf;color:#146c43}
-        .loading{font-weight:800;color:#075276}
-        .signatures{display:flex;justify-content:space-between;gap:15px;margin:4px 0 6px;padding:11px 14px;border:1px solid #b8d8e6;border-top:4px solid #0a8b9b;border-radius:14px;background:#fff}
-        .signatures div{display:flex;flex-direction:column;gap:7px;min-width:42%}
-        .signatures strong{color:#075574;font-size:14px}
-        .signatures span{font-weight:900}
-        .signatures small{color:#52748a}
-        .report footer{text-align:center;color:#66849a;margin:20px 0 4px;font-weight:700}
-        @media(max-width:700px){
-          .rep-head{grid-template-columns:84px minmax(0,1fr) 84px;padding:14px 10px;gap:8px}
-          .crest{width:80px;padding:7px 4px}
-          .crest img{width:58px;height:58px}
-          .crest span{font-size:10px}
-          .dates{grid-template-columns:1fr}
-          .stats{grid-template-columns:repeat(2,1fr)}
-          td,th{font-size:12px;padding:8px 6px}
-        }
+        .report{font-family:Tajawal,Tahoma,Arial,sans-serif;max-width:1050px;width:100%;box-sizing:border-box;margin:auto;padding:14px;color:#173a55;background:#eef4f7;min-height:100vh}
+        .report *{box-sizing:border-box}.report .controls{display:flex;align-items:end;flex-wrap:wrap;gap:9px;background:#fff;padding:11px;border:1px solid #d4e1e7;border-radius:9px;margin-bottom:12px}
+        .report .controls label{display:flex;flex-direction:column;gap:4px;min-width:0;font-weight:800;font-size:12px;color:#36576c}
+        .report .controls input,.report .controls select{padding:7px 9px;min-height:36px;border:1px solid #c6dce5;border-radius:6px;max-width:100%;font-family:inherit}
+        .report .controls a,.report .controls button{background:#087a70;color:#fff;border:0;border-radius:6px;padding:9px 12px;min-height:36px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none}
+        .report .controls button:disabled{opacity:.55;cursor:not-allowed}
+        .report .class-bulk-actions{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%;align-items:center}.report .class-bulk-actions button{background:#eef5f8;color:#315971;border:1px solid #d6e3e9;padding:5px 8px;min-height:30px;font-size:11px}
+        .report .class-multi-label{display:flex;flex-direction:column;gap:5px}.report .class-multi-label select{min-width:170px;min-height:70px}.report .class-multi-label small{color:#567586;font-size:10px}
+        .report .sheet{background:#fff;border:1px solid #d0e0e8;border-radius:8px;padding:13px;margin:0;overflow:visible}
+        .report .rep-head{background:#153f55;border-bottom:3px solid #d6aa53;border-radius:7px;padding:7px 10px;color:#fff;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;text-align:center}
+        .report .crest{width:47px;height:47px;background:#fff;display:grid;place-items:center;border-radius:6px;padding:3px}.report .crest img{max-width:100%;width:41px;height:41px;object-fit:contain}.report .crest span{display:none}
+        .report .rep-head-text small{font-size:11px;color:#f2cf83;font-weight:800}.report .rep-head-text h1{font-size:20px;line-height:1.25;margin:1px 0;color:#fff;font-weight:900}.report .rep-head-text p{margin:2px 0 0;color:#ecf5f6;font-size:12px;font-weight:750}.report .rep-head-text .rep-platform{display:none}
+        .report-dates{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:6px 9px;line-height:1.4;margin:7px 0;border:1px solid #d6e4e9;background:#f0f6f8;border-radius:5px;color:#33576b;font-size:12px;font-weight:800}
+        .report .absent-table{margin:0;width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;text-align:right}
+        .report .absent-table th{padding:6px 7px;background:#174b61;border:1px solid #3c6274;color:#fff;font-size:13px;line-height:1.35;font-weight:800}
+        .report .absent-table td{padding:5px 7px;border:1px solid #cedce3;vertical-align:middle;line-height:1.35;color:#183b4d;overflow-wrap:anywhere;font-size:13px}
+        .report .absent-table tr:nth-child(even){background:#f2f7fa}.report .absent-table .student-name{font-weight:800}.report .absent-table .num,.report .absent-table .center{text-align:center}.report .absent-table .class-cell{font-weight:750;font-size:12px}.report .absent-table .grade-1 .class-cell{background:#e5f1fa}.report .absent-table .grade-2 .class-cell{background:#eee8f7}.report .absent-table .grade-3 .class-cell{background:#fbefd9}
+        .report .absent-table .class-start td{border-top:2px solid #779dad}.report .absent-table .compact-date{font-size:11px;white-space:nowrap}
+        .report .empty,.report .error,.report .loading{padding:12px;text-align:center;background:#f4f8fa;border:1px solid #d6e3e9;border-radius:6px;font-size:13px}
+        .report .error{color:#a73543;background:#fff1f2}
+        .report .signatures{display:flex;justify-content:space-between;gap:14px;border-top:1px solid #bed5de;margin-top:14px;padding-top:9px;font-size:12px;line-height:1.5}.report .signatures>div{display:flex;flex-direction:column;gap:3px}.report .signatures strong{font-weight:800}.report .signatures small{font-size:11px;color:#426377}
+        .report .report-footer{display:flex;justify-content:space-between;gap:9px;border-top:1px solid #d9e4e9;margin-top:7px;padding-top:6px;font-size:11px;color:#426377;font-weight:700}
+        @media(max-width:640px){.report{padding:7px}.report .sheet{padding:6px}.report .rep-head-text h1{font-size:16px}.report .rep-head-text small,.report .rep-head-text p{font-size:10px}.report .absent-table td,.report .absent-table th{padding:4px 3px;font-size:11px}.report .absent-table .compact-date{font-size:9px;white-space:normal}.report .signatures{gap:7px;font-size:10px}.report .controls label{flex:1 1 120px}}
         @media print{
-          @page{size:A4 portrait;margin:8mm}
-          html,body{width:100%;height:auto;background:#fff!important;margin:0!important;padding:0!important}
+          @page{size:A4 portrait;margin:7mm}
+          html,body{width:100%;height:auto;margin:0!important;padding:0!important;background:#fff!important}
           body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-          .report{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
-          .controls{display:none!important}
-          /* Avoid flex fragmentation: browsers can split flex children unpredictably in printed PDFs. */
-          .sheet{display:block!important;position:relative;overflow:visible!important;width:100%!important;min-height:0!important;height:auto!important;box-sizing:border-box;border:1px solid #9fc6da;box-shadow:none;border-radius:0;padding:7mm 7mm;margin:0!important;break-inside:auto;page-break-inside:auto}
-          .summary-sheet{break-after:page;page-break-after:always}
-          .grade-sheet{break-before:page;page-break-before:always;break-after:page;page-break-after:always;min-height:0!important;height:auto!important;overflow:visible!important}
-          .grade-sheet .rep-head{break-inside:avoid;page-break-inside:avoid}
-          .grade-sheet .grade-bar,.grade-sheet .grade-chips{break-inside:avoid;page-break-inside:avoid}
-          .grade-sheet .absent-table{display:table!important;width:100%!important;table-layout:fixed;border-collapse:collapse;break-inside:auto;page-break-inside:auto;margin:0}
-          .grade-sheet .absent-table thead{display:table-header-group!important}
-          .grade-sheet .absent-table tfoot{display:table-footer-group!important}
-          .grade-sheet .absent-table th,.grade-sheet .absent-table td{padding:5px 6px;font-size:9.5pt;line-height:1.3;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;word-break:normal}
-          .grade-sheet .absent-table th:first-child,.grade-sheet .absent-table td:first-child{width:9%;text-align:center}
-          .grade-sheet .absent-table th:nth-child(2),.grade-sheet .absent-table td:nth-child(2){width:34%}
-          .grade-sheet .absent-table tbody tr{break-inside:avoid!important;page-break-inside:avoid!important}
-          .grade-sheet .absent-table td{height:auto;max-height:none}
-          .signatures{display:flex!important;break-inside:avoid;page-break-inside:avoid;margin-top:12px}
-          .report footer{break-inside:avoid;page-break-inside:avoid}
-          thead{display:table-header-group}
-          tr{break-inside:avoid}
+          .report{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;min-height:0!important;overflow:visible!important}
+          .report .controls{display:none!important}.report .sheet{padding:0!important;border:0!important;border-radius:0;min-height:0!important;height:auto!important;overflow:visible!important}
+          .report .rep-head,.report-dates{break-inside:avoid;page-break-inside:avoid}
+          .report .absent-table{display:table!important;border-collapse:collapse;table-layout:fixed;width:100%;break-inside:auto}
+          .report .absent-table thead{display:table-header-group!important}.report .absent-table tr{break-inside:avoid;page-break-inside:avoid}
+          .report .absent-table th,.report .absent-table td{padding:4.5px 6px;font-size:10pt;line-height:1.25;overflow-wrap:anywhere}
+          .report .absent-table .compact-date{font-size:8.5pt;white-space:nowrap}
+          .report .signatures,.report .report-footer{break-inside:avoid;page-break-inside:avoid}
         }
       `}</style>
     </main>
