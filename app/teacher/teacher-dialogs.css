@@ -1,0 +1,86 @@
+/* Shared teacher modal language; only dialog surfaces, no background services. */
+@media screen {
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog)[open]{
+ direction:rtl!important;position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;
+ width:min(610px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;height:fit-content!important;
+ min-height:0!important;max-height:calc(100dvh - 28px)!important;overflow:auto!important;
+ border:1px solid #b9d4dd!important;border-radius:16px!important;background:#fff!important;color:#173950!important;
+ box-shadow:0 16px 50px #102d4b48!important;font:inherit!important;box-sizing:border-box!important;
+ scrollbar-width:thin;animation:tm-dialog-appear .18s ease-out both;
+}
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog)::backdrop{background:#10273e85!important;backdrop-filter:none!important}
+@keyframes tm-dialog-appear{from{opacity:.4;transform:translateY(5px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog) *{box-sizing:border-box;min-width:0}
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog) :is(.sm-dialog-head,.gb-dialog-head,.tt-dialog-head,.cert-note-dialog-inner>header),.teacher-student-shell .diagnostic-preview-modal>section>header{
+ display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;padding:14px 17px!important;margin:0!important;
+ background:radial-gradient(ellipse at 8% 90%,#507fb645,transparent 60%),linear-gradient(110deg,#13334f,#185b6e 70%,#0c7a72)!important;
+ border:0!important;border-bottom:3px solid #e4b965!important;border-radius:14px 14px 0 0!important;color:#fff!important;
+}
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog) :is(.sm-dialog-head,.gb-dialog-head,.tt-dialog-head,.cert-note-dialog-inner>header) h2,.teacher-student-shell .diagnostic-preview-modal>section>header h2{font-size:20px!important;color:#fff!important;font-weight:800!important;line-height:1.4!important;margin:0!important}
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog) :is(.sm-dialog-head,.gb-dialog-head,.tt-dialog-head,.cert-note-dialog-inner>header) :is(p,small),.teacher-student-shell .diagnostic-preview-modal>section>header :is(p,small){color:#d6ecf1!important;font-size:12px!important;line-height:1.5!important;margin:3px 0 0!important}
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog) :is(.sm-dialog-head,.gb-dialog-head,.tt-dialog-head,.cert-note-dialog-inner>header)>button,.teacher-student-shell .diagnostic-preview-modal>section>header>button{
+ display:grid!important;place-items:center!important;width:35px!important;height:35px!important;min-width:35px!important;padding:0!important;flex:0 0 35px!important;
+ background:#ffffff15!important;border:1px solid #ffffff55!important;border-radius:9px!important;color:#fff!important;font:inherit!important;font-size:22px!important;cursor:pointer;
+}
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog) :is(button,input,select,textarea):focus-visible{outline:2px solid #c6922c!important;outline-offset:2px!important}
+dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog) button:disabled{opacity:.53!important;cursor:not-allowed!important}
+dialog:is(.sm-dialog,.gb-dialog,.tt-dialog) :is(.sm-dialog-footer,.gb-dialog-foot,.tt-dialog-foot){
+ padding:11px 15px!important;margin:0!important;border-top:1px solid #dce7eb!important;background:#f7fafb!important;gap:8px!important;
+}
+dialog:is(.sm-dialog,.gb-dialog,.tt-dialog) :is(.sm-dialog-footer,.gb-dialog-foot,.tt-dialog-foot)>button{min-height:39px!important;border-radius:9px!important;font-weight:800!important;cursor:pointer}
+dialog.sm-dialog .sm-dialog-footer .sm-primary{background:linear-gradient(115deg,#08796f,#129187)!important;color:#fff!important;border-color:#08796f!important}
+.tm-class-title,.tm-note-title{display:flex;align-items:center;gap:11px;min-width:0}
+.tm-header-symbol{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:1px solid #ffffff4d;background:#ffffff17;color:#ffda87;font-size:21px;font-weight:900}
+.tm-header-symbol svg{width:23px;height:23px}
+dialog.sm-dialog .tm-class-progress{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;align-items:center;gap:12px;margin:13px 15px 11px;padding:10px 12px;border:1px solid #d0e5e4;border-radius:11px;background:#f1f8f7}
+.tm-class-progress>div:first-child{display:grid;gap:2px}.tm-class-progress strong{color:#08766d;font-size:21px;line-height:1.2}.tm-class-progress strong small{color:#607d89;font-size:12px;font-weight:700}.tm-class-progress>div:first-child>span{font-size:11px;color:#4f6c7d;font-weight:700}
+.tm-class-progress-track{height:7px;border-radius:8px;background:#d9e8e8;overflow:hidden}.tm-class-progress-track i{display:block;height:100%;background:linear-gradient(90deg,#215f95,#12a18b);border-radius:8px;transition:width .18s ease}
+.tm-class-actions{display:flex;gap:5px;flex-wrap:wrap}.tm-class-actions button{color:#236469;background:#fff;border:1px solid #c6ddde;border-radius:7px;padding:6px 8px;font-size:11px!important;font-weight:800!important;white-space:nowrap}
+dialog.sm-dialog .sm-options{padding:0 15px 14px!important;gap:8px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+dialog.sm-dialog .sm-options label{min-height:58px!important;padding:9px 11px!important;gap:10px!important;border:1px solid #d2e0e8!important;background:#f6f9fb!important;border-radius:10px!important;transition:background .15s,border-color .15s;position:relative}
+dialog.sm-dialog .sm-options label.selected{border-color:#6abdaf!important;background:linear-gradient(125deg,#e4f5ef,#eaf8f8)!important;box-shadow:inset -3px 0 #178d7f!important}
+dialog.sm-dialog .sm-options label:hover{border-color:#79b5c1!important}
+dialog.sm-dialog .sm-options input{width:19px!important;height:19px!important;margin:0!important;flex:0 0 19px;accent-color:#078477}
+.tm-class-name{display:grid;gap:2px;min-width:0}.tm-class-name b{font-size:14px;font-weight:800;color:#1c455c}.tm-class-name small{font-size:10.5px;color:#698091}.sm-options label.selected .tm-class-name small{color:#08766e;font-weight:800}
+dialog.cert-note-dialog .cert-note-dialog-inner{display:grid!important;padding:0!important;gap:0!important;height:auto!important;min-height:0!important}
+dialog.cert-note-dialog:not(.tm-notes-dialog) .cert-note-dialog-inner>form{padding:14px 16px!important}
+dialog.cert-note-dialog .cert-note-dialog-inner>header{grid-column:1/-1}
+dialog.tm-notes-dialog[open]{width:min(845px,calc(100vw - 24px))!important}
+dialog.tm-notes-dialog .cert-note-dialog-inner{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;align-items:start}
+dialog.tm-notes-dialog [data-tone]{--tm-tone:#527287;--tm-soft:#f1f6f8;--tm-edge:#d4e1e8}
+dialog.tm-notes-dialog [data-tone="positive"]{--tm-tone:#137451;--tm-soft:#eaf7ef;--tm-edge:#c1e4cd}
+dialog.tm-notes-dialog [data-tone="behavior"]{--tm-tone:#a74432;--tm-soft:#fff0e4;--tm-edge:#f0cbb5}
+dialog.tm-notes-dialog [data-tone="academic"]{--tm-tone:#255f98;--tm-soft:#eaf2fb;--tm-edge:#c6d9ef}
+dialog.tm-notes-dialog [data-tone="communication"]{--tm-tone:#6f479e;--tm-soft:#f3edf9;--tm-edge:#ddcdec}
+dialog.tm-notes-dialog .tm-note-form{display:grid!important;gap:9px!important;padding:12px 15px 15px!important;min-width:0;border-inline-end:1px solid #e2eaef}
+.tm-note-form-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--tm-soft);border:1px solid var(--tm-edge);border-radius:9px;padding:8px 10px;color:var(--tm-tone)}
+.tm-note-form-heading strong{font-size:14px;font-weight:800}
+.tm-note-badge{display:inline-flex;align-items:center;padding:3px 7px;border-radius:6px;background:var(--tm-soft);border:1px solid var(--tm-edge);color:var(--tm-tone);font-size:10.5px;font-weight:800;white-space:nowrap}
+.tm-note-form .tm-note-badge{background:#fff9}
+dialog.tm-notes-dialog .tm-note-form label{font-size:13px!important;color:#274b64!important;gap:5px!important}
+dialog.tm-notes-dialog .tm-note-form select,dialog.tm-notes-dialog .tm-note-form textarea{width:100%!important;border-radius:9px!important;border:1px solid #bfd3df!important;background:#f9fbfd!important;padding:9px 10px!important;font:inherit!important;font-size:13px!important;line-height:1.55!important;color:#193f57!important;font-weight:600!important}
+dialog.tm-notes-dialog .tm-note-form select{border-inline-start:3px solid var(--tm-tone)!important}
+dialog.tm-notes-dialog .tm-note-form textarea{min-height:84px!important;height:auto!important;resize:vertical}
+dialog.tm-notes-dialog .cert-note-save-row{gap:7px!important;align-items:center!important;flex-wrap:wrap!important}
+dialog.tm-notes-dialog .cert-note-save-row>div{display:flex;gap:5px;flex-wrap:wrap}
+dialog.tm-notes-dialog .cert-note-save-row button{font:inherit!important;font-size:12px!important;font-weight:800!important;padding:9px 12px!important;background:linear-gradient(115deg,#0a766d,#168d7f)!important;border:1px solid #0b796e!important;border-radius:8px!important;color:#fff!important;cursor:pointer}
+dialog.tm-notes-dialog .cert-note-save-row button.tm-cancel-edit{background:#f0f5f7!important;color:#48657a!important;border:1px solid #d2e0e7!important}
+.tm-original-type{font-size:11px;color:#526f81}
+dialog.tm-notes-dialog .cert-note-history{min-height:0!important;padding:12px 15px 15px!important;margin:0!important;border:0!important;background:#fff!important}
+dialog.tm-notes-dialog .cert-note-history h3{display:flex!important;justify-content:space-between!important;padding:7px 10px!important;margin:0 0 9px!important;background:#eef4f8!important;border:1px solid #d8e4ec!important;border-radius:9px!important;font-size:14px!important;color:#234c66!important}
+dialog.tm-notes-dialog .cert-note-history h3 span{background:#215f75!important;color:white!important;padding:1px 8px!important;border-radius:6px!important;font-size:12px!important}
+dialog.tm-notes-dialog .cert-note-history ul{max-height:min(360px,45dvh)!important;overflow:auto!important;gap:8px!important;margin:0!important;padding:0 0 2px!important;scrollbar-width:thin}
+dialog.tm-notes-dialog .cert-note-history li{margin:0!important;padding:10px!important;border:1px solid var(--tm-edge)!important;border-inline-start:3px solid var(--tm-tone)!important;border-radius:9px!important;background:var(--tm-soft)!important}
+dialog.tm-notes-dialog .cert-note-history li .tm-entry-top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;flex-wrap:wrap}
+dialog.tm-notes-dialog .cert-note-history li strong{color:var(--tm-tone)!important;font-size:12px!important;font-weight:800!important}
+dialog.tm-notes-dialog .cert-note-history li p{line-height:1.55!important;color:#2f4c5f!important;margin:6px 0!important;font-size:12px!important;white-space:pre-wrap;overflow-wrap:anywhere}
+dialog.tm-notes-dialog .cert-note-history li .tm-entry-footer{padding-top:6px;border-top:1px solid var(--tm-edge);display:flex!important;justify-content:space-between!important;align-items:center!important;gap:6px!important}
+.tm-entry-actions{display:flex;align-items:center;gap:4px}.tm-entry-actions button{border:1px solid #c4d6e0!important;color:#28556f!important;background:#fff!important;border-radius:6px!important;padding:4px 8px!important;font:inherit!important;font-size:11px!important;font-weight:800!important;cursor:pointer}.tm-entry-actions button.tm-delete-note{color:#a73944!important;border-color:#edc4ca!important}
+.tm-empty-notes{display:grid;justify-items:center;gap:7px;text-align:center;padding:20px 10px;background:#f7fafb;border:1px dashed #dbe5eb;border-radius:10px;color:#617f91}
+.tm-empty-notes>span{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:#27867b;background:#e2f2ef}.tm-empty-notes svg{width:24px;height:24px}.tm-empty-notes strong{font-size:13px;color:#3f657c}.tm-empty-notes small{font-size:11px;color:#6f899a}
+.teacher-student-shell .diagnostic-preview-modal>section{border-radius:16px!important;border:1px solid #c5dce3!important;overflow:auto!important}
+@media(max-width:700px){dialog.tm-notes-dialog .cert-note-dialog-inner{grid-template-columns:minmax(0,1fr)!important}dialog.tm-notes-dialog .tm-note-form{border-inline-end:0;border-bottom:1px solid #e0e9ed}dialog.tm-notes-dialog .cert-note-history ul{max-height:240px!important}}
+@media(max-width:480px){dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog)[open]{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 18px)!important;border-radius:12px!important}dialog.sm-dialog .tm-class-progress{grid-template-columns:auto minmax(0,1fr);gap:8px;padding:8px;margin:10px}.tm-class-actions{grid-column:1/-1;justify-content:flex-end}dialog.sm-dialog .sm-options{padding:0 10px 11px!important;gap:6px!important}dialog.sm-dialog .sm-options label{min-height:55px!important;padding:8px!important;gap:6px!important}.tm-class-name b{font-size:12px}.tm-class-name small{font-size:10px}.tm-header-symbol{width:38px;height:38px;flex-basis:38px}dialog.tm-notes-dialog .tm-note-form,dialog.tm-notes-dialog .cert-note-history{padding:11px!important}}
+@media(prefers-reduced-motion:reduce){dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog)[open],.tm-class-progress-track i,dialog.sm-dialog .sm-options label{animation:none!important;transition:none!important}}
+}
+@media print{dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog){display:none!important}}
