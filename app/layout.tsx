@@ -9,13 +9,13 @@ import MobileAppEnhancer from "./mobile-app-enhancer";
 const tajawal=Tajawal({subsets:["arabic"],weight:["400","500","700","800","900"],display:"swap"});
 
 export const metadata:Metadata={
-  title:{default:"لحوني التعليمية",template:"%s | لحوني التعليمية"},
+  title:{default:"منصة بيت الموهبة والإبداع",template:"%s | منصة بيت الموهبة والإبداع"},
   description:"منصة تعليمية مدرسية موحدة للإدارة والمعلمين والطلاب",
-  applicationName:"لحوني التعليمية",
-  manifest:"/manifest.webmanifest?v=2026-mobile-v129",
-  appleWebApp:{capable:true,title:"أستاذ لحوني",statusBarStyle:"default"},
+  applicationName:"منصة بيت الموهبة والإبداع",
+  manifest:"/manifest.webmanifest?v=2026-mobile-v130-brand",
+  appleWebApp:{capable:true,title:"منصة بيت الموهبة والإبداع",statusBarStyle:"default"},
   formatDetection:{telephone:false},
-  icons:{icon:[{url:"/icons/lahooni-tab-20261224.png",sizes:"64x64",type:"image/png"},{url:"/favicon.ico?v=20261224-portrait-final",sizes:"16x16 32x32 48x48 64x64",type:"image/x-icon"}],shortcut:"/favicon.ico?v=20261224-portrait-final",apple:[{url:"/icons/lahooni-apple-20261224.png",sizes:"180x180",type:"image/png"}]}
+  icons:{icon:[{url:"/icons/bait-almawhiba-64.png?v=20261225",sizes:"64x64",type:"image/png"},{url:"/favicon.ico?v=20261225-bait-brand",sizes:"16x16 32x32 48x48 64x64",type:"image/x-icon"}],shortcut:"/favicon.ico?v=20261225-bait-brand",apple:[{url:"/icons/bait-almawhiba-180.png?v=20261225",sizes:"180x180",type:"image/png"}]}
 };
 export const viewport:Viewport={width:"device-width",initialScale:1,maximumScale:5,viewportFit:"cover",themeColor:"#061d2b",colorScheme:"light"};
 

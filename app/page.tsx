@@ -133,7 +133,7 @@ export default function Home() {
             <img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب" />
           </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="lahoni" src="/icons/ostadh-lahoni-logo.svg" alt="شعار منصة أستاذ لحوني التعليمية" />
+          <img className="lahoni" src="/icons/ostadh-lahoni-logo.svg" alt="شعار منصة بيت الموهبة والإبداع" />
         </div>
       </header>
 
@@ -180,7 +180,7 @@ export default function Home() {
       <footer className="uni-footer">
         <span>مدارس التهذيب</span>
         <span className="dot">◆</span>
-        <span>منصة أستاذ لحوني التعليمية</span>
+        <span>منصة بيت الموهبة والإبداع</span>
         <span className="dot">◆</span>
         <span>تنفيذ <b>الأستاذ حسن علي الطويل</b></span>
       </footer>

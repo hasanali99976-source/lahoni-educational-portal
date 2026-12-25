@@ -1,9 +1,12 @@
-const CACHE_NAME = "ostadh-lahooni-v129-background-sync";
+const CACHE_NAME = "ostadh-lahooni-v130-bait-brand";
 const STATIC_FILES = [
-  "/manifest.webmanifest?v=129-background-sync",
-  "/icon.svg?v=129-background-sync",
-  "/icons/lahooni-identity-320.jpg?v=129-background-sync",
-  "/icons/ostadh-lahooni-192.jpg?v=129-background-sync",
+  "/manifest.webmanifest?v=2026-mobile-v130-brand",
+  "/icon.svg?v=130-bait-brand",
+  "/icons/bait-almawhiba-64.png?v=20261225",
+  "/icons/bait-almawhiba-180.png?v=20261225",
+  "/icons/bait-almawhiba-192.png",
+  "/icons/bait-almawhiba-512.png",
+  "/icons/bait-almawhiba-maskable-512.png",
 ];
 
 self.addEventListener("message", event => {
@@ -21,7 +24,7 @@ self.addEventListener("activate", event => {
     await Promise.all(keys.filter(key => key.startsWith("ostadh-lahooni-") && key !== CACHE_NAME).map(key => caches.delete(key)));
     await self.clients.claim();
     const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    clients.forEach(client => client.postMessage({ type: "PORTAL_VERSION", version: "129-background-sync" }));
+    clients.forEach(client => client.postMessage({ type: "PORTAL_VERSION", version: "130-bait-brand" }));
   })());
 });
 

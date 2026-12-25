@@ -35,7 +35,7 @@ type Result = {
 type StatusFilter = "all" | "completed" | "pending";
 type RosterRow = { student: Student; result?: Result };
 
-const PORTAL_NAME = "بوابة أستاذ لحوني التعليمية";
+const PORTAL_NAME = "منصة بيت الموهبة والإبداع";
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char] || char));
@@ -176,6 +176,7 @@ export default function DiagnosticResults({
   const [searchName, setSearchName] = useState("");
   const [editing, setEditing] = useState<Result | null>(null);
   const [planText, setPlanText] = useState("");
+  const [planSaving, setPlanSaving] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [message, setMessage] = useState("");
   const resultsPath = tenantCollection(teacherId, subjectKey, "diagnosticResults");
@@ -252,7 +253,8 @@ export default function DiagnosticResults({
     .sort((a, b) => classOrder(a) - classOrder(b) || a.localeCompare(b, "ar", { numeric: true })), [scopeClasses]);
 
   useEffect(() => {
-    if (diagnostics.length && !diagnostics.some(item => item.id === testId)) setTestId(diagnostics[0].id);
+    if (!diagnostics.length) { if (testId) setTestId(""); return; }
+    if (!diagnostics.some(item => item.id === testId)) setTestId(diagnostics[0].id);
   }, [diagnostics, testId]);
 
   useEffect(() => {
@@ -284,7 +286,7 @@ export default function DiagnosticResults({
     return map;
   }, [combinedResults, studentByAlias, testId]);
 
-  const allRosterRows = useMemo<RosterRow[]>(() => students
+  const allRosterRows = useMemo<RosterRow[]>(() => [...students]
     .sort((a, b) => classOrder(classOf(a)) - classOrder(classOf(b)) || String(a.name || "").localeCompare(String(b.name || ""), "ar"))
     .map(student => ({ student, result: latestResultByStudent.get(student.id) })), [students, latestResultByStudent]);
 
@@ -326,14 +328,20 @@ export default function DiagnosticResults({
   }
 
   async function savePlan() {
-    if (!editing || !planText.trim()) return;
-    await updateDoc(doc(db, resultsPath, editing.id), {
-      teacherPlan: planText.trim(),
-      updatedAt: new Date().toISOString(),
-    });
-    setMessage("تم اعتماد خطة الطالب وحفظها.");
-    setEditing(null);
-    setPlanText("");
+    if (!editing || !planText.trim() || planSaving) return;
+    setPlanSaving(true);
+    try {
+      const id = editing.id;
+      const teacherPlan = planText.trim();
+      await updateDoc(doc(db, resultsPath, id), { teacherPlan, updatedAt: new Date().toISOString() });
+      setResults(current => current.map(result => result.id === id ? { ...result, teacherPlan } : result));
+      setBackupResults(current => current.map(result => result.id === id ? { ...result, teacherPlan } : result));
+      setMessage("تم اعتماد خطة الطالب وحفظها.");
+      setEditing(null);
+      setPlanText("");
+    } catch {
+      setMessage("تعذر اعتماد الخطة. لم يُحذف النص؛ حاول مرة أخرى.");
+    } finally { setPlanSaving(false); }
   }
 
   async function generateAiPlans() {
@@ -374,6 +382,10 @@ export default function DiagnosticResults({
           updatedAt: new Date().toISOString(),
         });
       }));
+      const savedPlans = new Map<string, string>(plans.filter((item: { resultId?: string; plan?: string }) => item.resultId && item.plan).map((item: { resultId: string; plan: string }) => [item.resultId, item.plan.trim()]));
+      const applyPlans = (current: Result[]) => current.map(result => savedPlans.has(result.id) ? { ...result, aiPlan: savedPlans.get(result.id) } : result);
+      setResults(applyPlans);
+      setBackupResults(applyPlans);
       setMessage(`تم إنشاء ${plans.length} خطة ذكية لطلاب الفصل دون تغيير الخطط المعتمدة سابقًا.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "تعذر إنشاء الخطط الذكية الآن.");
@@ -446,17 +458,32 @@ export default function DiagnosticResults({
 
   return <section className="diag-results" dir="rtl">
     <header className="diag-results-head">
-      <div><small>متابعة الفصل كاملة</small><h2>من عمل الاختبار ومن لم يعمله؟</h2><p>اختر الفصل والاختبار، وستظهر أسماء جميع الطلاب وحالة كل طالب وخطته المقترحة.</p></div>
-      <div className="diag-head-actions"><button onClick={printClassReport} disabled={!className || !testId || !students.length}>{className === "all" ? "تقرير جميع الفصول PDF" : "تقرير الفصل PDF"}</button><button className="secondary" onClick={downloadCsv} disabled={!visibleRows.length}>تحميل Excel</button></div>
+      <div><h2>متابعة نتائج الطلاب</h2><p>اختر الفصل والاختبار لعرض النتائج والمهارات الضعيفة والخطط الفردية.</p></div>
+      <div className="diag-head-actions"><button onClick={printClassReport} disabled={!className || !testId || !students.length}>{className === "all" ? "تقرير جميع الفصول PDF" : "تقرير الفصل PDF"}</button><button className="secondary" onClick={downloadCsv} disabled={!testId || !visibleRows.length}>تحميل Excel</button></div>
     </header>
 
     <div className="diag-primary-selectors">
-      <label><span>١</span><div>اختر الفصل<small>اختر فصلًا أو جميع الفصول للتقرير الكامل</small></div><select value={className} onChange={event => { setClassName(event.target.value); setStatusFilter("all"); setSearchName(""); }}><option value="all">جميع الفصول</option>{classes.map(item => <option key={item} value={item}>{classDisplay(item)}</option>)}</select></label>
-      <label><span>٢</span><div>اختر الاختبار<small>الاختبارات الحالية محفوظة كما هي</small></div><select value={testId} onChange={event => { setTestId(event.target.value); setStatusFilter("all"); }}>{diagnostics.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
+      <label><div>الفصل</div><select value={className} onChange={event => { setClassName(event.target.value); setStatusFilter("all"); setSearchName(""); }}><option value="all">جميع الفصول</option>{classes.map(item => <option key={item} value={item}>{classDisplay(item)}</option>)}</select></label>
+      <label><div>الاختبار التشخيصي</div><select value={testId} disabled={!diagnostics.length} onChange={event => { setTestId(event.target.value); setStatusFilter("all"); }}>{!diagnostics.length && <option value="">لا يوجد اختبار</option>}{diagnostics.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
     </div>
 
     {!diagnosticsLoaded ? <p className="diag-empty">جارٍ تحميل الاختبارات الحالية…</p> : !diagnostics.length ? <p className="diag-empty">لا توجد اختبارات تشخيصية منشأة حتى الآن.</p> : null}
     {rosterLoading ? <p className="diag-empty">جارٍ تحميل الفصول المحددة من إدارة الفصول…</p> : !classes.length ? <p className="diag-empty">لا توجد فصول محددة لهذه المادة. افتح «إدارة الطلاب ← إدارة فصولي» وحدد الفصول أولًا.</p> : null}
+
+    {testId && diagnostics.some(item => item.id === testId) && !rosterLoading && classes.length > 0 ? <>
+    <div className="diag-stats">
+      <article><strong>{rosterRows.length}</strong><span>طلاب النطاق</span></article>
+      <article className="done"><strong>{completedCount}</strong><span>عملوا الاختبار</span></article>
+      <article className="pending"><strong>{pendingCount}</strong><span>لم يعملوا الاختبار</span></article>
+      <article><strong>{average}٪</strong><span>متوسط من اختبروا</span></article>
+    </div>
+
+    <section className="diag-ai-summary">
+      <div className="diag-ai-icon">AI</div>
+      <div><small>اقتراح الذكاء الاصطناعي للفصل</small><strong>{smartSummary}</strong><p>الخطط الذكية تُحفظ كاقتراح مستقل، ولا تستبدل خطة المعلم المعتمدة.</p></div>
+      <button onClick={() => void generateAiPlans()} disabled={aiLoading || !completedCount || className === "all"}>{aiLoading ? "جارٍ تحليل النتائج…" : className === "all" ? "اختر فصلًا لإنشاء الخطط" : "اقتراح الخطط بالذكاء الاصطناعي"}</button>
+    </section>
+
 
     <div className="diag-list-tools diag-list-tools-first">
       <label>البحث عن طالب<input value={searchName} onChange={event => setSearchName(event.target.value)} placeholder="اكتب اسم الطالب" /></label>
@@ -465,6 +492,7 @@ export default function DiagnosticResults({
     </div>
 
     <div className="diagnostic-roster">
+      <div className="dw-roster-head" aria-hidden="true"><span>الطالب</span><span>حالة الاختبار</span><span>الدرجة</span><span>المهارات الضعيفة</span><span>الخطة الفردية</span></div>
       {visibleRows.map((row, index) => {
         const result = row.result;
         const code = row.student.code || row.student.accessCode || row.student.studentCode || row.student.id;
@@ -479,23 +507,11 @@ export default function DiagnosticResults({
       {!visibleRows.length ? <p className="diag-empty">لا توجد أسماء مطابقة للبحث أو الحالة المحددة.</p> : null}
     </div>
 
-    <div className="diag-stats">
-      <article><strong>{rosterRows.length}</strong><span>طلاب النطاق</span></article>
-      <article className="done"><strong>{completedCount}</strong><span>عملوا الاختبار</span></article>
-      <article className="pending"><strong>{pendingCount}</strong><span>لم يعملوا الاختبار</span></article>
-      <article><strong>{average}٪</strong><span>متوسط من اختبروا</span></article>
-    </div>
-
-    <section className="diag-ai-summary">
-      <div className="diag-ai-icon">AI</div>
-      <div><small>اقتراح الذكاء الاصطناعي للفصل</small><strong>{smartSummary}</strong><p>الخطط الذكية تُحفظ كاقتراح مستقل، ولا تستبدل خطة المعلم المعتمدة.</p></div>
-      <button onClick={() => void generateAiPlans()} disabled={aiLoading || !completedCount || className === "all"}>{aiLoading ? "جارٍ تحليل النتائج…" : className === "all" ? "اختر فصلًا لإنشاء الخطط" : "اقتراح الخطط بالذكاء الاصطناعي"}</button>
-    </section>
-
-    {message ? <p className="diag-message">{message}</p> : null}
+    </> : null}
+    {message ? <p className="diag-message" role="status">{message}</p> : null}
 
     {editing ? <div className="diag-modal" role="dialog" aria-modal="true">
-      <section><header><div><small>الخطة العلاجية أو الإثرائية</small><h3>{studentByAlias.get(String(editing.studentId || "").trim())?.name || "الطالب"}</h3><p>{diagnosticTitle} • {percentOf(editing)}٪</p></div><button onClick={() => setEditing(null)} aria-label="إغلاق">×</button></header><textarea rows={8} value={planText} onChange={event => setPlanText(event.target.value)} /><div><button onClick={() => setEditing(null)}>إلغاء</button><button className="primary" onClick={() => void savePlan()}>اعتماد وحفظ الخطة</button></div></section>
+      <section><header><div><small>الخطة العلاجية أو الإثرائية</small><h3>{studentByAlias.get(String(editing.studentId || "").trim())?.name || "الطالب"}</h3><p>{diagnosticTitle} • {percentOf(editing)}٪</p></div><button onClick={() => setEditing(null)} aria-label="إغلاق">×</button></header><textarea rows={8} value={planText} onChange={event => setPlanText(event.target.value)} /><div><button disabled={planSaving} onClick={() => setEditing(null)}>إلغاء</button><button disabled={planSaving || !planText.trim()} className="primary" onClick={() => void savePlan()}>{planSaving ? "جارٍ الحفظ…" : "اعتماد وحفظ الخطة"}</button></div></section>
     </div> : null}
   </section>;
 }

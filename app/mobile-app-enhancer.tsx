@@ -94,8 +94,8 @@ export default function MobileAppEnhancer() {
       {!online && <div className="mobile-network-status" role="status">أنت الآن دون اتصال — ستظهر الصفحات المحفوظة حتى يعود الإنترنت</div>}
       {!standalone && installPrompt && !dismissed && (
         <div className="mobile-install-card" dir="rtl">
-          <div className="mobile-install-icon">ح</div>
-          <div><strong>ثبّت بوابة أستاذ لحوني</strong><small>تفتح كتطبيق سريع من شاشة الجوال</small></div>
+          <div className="mobile-install-icon"><img src="/icons/bait-almawhiba-64.png" alt="" width={42} height={42} style={{ objectFit: "contain", borderRadius: 8 }} /></div>
+          <div><strong>ثبّت منصة بيت الموهبة والإبداع</strong><small>تفتح كتطبيق سريع من شاشة الجوال</small></div>
           <button onClick={install}>تثبيت</button>
           <button className="mobile-install-close" onClick={dismissInstall} aria-label="إغلاق">×</button>
         </div>

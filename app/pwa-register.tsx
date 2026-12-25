@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 
-const CURRENT_CACHE = "ostadh-lahooni-v129-background-sync";
-const SERVICE_WORKER_VERSION = "129-background-sync";
+const CURRENT_CACHE = "ostadh-lahooni-v130-bait-brand";
+const SERVICE_WORKER_VERSION = "130-bait-brand";
 const UPDATE_CHECK_INTERVAL_MS=6*60*60*1000;
 
 export default function PwaRegister() {

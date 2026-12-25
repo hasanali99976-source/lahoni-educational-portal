@@ -9,8 +9,8 @@ type LahooniManifest = MetadataRoute.Manifest & {
 export default function manifest(): LahooniManifest {
   return {
     id: "/",
-    name: "بوابة أستاذ لحوني التعليمية",
-    short_name: "أستاذ لحوني",
+    name: "منصة بيت الموهبة والإبداع",
+    short_name: "منصة بيت الموهبة والإبداع",
     description: "منصة تعليمية ذكية للمعلم والطالب وولي الأمر",
     start_url: "/?source=pwa",
     scope: "/",
@@ -27,9 +27,9 @@ export default function manifest(): LahooniManifest {
     categories: ["education", "productivity"],
     prefer_related_applications: false,
     icons: [
-      { src: "/icons/ostadh-lahooni-192.jpg", sizes: "192x192", type: "image/jpeg", purpose: "any" },
-      { src: "/icon.svg", sizes: "512x512", type: "image/svg+xml", purpose: "any" },
-      { src: "/icon.svg", sizes: "512x512", type: "image/svg+xml", purpose: "maskable" },
+      { src: "/icons/bait-almawhiba-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/bait-almawhiba-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/bait-almawhiba-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
