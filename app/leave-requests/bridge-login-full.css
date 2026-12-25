@@ -1,0 +1,90 @@
+
+/* Full-viewport entry to the family–teacher bridge. Scoped to unauthenticated view. */
+.bridge-page.bridge-login-page {
+  padding:0; gap:0; margin:0; max-width:none; width:100%; min-height:100vh; min-height:100dvh;
+  background:#fff; display:flex; flex-direction:column; box-sizing:border-box;
+}
+.bridge-login-page .bridge-hero {
+  flex:none; position:relative; width:100%; max-width:none; margin:0; min-height:68px;
+  border-radius:0; border-bottom:2px solid #d9ad56; padding:10px clamp(18px,3vw,54px);
+  background:linear-gradient(100deg,#102e49,#155e65); box-shadow:none;
+}
+.bridge-login-page .bridge-brand { min-width:0; }
+.bridge-login-page .bridge-topnav { flex-wrap:wrap; }
+.bridge-login-page .bridge-message {margin:8px auto; width:calc(100% - 32px); max-width:1040px;}
+.bridge-login-page .bridge-login-wrap {
+  display:grid; grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);
+  flex:1 1 auto; width:100%; max-width:none; margin:0; gap:0;
+  min-height:calc(100vh - 68px); min-height:calc(100dvh - 68px); align-items:stretch;
+}
+.bridge-login-page .bridge-login-visual {
+  position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; min-height:0; padding:clamp(32px,5vw,90px); border:0;
+  border-inline-end:3px solid #d9ad56; border-radius:0; box-shadow:none;
+  background:linear-gradient(155deg,rgba(6,29,48,.82),rgba(11,51,69,.78) 55%,rgba(8,71,74,.90)),
+    url('/family-bridge-background.svg') center/cover no-repeat;
+  color:#fff;
+}
+.bridge-login-page .bridge-login-visual-content {
+  display:flex; flex-direction:column; gap:0; width:100%; max-width:680px;
+}
+.bridge-login-page .bridge-login-kicker {
+  font-size:13px; padding:7px 13px; color:#d6f5ed; background:#176c6170;
+  border:1px solid #7fc7b966; border-radius:8px;
+}
+.bridge-login-page .bridge-login-visual h2 {
+  font-size:clamp(32px,4.1vw,64px); line-height:1.25; margin:24px 0 14px;
+  font-weight:900; letter-spacing:-.02em; color:#fff;
+}
+.bridge-login-page .bridge-login-visual h2 em {color:#f2ca77; font-style:normal;}
+.bridge-login-page .bridge-login-visual p {
+  max-width:580px; font-size:clamp(15px,1.25vw,18px); line-height:1.9; color:#e4f2f2;
+}
+.bridge-login-page .bridge-flow {
+  gap:9px; margin:27px 0; padding:16px 0; border-block:1px solid #ffffff2b;
+}
+.bridge-login-page .bridge-flow-step {font-size:13px; gap:7px;}
+.bridge-login-page .bridge-flow-icon {height:36px; width:36px; background:#ffffff1d;}
+.bridge-login-page .bridge-chat {display:flex; flex-direction:column; gap:11px; padding:0;}
+.bridge-login-page .chat-bubble {max-width:92%; min-width:0; padding:13px 17px; border-radius:12px; line-height:1.65;}
+.bridge-login-page .chat-bubble.school {background:#ffffffed; color:#17384b;}
+.bridge-login-page .chat-bubble.family {background:#d8f3e8; color:#135e53;}
+.bridge-login-page .chat-bubble b {font-size:14px;}
+.bridge-login-page .chat-bubble span {font-size:13px;}
+.bridge-login-page .bridge-login {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  order:0; min-width:0; width:100%; gap:16px; margin:0; border:0; border-radius:0;
+  padding:clamp(28px,5vw,88px) clamp(24px,4.5vw,80px); box-shadow:none;
+  background:linear-gradient(145deg,#ffffff 45%,#f0f8f7);
+  box-sizing:border-box;
+}
+.bridge-login-page .bridge-login > * {width:min(100%,490px); max-width:100%; box-sizing:border-box;}
+.bridge-login-page .bridge-login-logos {justify-content:flex-start; gap:10px; margin-bottom:4px;}
+.bridge-login-page .bridge-login-logos img {width:62px; height:62px; background:#fff; padding:5px; border:1px solid #d8e5e7; border-radius:13px;}
+.bridge-login-page .bridge-login h2 {text-align:right; font-size:clamp(26px,2.3vw,38px); margin:0; line-height:1.4;}
+.bridge-login-page .bridge-login p {text-align:right; font-size:15px; line-height:1.8; margin:0 0 9px;}
+.bridge-login-page .bridge-login label {font-size:14px; gap:8px;}
+.bridge-login-page .bridge-login input {min-height:52px; border-radius:10px; font-size:15px; padding:12px 14px;}
+.bridge-login-page .bridge-login input:focus {outline:2px solid #1b968a; outline-offset:1px;}
+.bridge-login-page .bridge-login .bridge-password {overflow:hidden; border-radius:10px;}
+.bridge-login-page .bridge-login-submit {min-height:54px; border-radius:10px; background:#087a70; font-size:16px!important; box-shadow:0 4px 12px #087a7022;}
+.bridge-login-page .bridge-login-submit:disabled {background:#77aaa8; color:#fff; opacity:1; box-shadow:none; cursor:not-allowed;}
+.bridge-login-page .bridge-login > small {border-top:1px solid #dae5e8; padding-top:15px; text-align:right; font-size:13px; line-height:1.7;}
+@media(max-width:1020px) and (min-width:761px) {
+  .bridge-login-page .bridge-login-wrap {grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);}
+  .bridge-login-page .bridge-login-visual {padding:32px;}
+  .bridge-login-page .bridge-login {padding:32px;}
+}
+@media(max-width:760px) {
+  .bridge-login-page .bridge-hero {padding:9px 12px; min-height:0; row-gap:8px;}
+  .bridge-login-page .bridge-login-wrap {grid-template-columns:minmax(0,1fr); min-height:0; display:grid;}
+  .bridge-login-page .bridge-login {order:-1; padding:34px 23px; gap:14px;}
+  .bridge-login-page .bridge-login h2 {font-size:27px;}
+  .bridge-login-page .bridge-login-logos img {width:55px; height:55px;}
+  .bridge-login-page .bridge-login-visual {padding:32px 23px; border-inline-end:0; border-top:2px solid #d9ad56; min-height:0;}
+  .bridge-login-page .bridge-login-visual h2 {font-size:34px; margin:16px 0 10px;}
+  .bridge-login-page .bridge-flow {gap:6px; margin:18px 0; padding:12px 0;}
+  .bridge-login-page .bridge-flow-step {font-size:12px; gap:4px;}
+  .bridge-login-page .bridge-flow-icon {width:29px; height:29px;}
+  .bridge-login-page .chat-bubble {max-width:100%;}
+}

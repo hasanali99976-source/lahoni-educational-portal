@@ -6,6 +6,7 @@ import { GRADE_PLAN_MODE_LABELS, GRADE_CATEGORY_LABELS, type GradePlan, type Gra
 import { signOut } from "firebase/auth";
 import { auth } from "../../lib/firebase";
 import "./leave-requests.css";
+import "./bridge-login-full.css";
 
 type Workspace = { workspaceKey: string; subjectId: string; subjectName: string; grade: number | null; gradeLabel: string; stage?: "middle" | "secondary" };
 type Note = { label: string; message: string; createdAt: string; type?: string; status?: string };
@@ -432,14 +433,14 @@ export default function FamilyBridgePage() {
   }
 
   return (
-    <main dir="rtl" className="bridge-page">
+    <main dir="rtl" className={`bridge-page${needLogin === true ? " bridge-login-page" : ""}`}>
       <header className="bridge-hero">
         <div className="bridge-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب" />
           <div className="bridge-title">
             <h1>مركز الاتصالات</h1>
-            <span>مدارس التهذيب · جسر الأسرة والمعلم</span>
+            <span>{needLogin === true ? "مدارس التهذيب · منصة بيت الموهبة والإبداع" : "مدارس التهذيب · جسر الأسرة والمعلم"}</span>
           </div>
         </div>
         <nav className="bridge-topnav" aria-label="التنقل">
@@ -448,7 +449,7 @@ export default function FamilyBridgePage() {
           {needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "خروج"}</button>}
         </nav>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="bridge-portal-logo" src="/icons/lahooni-apple-20261224.png" alt="بوابة أستاذ لحوني" />
+        <img className="bridge-portal-logo" src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />
       </header>
 
       {message && !detail && <p className="bridge-message" role="status">{message}</p>}
@@ -457,14 +458,16 @@ export default function FamilyBridgePage() {
         <section className="bridge-checking" role="status"><span className="bridge-spinner" aria-hidden="true" /><strong>جارٍ فتح مركز الاتصالات…</strong><small>نتحقق من جلستك، لن تحتاج تسجيل الدخول من جديد.</small></section>
       ) : needLogin ? (
         <section className="bridge-login-wrap">
-          <div className="bridge-login-visual" aria-hidden="true">
-            <span className="bridge-login-kicker"><Icon name="headset" /> التواصل المدرسي</span>
-            <h2>تواصل فعّال مع الأسرة</h2>
-            <p>درجات الطالب وملاحظاته وحالاته في المادة، في مكان واحد وجاهزة للإرسال واتساب.</p>
+          <div className="bridge-login-visual">
+            <div className="bridge-login-visual-content">
+            <span className="bridge-login-kicker"><Icon name="headset" /> مركز الاتصالات المدرسية</span>
+            <h2>جسر الأسرة <em>والمعلم</em></h2>
+            <p>تواصل تربوي فعّال مع ولي الأمر، انطلاقًا من درجات الطالب وحضوره وملاحظاته المسجلة في بوابة المعلم.</p>
             <BridgeFlow />
             <div className="bridge-chat">
               <div className="chat-bubble school"><b>من المعلم</b><span>درجات الطالب وملاحظاته وحالاته من بوابة المعلم.</span></div>
               <div className="chat-bubble family"><b>إلى ولي الأمر</b><span>تصله رسالة واتساب جاهزة، دون دخول أو حساب.</span></div>
+            </div>
             </div>
           </div>
           <form className="bridge-login" onSubmit={submitLogin}>
@@ -472,16 +475,15 @@ export default function FamilyBridgePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/lahooni-apple-20261224.png" alt="بوابة أستاذ لحوني" />
+              <img src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />
             </div>
-            <span className="bridge-login-badge">دخول خاص بمركز الاتصالات</span>
-            <h2>دخول المعلم</h2>
-            <p>بنفس اسمك ورقمك السري وموادك في بوابة المعلم، وتفتح المركز هنا مباشرة.</p>
+            <h2>تسجيل دخول المعلم</h2>
+            <p>سجّل الدخول ببيانات حسابك في بوابة المعلم للوصول إلى مركز الاتصالات.</p>
             <label>اسم المعلم<input value={loginName} onChange={(e) => { setLoginName(e.target.value); setLoginError(""); }} autoComplete="username" autoFocus required placeholder="اكتب اسم المعلم" /></label>
             <label>الرقم السري<span className="bridge-password"><input type={showPassword ? "text" : "password"} value={loginPassword} onChange={(e) => { setLoginPassword(e.target.value); setLoginError(""); }} autoComplete="current-password" required placeholder="اكتب الرقم السري" /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "إخفاء" : "إظهار"}</button></span></label>
             {loginError && <p className="bridge-login-error" role="alert">{loginError}</p>}
             <button className="bridge-login-submit" disabled={loginBusy || !loginName.trim() || !loginPassword}>{loginBusy ? "جارٍ فتح مركز الاتصالات…" : "دخول مركز الاتصالات"}</button>
-            <small>ولي الأمر لا يدخل هنا؛ تصله الرسالة واتساب فقط.</small>
+            <small>هذا الدخول للمعلمين فقط. يستقبل ولي الأمر الرسائل عبر واتساب.</small>
           </form>
         </section>
       ) : (

@@ -32,11 +32,11 @@ function ReportHeader({ subtitle }: { subtitle: string }) {
         <small>مدارس التهذيب الأهلية – المرحلة الثانوية</small>
         <h1>التقرير الرسمي للغياب اليومي</h1>
         <p>{subtitle}</p>
-        <p className="rep-platform">منصة بيت الموهبة والإبداع · بوابة أستاذ لحوني التعليمية | شؤون الطلاب</p>
+        <p className="rep-platform">منصة بيت الموهبة والإبداع | شؤون الطلاب</p>
       </div>
       <div className="crest">
-        <img alt="شعار بوابة أستاذ لحوني" src="/icons/ostadh-lahoni-logo.svg" />
-        <span>بوابة أستاذ لحوني</span>
+        <img alt="شعار منصة بيت الموهبة والإبداع" src="/icons/ostadh-lahoni-logo.svg" />
+        <span>منصة بيت الموهبة والإبداع</span>
       </div>
     </header>
   );
