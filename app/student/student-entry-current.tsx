@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import type {FormEvent,ReactNode} from "react";
 import "./student-entry-current.css";
 
-type IconName="home"|"user"|"key"|"arrow"|"chart"|"check"|"note"|"award";
+type IconName="user"|"key"|"arrow"|"chart"|"check"|"note"|"award";
 function EntryIcon({name}:{name:IconName}){
  const paths:Record<IconName,ReactNode>={
-  home:<><path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/></>,
+
   user:<><circle cx="12" cy="8" r="3.2"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></>,
   key:<><rect x="4" y="9" width="16" height="12" rx="2.5"/><path d="M8 9V7a4 4 0 1 1 8 0v2M12 14v3"/></>,
   arrow:<><path d="M20 12H4m6-6-6 6 6 6"/></>,
@@ -48,7 +47,7 @@ export default function StudentEntry({code,loading,message,onCodeChange,onSubmit
      </section>
      <section className="student-entry-login" aria-labelledby="student-login-title">
        <div className="student-entry-login-content">
-        <Link href="/" className="student-entry-home"><EntryIcon name="home"/> الرئيسية</Link>
+
         <div className="student-entry-login-heading"><span className="student-entry-login-symbol"><EntryIcon name="user"/></span><div><h2 id="student-login-title">تسجيل الدخول</h2><p>أهلًا بك في بوابة الطالب وولي الأمر</p></div></div>
         <form className="student-entry-form" onSubmit={onSubmit}>
          <label htmlFor="student-access-code">كود الطالب</label>
