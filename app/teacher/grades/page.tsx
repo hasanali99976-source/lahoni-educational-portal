@@ -1,11 +1,10 @@
 "use client";
 
-import { KeyboardEvent, useEffect, useMemo, useState } from "react";
+import { KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useTeacherClient } from "../../../lib/teacher-client";
 import { type ClientTenant } from "../../../lib/firestore-tenant-client";
 import {
-  GRADE_PLAN_MODE_LABELS,
   calculateGradePlanResult,
   gradeEntryKey,
   readGradeEntry,
@@ -15,6 +14,7 @@ import {
   type GradeValueMap,
 } from "../../../lib/grade-plan";
 import { useGradePlan } from "../../../lib/use-grade-plan";
+import "./gradebook-workspace.css";
 
 type GradeDeduction={
   id:string;planId?:string;scope?:"plan"|"section"|"item";
@@ -52,6 +52,9 @@ function draftFromDeductions(items:GradeDeduction[]):DeductionDraft{
   return{amount,reason,note};
 }
 
+function SaveIcon(){return <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>}
+function ChartIcon(){return <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h16M6 16V9m6 7V5m6 11v-5"/><path d="m5 6 5-3 4 2 5-2"/></svg>}
+function DeductionDialog({children,onClose}:{children:React.ReactNode;onClose:()=>void}){const ref=useRef<HTMLDialogElement>(null);useEffect(()=>{const el=ref.current;if(el&&!el.open)el.showModal();return()=>{if(el?.open)el.close()}},[]);return <dialog ref={ref} className="gb-dialog" dir="rtl" aria-labelledby="gb-deduction-title" onCancel={event=>{event.preventDefault();onClose()}}>{children}</dialog>}
 export default function GradesPage(){
   const session=useTeacherClient();
   const {activePlan,loading:planLoading,error:planError}=useGradePlan(true);
@@ -67,6 +70,10 @@ export default function GradesPage(){
   const [saving,setSaving]=useState(false);
   const [message,setMessage]=useState("");
   const [dirty,setDirty]=useState(false);
+  const [gradeDirty,setGradeDirty]=useState<Record<string,boolean>>({});
+  const [studentFilter,setStudentFilter]=useState("all");
+  const [deductionEditor,setDeductionEditor]=useState<{studentId:string;draft:DeductionDraft}|null>(null);
+  const [deductionError,setDeductionError]=useState("");
 
   useEffect(()=>{
     if(!tenant)return;
@@ -81,6 +88,7 @@ export default function GradesPage(){
       controller=new AbortController();
       const params=new URLSearchParams({subjectId:tenant.subjectKey,fresh:"1"});
       if(session.activeGrade)params.set("grade",String(session.activeGrade));
+      params.set("stage",String(session.workspaceKey||"").includes("--middle")||(session.activeGradeLabel||"").includes("المتوسط")?"middle":"secondary");
       setLoading(true);setMessage("");
       try{
         const [data,academicData]=await Promise.all([
@@ -89,7 +97,7 @@ export default function GradesPage(){
         ]);
         if(disposed)return;
         const byCode=academicData.byCode&&typeof academicData.byCode==="object"?academicData.byCode as Record<string,Record<string,unknown>>:{};
-        const list:Student[]=(Array.isArray(data.students)?data.students:[]).map((value:Record<string,unknown>)=>{
+        const list:Student[]=(data.scopeCustomized===true&&Array.isArray(data.students)?data.students:[]).map((value:Record<string,unknown>)=>{
           const code=String(value.code||value.id||"").trim().toUpperCase();
           const className=String(value.className||value.class||"").trim();
           const academic=byCode[code]||{};
@@ -113,7 +121,6 @@ export default function GradesPage(){
 
   const classes=useMemo(()=>[...new Set(students.map(student=>student.class))].sort((a,b)=>a.localeCompare(b,"ar",{numeric:true})),[students]);
   const classStudents=useMemo(()=>students.filter(student=>student.class===selectedClass),[students,selectedClass]);
-  const visibleStudents=useMemo(()=>{const q=search.trim().toLocaleLowerCase("ar");return classStudents.filter(student=>!q||student.name.toLocaleLowerCase("ar").includes(q)||student.code.toLowerCase().includes(q));},[classStudents,search]);
   const section=useMemo(()=>activePlan?.sections.find(item=>item.id===selectedSection)||activePlan?.sections[0]||null,[activePlan,selectedSection]);
   const planMaximum=useMemo(()=>activePlan?.sections.reduce((sum,item)=>sum+Number(item.max||0),0)||100,[activePlan]);
 
@@ -122,8 +129,8 @@ export default function GradesPage(){
   useEffect(()=>{
     if(!section){setLocalValues({});return;}
     const next:LocalValues={};
-    classStudents.forEach(student=>{const row:GradeValueMap={};section.items.forEach(item=>{const entry=readGradeEntry(studentForPlan(student),section,item);row[entry.key]=clamp(entry.value,item.max);});next[student.id]=row;});
-    setLocalValues(next);setDirty(false);
+    classStudents.forEach(student=>{const row:GradeValueMap={};section.items.forEach(item=>{const entry=readGradeEntry(studentForPlan(student),section,item);if(entry.recorded)row[entry.key]=clamp(entry.value,item.max);});next[student.id]=row;});
+    setLocalValues(next);setDirty(false);setGradeDirty({});
   },[classStudents,section?.id,activePlan?.id]);
   useEffect(()=>{
     if(!activePlan||!section){setLocalDeductions({});setDeductionDirty({});return;}
@@ -135,7 +142,7 @@ export default function GradesPage(){
   function itemKey(item:GradePlanItem){return section?gradeEntryKey(section.id,item.id):"";}
   function valuesForPlan(student:Student){if(!activePlan)return student.gradeValues||{};return student.gradePlanValues?.[activePlan.id]||student.gradeValues||{};}
   function studentForPlan(student:Student){return{...student,gradeValues:valuesForPlan(student)};}
-  function effectiveStudent(student:Student){return{...student,gradeValues:{...valuesForPlan(student),...(localValues[student.id]||{})}};}
+  function effectiveStudent(student:Student){const values={...valuesForPlan(student),...(localValues[student.id]||{})};return{...student,gradeValues:values,gradePlanValues:activePlan?{...(student.gradePlanValues||{}),[activePlan.id]:values}:student.gradePlanValues};}
   function activePlanDeductions(student:Student){if(!activePlan)return[];return(Array.isArray(student.gradeDeductions)?student.gradeDeductions:[]).filter(item=>!item.reversedAt&&(!item.planId||item.planId===activePlan.id));}
   function sectionDeductions(student:Student){if(!section)return[];return activePlanDeductions(student).filter(item=>(item.scope||"plan")==="section"&&String(item.sectionId||"")===section.id);}
   function currentSectionItemDeductions(student:Student){if(!section)return[];return activePlanDeductions(student).filter(item=>item.scope==="item"&&String(item.sectionId||"")===section.id);}
@@ -146,16 +153,22 @@ export default function GradesPage(){
     return roundGrade(other.reduce((sum,item)=>sum+Number(item.amount||0),0)+deductionFor(student).amount);
   }
   function adjustedResult(student:Student){const result=calculateGradePlanResult(activePlan!,effectiveStudent(student));const deduction=totalDeductionFor(student);const earned=Math.max(0,roundGrade(result.earned-deduction));const maximum=Math.max(0,roundGrade(result.maximum));const percentage=maximum?Math.round((earned/maximum)*100):0;return{result,earned,percentage,deduction,maximum};}
-  function setGradeValue(studentId:string,item:GradePlanItem,value:number){const key=itemKey(item);setLocalValues(current=>({...current,[studentId]:{...(current[studentId]||{}),[key]:clamp(value,item.max)}}));setDirty(true);}
-  function setDeductionAmount(studentId:string,value:number){setLocalDeductions(current=>({...current,[studentId]:{...(current[studentId]||{reason:"",note:""}),amount:clamp(value,section?.max||planMaximum)}}));setDeductionDirty(current=>({...current,[studentId]:true}));}
-  function setDeductionReason(studentId:string,value:string){setLocalDeductions(current=>({...current,[studentId]:{...(current[studentId]||{amount:0,note:""}),reason:value}}));setDeductionDirty(current=>({...current,[studentId]:true}));}
-  function setDeductionNote(studentId:string,value:string){setLocalDeductions(current=>({...current,[studentId]:{...(current[studentId]||{amount:0,reason:""}),note:value.slice(0,500)}}));setDeductionDirty(current=>({...current,[studentId]:true}));}
-  function applyFullGrade(item:GradePlanItem){const key=itemKey(item);setLocalValues(current=>{const next={...current};classStudents.forEach(student=>{next[student.id]={...(next[student.id]||{}),[key]:item.max};});return next;});setDirty(true);}
+  function setGradeValue(studentId:string,item:GradePlanItem,value:number){const key=itemKey(item);setLocalValues(current=>({...current,[studentId]:{...(current[studentId]||{}),[key]:clamp(value,item.max)}}));setDirty(true);setGradeDirty(current=>({...current,[studentId]:true}));}
+  function openDeduction(student:Student){setDeductionError("");setDeductionEditor({studentId:student.id,draft:{...deductionFor(student)}});}
+  function editDeduction(patch:Partial<DeductionDraft>){setDeductionEditor(current=>current?{...current,draft:{...current.draft,...patch}}:current);setDeductionError("");}
+  function commitDeduction(){if(!deductionEditor)return;const{studentId,draft}=deductionEditor;if(draft.amount>0&&!draft.reason.trim()){setDeductionError("اختر سبب الخصم.");return;}if(draft.amount>0&&draft.reason==="سبب آخر"&&!draft.note.trim()){setDeductionError("اكتب ملاحظة توضح السبب.");return;}setLocalDeductions(current=>({...current,[studentId]:draft.amount>0?{...draft,note:draft.note.slice(0,500)}:{amount:0,reason:"",note:""}}));setDeductionDirty(current=>({...current,[studentId]:true}));setDeductionEditor(null);}
+  function applyFullGrade(item:GradePlanItem){if(!classStudents.length||!window.confirm(`رصد الدرجة كاملة (${item.max}) لجميع طلاب الفصل في بند ${item.label}؟`))return;const key=itemKey(item);setLocalValues(current=>{const next={...current};classStudents.forEach(student=>{next[student.id]={...(next[student.id]||{}),[key]:item.max};});return next;});setDirty(true);setGradeDirty(current=>({...current,...Object.fromEntries(classStudents.map(student=>[student.id,true]))}));}
   function sectionTotal(student:Student){if(!activePlan||!section)return 0;const raw=calculateGradePlanResult(activePlan,effectiveStudent(student)).sections.find(item=>item.id===section.id)?.earned||0;const itemDeduction=currentSectionItemDeductions(student).reduce((sum,item)=>sum+Number(item.amount||0),0);return Math.max(0,roundGrade(raw-itemDeduction-deductionFor(student).amount));}
   function handleCellKey(event:KeyboardEvent<HTMLInputElement>,studentIndex:number,itemIndex:number){if(event.key!=="Enter")return;event.preventDefault();const next=document.querySelector<HTMLInputElement>(`[data-grade-cell="${studentIndex+1}-${itemIndex}"]`)||document.querySelector<HTMLInputElement>(`[data-grade-cell="0-${itemIndex+1}"]`);next?.focus();next?.select();}
 
   const hasDeductionChanges=Object.values(deductionDirty).some(Boolean);
   const hasChanges=dirty||hasDeductionChanges;
+  const changedCount=classStudents.filter(student=>gradeDirty[student.id]||deductionDirty[student.id]).length;
+  function recordedItems(student:Student){return section?section.items.filter(item=>readGradeEntry(effectiveStudent(student),section,item).recorded).length:0;}
+  const visibleStudents=useMemo(()=>{const q=search.trim().toLocaleLowerCase("ar");return classStudents.filter(student=>(!q||student.name.toLocaleLowerCase("ar").includes(q)||student.code.toLowerCase().includes(q))&&(studentFilter==="all"||(studentFilter==="deducted"?deductionFor(student).amount>0:recordedItems(student)<(section?.items.length||0))));},[classStudents,search,studentFilter,section,localValues,localDeductions,activePlan?.id]);
+  function canLeave(){return !saving&&(!hasChanges||window.confirm("هناك رصد غير محفوظ. هل تريد الانتقال دون حفظ التغييرات؟"));}
+  function chooseClass(value:string){if(value===selectedClass||!canLeave())return;setSelectedClass(value);setSearch("");setStudentFilter("all");setMessage("");}
+  function chooseSection(value:string){if(value===section?.id||!canLeave())return;setSelectedSection(value);setStudentFilter("all");setMessage("");}
 
   const classAnalytics=useMemo(()=>{
     if(!activePlan)return{average:0,complete:0,support:0,excellent:0,completion:0};
@@ -172,8 +185,7 @@ export default function GradesPage(){
 
   const sectionAnalytics=useMemo(()=>{
     if(!activePlan||!section||!classStudents.length)return{average:0,recorded:0};
-    const values=classStudents.map(student=>sectionTotal(student));
-    const recorded=values.filter(value=>value>0);
+    const recorded=classStudents.filter(student=>recordedItems(student)>0).map(student=>sectionTotal(student));
     return{average:recorded.length?Math.round((recorded.reduce((sum,value)=>sum+value,0)/recorded.length)*10)/10:0,recorded:recorded.length};
   },[activePlan,section,classStudents,localValues,localDeductions]);
 
@@ -185,6 +197,7 @@ export default function GradesPage(){
 
   async function saveRegister(){
     if(!tenant||!selectedClass||!activePlan||!section)return setMessage("اختر الفصل والوحدة أولًا");
+    if(saving||!hasChanges)return;
     const missingReason=classStudents.find(student=>deductionDirty[student.id]&&deductionFor(student).amount>0&&!deductionFor(student).reason.trim());
     if(missingReason)return setMessage(`اختر سبب الخصم للطالب ${missingReason.name}.`);
     const missingNote=classStudents.find(student=>deductionDirty[student.id]&&deductionFor(student).amount>0&&deductionFor(student).reason==="سبب آخر"&&!deductionFor(student).note.trim());
@@ -192,7 +205,9 @@ export default function GradesPage(){
     setSaving(true);
     try{
       const now=new Date().toISOString();
-      const gradeRows=classStudents.map(student=>{
+      const changedStudents=classStudents.filter(student=>gradeDirty[student.id]||deductionDirty[student.id]);
+      if(!changedStudents.length)return;
+      const gradeRows=changedStudents.map(student=>{
         const mergedValues={...valuesForPlan(student),...(localValues[student.id]||{})};
         return {id:student.id,code:student.code,name:student.name,className:student.class,gradeValues:mergedValues,gradePlanValues:{...(student.gradePlanValues||{}),[activePlan.id]:mergedValues},activeGradePlanId:activePlan.id,activeGradePlanVersion:activePlan.version,gradePlanUpdatedAt:now};
       });
@@ -210,45 +225,47 @@ export default function GradesPage(){
       }));
       const deductionMap=new Map(deductionRows);
 
-      setStudents(current=>current.map(student=>classStudents.some(item=>item.id===student.id)?{...student,gradeValues:{...valuesForPlan(student),...(localValues[student.id]||{})},gradePlanValues:{...(student.gradePlanValues||{}),[activePlan.id]:{...valuesForPlan(student),...(localValues[student.id]||{})}},gradeDeductions:(deductionMap.get(student.id) as GradeDeduction[]|undefined)??student.gradeDeductions??[]}:student));
-      setDirty(false);setDeductionDirty({});setMessage(`تم حفظ ${section.label} وخصوماتها لفصل ${selectedClass}.`);
+      setStudents(current=>current.map(student=>changedStudents.some(item=>item.id===student.id)?{...student,gradeValues:{...valuesForPlan(student),...(localValues[student.id]||{})},gradePlanValues:{...(student.gradePlanValues||{}),[activePlan.id]:{...valuesForPlan(student),...(localValues[student.id]||{})}},gradeDeductions:(deductionMap.get(student.id) as GradeDeduction[]|undefined)??student.gradeDeductions??[]}:student));
+      setDirty(false);setGradeDirty({});setDeductionDirty({});setMessage(`تم حفظ ${section.label} وخصوماتها لفصل ${selectedClass}.`);
     }catch(error){console.error("gradebook-save-v11",error);setMessage(error instanceof Error?error.message:"تعذر حفظ الدرجات الآن.");}finally{setSaving(false);}
   }
 
-  if(planLoading)return <main className="grades-v11"><section className="gv11-state">جارٍ تحميل الخطة الدراسية…</section></main>;
-  if(!activePlan)return <main className="grades-v11"><section className="gv11-no-plan"><small>التحصيل العلمي</small><h2>لا توجد خطة درجات معتمدة</h2><p>اعتمد هيكلة الدرجات أولًا. لن يتم حذف أو تغيير أي درجات سابقة.</p>{planError?<span>{planError}</span>:null}<Link href="/teacher/grade-plan">فتح الخطة الدراسية</Link></section></main>;
-
-  return <main className="grades-v11" dir="rtl">
-    {message?<p className="gv11-message">{message}</p>:null}
-
-    <section className="gv11-controlbar">
-      <div className="gv11-class-control"><label><span>الفصل الحالي</span><select value={selectedClass} onChange={event=>{setSelectedClass(event.target.value);setSearch("");}}>{classes.map(name=><option key={name}>{name}</option>)}</select></label><label><span>بحث سريع</span><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="اسم الطالب أو الكود"/></label></div>
-      <div className="gv11-main-actions"><Link href="/teacher/reports">إنشاء تقرير</Link><button type="button" className={hasChanges?"dirty":""} onClick={()=>void saveRegister()} disabled={!selectedClass||saving}>{<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>}<span>{saving?"جارٍ الحفظ…":hasChanges?"حفظ جميع الدرجات":"الرصد محفوظ"}</span></button></div>
+  if(planLoading)return <main className="teacher-gradebook" dir="rtl"><section className="gb-state" role="status">جارٍ تحميل خطة الدرجات…</section></main>;
+  if(!activePlan)return <main className="teacher-gradebook" dir="rtl"><section className="gb-state"><h2>لا توجد خطة درجات معتمدة</h2><p>اعتمد خطة الرصد أولًا. تبقى الدرجات السابقة محفوظة.</p>{planError&&<p>{planError}</p>}<Link className="gb-btn gb-primary" href="/teacher/grade-plan">فتح خطة رصد المعلم</Link></section></main>;
+  const sectionCount=section?.items.length||0;
+  const sectionComplete=classStudents.filter(student=>sectionCount>0&&recordedItems(student)===sectionCount).length;
+  const sectionCompletion=classStudents.length&&sectionCount?Math.round(classStudents.reduce((sum,student)=>sum+recordedItems(student),0)/(classStudents.length*sectionCount)*100):0;
+  const editedStudent=deductionEditor?classStudents.find(student=>student.id===deductionEditor.studentId):null;
+  const modeLabel=activePlan.mode==="units"?"الوحدات":activePlan.mode==="periods"?"الفترات":"أقسام الخطة";
+  const tone=(item:GradePlanItem,index:number)=>/حضور/.test(item.label)?"attendance":/مشارك/.test(item.label)?"participation":/واجب/.test(item.label)?"homework":/اختبار/.test(item.label)?"exam":/مشروع|مهمة/.test(item.label)?"project":String(index%5);
+  return <main className="teacher-gradebook" dir="rtl">
+    <header className="gb-header"><div className="gb-heading"><span className="gb-heading-icon"><ChartIcon/></span><div><h1>التحصيل العلمي</h1><p>{session.subject||"المادة"} · {session.activeGradeLabel||selectedClass||"الصف الحالي"}</p></div></div><div className="gb-actions"><Link className="gb-btn gb-print" href="/teacher/reports" onClick={event=>{if(!canLeave())event.preventDefault()}}>إنشاء تقرير</Link><button type="button" className="gb-btn gb-primary" onClick={()=>void saveRegister()} disabled={!selectedClass||!hasChanges||saving}><SaveIcon/>{saving?"جارٍ الحفظ…":hasChanges?"حفظ الرصد":"الرصد محفوظ"}</button></div></header>
+    {message&&<p className="gb-message" role="status">{message}</p>}
+    <section className="gb-panel gb-settings"><div className="gb-controlbar"><label><span>الفصل الحالي</span><select value={selectedClass} disabled={saving||loading} onChange={event=>chooseClass(event.target.value)}>{!classes.length&&<option value="">لا توجد فصول معتمدة</option>}{classes.map(name=><option key={name} value={name}>{name}</option>)}</select></label><label className="gb-search"><span>بحث عن طالب</span><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="اسم الطالب أو الكود" /></label><label><span>تصفية القائمة</span><select value={studentFilter} onChange={event=>setStudentFilter(event.target.value)}><option value="all">جميع الطلاب</option><option value="missing">غير مكتمل الرصد</option><option value="deducted">لديهم خصم</option></select></label><button className="gb-btn gb-outline gb-reset" type="button" disabled={!search&&studentFilter==="all"} onClick={()=>{setSearch("");setStudentFilter("all")}}>إعادة ضبط</button></div>
+    <div className="gb-plan-head"><h2>{modeLabel}</h2><span>{activePlan.sections.length} من الأقسام</span></div><div className="gb-unit-grid">{activePlan.sections.map((item,index)=>{const selected=item.id===section?.id;const parts=item.label.split(/\s*[-–—]\s*/,2);return <button type="button" key={item.id} data-unit-tone={index%5} className={selected?"gb-unit active":"gb-unit"} aria-pressed={selected} title={item.label} onClick={()=>chooseSection(item.id)} disabled={saving}><div className="gb-unit-top"><b>{parts[0]||item.label}</b><span>{item.max} درجة</span></div>{parts[1]&&<span className="gb-unit-name">{parts[1]}</span>}{selected&&<span className="gb-unit-selected">✓ المحددة</span>}</button>})}</div></section>
+    <section className="gb-kpis" aria-label="إحصاءات الفصل والوحدة">
+      <article className="gb-kpi gb-kpi-blue"><small>طلاب الفصل</small><strong>{classStudents.length}</strong><span>{selectedClass||"—"}</span></article>
+      <article className="gb-kpi gb-kpi-teal"><small>متوسط القسم المحدد</small><strong>{sectionAnalytics.recorded?sectionAnalytics.average:"—"}</strong><span>من {section?.max||0} درجة</span></article>
+      <article className="gb-kpi gb-kpi-gold"><small>متوسط التحصيل الكلي</small><strong>{classStudents.some(student=>adjustedResult(student).result.recordedMaximum>0)?classAnalytics.average+"٪":"—"}</strong><span>بعد الخصم</span></article>
+      <article className="gb-kpi gb-kpi-violet"><small>اكتمال رصد القسم</small><strong>{sectionCompletion}٪</strong><div className="gb-progress"><i style={{width:sectionCompletion+"%"}}/></div><span>{sectionComplete} من {classStudents.length} طالب</span></article>
+      <article className="gb-kpi gb-kpi-red"><small>يحتاجون دعمًا</small><strong>{classAnalytics.support}</strong><span>{classAnalytics.excellent} طالب متميز</span></article>
     </section>
-
-    <section className="gv11-planbar">
-      <header><h2>{activePlan.mode==="units"?"الوحدات":"الفترات"}</h2></header>
-      <div className="gv11-section-tabs">{activePlan.sections.map(item=>{
-        const active=item.id===section?.id;
-        const parts=item.label.split(/\s*[-–—]\s*/,2); const shortTitle=parts[0]||item.label; const unitName=parts[1]||""; const unitIcon=["📖","🌴","🏰","🗺️","🚩"][activePlan.sections.indexOf(item)]||"📚"; return <button type="button" key={item.id} className={active?"active":""} title={item.label} onClick={()=>setSelectedSection(item.id)}><span className="gv11-unit-icon" aria-hidden="true">{unitIcon}</span><b>{shortTitle}</b>{unitName?<span className="gv11-unit-name">{unitName}</span>:null}<small>{item.max}°</small></button>;
-      })}</div>
+    <section className="gb-panel gb-book">
+      <header className="gb-book-head"><div><h2>{section?.label||"سجل الرصد"}</h2><p>{visibleStudents.length} من {classStudents.length} طالب · الدرجة القصوى {section?.max||0}</p></div><div className="gb-book-status"><span className={hasChanges?"gb-state-badge pending":"gb-state-badge saved"}>{hasChanges?`${changedCount} طالب لديه تغييرات`:"✓ الرصد محفوظ"}</span>{hasChanges&&<button className="gb-btn gb-primary gb-small-save" type="button" onClick={()=>void saveRegister()} disabled={saving}><SaveIcon/>{saving?"جارٍ الحفظ…":"حفظ الرصد"}</button>}</div></header>
+      <div className="gb-table-hint"><span>الشرطة (—) تعني أن الدرجة لم تُرصد. زر «الكل» يرصد الدرجة كاملة لجميع طلاب الفصل.</span><span>مرّر أفقيًا عند الحاجة.</span></div>
+      {!classes.length&&!loading?<div className="gb-empty"><strong>لا توجد فصول معتمدة للمادة.</strong><Link href="/teacher/students" className="gb-btn gb-outline">إدارة فصولي</Link></div>:<div className="gb-table-wrap" tabIndex={0} aria-label="جدول الرصد والتقييم">
+      <table className="gb-table" style={{minWidth:Math.max(760,480+sectionCount*100)}}><colgroup><col className="gb-col-number"/><col className="gb-col-name"/>{section?.items.map(item=><col className="gb-col-grade" key={item.id}/>)}<col className="gb-col-deduction"/><col className="gb-col-total"/><col className="gb-col-status"/></colgroup>
+       <thead><tr><th scope="col" className="gb-number">م</th><th scope="col" className="gb-name">اسم الطالب</th>{section?.items.map((item,i)=><th key={item.id} scope="col" className="gb-score-head" data-category={tone(item,i)}><div className="gb-score-title">{item.label}</div><div className="gb-score-controls"><span>{item.max} درجة</span><button type="button" className="gb-fill" onClick={()=>applyFullGrade(item)} disabled={saving||!classStudents.length} title={`رصد ${item.max} لجميع طلاب الفصل`}>✓ الكل</button></div></th>)}<th scope="col" className="gb-deduction-head">الخصم</th><th scope="col" className="gb-total-head">المجموع<br/><small>بعد الخصم</small></th><th scope="col" className="gb-status-head">الرصد</th></tr></thead>
+       <tbody>{visibleStudents.map((student,studentIndex)=>{const deduction=deductionFor(student);const source=effectiveStudent(student);const recorded=recordedItems(student);const total=sectionTotal(student);const pct=section?.max?Math.round((total/section.max)*1000)/10:0;const changed=gradeDirty[student.id]||deductionDirty[student.id];return <tr key={student.id} className={changed?"gb-row-changed":""}>
+        <td className="gb-number">{studentIndex+1}</td><td className="gb-name"><strong>{student.name}</strong><small dir="ltr">{student.code}</small></td>
+        {section?.items.map((item,itemIndex)=>{const entry=readGradeEntry(source,section,item);return <td key={item.id} className="gb-grade-cell" data-category={tone(item,itemIndex)}><input aria-label={`${item.label} للطالب ${student.name}`} className={entry.recorded?"gb-grade-value recorded":"gb-grade-value missing"} data-grade-cell={`${studentIndex}-${itemIndex}`} type="number" inputMode="decimal" placeholder="—" min="0" max={item.max} step="0.5" value={entry.recorded?clamp(entry.value,item.max):""} disabled={saving} onFocus={event=>event.currentTarget.select()} onKeyDown={event=>handleCellKey(event,studentIndex,itemIndex)} onChange={event=>{if(event.target.value!=="")setGradeValue(student.id,item,Number(event.target.value))}}/></td>})}
+        <td className="gb-deduction-cell"><button type="button" className={deduction.amount>0?"gb-deduct-button has-deduction":"gb-deduct-button"} aria-label={`تعديل خصم ${student.name}`} title={deduction.reason||"إضافة خصم للقسم المحدد"} disabled={saving} onClick={()=>openDeduction(student)}>{deduction.amount>0?`−${deduction.amount}`:"＋ خصم"}</button>{deduction.amount>0&&<small>{deduction.reason}</small>}</td>
+        <td className="gb-total-cell">{recorded>0?<><strong className={pct>=90?"gb-total good":pct>=60?"gb-total fair":"gb-total low"}>{pct}٪</strong><small>{total} / {section?.max||0}</small></>:<span className="gb-total empty">—</span>}</td>
+        <td className="gb-status-cell"><span className={changed?"gb-row-badge pending":recorded===sectionCount&&sectionCount>0?"gb-row-badge saved":"gb-row-badge missing"}>{changed?"لم يحفظ":recorded===sectionCount&&sectionCount>0?"مكتمل":`${recorded} / ${sectionCount}`}</span></td></tr>})}
+       {!visibleStudents.length&&<tr><td colSpan={sectionCount+5} className="gb-empty">{loading?"جارٍ تحميل الطلاب…":"لا توجد أسماء مطابقة."}</td></tr>}</tbody>
+      </table></div>}
+      <footer className="gb-book-foot"><div><span className="gb-inline-key"><i className="complete"/> رصد مكتمل</span><span className="gb-inline-key"><i className="pending"/> تعديلات غير محفوظة</span><span className="gb-inline-key"><i className="missing"/> غير مرصود</span></div><small>الخصم مرتبط بالقسم المحدد فقط.</small></footer>
     </section>
-
-    <section className="gv11-kpis">
-      <article><small>طلاب الفصل</small><b>{classStudents.length}</b><span>{selectedClass||"—"}</span></article>
-      <article><small>متوسط {section?.label||"الوحدة"}</small><b>{sectionAnalytics.average||"—"}</b><span>{section?.max?`من ${section.max}`:"—"}</span></article>
-      <article><small>متوسط التحصيل</small><b>{classAnalytics.average?`${classAnalytics.average}٪`:"—"}</b><span>بعد احتساب الخصم</span></article>
-      <article><small>اكتمال الرصد</small><b>{classAnalytics.completion}٪</b><span>{classAnalytics.complete} طالب مكتمل</span></article>
-      <article><small>يحتاجون دعمًا</small><b>{classAnalytics.support}</b><span>{classAnalytics.excellent} متميز</span></article>
-    </section>
-
-    <section className="gv11-gradebook">
-      <header><div><small>سجل الرصد</small><h2>{section?.label}</h2></div><div><span className={hasChanges?"pending":"saved"}>{hasChanges?"احفظ التغييرات":"محفوظ"}</span><small>{visibleStudents.length} طالب</small></div></header>
-      <div className="gv11-table-wrap"><table><thead><tr><th className="num">م</th><th className="name">اسم الطالب</th>{section?.items.map(item=><th key={item.id}><span className="gv11-grade-icon" aria-hidden="true">{/حضور/.test(item.label)?"✔":/مشارك/.test(item.label)?"♟":/واجب/.test(item.label)?"▤":/اختبار/.test(item.label)?"✎":/مشروع|مهمة/.test(item.label)?"✦":"◆"}</span><span>{item.label.replace(/^اختبار الوحدة$/,"اختبار").replace(/^المشروع\s*\/\s*المهمة$/,"المشروع")}</span><small>{item.max}</small><button type="button" title="رصد الدرجة كاملة للجميع" onClick={()=>applyFullGrade(item)}>✓</button></th>)}<th className="deduction-col" title="الخصم"><span className="gv11-grade-icon" aria-hidden="true">⊖</span>خصم</th><th className="reason-col" title="سبب الخصم">سبب</th><th className="final-col" title="المجموع بعد الخصم"><span className="gv11-grade-icon" aria-hidden="true">∑</span>مجموع</th><th className="row-action" title="حفظ الدرجات"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span>حفظ</span></th></tr></thead><tbody>{visibleStudents.map((student,studentIndex)=>{
-        const source=effectiveStudent(student);const result=calculateGradePlanResult(activePlan,source);const deduction=deductionFor(student);const adjusted=adjustedResult(student);
-        return <tr key={student.id}><td className="num">{studentIndex+1}</td><td className="name"><b>{student.name}</b><small>{student.code}{deduction.amount>0?` • خصم ${section?.label} ${deduction.amount}`:""}</small></td>{section?.items.map((item,itemIndex)=>{const key=itemKey(item);const value=localValues[student.id]?.[key]??readGradeEntry(student,section,item).value;return <td key={item.id}><input data-grade-cell={`${studentIndex}-${itemIndex}`} type="number" min="0" max={item.max} step="0.5" value={value} onFocus={event=>event.currentTarget.select()} onKeyDown={event=>handleCellKey(event,studentIndex,itemIndex)} onChange={event=>setGradeValue(student.id,item,Number(event.target.value))}/></td>;})}<td className="deduction-cell"><div className="deduction-quick">{QUICK_DEDUCTIONS.map(value=><button type="button" key={value} className={deduction.amount===value?"active":""} onClick={()=>setDeductionAmount(student.id,value)}>{value}</button>)}</div><input aria-label={`خصم ${section?.label} للطالب ${student.name}`} type="number" min="0" max={section?.max||planMaximum} step="0.5" value={deduction.amount||""} onFocus={event=>event.currentTarget.select()} onChange={event=>setDeductionAmount(student.id,Number(event.target.value))}/></td><td className="reason-cell"><select className={deduction.amount>0&&!deduction.reason.trim()?"missing-reason":""} aria-label={`سبب خصم ${student.name}`} value={deduction.reason} onChange={event=>setDeductionReason(student.id,event.target.value)}><option value="">{deduction.amount>0?"اختر السبب":"—"}</option>{DEDUCTION_REASONS.map(reason=><option key={reason} value={reason}>{reason}</option>)}</select><input className={deduction.amount>0&&deduction.reason==="سبب آخر"&&!deduction.note.trim()?"missing-note":""} aria-label={`ملاحظة خصم ${student.name}`} type="text" value={deduction.note} placeholder={deduction.amount>0?"ملاحظة المعلم":""} onChange={event=>setDeductionNote(student.id,event.target.value)}/></td><td className={`final-total ${deduction.amount>0?"deducted":""}`} title={`${sectionTotal(student)} من ${section?.max||0}`}><b>{section?.max?Math.round((sectionTotal(student)/section.max)*1000)/10:0}٪</b></td><td className="row-action"><button type="button" aria-label={`حفظ درجات ${student.name}`} onClick={()=>void saveRegister()} disabled={saving||!selectedClass}><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/></svg><span>حفظ</span></button></td></tr>;
-      })}{!visibleStudents.length?<tr><td className="empty" colSpan={(section?.items.length||0)+6}>{loading?"جارٍ تحميل الطلاب…":"لا توجد أسماء مطابقة."}</td></tr>:null}</tbody></table></div>
-      <footer><span>خصم كل وحدة مستقل عنها؛ يظهر داخل نفس الوحدة في سجل الطالب ثم ينعكس تلقائيًا على إجمالي المادة ونسبة التحصيل.</span><span>{session.subject||"المادة"} • {selectedClass||"—"}</span></footer>
-    </section>
+    {deductionEditor&&editedStudent&&<DeductionDialog onClose={()=>setDeductionEditor(null)}><header className="gb-dialog-head"><div><h2 id="gb-deduction-title">خصم الدرجة</h2><p>{editedStudent.name} · {section?.label}</p></div><button type="button" className="gb-close" aria-label="إغلاق" onClick={()=>setDeductionEditor(null)}>×</button></header><div className="gb-dialog-body"><label><span>مقدار الخصم من {section?.max||planMaximum}</span><input type="number" min="0" max={section?.max||planMaximum} step="0.5" value={deductionEditor.draft.amount||""} placeholder="0" onChange={event=>editDeduction({amount:clamp(Number(event.target.value),section?.max||planMaximum)})}/></label><div className="gb-quick-deductions">{QUICK_DEDUCTIONS.map(value=><button type="button" key={value} className={deductionEditor.draft.amount===value?"active":""} onClick={()=>editDeduction({amount:clamp(value,section?.max||planMaximum)})}>−{value}</button>)}<button type="button" onClick={()=>editDeduction({amount:0,reason:"",note:""})}>إلغاء الخصم</button></div><label><span>سبب الخصم</span><select value={deductionEditor.draft.reason} onChange={event=>editDeduction({reason:event.target.value})}><option value="">اختر السبب</option>{DEDUCTION_REASONS.map(reason=><option key={reason} value={reason}>{reason}</option>)}</select></label><label><span>ملاحظة المعلم {deductionEditor.draft.reason==="سبب آخر"?"(مطلوبة)":"(اختيارية)"}</span><textarea value={deductionEditor.draft.note} maxLength={500} onChange={event=>editDeduction({note:event.target.value})} placeholder="وضح سبب الخصم عند الحاجة"/></label>{deductionError&&<p className="gb-dialog-error" role="alert">{deductionError}</p>}</div><footer className="gb-dialog-foot"><button type="button" className="gb-btn gb-outline" onClick={()=>setDeductionEditor(null)}>إلغاء</button><button type="button" className="gb-btn gb-primary" onClick={commitDeduction}>تطبيق الخصم</button></footer></DeductionDialog>}
   </main>;
 }
