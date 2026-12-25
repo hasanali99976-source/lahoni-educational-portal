@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { adminDb } from "../../../../lib/server/firebase-admin";
+import { readCentralRosterDocuments } from "../../../../lib/server/shared-read-cache";
 import { requireSession } from "../../../../lib/server/portal-auth";
-import { SCHOOL_CLASSES_COLLECTION, SCHOOL_STUDENTS_COLLECTION, normalizeClassRecord, normalizeStudentRecord } from "../../../../lib/school-roster";
+import { normalizeClassRecord, normalizeStudentRecord } from "../../../../lib/school-roster";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +15,12 @@ export async function GET() {
     return NextResponse.json({ ok: false, message: "غير مصرح" }, { status: 401 });
   }
   try {
-    const db = adminDb();
     const [studentSnapshot, classSnapshot] = await Promise.all([
-      db.collection(SCHOOL_STUDENTS_COLLECTION).get(),
-      db.collection(SCHOOL_CLASSES_COLLECTION).get(),
+      readCentralRosterDocuments("students"),
+      readCentralRosterDocuments("classes"),
     ]);
-    const students = studentSnapshot.docs
-      .map(doc => normalizeStudentRecord(doc.data() as Record<string, unknown>, doc.id))
+    const students = studentSnapshot
+      .map(doc => normalizeStudentRecord(doc.data, doc.id))
       .filter(student => student && student.active !== false && student.stage === "secondary")
       .map(student => ({
         id: student!.id,
@@ -33,8 +32,8 @@ export async function GET() {
         stage: "secondary" as const,
       }));
     const classMap = new Map<string, { id: string; name: string; grade: number; section: string }>();
-    classSnapshot.docs.forEach(doc => {
-      const item = normalizeClassRecord({ id: doc.id, ...doc.data() });
+    classSnapshot.forEach(doc => {
+      const item = normalizeClassRecord({ id: doc.id, ...doc.data });
       if (item && item.active !== false && item.stage === "secondary") {
         classMap.set(item.id, { id: item.id, name: item.name, grade: item.grade, section: String(item.section) });
       }
