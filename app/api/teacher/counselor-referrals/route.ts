@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { requireSession } from "../../../../lib/server/portal-auth";
 import { normalizeAssignments } from "../../../../lib/teacher-assignments";
+import { expireReadTag } from "../../../../lib/server/shared-read-cache";
 
 const COUNSELOR_PHONE = "966598353651";
 type ReferralType = "mastery" | "other";
@@ -60,6 +61,7 @@ export async function POST(request: Request) {
     const batch=adminDb().batch(); const names:string[]=[];
     matched.forEach(document=>{ const data=document.data() as Record<string,unknown>; const studentName=clean(data.name,160)||clean(data.studentName,160)||"طالب"; const className=clean(data.className||data.class,120); const studentCode=clean(data.code||data.accessCode||data.studentCode||document.id,50); names.push(studentName); const referralId=randomUUID(); batch.set(adminDb().collection(`${root}/counselorReferrals`).doc(referralId),{id:referralId,studentId:document.id,studentCode,studentName,className,referralType,referralTypeLabel:typeLabel,masteryRelated:referralType==="mastery",reason,status:"جديدة",visibleToStudent,notifyParent,severity:"high",teacherCreated:true,source:"teacher_action",teacherId:session.userId,teacherName,subjectId,subject:clean(body?.subjectLabel,120)||subjectId,createdAt:now,updatedAt:now}); if(visibleToStudent){batch.set(studentsCollection.doc(document.id),{parentCounselorNoticeCount:Number(data.parentCounselorNoticeCount||0)+1,parentCounselorLastNotice:{title:"إحالة للمرشد الطلابي",message:reason,referralType,subject:clean(body?.subjectLabel,120)||subjectId,teacherName,teacherCreated:true,source:"teacher_action",referralId,createdAt:now},updatedAt:now},{merge:true});} });
     await batch.commit();
+    expireReadTag(`teacher-report-notes:${session.userId}:${subjectId}`);
     const subjectLabel=clean(body?.subjectLabel,120)||subjectId;
     const whatsappText=`السلام عليكم،\nإحالة للمرشد الطلابي — ${subjectLabel}\nالنوع: ${typeLabel}\nالسبب: ${reason}\n\n${names.map((name,index)=>`${index+1}. ${name}`).join("\n")}\n\nالمعلم: ${teacherName}`;
     return NextResponse.json({ok:true,count:matched.length,referralType,counselorPhone:COUNSELOR_PHONE,whatsappText,message:`تم تسجيل إحالة ${matched.length} طالب للمرشد.`},{headers:{"Cache-Control":"no-store"}});

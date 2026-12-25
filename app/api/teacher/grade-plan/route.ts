@@ -1,4 +1,6 @@
 import { unstable_cache } from "next/cache";
+import { gradePlanTag } from "../../../../lib/server/grade-plan-store";
+import { expireReadTag } from "../../../../lib/server/shared-read-cache";
 import { NextResponse } from "next/server";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { requireSession } from "../../../../lib/server/portal-auth";
@@ -140,6 +142,7 @@ export async function POST(request: Request) {
       updatedAt: now,
     }, { merge: true });
     await batch.commit();
+    expireReadTag(gradePlanTag(session.userId, subjectId));
 
     const activePlan = normalizeGradePlan({
       ...validation.draft,

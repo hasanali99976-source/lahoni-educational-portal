@@ -7,7 +7,8 @@ const api = fs.readFileSync(apiPath, "utf8");
 const failures = [];
 const shared = fs.readFileSync("lib/server/shared-read-cache.ts", "utf8");
 const attendanceReader = shared.split("export function readSubjectAttendance(")[1]?.split("export function readSubjectTimetable(")[0] || "";
-const usesSharedReader = /readSubjectAttendance\(\s*teacherId\s*,\s*subjectId\s*,\s*ATTENDANCE_START_DATE\s*\)/.test(api);
+const disciplineReader = fs.readFileSync("lib/server/discipline-attendance.ts", "utf8");
+const usesSharedReader = /readDisciplineAttendance\(\s*session\.userId\s*,\s*subjectId\s*\)/.test(api) && /readSubjectAttendance\(\s*teacherId\s*,\s*subjectId\s*,\s*ATTENDANCE_START_DATE\s*\)/.test(disciplineReader);
 
 if (/firebase\/firestore|\bonSnapshot\s*\(|\bgetDocs\s*\(|\bcollection\s*\(/.test(page)) {
   failures.push("صفحة الانضباط يجب ألا تقرأ Firestore مباشرة من المتصفح.");

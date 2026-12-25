@@ -85,12 +85,11 @@ async function readActiveGradePlanUncached(teacherId: string, subjectId: string)
   return { activePlan, activePlanId, source: activePlan ? source : "none", configData };
 }
 
-const readActiveGradePlanCached = unstable_cache(
-  async (teacherId: string, subjectId: string) => readActiveGradePlanUncached(teacherId, subjectId),
-  ["active-grade-plan-v2"],
-  { revalidate: 3600 },
-);
+export function gradePlanTag(teacherId: string, subjectId: string) { return `teacher-active-plan:${teacherId}:${subjectId}`; }
 
 export async function readActiveGradePlanForSubject(teacherId: string, subjectValue: unknown): Promise<ActivePlanResult> {
-  return readActiveGradePlanCached(teacherId, cleanGradePlanSubject(subjectValue));
+  const subjectId = cleanGradePlanSubject(subjectValue);
+  return unstable_cache(() => readActiveGradePlanUncached(teacherId, subjectId),
+    ["active-grade-plan-v3", teacherId, subjectId],
+    { revalidate: 3600, tags: [gradePlanTag(teacherId, subjectId)] })();
 }
