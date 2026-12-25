@@ -1,0 +1,65 @@
+/* Student and parent entry: same visual language as the teacher portal. */
+html:has(.student-entry-page),body:has(.student-entry-page){margin:0;width:100%;max-width:100%;background:#f4f8fa}
+.student-entry-page{--entry-navy:#10334c;--entry-teal:#087b73;--entry-gold:#eac16e;box-sizing:border-box;display:block;width:100%;min-height:100vh;min-height:100dvh;color:var(--entry-navy);background:#f4f8fa;isolation:isolate}
+.student-entry-page *{box-sizing:border-box}
+.student-entry-shell{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);width:100%;min-height:100vh;min-height:100dvh;align-items:stretch}
+.student-entry-visual{position:relative;display:flex;align-items:stretch;justify-content:center;min-width:0;overflow:hidden;color:#fff;padding:clamp(32px,4.4vw,76px);border-inline-end:3px solid var(--entry-gold);background:#123d50;z-index:0}
+.student-entry-visual::before,.student-entry-visual::after{position:absolute;inset:0;content:"";pointer-events:none;z-index:-1}
+.student-entry-visual::before{background:url('/student-learning-background-v1.webp') 75% center/cover no-repeat}
+.student-entry-visual::after{background:linear-gradient(180deg,rgba(9,33,50,.94) 0%,rgba(10,43,59,.86) 29%,rgba(10,45,61,.24) 55%,rgba(7,55,65,.90) 100%)}
+.student-entry-visual-content{width:min(100%,640px);display:flex;flex-direction:column;gap:clamp(24px,3.5vh,38px);min-width:0}
+.student-entry-brand{display:flex;align-items:center;gap:15px}
+.student-entry-logos{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.student-entry-logos img{display:block;width:56px;height:56px;padding:3px;object-fit:contain;background:#fff;border-radius:13px;box-shadow:0 4px 12px #05213230}
+.student-entry-brand strong,.student-entry-brand span{display:block;line-height:1.5}
+.student-entry-brand strong{font-size:18px;font-weight:800;color:#fff}
+.student-entry-brand span{font-size:14px;font-weight:600;color:#d3e7ec}
+.student-entry-intro h1{font-size:clamp(32px,3.7vw,59px);margin:0;color:#fff;line-height:1.3;font-weight:850;letter-spacing:0;text-wrap:balance}
+.student-entry-intro h1 em{font-style:normal;color:#f4d18b}
+.student-entry-intro h1::after{content:"";display:block;width:52px;height:3px;border-radius:3px;background:var(--entry-gold);margin-top:20px}
+.student-entry-intro p{max-width:570px;margin:17px 0 0;color:#f0f7fa;line-height:1.85;font-size:clamp(15px,1.22vw,19px);font-weight:550}
+.student-entry-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;list-style:none;padding:0;margin:auto 0 0;padding-top:clamp(100px,22vh,210px)}
+.student-entry-features li{display:flex;align-items:center;gap:11px;min-width:0;min-height:77px;padding:14px;border:1px solid #ffffff35;border-radius:14px;background:#123d50bd;box-shadow:0 4px 15px #061d331a;backdrop-filter:blur(6px)}
+.student-entry-features li b,.student-entry-features li small{display:block}
+.student-entry-features li b{font-size:clamp(13px,1.1vw,17px);font-weight:800;color:#fff;line-height:1.45}
+.student-entry-features li small{font-size:clamp(12px,1vw,14px);color:#d4e7ed;margin-top:2px;line-height:1.45}
+.student-entry-icon{display:block;width:21px;height:21px;flex:0 0 auto}
+.student-feature-icon{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:11px;color:#a7f4df;background:#21b5a632}
+.student-entry-feature-gold .student-feature-icon{color:#ffdb8a;background:#d5b16032}
+.student-entry-feature-blue .student-feature-icon{color:#c1ddff;background:#80aee03a}
+.student-entry-feature-violet .student-feature-icon{color:#ecd9ff;background:#ae8bdb3d}
+.student-entry-login{display:flex;align-items:center;justify-content:center;min-width:0;padding:clamp(28px,4.9vw,78px);background:linear-gradient(150deg,#fff 55%,#f3f9f9)}
+.student-entry-login-content{width:min(100%,490px);display:grid;gap:25px;min-width:0}
+.student-entry-home{display:inline-flex;align-items:center;gap:7px;justify-self:start;color:#305c70;background:#f3f8f9;border:1px solid #d6e5ec;border-radius:10px;padding:9px 13px;text-decoration:none;font-size:14px;font-weight:700}
+.student-entry-home .student-entry-icon{width:17px;height:17px;color:var(--entry-teal)}
+.student-entry-home:hover{border-color:var(--entry-teal);color:var(--entry-teal)}
+.student-entry-login-heading{display:flex;align-items:center;gap:14px}
+.student-entry-login-symbol{background:#e0f3ef;color:var(--entry-teal);display:grid;place-items:center;width:54px;height:54px;border-radius:15px;border:1px solid #c6e8e1;flex-shrink:0}
+.student-entry-login-symbol .student-entry-icon{width:28px;height:28px}
+.student-entry-login-heading h2{font-size:clamp(27px,2.8vw,40px);line-height:1.35;font-weight:850;margin:0;color:#102f4a}
+.student-entry-login-heading p{margin:5px 0 0;font-size:15px;color:#526e80;line-height:1.6}
+.student-entry-form{display:grid;gap:11px}
+.student-entry-form label{font-size:16px;font-weight:800;color:#163e59}
+.student-entry-field{min-height:59px;display:flex;align-items:center;gap:12px;border:1px solid #bdcfdb;border-radius:12px;background:#fff;padding:0 15px;color:#59798c;transition:border-color .2s,box-shadow .2s}
+.student-entry-field:focus-within{border-color:#087b73;box-shadow:0 0 0 3px #087b7319}
+.student-entry-field:has(input[aria-invalid="true"]){border-color:#bd5361}
+.student-entry-field input{width:100%;min-width:0;flex:1;padding:15px 0;border:0;outline:none!important;box-shadow:none!important;background:transparent;color:#10334c;font-family:inherit;font-size:20px;letter-spacing:1px;text-align:center;font-weight:800}
+.student-entry-field input::placeholder{color:#8ba0ac;font-weight:500}
+.student-entry-code-help{font-size:13px;color:#5b7585;line-height:1.6}
+.student-entry-submit{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;min-height:56px;margin:7px 0 0;padding:12px 44px;border:1px solid #08746a;border-radius:12px;background:#087b73;color:white;box-shadow:0 5px 12px #087b7323;cursor:pointer;font:inherit;font-weight:800;font-size:16px}
+.student-entry-submit>.student-entry-icon{position:absolute;inset-inline-end:15px}
+.student-entry-submit:hover:not(:disabled){background:#086a62;border-color:#086a62}
+.student-entry-submit:disabled{opacity:.68;cursor:wait}
+.student-entry-spinner{width:18px;height:18px;border:2px solid #ffffff60;border-top-color:#fff;border-radius:50%;animation:student-entry-spin .8s linear infinite}
+@keyframes student-entry-spin{to{transform:rotate(360deg)}}
+.student-entry-error{margin:0;padding:12px;border-radius:9px;color:#9c273a;background:#fef1f2;border:1px solid #f2ccd3;font-size:14px;line-height:1.65}
+.student-entry-support{display:flex;align-items:flex-start;gap:10px;border-top:1px solid #dbe7ec;padding-top:18px;color:#526e80}
+.student-entry-support .student-entry-icon{color:#087b73;margin-top:3px}
+.student-entry-support p{margin:0;line-height:1.7;font-size:14px}
+.student-entry-support b,.student-entry-support span{display:block}
+.student-entry-support b{color:#244a63}
+.student-entry-page :where(button,a):focus-visible{outline:3px solid #d5a84e;outline-offset:3px}
+@media (min-width:761px) and (max-height:730px){.student-entry-visual,.student-entry-login{padding-block:28px}.student-entry-visual-content{gap:20px}.student-entry-features{padding-top:65px}.student-entry-login-content{gap:18px}}
+@media (max-width:1050px){.student-entry-shell{grid-template-columns:1fr 1fr}.student-entry-visual,.student-entry-login{padding-inline:30px}.student-entry-features li{padding:11px;gap:8px}.student-feature-icon{width:36px;height:36px}}
+@media (max-width:760px){.student-entry-shell{grid-template-columns:1fr;min-height:100dvh;grid-template-rows:auto 1fr}.student-entry-visual{padding:25px 22px 27px;border-inline-end:0;border-bottom:3px solid var(--entry-gold);align-items:flex-start}.student-entry-visual::before{background-position:center 42%}.student-entry-visual::after{background:linear-gradient(90deg,#092c43d9,#0d5263b3)}.student-entry-visual-content{gap:22px;max-width:480px}.student-entry-logos img{width:43px;height:43px;border-radius:10px}.student-entry-brand{gap:10px}.student-entry-brand strong{font-size:15px}.student-entry-brand span{font-size:12px}.student-entry-intro h1{font-size:clamp(26px,6vw,36px)}.student-entry-intro h1::after{margin-top:11px;width:35px}.student-entry-intro p{font-size:14px;margin-top:10px;line-height:1.65}.student-entry-features{display:none;padding:0}.student-entry-login{padding:25px 22px max(30px,env(safe-area-inset-bottom));align-items:flex-start}.student-entry-login-content{gap:20px}.student-entry-login-heading h2{font-size:29px}.student-entry-login-symbol{width:46px;height:46px}.student-entry-login-heading p{font-size:13px}.student-entry-form label{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.student-entry-page *{transition:none!important}.student-entry-spinner{animation:none}}
