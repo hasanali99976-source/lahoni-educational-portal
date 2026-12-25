@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { adminDb } from "../../../lib/server/firebase-admin";
 import { createSessionToken, findUserByUsername, PORTAL_SESSION_COOKIE, SESSION_MAX_AGE, type PortalUser } from "../../../lib/server/portal-auth";
-import { findLegacyTeacherByCredentials } from "../../../lib/server/legacy-teacher-auth";
 import { verifyPassword } from "../../../lib/server/password";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +15,10 @@ export async function POST(request: Request) {
     let user: PortalUser | null = null;
     try {
       const databaseUser = await findUserByUsername(username);
-      if (databaseUser && databaseUser.role === "teacher" && databaseUser.active && databaseUser.updatedAt && verifyPassword(password, databaseUser.passwordHash)) {
-        user = databaseUser;
-      }
+      if (databaseUser?.role === "teacher" && databaseUser.active && databaseUser.updatedAt && verifyPassword(password, databaseUser.passwordHash)) user = databaseUser;
     } catch (error) {
-      console.warn("teacher database login unavailable; using approved legacy fallback", error);
-    }
-
-    if (!user) {
-      user = findLegacyTeacherByCredentials(username, password) as PortalUser | null;
+      console.warn("central teacher login unavailable", error);
+      return NextResponse.json({ ok: false, message: "تعذر الوصول إلى سجل المعلمين في الإدارة. حاول بعد قليل." }, { status: 503 });
     }
 
     if (!user || user.role !== "teacher" || !user.active || !user.updatedAt) {
@@ -62,9 +56,6 @@ export async function POST(request: Request) {
         name: user.name,
         authVersion: user.updatedAt,
         expiresAt,
-        // Signed snapshot lets session checks survive a transient Firestore
-        // outage instead of bouncing the teacher back to login on refresh.
-        userSnapshot: { id: user.id, username: user.username, normalizedUsername: user.normalizedUsername, name: user.name, role: user.role, active: user.active, subjectIds: user.subjectIds, assignments: user.assignments, createdAt: user.createdAt, updatedAt: user.updatedAt },
       }),
       {
         httpOnly: true,

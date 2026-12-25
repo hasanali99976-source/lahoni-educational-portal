@@ -1,3 +1,4 @@
+import { studentAccessAllowed } from "../../../../lib/server/student-access-scope";
 import { NextResponse } from "next/server";
 import { calculateGradePlanResult, type GradeStudentLike } from "../../../../lib/grade-plan";
 import { adminDb } from "../../../../lib/server/firebase-admin";
@@ -54,6 +55,7 @@ export async function GET(request: Request) {
   if (!official || official.active === false) {
     return NextResponse.json({ ok: false, message: "الطالب غير موجود في قائمة الإدارة الحالية." }, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
+  if (!await studentAccessAllowed(access, official)) return NextResponse.json({ok:false,message:"لم تعد هذه المادة مرتبطة بفصل الطالب. سجّل الدخول مجددًا."},{status:403,headers:{"Cache-Control":"no-store"}});
   const root = `portalV2Data/${access.teacherId}/subjects/${access.subjectId}`;
   const students = adminDb().collection(`${root}/students`);
   const candidateMap = new Map<string, StudentSnapshot>();
@@ -73,8 +75,8 @@ export async function GET(request: Request) {
   const studentData = student.data() as Record<string, unknown>;
   // Keep the official student identity and class current; preserve teacher assessment fields.
   const officialClass = `${official.grade} ${official.section}`;
-  const studentClass = normalizeClass(studentData.class || studentData.className || `${String(studentData.grade || "")} ${String(studentData.section || "")}`);
-  const studentStage = /المتوسط|middle/i.test(String(studentData.stage || studentData.className || studentData.class || "")) ? "middle" : /الثانوي|secondary/i.test(String(studentData.stage || studentData.className || studentData.class || "")) ? "secondary" : "";
+  const studentClass = normalizeClass(officialClass);
+  const studentStage = official.stage;
   const classMatchesStudent = (value: unknown) => { const raw = String(value || ""); const lessonStage = /المتوسط|middle/i.test(raw) ? "middle" : /الثانوي|secondary/i.test(raw) ? "secondary" : ""; return Boolean(studentClass) && normalizeClass(value) === studentClass && !(studentStage && lessonStage && studentStage !== lessonStage); };
 
   const aliases = new Set<string>([access.studentId, student.id]);

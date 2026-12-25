@@ -1,3 +1,4 @@
+import { studentAccessAllowed } from "../../../../lib/server/student-access-scope";
 import { NextResponse } from "next/server";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { readDiagnosticBackup, saveDiagnosticBackup } from "../../../../lib/server/diagnostic-backup";
@@ -28,7 +29,7 @@ function withTimeout<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
 
 export async function GET(request: Request) {
   const access = accessFrom(request);
-  if (!access) return NextResponse.json({ ok: false }, { status: 401 });
+  if (!access || !await studentAccessAllowed(access)) return NextResponse.json({ ok: false }, { status: 401 });
   const root = `portalV2Data/${access.teacherId}/subjects/${access.subjectId}`;
   const [tests, results] = await Promise.all([
     adminDb().collection(`${root}/diagnostics`).where("published", "==", true).get(),
@@ -57,7 +58,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => ({})) as Record<string, unknown>;
   const access = accessFrom(request, body);
-  if (!access) return NextResponse.json({ ok: false, message: "انتهت جلسة الطالب." }, { status: 401 });
+  if (!access || !await studentAccessAllowed(access)) return NextResponse.json({ ok: false, message: "انتهت جلسة الطالب أو تغير إسناد المادة." }, { status: 401 });
   const diagnosticId = String(body.diagnosticId || "");
   const answers = body.answers && typeof body.answers === "object" ? body.answers as Record<string, number> : {};
   if (!diagnosticId) return NextResponse.json({ ok: false, message: "بيانات الاختبار غير مكتملة." }, { status: 400 });

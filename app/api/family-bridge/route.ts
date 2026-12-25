@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     const code = clean(body.code).toUpperCase();
     const text = typeof body.text === "string" ? body.text.trim() : "";
     if (text.length > MAX_MESSAGE_LENGTH) return NextResponse.json({ ok: false, message: `اختصر الرسالة إلى ${MAX_MESSAGE_LENGTH} حرفًا قبل فتح واتساب.` }, { status: 400 });
-    if (!/^TH[123][0-9]{3}$/.test(code) || !text) return NextResponse.json({ ok: false, message: "بيانات غير صالحة" }, { status: 400 });
+    if (!/^(TH|MT)[123][0-9]{3}$/.test(code) || !text) return NextResponse.json({ ok: false, message: "بيانات غير صالحة" }, { status: 400 });
     const subjectId = clean(body.subjectId).split("--")[0];
     const grade = gradeNumber(body.grade) || 0;
     const stage = communicationStage(body.stage);
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, message: "الطالب ليس ضمن الفصول المختارة لهذه المادة." }, { status: 403 });
     }
     const phone = guardianPhoneOf(snap.data() || {});
-    if (phone.length < 11) return NextResponse.json({ ok: false, message: "رقم ولي الأمر غير مسجل في الإدارة" }, { status: 404 });
+    if (!phone) return NextResponse.json({ ok: false, message: "رقم ولي الأمر غير مسجل في الإدارة" }, { status: 404 });
     return NextResponse.json({ ok: true, url: `https://wa.me/${phone}?text=${encodeURIComponent(text)}` }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("family bridge unavailable", error);

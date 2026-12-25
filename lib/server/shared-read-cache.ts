@@ -58,3 +58,11 @@ const readRosterCollection = unstable_cache(async (name: string) => {
 export function readCentralRosterDocuments(kind: "students" | "classes") {
   return readRosterCollection(kind === "students" ? SCHOOL_STUDENTS_COLLECTION : SCHOOL_CLASSES_COLLECTION);
 }
+
+/** Every central student/class edit refreshes all portal views without polling. */
+export function expireCentralRoster() {
+  for (const tag of ["teacher-central-roster", "admin-school-roster", "student-central-roster"]) expireReadTag(tag);
+}
+export function expireTeacherDirectory(teacherId: string) {
+  for (const tag of ["teacher-directory", "teacher-class-scopes", "subject-class-owners", `portal-session-user:${teacherId}`]) expireReadTag(tag);
+}

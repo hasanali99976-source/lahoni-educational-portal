@@ -28,11 +28,11 @@ officialSnap.forEach(doc=>{
   official.set(code,{name:student.name,className});
   // Reuse the roster document that was already read. The WhatsApp endpoint
   // supports TH student codes; do not claim a number is usable for another code.
-  if (scope && /^TH[123][0-9]{3}$/.test(code)) hasPhone[code] = hasPhone[code] === true || (doc.id === code && guardianPhoneOf(raw).length >= 11);
+  if (scope && /^(TH|MT)[123][0-9]{3}$/.test(code)) hasPhone[code] = hasPhone[code] === true || (doc.id === code && Boolean(guardianPhoneOf(raw)));
 });
 const grades=new Map<string,Record<string,unknown>>();
 const gradeDocuments=new Map<string,Array<{id:string;data:Record<string,unknown>}>>();
-gradeSnap.docs.forEach(doc=>{const data=doc.data() as Record<string,unknown>;if(data.active===false||data.rosterActive===false)return;const code=clean(data.code||data.accessCode||data.studentCode||doc.id).toUpperCase();if(!official.has(code))return;const group=gradeDocuments.get(code)||[];group.push({id:doc.id,data});gradeDocuments.set(code,group)});
+gradeSnap.docs.forEach(doc=>{const data=doc.data() as Record<string,unknown>;if((data.active===false||data.rosterActive===false)&&data.transferred!==true)return;const code=clean(data.code||data.accessCode||data.studentCode||doc.id).toUpperCase();if(!official.has(code))return;const group=gradeDocuments.get(code)||[];group.push({id:doc.id,data});gradeDocuments.set(code,group)});
 official.forEach((identity,code)=>{const documents=gradeDocuments.get(code)||[];documents.sort((a,b)=>Number(a.id.toUpperCase()===code)-Number(b.id.toUpperCase()===code)||clean(a.data.updatedAt).localeCompare(clean(b.data.updatedAt)));const merged:Record<string,unknown>={};
 for(const {data} of documents){const previousGrades=merged.gradeValues&&typeof merged.gradeValues==="object"?merged.gradeValues as Record<string,unknown>:{};const previousPlans=merged.gradePlanValues&&typeof merged.gradePlanValues==="object"?merged.gradePlanValues as Record<string,unknown>:{};Object.assign(merged,data);merged.gradeValues={...previousGrades,...(data.gradeValues&&typeof data.gradeValues==="object"?data.gradeValues as Record<string,unknown>:{})};const nextPlans:Record<string,unknown>={...previousPlans};const plans=data.gradePlanValues&&typeof data.gradePlanValues==="object"?data.gradePlanValues as Record<string,unknown>:{};for(const [id,values] of Object.entries(plans)){const previous=nextPlans[id];nextPlans[id]=previous&&typeof previous==="object"&&values&&typeof values==="object"?{...(previous as Record<string,unknown>),...(values as Record<string,unknown>)}:values}merged.gradePlanValues=nextPlans;}
 grades.set(code,{...merged,code,name:identity.name,className:identity.className,class:identity.className})});
@@ -61,10 +61,10 @@ export async function GET(request:Request){
       const data=await unstable_cache(()=>buildCertificates(session,subjectId,grade,scope),
         ["teacher-certificates-communications-v3",session.userId,subjectId,String(grade),stage,selectedClassIds.join(",")],
         {revalidate:120,tags:["teacher-central-roster","teacher-class-scopes",gradeDataTag(session.userId,subjectId),attendanceTag(session.userId,subjectId),gradePlanTag(session.userId,subjectId),`teacher-report-notes:${session.userId}:${subjectId}`]})();
-      return NextResponse.json({...data,selectedClassNames,needsClassSelection:false},{headers:{"Cache-Control":"private, no-store"}});
+      return NextResponse.json({...data,teacherName:session.user.name,selectedClassNames,needsClassSelection:false},{headers:{"Cache-Control":"private, no-store"}});
     }
     const data=await unstable_cache(()=>buildCertificates(session,subjectId,grade),["teacher-certificates-v6-notes",session.userId,subjectId,String(grade)],{revalidate:120,tags:["teacher-central-roster",gradeDataTag(session.userId,subjectId),attendanceTag(session.userId,subjectId),gradePlanTag(session.userId,subjectId),`teacher-report-notes:${session.userId}:${subjectId}`]})();
-    return NextResponse.json(data,{headers:{"Cache-Control":"private, max-age=60"}});
+    return NextResponse.json({...data,teacherName:session.user.name},{headers:{"Cache-Control":"private, no-store"}});
   }catch(error){
     console.error("teacher certificates unavailable",error);
     return NextResponse.json({ok:false,message:"تعذر تحميل التقرير مؤقتًا"},{status:503});

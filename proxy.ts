@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const QR_LOCK_COOKIE = "lahooni_student_qr_lock";
-const STUDENT_CODE_PATTERN = /^TH[123]\d{3}$/;
+const STUDENT_CODE_PATTERN = /^(TH|MT)[123]\d{3}$/;
 const LOCK_MAX_AGE = 60 * 60 * 4;
 const OFFICIAL_HOSTS = new Set(["tahdheeb-history.vercel.app"]);
 
@@ -30,12 +30,6 @@ function setStudentLock(response: NextResponse) {
   return response;
 }
 
-function clearStudentLock(response: NextResponse) {
-  response.cookies.set(QR_LOCK_COOKIE, "", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 0 });
-  response.headers.set("Cache-Control", "no-store, max-age=0");
-  return response;
-}
-
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
@@ -50,14 +44,19 @@ export function proxy(request: NextRequest) {
 
   const queryCode = String(request.nextUrl.searchParams.get("code") || "").trim().toUpperCase();
   const directStudentBarcode = pathname === "/student" && STUDENT_CODE_PATTERN.test(queryCode);
-  const explicitStudentLogout = pathname === "/student" && request.nextUrl.searchParams.has("logout");
   const locked = request.cookies.get(QR_LOCK_COOKIE)?.value === "1";
 
-  if (explicitStudentLogout) return clearStudentLock(NextResponse.next());
-  if (pathname === "/" || pathname === "/home") return clearStudentLock(NextResponse.next());
-  if (directStudentBarcode && !locked) return setStudentLock(NextResponse.next());
+  const studentPage = pathname === "/student" || pathname.startsWith("/student/");
+  const studentApi = pathname === "/api/student" || pathname.startsWith("/api/student/");
+  const staffSession = Boolean(request.cookies.get("lahooni_portal_v2_session")?.value);
+  // Existing staff can use their own authenticated session. Student-only sessions
+  // stay on the student portal even after returning to its login screen.
+  if (staffSession && !directStudentBarcode && !locked) return NextResponse.next();
+  if (directStudentBarcode && !locked && !staffSession && request.method === "GET") return setStudentLock(NextResponse.next());
   if (!locked) return NextResponse.next();
-  if (pathname.startsWith("/student") || pathname.startsWith("/api/student")) return NextResponse.next();
+  if (studentPage || studentApi) return NextResponse.next();
+  // Keep fonts, images and other static assets available; never bypass an API.
+  if (request.method === "GET" && !pathname.startsWith("/api/") && /\.(?:png|jpe?g|webp|avif|svg|gif|ico|woff2?|ttf|otf|mp3|wav|css|js)$/i.test(pathname)) return NextResponse.next();
 
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ ok: false, message: "هذه الجلسة مخصصة لبوابة الطالب فقط." }, { status: 403, headers: { "Cache-Control": "no-store" } });

@@ -1,3 +1,4 @@
+import { expireTeacherDirectory } from "../../../../../lib/server/shared-read-cache";
 import { NextResponse } from "next/server";
 import { adminDb } from "../../../../../lib/server/firebase-admin";
 import { hashPassword } from "../../../../../lib/server/password";
@@ -58,7 +59,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const body = await request.json();
   const update: Record<string, unknown> = { updatedAt: new Date().toISOString() };
   if (typeof body.active === "boolean") update.active = body.active;
-  if (typeof body.password === "string" && body.password.length >= 8) update.passwordHash = hashPassword(body.password);
+  if (typeof body.password === "string" && body.password.length >= 8) { update.passwordHash = hashPassword(body.password); update.passwordChangedAt = update.updatedAt; }
   if (typeof body.name === "string" && body.name.trim().length >= 3) {
     update.name = body.name.trim();
     update.username = body.name.trim();
@@ -73,7 +74,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
   const database = adminDb();
   const userRef = database.collection("portalV2Users").doc(id);
+  const currentUser = await userRef.get();
+  if (!currentUser.exists || currentUser.data()?.role !== "teacher") return NextResponse.json({ok:false,message:"المعلم غير موجود"},{status:404});
   await userRef.update(update);
+  expireTeacherDirectory(id);
   if (normalizedAssignments) {
     const assignmentCollection = database.collection("portalV2Assignments");
     const previousAssignments = await assignmentCollection.where("teacherId", "==", id).get();
@@ -119,6 +123,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   const deleteSubjectData = new URL(request.url).searchParams.get("deleteSubjectData") === "1";
   const database = adminDb();
   const teacherSnapshot = await database.collection("portalV2Users").doc(id).get();
+  if (!teacherSnapshot.exists || teacherSnapshot.data()?.role !== "teacher") return NextResponse.json({ok:false,message:"المعلم غير موجود"},{status:404});
   const teacherData = teacherSnapshot.exists ? teacherSnapshot.data() as Record<string, unknown> : {};
   const teacherAssignments = normalizeAssignments(teacherData.assignments, teacherData.subjectIds);
   const subjectIds = [...new Set([
@@ -143,6 +148,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   classScopes.docs.forEach(item => batch.delete(database.collection(TEACHER_CLASS_SCOPES_COLLECTION).doc(item.id)));
   classOwners.docs.forEach(item => batch.delete(database.collection(SUBJECT_CLASS_OWNERS_COLLECTION).doc(item.id)));
   await batch.commit();
+  expireTeacherDirectory(id);
 
   return NextResponse.json({
     ok: true,

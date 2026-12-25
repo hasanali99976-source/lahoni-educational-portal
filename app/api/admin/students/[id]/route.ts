@@ -1,10 +1,10 @@
-import { revalidateTag } from "next/cache";
+import { expireCentralRoster } from "../../../../../lib/server/shared-read-cache";
 import { NextResponse } from "next/server";
 import { adminDb } from "../../../../../lib/server/firebase-admin";
 import { requireSession } from "../../../../../lib/server/portal-auth";
 import { SCHOOL_CLASSES_COLLECTION, SCHOOL_STUDENTS_COLLECTION, canonicalClassName, classId, gradeNumber, schoolStage, sectionNumber } from "../../../../../lib/school-roster";
 
-function refreshOfficialRoster(){revalidateTag("teacher-central-roster",{expire:0});}
+function refreshOfficialRoster(){expireCentralRoster();}
 
 function normalizedCode(value: unknown){return String(value||"").trim().toUpperCase();}
 
@@ -32,46 +32,17 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     if (name.length < 3 || !grade || !section) return NextResponse.json({ ok: false, message: "أكمل اسم الطالب والصف والفصل" }, { status: 400 });
     const oldStage = schoolStage(current.stage, current.className); const oldGrade = gradeNumber(current.grade ?? current.className); const oldSection = sectionNumber(current.section, current.className); const moved = oldStage !== stage || oldGrade !== grade || oldSection !== section;
     const now = new Date().toISOString(); const className = canonicalClassName(grade, section, stage);
-    const guardianName=typeof body?.guardianName==="string"?body.guardianName.replace(/\s+/g," ").trim().slice(0,120):String(current.guardianName||"");
-    const cleanPhone=(value:unknown,fallback:unknown)=>typeof value==="string"?value.replace(/[^0-9+]/g,"").slice(0,20):String(fallback||"");
-    const guardianPhone=cleanPhone(body?.guardianPhone,current.guardianPhone);
-    const guardianPhone2=cleanPhone(body?.guardianPhone2,current.guardianPhone2||current.parentPhone2);
+    const guardianName=typeof body?.guardianName==="string"?body.guardianName.replace(/\s+/g," ").trim().slice(0,120):String(current.guardianName??current.parentName??"");
+    const cleanPhone=(value:unknown,fallback:unknown)=>typeof value==="string"?value.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^0-9+]/g,"").slice(0,20):String(fallback||"");
+    const guardianPhone=cleanPhone(body?.guardianPhone,current.guardianPhone??current.parentPhone);
+    const guardianPhone2=cleanPhone(body?.guardianPhone2,current.guardianPhone2??current.parentPhone2);
     const emergencyPhone=cleanPhone(body?.emergencyPhone,current.emergencyPhone);
-    await reference.set({name,stage,grade,section,className,guardianName,guardianPhone,guardianPhone2,parentPhone:guardianPhone,parentPhone2:guardianPhone2,emergencyPhone,active:body?.active===false?false:true,updatedAt:now,transferredAt:moved?now:current.transferredAt||null},{merge:true});
+    await reference.set({name,stage,grade,section,className,guardianName,parentName:guardianName,guardianPhone,guardianPhone2,parentPhone:guardianPhone,parentPhone2:guardianPhone2,emergencyPhone,active:typeof body?.active==="boolean"?body.active:current.active!==false,rosterActive:typeof body?.active==="boolean"?body.active:current.rosterActive!==false,updatedAt:now,transferredAt:moved?now:current.transferredAt||null},{merge:true});
     await adminDb().collection(SCHOOL_CLASSES_COLLECTION).doc(classId(grade,section,stage)).set({stage,grade,section,name:className,active:true,updatedAt:now,createdAt:now},{merge:true});
 
-    // Teacher class copies are historical snapshots. On a transfer, never let a stale copy
-    // keep the student inside the old class report. We keep all recorded fields intact and
-    // only detach that snapshot from roster/report membership. The new class is supplied by
-    // the central official roster, so there is no duplicate write and no polling/read loop.
-    let detachedTeacherCopies=0;
-    if(moved){
-      try{
-        const copies=await findTeacherStudentCopies(id,current);
-        const stale=copies.filter(document=>{
-          const data=document.data() as Record<string,unknown>;
-          const copyGrade=gradeNumber(data.grade??data.className);
-          const copySection=sectionNumber(data.section,data.className);
-          return (copyGrade===oldGrade&&copySection===oldSection)||(copyGrade!==grade||copySection!==section);
-        });
-        for(let index=0;index<stale.length;index+=400){
-          const batch=adminDb().batch();
-          stale.slice(index,index+400).forEach(document=>batch.set(document.ref,{
-            rosterActive:false,
-            transferred:true,
-            transferredAt:now,
-            transferredFrom:oldGrade&&oldSection?canonicalClassName(oldGrade,oldSection,oldStage):String(current.className||""),
-            transferredTo:className,
-            updatedAt:now
-          },{merge:true}));
-          await batch.commit();
-        }
-        detachedTeacherCopies=stale.length;
-      }catch(cascadeError){
-        console.error("teacher student transfer sync failed",cascadeError);
-        return NextResponse.json({ok:false,message:"تم تحديد الفصل الجديد، لكن تعذر تحديث ارتباط سجلات الطالب. لم يتم حذف أي بيانات؛ أعد المحاولة."},{status:500});
-      }
-    }
+    // Membership comes from the central roster; do not scan or rewrite historical
+    // teacher records during a transfer. Their grades/attendance remain intact.
+    const detachedTeacherCopies=0;
     refreshOfficialRoster();
     return NextResponse.json({ ok: true, moved, className, detachedTeacherCopies });
   } catch (error) { console.error("update student failed", error); return NextResponse.json({ ok: false, message: "تعذر حفظ تعديل الطالب" }, { status: 500 }); }
@@ -112,7 +83,6 @@ export async function POST(request: Request, context: {params: Promise<{id:strin
     if((stage==="secondary"?"TH":"MT")!==code.slice(0,2))return NextResponse.json({ok:false,message:"تعارض في المرحلة؛ لم تُجرَ أي تغييرات"},{status:409});
     if(data.active!==false)return NextResponse.json({ok:true,alreadyActive:true,name,code,className:data.className});
     await ref.set({active:true,rosterActive:true,archivedAt:null,updatedAt:new Date().toISOString()},{merge:true});
-    revalidateTag("admin-school-roster",{expire:0});
     refreshOfficialRoster();
     return NextResponse.json({ok:true,restored:true,name,code,className:data.className});
   }catch(error){console.error("restore archived student failed",error);return NextResponse.json({ok:false,message:"تعذرت استعادة الطالب"},{status:500})}

@@ -1,3 +1,4 @@
+import { expireCentralRoster } from "../../../../../lib/server/shared-read-cache";
 import { NextResponse } from "next/server";
 import { adminDb } from "../../../../../lib/server/firebase-admin";
 import { requireSession } from "../../../../../lib/server/portal-auth";
@@ -322,6 +323,7 @@ export async function POST(request: Request) {
 
     if (subjectLinks.length) await applySubjectLinks(subjectLinks);
 
+    if (changes.size || subjectLinks.length) expireCentralRoster();
     const nextCursor = cursor + selectedSources.length;
     const complete = nextCursor >= legacySources.length;
     return NextResponse.json({

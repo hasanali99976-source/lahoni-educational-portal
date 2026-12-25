@@ -5,7 +5,7 @@ import { unstable_cache } from "next/cache";
 import { cookies } from "next/headers";
 import { normalizeAssignments } from "../teacher-assignments";
 import { adminDb } from "./firebase-admin";
-import { LEGACY_TEACHER_AUTH_VERSION, legacyTeacherById } from "./legacy-teacher-auth";
+import { LEGACY_TEACHER_AUTH_VERSION } from "./legacy-teacher-auth";
 
 export const PORTAL_SESSION_COOKIE = "lahooni_portal_v2_session";
 // Keep teacher/admin authentication on the same device for 10 days. The signed
@@ -17,7 +17,7 @@ export const ADMIN_AUTH_VERSION = "local-admin-session-v2-10d";
 const FIRESTORE_AUTH_TIMEOUT_MS = 4500;
 
 export type PortalRole = "admin" | "teacher";
-export type PortalUser = { id: string; username: string; normalizedUsername: string; name: string; role: PortalRole; passwordHash: string; active: boolean; subjectIds: string[]; assignments?: unknown; createdAt: string; updatedAt: string; };
+export type PortalUser = { id: string; username: string; normalizedUsername: string; name: string; role: PortalRole; passwordHash: string; active: boolean; subjectIds: string[]; assignments?: unknown; createdAt: string; updatedAt: string; passwordChangedAt?: string; };
 export type PortalSessionUser = Omit<PortalUser, "passwordHash">;
 export type PortalSession = { userId: string; role: PortalRole; name: string; authVersion: string; expiresAt: number; userSnapshot?: PortalSessionUser; };
 export type VerifiedPortalSession = PortalSession & { user?: PortalUser; };
@@ -43,26 +43,11 @@ export async function requireSession(role?: PortalRole): Promise<VerifiedPortalS
     if (session.userId !== "primary-admin" || session.authVersion !== ADMIN_AUTH_VERSION) return null;
     return { ...session, name: session.name || "حسن علي" };
   }
-  if (session.authVersion === LEGACY_TEACHER_AUTH_VERSION) {
-    const fallbackUser = legacyTeacherById(session.userId) as PortalUser | null;
-    if (!fallbackUser?.active) return null;
-    return { ...session, name: fallbackUser.name, user: fallbackUser };
-  }
-  // Teacher assignments can be changed by administration while the teacher is
-  // already signed in. Always read the current teacher record so assignment
-  // changes are reflected immediately instead of serving the signed snapshot.
-  let user: PortalUser | null = null;
-  try { user = await findUserById(session.userId); }
-  catch (error) {
-    // Transient Firestore failure must not log the teacher out on refresh:
-    // fall back to the signed snapshot embedded at login.
-    if (session.userSnapshot?.active && session.userSnapshot.role === session.role) {
-      const snapshot = session.userSnapshot as PortalUser;
-      return { ...session, name: snapshot.name, user: snapshot };
-    }
-    throw error;
-  }
+  // Administration is authoritative: old hard-coded accounts and signed snapshots cannot override it.
+  if (session.authVersion === LEGACY_TEACHER_AUTH_VERSION) return null;
+  const user = await findUserByIdCached(session.userId);
   if (!user || !user.active || user.role !== session.role) return null;
+  if (user.passwordChangedAt && Date.parse(session.authVersion) < Date.parse(user.passwordChangedAt)) return null;
   // Keep the authenticated session valid after an administrative assignment
   // edit. Password/account activation are still enforced by the live record.
   return { ...session, name: user.name, user };
@@ -71,4 +56,8 @@ export function normalizeUsername(value: string) { return value.trim().toLocaleL
 function normalizePortalUser(document: CompatDocumentSnapshot): PortalUser | null { if (!document.exists) return null; const data = document.data() as Omit<PortalUser, "id"> & { role?: string }; if (data.role !== "admin" && data.role !== "teacher") return null; const storedSubjectIds = Array.isArray(data.subjectIds) ? data.subjectIds.map(String) : []; const assignments = normalizeAssignments(data.assignments, storedSubjectIds); const subjectIds = data.role === "teacher" && assignments.length ? [...new Set(assignments.map(item => item.subjectId))] : storedSubjectIds.map(item => item.split("--")[0]); return { id: document.id, ...data, role: data.role, subjectIds, assignments }; }
 export async function findUserByUsername(username: string): Promise<PortalUser | null> { const snapshot = await withFirestoreAuthTimeout(adminDb().collection("portalV2Users").where("normalizedUsername", "==", normalizeUsername(username)).limit(1).get()); if (snapshot.empty) return null; return normalizePortalUser(snapshot.docs[0]!); }
 export async function findUserById(id: string): Promise<PortalUser | null> { const document = await withFirestoreAuthTimeout(adminDb().collection("portalV2Users").doc(id).get()); return normalizePortalUser(document); }
-const findUserByIdCached = unstable_cache(async (id: string) => findUserById(id), ["portal-session-user-v1"], { revalidate: 60 * 60 * 24 });
+export function findUserByIdCached(id: string) {
+  return unstable_cache(() => findUserById(id), ["portal-session-user-v2", id], {
+    revalidate: 120, tags: [`portal-session-user:${id}`],
+  })();
+}

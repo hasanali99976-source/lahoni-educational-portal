@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache";
+import { expireTeacherDirectory } from "../../../../lib/server/shared-read-cache";
 import { NextResponse } from "next/server";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { hashPassword } from "../../../../lib/server/password";
@@ -40,10 +42,10 @@ async function readTeacherList() {
   }).sort((a, b) => a.name.localeCompare(b.name, "ar"));
 }
 
+const readTeacherListCached = unstable_cache(readTeacherList, ["admin-teachers-central-v2"], {revalidate:120,tags:["teacher-directory"]});
 async function loadTeacherList() {
-  if (teacherListCache && teacherListCache.expiresAt > Date.now()) return teacherListCache.teachers;
   if (teacherListInflight) return teacherListInflight;
-  teacherListInflight = readTeacherList();
+  teacherListInflight = readTeacherListCached();
   try {
     const teachers = await teacherListInflight;
     teacherListCache = { teachers, expiresAt: Date.now() + ADMIN_TEACHERS_CACHE_TTL_MS };
@@ -96,6 +98,7 @@ export async function POST(request: Request) {
     }
     await withTimeout(batch.commit());
     teacherListCache = null;
+    expireTeacherDirectory(reference.id);
     return NextResponse.json({ ok: true, id: reference.id }, { status: 201 });
   } catch (error) {
     console.error("create teacher failed", error);

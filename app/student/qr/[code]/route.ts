@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const CODE_PATTERN = /^TH[123]\d{3}$/;
+const CODE_PATTERN = /^(TH|MT)[123]\d{3}$/;
 const QR_LOCK_COOKIE = "lahooni_student_qr_lock";
 
 export async function GET(request: Request, context: { params: Promise<{ code: string }> }) {
@@ -19,7 +19,7 @@ export async function GET(request: Request, context: { params: Promise<{ code: s
 
   const response = NextResponse.redirect(target, 307);
   response.cookies.set(QR_LOCK_COOKIE, "1", {
-    httpOnly: false,
+    httpOnly: true,
     secure: true,
     sameSite: "lax",
     path: "/",
