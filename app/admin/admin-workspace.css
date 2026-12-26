@@ -155,3 +155,19 @@
 @media (display-mode:standalone) { body:has(.adm-workspace) { padding-top:0; padding-bottom:0; } }
 @media(prefers-reduced-motion:reduce) { .adm-control-card,.adm-control-tool { transition:none; } .adm-control-card:hover { transform:none; } }
 @media print { .adm-workspace-header,.adm-workspace-nav { display:none!important; } .adm-workspace::before { display:none; } .adm-workspace-main { padding:0; } }
+
+/* Compact, clear navigation shared by all administration views. */
+.adm-workspace .adm-workspace-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:10px clamp(12px,2.4vw,36px);background:rgba(239,247,248,.97);border-bottom:1px solid #d0e0e4}
+.adm-workspace .adm-workspace-nav .adm-tab{--nav-accent:#2c6e9b;--nav-pale:#e5eff9;display:flex;gap:9px;justify-content:flex-start;align-items:center;min-width:0;min-height:48px;padding:7px 12px;border:1px solid #ccdde4;border-radius:10px;background:#fff;color:#173f54;font-size:15px;font-weight:800;box-shadow:0 2px 7px #0a3a4b07;transition:background .15s,border-color .15s}
+.adm-workspace .adm-workspace-nav .teal{--nav-accent:#0a887d;--nav-pale:#e3f4ee}
+.adm-workspace .adm-workspace-nav .violet{--nav-accent:#7955a7;--nav-pale:#eee8f9}
+.adm-workspace .adm-workspace-nav .amber{--nav-accent:#a97417;--nav-pale:#fff1d7}
+.adm-workspace .adm-workspace-nav .sky{--nav-accent:#167b91;--nav-pale:#e2f4f7}
+.adm-workspace .adm-tab-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--nav-pale);color:var(--nav-accent);flex:none}
+.adm-workspace .adm-tab-icon svg{width:19px;height:19px}
+.adm-workspace .adm-workspace-nav .adm-tab:hover{border-color:var(--nav-accent);background:var(--nav-pale)}
+.adm-workspace .adm-workspace-nav .adm-tab.active{border-color:#087e76;background:linear-gradient(110deg,#103d56,#0b786e);color:#fff;box-shadow:inset 0 -3px #edc16d,0 4px 9px #0c625b1a}
+.adm-workspace .adm-workspace-nav .adm-tab.active .adm-tab-icon{background:#ffffff20;color:#f3cc7a}
+@media(max-width:920px){.adm-workspace .adm-workspace-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.adm-workspace .adm-workspace-nav .adm-tab{font-size:13px;padding:6px 9px;min-height:43px}}
+@media(max-width:480px){.adm-workspace .adm-workspace-nav{padding:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.adm-workspace .adm-workspace-nav .adm-tab{font-size:12px;gap:6px}.adm-workspace .adm-tab-icon{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.adm-workspace .adm-workspace-nav .adm-tab{transition:none}}
