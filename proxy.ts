@@ -55,6 +55,22 @@ export function proxy(request: NextRequest) {
   if (directStudentBarcode && !locked && !staffSession && request.method === "GET") return setStudentLock(NextResponse.next());
   if (!locked) return NextResponse.next();
   if (studentPage || studentApi) return NextResponse.next();
+
+  // An explicit visit to the communications center can show its own sign-in
+  // even on a shared device previously used for a student barcode. Do not
+  // re-use an old staff cookie while the student lock is active.
+  if (pathname === "/leave-requests" && request.method === "GET") {
+    const response = NextResponse.next();
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+  // Only fresh credential verification may release the barcode lock.
+  if (pathname === "/api/teacher-login" && request.method === "POST") {
+    return NextResponse.next();
+  }
+  if (pathname === "/api/teacher-session" && request.method === "GET") {
+    return NextResponse.json({ authenticated: false }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
+  }
   // Keep fonts, images and other static assets available; never bypass an API.
   if (request.method === "GET" && !pathname.startsWith("/api/") && /\.(?:png|jpe?g|webp|avif|svg|gif|ico|woff2?|ttf|otf|mp3|wav|css|js)$/i.test(pathname)) return NextResponse.next();
 
@@ -66,7 +82,9 @@ export function proxy(request: NextRequest) {
   target.pathname = "/student";
   target.search = "";
   target.searchParams.set("entry", "qr-locked");
-  return NextResponse.redirect(target, 307);
+  const response = NextResponse.redirect(target, 307);
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }
 
 export const config = {

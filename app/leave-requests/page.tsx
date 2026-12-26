@@ -444,8 +444,8 @@ export default function FamilyBridgePage() {
           </div>
         </div>
         <nav className="bridge-topnav" aria-label="التنقل">
-          <Link href="/teacher/dashboard"><Icon name="book" />بوابة المعلم</Link>
-          <Link href="/portal"><Icon name="grid" />البوابات</Link>
+          <Link href="/teacher/dashboard" prefetch={false}><Icon name="book" />بوابة المعلم</Link>
+          <Link href="/portal" prefetch={false}><Icon name="grid" />البوابات</Link>
           {needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "خروج"}</button>}
         </nav>
         {/* eslint-disable-next-line @next/next/no-img-element */}

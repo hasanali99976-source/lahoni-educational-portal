@@ -74,6 +74,14 @@ export async function POST(request: Request) {
       path: "/",
       maxAge: SESSION_MAX_AGE,
     });
+    // Release the student-only device lock only after verified staff credentials.
+    response.cookies.set("lahooni_student_qr_lock", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
     return response;
   } catch (error) {
     console.error("teacher login failed", error);

@@ -65,7 +65,7 @@ export default function PortalPage() {
         <nav className="ts-nav" aria-label="التنقل الرئيسي">
           <Link href="/">الرئيسية</Link>
           <Link href="/portal" className="active">المعلم والطالب</Link>
-          <Link href="/leave-requests">جسر الأسرة والمعلم</Link>
+          <Link href="/leave-requests" prefetch={false}>جسر الأسرة والمعلم</Link>
         </nav>
         <div className="ts-logos">
           <span className="tahdheeb"><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب بيت الموهبة والإبداع" /></span>
