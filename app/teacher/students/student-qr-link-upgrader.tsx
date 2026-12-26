@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { QRCodeSVG } from "qrcode.react";
 
 const CODE_PATTERN = /^TH[123]\d{3}$/;
-const OFFICIAL_PORTAL_ORIGIN = "https://tahdheeb-history.vercel.app";
+const OFFICIAL_PORTAL_ORIGIN = "https://lahooni-mawhiba.vercel.app";
 
 export default function StudentQrLinkUpgrader() {
   const [code, setCode] = useState("");

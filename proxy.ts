@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 const QR_LOCK_COOKIE = "lahooni_student_qr_lock";
 const STUDENT_CODE_PATTERN = /^(TH|MT)[123]\d{3}$/;
 const STAFF_SESSION_COOKIE = "lahooni_portal_v2_session";
-const OFFICIAL_HOSTS = new Set(["tahdheeb-history.vercel.app"]);
+const OFFICIAL_HOSTS = new Set(["tahdheeb-history.vercel.app", "lahooni-mawhiba.vercel.app"]);
 
 function requestHost(request: NextRequest) {
   return String(request.headers.get("x-forwarded-host") || request.headers.get("host") || "")
