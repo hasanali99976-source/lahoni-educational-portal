@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const QR_LOCK_COOKIE = "lahooni_student_qr_lock";
 const STUDENT_CODE_PATTERN = /^(TH|MT)[123]\d{3}$/;
-const LOCK_MAX_AGE = 60 * 60 * 4;
+const STAFF_SESSION_COOKIE = "lahooni_portal_v2_session";
 const OFFICIAL_HOSTS = new Set(["tahdheeb-history.vercel.app"]);
 
 function requestHost(request: NextRequest) {
@@ -24,9 +24,13 @@ function isTeacherPrefetch(request: NextRequest, pathname: string) {
   return purpose === "prefetch" || secPurpose?.includes("prefetch") === true || request.headers.get("next-router-prefetch") === "1" || request.headers.get("x-middleware-prefetch") === "1";
 }
 
-function setStudentLock(response: NextResponse) {
-  response.cookies.set(QR_LOCK_COOKIE, "1", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: LOCK_MAX_AGE });
-  response.headers.set("Cache-Control", "no-store, max-age=0");
+// A student barcode is an isolated entry, not a permanent site-wide lock.
+// Clear earlier QR restrictions and any staff session on the shared device.
+function clearStudentEntryCookies(response: NextResponse, clearStaff: boolean) {
+  const options = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: 0 };
+  response.cookies.set(QR_LOCK_COOKIE, "", options);
+  if (clearStaff) response.cookies.set(STAFF_SESSION_COOKIE, "", options);
+  response.headers.set("Cache-Control", "private, no-store, max-age=0");
   return response;
 }
 
@@ -48,43 +52,34 @@ export function proxy(request: NextRequest) {
 
   const studentPage = pathname === "/student" || pathname.startsWith("/student/");
   const studentApi = pathname === "/api/student" || pathname.startsWith("/api/student/");
-  const staffSession = Boolean(request.cookies.get("lahooni_portal_v2_session")?.value);
-  // Existing staff can use their own authenticated session. Student-only sessions
-  // stay on the student portal even after returning to its login screen.
-  if (staffSession && !directStudentBarcode && !locked) return NextResponse.next();
-  if (directStudentBarcode && !locked && !staffSession && request.method === "GET") return setStudentLock(NextResponse.next());
-  if (!locked) return NextResponse.next();
-  if (studentPage || studentApi) return NextResponse.next();
+  const staffSession = Boolean(request.cookies.get(STAFF_SESSION_COOKIE)?.value);
 
-  // An explicit visit to the communications center can show its own sign-in
-  // even on a shared device previously used for a student barcode. Do not
-  // re-use an old staff cookie while the student lock is active.
-  if (pathname === "/leave-requests" && request.method === "GET") {
-    const response = NextResponse.next();
-    response.headers.set("Cache-Control", "private, no-store");
-    return response;
-  }
-  // Only fresh credential verification may release the barcode lock.
-  if (pathname === "/api/teacher-login" && request.method === "POST") {
-    return NextResponse.next();
-  }
-  if (pathname === "/api/teacher-session" && request.method === "GET") {
-    return NextResponse.json({ authenticated: false }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
-  }
-  // Keep fonts, images and other static assets available; never bypass an API.
-  if (request.method === "GET" && !pathname.startsWith("/api/") && /\.(?:png|jpe?g|webp|avif|svg|gif|ico|woff2?|ttf|otf|mp3|wav|css|js)$/i.test(pathname)) return NextResponse.next();
-
-  if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ ok: false, message: "هذه الجلسة مخصصة لبوابة الطالب فقط." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  // Entering a private student barcode must never carry an existing staff
+  // session into the student experience. Student data uses its own access key.
+  if (directStudentBarcode && request.method === "GET") {
+    return clearStudentEntryCookies(NextResponse.next(), staffSession);
   }
 
-  const target = request.nextUrl.clone();
-  target.pathname = "/student";
-  target.search = "";
-  target.searchParams.set("entry", "qr-locked");
-  const response = NextResponse.redirect(target, 307);
-  response.headers.set("Cache-Control", "private, no-store");
-  return response;
+  // Migrate browsers carrying the previous four-hour global QR cookie.
+  // Normal portal URLs must stay on their originally requested path.
+  if (!locked || studentPage || studentApi) return NextResponse.next();
+
+  const isAsset = request.method === "GET" && !pathname.startsWith("/api/") &&
+    /\.(?:png|jpe?g|webp|avif|svg|gif|ico|woff2?|ttf|otf|mp3|wav|css|js)$/i.test(pathname);
+  if (isAsset) return NextResponse.next();
+
+  if (pathname.startsWith("/api/") || request.method !== "GET") {
+    // Do not reuse staff credentials left behind by older QR entry versions.
+    return clearStudentEntryCookies(
+      NextResponse.json({ ok: false, authenticated: false, message: "أعد فتح البوابة المطلوبة وسجّل الدخول." }, { status: 401 }),
+      staffSession
+    );
+  }
+
+  // If an old staff cookie is present, expire it before server-rendering the
+  // requested portal. Redirect once to the SAME URL, never to /student.
+  if (staffSession) return clearStudentEntryCookies(NextResponse.redirect(request.nextUrl.clone(), 307), true);
+  return clearStudentEntryCookies(NextResponse.next(), false);
 }
 
 export const config = {
