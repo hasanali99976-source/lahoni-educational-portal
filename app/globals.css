@@ -83,3 +83,139 @@
     body:has(.school-system) { padding-bottom: env(safe-area-inset-bottom,0px); }
   }
 }
+
+
+/* Shared screen-only platform identity motion. All dimensions and page layouts
+   stay intact; the two logo tracks use independent translate/scale properties.
+   Existing report sheets and certificates are deliberately not selected. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(.ts-logos,.acl-logos,.adm-workspace-logos,.teacher-entry-logos,.student-entry-logos,.scg-logos,.dc-logos,.bridge-login-logos,.brand-motion-duo) {
+    --brand-distance: 58px;
+    --brand-lift: 15px;
+    --brand-direction: -1;
+    position:relative;
+    isolation:isolate;
+  }
+  :is(.ts-logos,.acl-logos,.adm-workspace-logos,.teacher-entry-logos,.student-entry-logos,.scg-logos,.dc-logos,.bridge-login-logos,.brand-motion-duo):dir(ltr) { --brand-direction: 1; }
+  .ts-logos { --brand-distance:72px; }
+  .acl-logos { --brand-distance:63px; }
+  .adm-workspace-logos { --brand-distance:59px; }
+  .teacher-entry-logos { --brand-distance:58px; }
+  .student-entry-logos { --brand-distance:64px; --brand-lift:17px; }
+  .scg-logos { --brand-distance:52px; --brand-lift:13px; }
+  .dc-shell .dc-logos { --brand-distance:51px; --brand-lift:13px; }
+  .bridge-login-logos { --brand-distance:62px; }
+  .bridge-login-page .bridge-login-logos { --brand-distance:72px; --brand-lift:18px; }
+
+  :is(.ts-logos,.acl-logos,.adm-workspace-logos,.teacher-entry-logos,.student-entry-logos,.scg-logos,.dc-logos,.bridge-login-logos,.brand-motion-duo) > :first-child:not(:only-child) {
+    --brand-side:1;
+    animation:lahooniSharedLogoOrbit 12s ease-in-out infinite !important;
+  }
+  :is(.ts-logos,.acl-logos,.adm-workspace-logos,.teacher-entry-logos,.student-entry-logos,.scg-logos,.dc-logos,.bridge-login-logos,.brand-motion-duo) > :last-child:not(:only-child) {
+    --brand-side:-1;
+    animation:lahooniSharedLogoOrbit 12s ease-in-out infinite !important;
+  }
+
+  /* Narrow accent light stays inside the logo group. */
+  :is(.ts-logos,.acl-logos,.adm-workspace-logos,.teacher-entry-logos,.student-entry-logos,.scg-logos,.dc-logos,.bridge-login-logos,.brand-motion-duo)::after {
+    content:"";
+    position:absolute;
+    inset-inline:3px;
+    bottom:-3px;
+    height:2px;
+    border-radius:99px;
+    pointer-events:none;
+    background:linear-gradient(90deg,transparent,#f2c65b 24%,#83fff0 56%,transparent);
+    box-shadow:0 0 5px #64e7cb9c;
+    transform-origin:center;
+    animation:lahooniSharedBrandLight 12s ease-in-out infinite !important;
+  }
+
+  /* Logos separated by a title or navigation keep their own safe movement. */
+  :is(.teacher-workspace-identity > img,.teacher-workspace-brand > img,.bridge-brand > img,.bridge-portal-logo,.absence-brand-school,.absence-brand-portal,.absence-sidebar-symbol,.sar-gateway > section > img,.sar-top > div > img,.academy-entry-identity > img,.spr-toolbar-brand > img,main > section > img[src*='/icons/lahooni-identity-320.jpg'],.brand-motion-single) {
+    --brand-single-tilt:5deg;
+    animation:lahooniSharedSingleLogo 12s ease-in-out infinite !important;
+  }
+  :is(.teacher-workspace-brand > img,.bridge-brand > img,.absence-brand-school,.sar-top > div > img) {
+    --brand-single-tilt:-5deg;
+    animation-delay:.28s !important;
+  }
+
+
+  /* New branded headers get the same restrained motion automatically.
+     Do not animate portraits, other organizations' logos or report stationery. */
+  :where(:is(header,aside,nav) img:is(
+    [src*="altahtheeb-bait-almawhiba-logo.svg"],
+    [src*="altahdheeb-school-logo.svg"],
+    [src*="ostadh-lahoni-logo.svg"],
+    [src*="bait-almawhiba-192.png"],
+    [src*="lahooni-identity-320.jpg"]
+  ):not(:is(
+    .uni-logos img,.ts-logos img,.acl-logos img,.adm-workspace-logos img,
+    .teacher-entry-logos img,.student-entry-logos img,.scg-logos img,
+    .dc-logos img,.bridge-login-logos img,.brand-motion-duo img,
+    .absence-brand-school img,.absence-brand-portal img,.absence-sidebar-symbol img,
+    .student-cert-header img,.student-cert-sheet img,.spr-sheet img,.spr-letterhead img,
+    .student-sheet img,.class-sheet img,.rep-head img,.trv9-report img,.tt-print-brand img,
+    [class*="print-sheet"] img,[class*="print-head"] img,[class*="print-brand"] img
+  ))) {
+    --brand-single-tilt:5deg;
+    animation:lahooniSharedSingleLogo 12s ease-in-out infinite !important;
+  }
+
+  /* The existing teacher header sweep becomes a recurring light, without changing its layout. */
+  .teacher-workspace-top::after {
+    animation:lahooniSharedHeaderSweep 12s ease-in-out infinite !important;
+  }
+
+  @media(max-width:820px) {
+    :is(.ts-logos,.acl-logos,.adm-workspace-logos,.teacher-entry-logos,.student-entry-logos,.scg-logos,.dc-logos,.bridge-login-logos,.brand-motion-duo) { --brand-lift:12px; }
+    .ts-logos { --brand-distance:66px; }
+    .teacher-entry-logos { --brand-distance:48px; }
+    .scg-logos { --brand-distance:43px; }
+    .bridge-login-page .bridge-login-logos { --brand-distance:65px; --brand-lift:15px; }
+  }
+  @media(max-width:760px) {
+    .acl-logos { --brand-distance:45.5px; }
+    .student-entry-logos { --brand-distance:50px; }
+    .dc-shell .dc-logos { --brand-distance:33px; --brand-lift:9px; }
+  }
+  @media(max-height:680px) and (min-width:761px) {
+    .dc-shell .dc-logos { --brand-distance:44px; --brand-lift:11px; }
+  }
+  @media(max-width:620px) {
+    .adm-workspace-logos { --brand-distance:50px; }
+  }
+  @media(max-width:390px) {
+    .teacher-entry-logos { --brand-distance:40px; --brand-lift:10px; }
+  }
+
+  @keyframes lahooniSharedLogoOrbit {
+    0%,5%,42%,100% { translate:0 0; scale:1; }
+    12% {
+      translate:calc(var(--brand-direction) * var(--brand-side) * var(--brand-distance) * .5) calc(var(--brand-side) * var(--brand-lift) * -1);
+      scale:.72;
+    }
+    20%,23% { translate:calc(var(--brand-direction) * var(--brand-side) * var(--brand-distance)) 0; scale:1; }
+    32% {
+      translate:calc(var(--brand-direction) * var(--brand-side) * var(--brand-distance) * .5) calc(var(--brand-side) * var(--brand-lift));
+      scale:.72;
+    }
+  }
+  @keyframes lahooniSharedBrandLight {
+    0%,42%,100% { opacity:.18; transform:scaleX(.35); }
+    16%,28% { opacity:1; transform:scaleX(1); }
+  }
+  @keyframes lahooniSharedSingleLogo {
+    0%,5%,42%,100% { translate:0 0; rotate:0deg; scale:1; }
+    13% { translate:0 -3px; rotate:var(--brand-single-tilt); scale:1.045; }
+    22% { translate:0 0; rotate:calc(var(--brand-single-tilt) * -1); scale:.97; }
+    32% { translate:0 -2px; rotate:2deg; scale:1.03; }
+  }
+  @keyframes lahooniSharedHeaderSweep {
+    0%,8% { opacity:0; transform:translateX(0) skewX(-18deg); }
+    16% { opacity:.8; }
+    34% { opacity:.45; }
+    39%,100% { opacity:0; transform:translateX(540%) skewX(-18deg); }
+  }
+}
