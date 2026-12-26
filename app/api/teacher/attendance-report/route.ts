@@ -1,3 +1,4 @@
+import { schoolClosureReason, schoolAttendanceLockReason, riyadhCalendarDate } from "../../../../lib/school-calendar";
 import { NextResponse } from "next/server";
 import { readSubjectAttendance, readSubjectTimetable } from "../../../../lib/server/shared-read-cache";
 import { requireSession } from "../../../../lib/server/portal-auth";
@@ -36,8 +37,10 @@ function expandScheduledLessons(rows: ReportRow[], lessons: Record<string, { cla
   const expanded: ReportRow[] = [];
   const start = Date.parse(from + "T12:00:00Z");
   const end = Date.parse(to + "T12:00:00Z");
+  const today = riyadhCalendarDate();
   for (let ms = start; ms <= end; ms += DAY_MS) {
     const date = new Date(ms).toISOString().slice(0, 10);
+    if (schoolAttendanceLockReason(date, today)) continue;
     const weekday = WEEKDAYS[new Date(ms).getUTCDay()];
     for (const [slot, lesson] of Object.entries(lessons)) {
       if (!slot.startsWith(weekday + "-")) continue;
@@ -53,7 +56,7 @@ function expandScheduledLessons(rows: ReportRow[], lessons: Record<string, { cla
   }
   // Preserve historical records even if the timetable was subsequently edited.
   const included = new Set(expanded.filter(row => !String(row.id).startsWith("scheduled:")).map(row => String(row.id)));
-  for (const row of rows) if (!included.has(String(row.id))) expanded.push({ ...row, scheduled: false, assumedPresent: false });
+  for (const row of rows) if (!schoolClosureReason(String(row.date || "")) && !included.has(String(row.id))) expanded.push({ ...row, scheduled: false, assumedPresent: false });
   return expanded.sort((a, b) => String(a.date).localeCompare(String(b.date)) || Number(a.period || 0) - Number(b.period || 0));
 }
 
@@ -81,6 +84,7 @@ export async function GET(request: Request) {
       start = from; end = to;
     }
   }
+  if (start && start === end && schoolClosureReason(start)) return NextResponse.json({ ok: true, attendance: [], calendarClosed: true, message: schoolClosureReason(start) }, { headers: { "Cache-Control": "no-store" } });
   try {
     const attendance = (await readSubjectAttendance(session.userId, subjectId, start, end)).map(document => ({ id: document.id, ...document.data, class: normalizedClass(document.data.class || document.data.className) }));
     // One cached timetable document, not one Firestore read per class/day/student.

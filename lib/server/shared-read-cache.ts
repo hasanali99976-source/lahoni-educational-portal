@@ -1,3 +1,4 @@
+import { schoolClosureReason } from "../school-calendar";
 import "server-only";
 
 import { revalidateTag, unstable_cache } from "next/cache";
@@ -21,6 +22,7 @@ export function expireReadTag(tag: string) {
 }
 
 export function readSubjectAttendance(teacherId: string, subjectId: string, from = "", to = "") {
+  if (from && from === to && schoolClosureReason(from)) return Promise.resolve([] as CachedDocument[]);
   return unstable_cache(async () => {
     let query: FirebaseFirestore.Query = adminDb().collection(`portalV2Data/${teacherId}/subjects/${subjectId}/attendance`);
     if (from && from === to) query = query.where("date", "==", from);
@@ -30,7 +32,7 @@ export function readSubjectAttendance(teacherId: string, subjectId: string, from
     }
     const snapshot = await guardQuery("subject-attendance", JSON.stringify(["attendance", teacherId, subjectId, from, to]), () => query.get());
     return documents(snapshot);
-  }, ["portal-subject-attendance-v1", teacherId, subjectId, from, to], { revalidate: 60, tags: [attendanceTag(teacherId, subjectId)] })();
+  }, ["portal-subject-attendance-v1", teacherId, subjectId, from, to], { revalidate: 60, tags: [attendanceTag(teacherId, subjectId)] })().then(rows => rows.filter(row => !schoolClosureReason(String(row.data.date || ""))));
 }
 
 export function readSubjectTimetable(teacherId: string, subjectId: string) {

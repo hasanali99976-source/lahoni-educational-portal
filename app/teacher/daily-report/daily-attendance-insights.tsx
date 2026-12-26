@@ -1,5 +1,6 @@
 "use client";
 
+import { schoolClosureReason } from "../../../lib/school-calendar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canonicalClassName, gradeNumber as rosterGradeNumber, sectionNumber as rosterSectionNumber } from "../../../lib/school-roster";
 import { useTeacherClient } from "../../../lib/teacher-client";
@@ -110,7 +111,7 @@ export default function DailyAttendanceInsights() {
       if (!hr.ok) throw new Error("attendance_history_failed");
       const cloud = Array.isArray(hp.records) ? hp.records : [];
       const merged = new Map<string,any>();
-      [...localAttendanceIndex(teacherId,subjectKey),...cloud].forEach((d:any)=>{const cls=docClass(d),date=docDate(d);if(cls&&date)merged.set(`${cls}|${date}`,d)});
+      [...localAttendanceIndex(teacherId,subjectKey),...cloud].forEach((d:any)=>{const cls=docClass(d),date=docDate(d);if(cls&&date&&!schoolClosureReason(date))merged.set(`${cls}|${date}`,d)});
       setStudents(roster);
       setOfficialClasses([...new Set([...classNamesFromPayload(rp.classes),...roster.map((x:Student)=>x.className),...cloud.map(docClass)].filter(Boolean))]);
       setAttendance([...merged.values()]);
@@ -176,7 +177,7 @@ export default function DailyAttendanceInsights() {
       }
       let count = 0;
       for (let date = range.first; date <= range.last; date = shiftDate(date, 1)) {
-        count += days.get(dateObj(date).getDay()) || 0;
+        if (!schoolClosureReason(date)) count += days.get(dateObj(date).getDay()) || 0;
       }
       result.set(cls, count);
     }

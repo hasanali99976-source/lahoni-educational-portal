@@ -1,5 +1,6 @@
 "use client";
 
+import { schoolClosureReason } from "../../../lib/school-calendar";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTeacherClient } from "../../../lib/teacher-client";
@@ -81,7 +82,7 @@ export default function DisciplinePage(){
       perDay.set(weekday,(perDay.get(weekday)||0)+1);map.set(className,perDay);
     });return map;
   },[timetable]);
-  const scheduledLessons=(className:string)=>{const schedule=periodsByClass.get(className);if(!schedule||firstRecordedDate>reportEnd)return 0;let total=0;const cursor=asDate(firstRecordedDate);const end=asDate(reportEnd);while(cursor<=end){total+=schedule.get(cursor.getUTCDay())||0;cursor.setUTCDate(cursor.getUTCDate()+1);}return total;};
+  const scheduledLessons=(className:string)=>{const schedule=periodsByClass.get(className);if(!schedule||firstRecordedDate>reportEnd)return 0;let total=0;const cursor=asDate(firstRecordedDate);const end=asDate(reportEnd);while(cursor<=end){if(!schoolClosureReason(cursor.toISOString().slice(0,10)))total+=schedule.get(cursor.getUTCDay())||0;cursor.setUTCDate(cursor.getUTCDate()+1);}return total;};
 
   const rows=useMemo<Row[]>(()=>students.map(student=>{
     const code=String(student.code||student.id||"").trim().toUpperCase();

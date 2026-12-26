@@ -1,3 +1,4 @@
+import { schoolClosureReason } from "../../../../lib/school-calendar";
 import { studentAccessAllowed } from "../../../../lib/server/student-access-scope";
 import { NextResponse } from "next/server";
 import { calculateGradePlanResult, type GradeStudentLike } from "../../../../lib/grade-plan";
@@ -216,6 +217,7 @@ export async function GET(request: Request) {
   if (slotsByDay.size && today >= startDate) {
     for (let cursor = dateObject(startDate); riyadhDateInput(cursor) <= today; cursor = new Date(cursor.getTime() + 86400000)) {
       const date = riyadhDateInput(cursor);
+      if (schoolClosureReason(date)) continue;
       const periods = slotsByDay.get(cursor.getUTCDay()) || [];
       for (const period of periods) {
         if (recordedSlots.has(`${date}|${period}`) || recordedSlots.has(`${date}|day`)) continue;

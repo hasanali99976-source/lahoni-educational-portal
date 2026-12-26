@@ -1,3 +1,4 @@
+import { schoolAttendanceLockReason } from "../../../../../lib/school-calendar";
 import { NextResponse } from "next/server";
 import { isSubjectKey } from "../../../../../lib/subject-config";
 import { normalizeAssignments } from "../../../../../lib/teacher-assignments";
@@ -46,6 +47,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, exists: false, message: "المادة غير مسندة إلى الحساب." }, { status: 403 });
   }
 
+  const closure = schoolAttendanceLockReason(date);
+  if (closure) return NextResponse.json({ ok: true, exists: false, calendarClosed: true, message: closure }, { headers: { "Cache-Control": "no-store" } });
   try {
     const reference = adminDb()
       .collection(`portalV2Data/${session.userId}/subjects/${subjectId}/attendance`)

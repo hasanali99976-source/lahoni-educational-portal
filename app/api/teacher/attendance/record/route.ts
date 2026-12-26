@@ -1,3 +1,4 @@
+import { schoolAttendanceLockReason } from "../../../../../lib/school-calendar";
 import { NextResponse } from "next/server";
 import { isSubjectKey } from "../../../../../lib/subject-config";
 import { normalizeAssignments } from "../../../../../lib/teacher-assignments";
@@ -65,6 +66,8 @@ function invalidate(cacheKey: string) { readCache.delete(cacheKey); }
 export async function GET(request: Request) {
   const ctx = await context(request); if ("error" in ctx) return ctx.error;
   try {
+    const closure = schoolAttendanceLockReason(ctx.date);
+    if (closure) return NextResponse.json({ ok: true, exists: false, records: {}, calendarClosed: true, message: closure }, { headers: { "Cache-Control": "no-store" } });
     const snapshot = await readRecord(ctx);
     if (!snapshot.exists) return NextResponse.json({ ok: true, exists: false, records: {} }, { headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=120" } });
     const data = snapshot.data || {};
@@ -74,6 +77,8 @@ export async function GET(request: Request) {
 export async function PUT(request: Request) {
   const body = await request.json().catch(() => ({})) as Record<string, unknown>;
   const ctx = await context(request, body); if ("error" in ctx) return ctx.error;
+  const lock = schoolAttendanceLockReason(ctx.date);
+  if (lock) return NextResponse.json({ ok: false, calendarClosed: true, message: lock }, { status: 409 });
   const records = cleanRecords(body.records);
   const updatedAt = new Date().toISOString();
   const rawPeriod = Number(body.period || 0); const period = Number.isFinite(rawPeriod) && rawPeriod > 0 ? rawPeriod : null;
@@ -84,6 +89,8 @@ export async function PUT(request: Request) {
 export async function PATCH(request: Request) {
   const body = await request.json().catch(() => ({})) as Record<string, unknown>;
   const ctx = await context(request, body); if ("error" in ctx) return ctx.error;
+  const lock = schoolAttendanceLockReason(ctx.date);
+  if (lock) return NextResponse.json({ ok: false, calendarClosed: true, message: lock }, { status: 409 });
   const studentCode = clean(body.studentCode).toUpperCase();
   // The roster defaults to present in the UI; persist those defaults on the first status change.
   const studentCodes = Array.isArray(body.studentCodes) ? [...new Set(body.studentCodes.map(value => clean(value).toUpperCase()).filter(Boolean))].slice(0, 250) : [];
@@ -110,6 +117,8 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   const ctx = await context(request); if ("error" in ctx) return ctx.error;
+  const lock = schoolAttendanceLockReason(ctx.date);
+  if (lock) return NextResponse.json({ ok: false, calendarClosed: true, message: lock }, { status: 409 });
   try { await withTimeout(ctx.reference.delete()); readCache.set(ctx.cacheKey, { at: Date.now(), exists: false }); expireReadTag(attendanceTag(ctx.session.userId, ctx.subjectId)); return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store, max-age=0" } }); }
   catch { return NextResponse.json({ ok: false, message: "تعذر حذف سجل الحضور السحابي الآن." }, { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } }); }
 }
