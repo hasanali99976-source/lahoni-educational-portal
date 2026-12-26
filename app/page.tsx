@@ -92,7 +92,7 @@ export default function Home() {
       <header className="uni-top">
         <div className="uni-brand">
           <strong>منصة بيت الموهبة والإبداع</strong>
-          <span>مدارس التهذيب · منصة تعليمية متكاملة</span>
+          <span>تابعة لبوابة أستاذ لحوني التعليمية</span>
         </div>
         <nav className="uni-nav" aria-label="أقسام المنصة">
           <a href="#top" aria-current="page">الرئيسية</a>
@@ -106,7 +106,7 @@ export default function Home() {
             <img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب" />
           </span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="lahoni" src="/icons/ostadh-lahoni-logo.svg" alt="شعار منصة بيت الموهبة والإبداع" />
+          <img className="lahoni" src="/icons/ostadh-lahoni-logo.svg" alt="شعار بوابة أستاذ لحوني التعليمية" />
         </div>
       </header>
 
@@ -149,7 +149,7 @@ export default function Home() {
 
       <footer className="uni-footer">
         <span>مدارس التهذيب</span><span className="dot" aria-hidden="true">◆</span>
-        <span>منصة بيت الموهبة والإبداع</span><span className="dot" aria-hidden="true">◆</span>
+        <span>منصة بيت الموهبة والإبداع · بوابة أستاذ لحوني التعليمية</span><span className="dot" aria-hidden="true">◆</span>
         <span>تنفيذ <b>الأستاذ حسن علي الطويل</b></span>
       </footer>
     </main>

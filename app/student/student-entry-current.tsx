@@ -33,9 +33,9 @@ export default function StudentEntry({code,loading,message,onCodeChange,onSubmit
          <div className="student-entry-brand">
            <div className="student-entry-logos">
              <img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/>
-             <img src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع"/>
+             <img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/>
            </div>
-           <div><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع</span></div>
+           <div><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع</span><span>تابعة لبوابة أستاذ لحوني التعليمية</span></div>
          </div>
          <div className="student-entry-intro">
            <h1 id="student-entry-title">بوابة الطالب <em>وولي الأمر</em></h1>

@@ -61,7 +61,7 @@ export default function PortalPage() {
       `}</style>
 
       <header className="ts-top">
-        <div className="ts-brand"><strong>منصة بيت الموهبة والإبداع</strong><span>بوابة المعلم والطالب</span></div>
+        <div className="ts-brand"><strong>منصة بيت الموهبة والإبداع</strong><span>تابعة لبوابة أستاذ لحوني التعليمية</span></div>
         <nav className="ts-nav" aria-label="التنقل الرئيسي">
           <Link href="/">الرئيسية</Link>
           <Link href="/portal" className="active">المعلم والطالب</Link>
@@ -69,7 +69,7 @@ export default function PortalPage() {
         </nav>
         <div className="ts-logos">
           <span className="tahdheeb"><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب بيت الموهبة والإبداع" /></span>
-          <img className="lahoni" src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />
+          <img className="lahoni" src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية" />
         </div>
       </header>
 
@@ -93,7 +93,7 @@ export default function PortalPage() {
 
       <footer className="ts-footer">
         <span>مدارس التهذيب</span><span className="dot">◆</span>
-        <span>منصة بيت الموهبة والإبداع</span><span className="dot">◆</span>
+        <span>منصة بيت الموهبة والإبداع · بوابة أستاذ لحوني التعليمية</span><span className="dot">◆</span>
         <span>تنفيذ <b>الأستاذ حسن علي الطويل</b></span>
       </footer>
     </main>
