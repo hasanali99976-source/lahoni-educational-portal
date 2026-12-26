@@ -3,6 +3,7 @@ import AdminLogin from "./admin-login";
 import AdminShell from "./admin-shell";
 import "./admin-rebuild.css";
 import "./admin-login-current.css";
+import "./admin-workspace.css";
 
 // The signed admin cookie is checked at request time, before rendering either
 // surface. This must never be cached as public/shared HTML.

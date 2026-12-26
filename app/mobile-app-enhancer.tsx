@@ -67,10 +67,8 @@ export default function MobileAppEnhancer() {
     // Keeping this global legacy navigation disabled prevents the old UI
     // from being rendered on top of the new teacher shell.
     if (pathname.startsWith("/teacher")) return [];
-    if (pathname.startsWith("/admin")) return [
-      { href: "/admin", label: "الإدارة", icon: "admin" },
-      { href: "/", label: "الرئيسية", icon: "back" },
-    ];
+    // Administration now has its own responsive navigation and exit controls.
+    if (pathname.startsWith("/admin")) return [];
     return [];
   }, [pathname]);
 
