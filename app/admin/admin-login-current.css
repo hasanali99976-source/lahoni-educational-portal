@@ -65,7 +65,20 @@ html:has(.admin-current-login), body:has(.admin-current-login) { background: #e9
 .acl-back { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; min-height: 42px; padding: 7px 15px; border: 1px solid #ffffff42; background: #ffffff12; border-radius: 10px; color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; transition: background .2s ease, border-color .2s ease; }
 .acl-back svg { width: 19px; height: 19px; color: var(--acl-gold); }
 .acl-back:hover { border-color: var(--acl-gold); background: #ffffff20; }
-.acl-zone { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: stretch; min-height: 0; }
+.acl-zone {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  align-items: stretch;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+  /* One continuous photograph, shared by the form and the administration overview. */
+  background:
+    linear-gradient(90deg, rgba(233,246,243,.59) 0%, rgba(219,239,236,.53) 28%, rgba(181,214,212,.36) 38%, rgba(9,49,65,.51) 54%, rgba(6,37,57,.67) 76%, rgba(6,37,57,.72) 100%),
+    linear-gradient(180deg, rgba(6,38,57,.68) 0%, rgba(6,38,57,.38) 22%, rgba(6,38,57,.03) 45%, rgba(6,38,57,.13) 61%, rgba(6,38,57,.65) 100%),
+    url("/admin-theme-background.svg") center center / cover no-repeat;
+  background-color: #d7e9e6;
+}
 .acl-showcase {
   min-width: 0;
   position: relative;
@@ -76,17 +89,10 @@ html:has(.admin-current-login), body:has(.admin-current-login) { background: #e9
   justify-content: space-between;
   min-height: 555px;
   gap: 176px;
-  border-inline-end: 3px solid var(--acl-gold);
+  border-inline-end: 0;
   color: #fff;
-  background: #103f50;
+  background: transparent;
   overflow: hidden;
-}
-.acl-showcase::before, .acl-showcase::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.acl-showcase::before {
-  background: url("/admin-theme-background.svg") center 56% / cover no-repeat;
-}
-.acl-showcase::after {
-  background: linear-gradient(180deg, #082b40 0%, rgba(8,43,64,.96) 17%, rgba(8,43,64,.89) 30%, rgba(8,43,64,.30) 51%, rgba(8,43,64,.48) 65%, rgba(8,43,64,.94) 85%, #0a3749 100%), linear-gradient(90deg, rgba(7,52,67,.18), transparent 65%, rgba(8,47,60,.18));
 }
 .acl-hero-copy { position: relative; max-width: 750px; padding-top: 3px; }
 .acl-hero-copy h1 { margin: 0; font-size: clamp(42px, 4.15vw, 70px); font-weight: 900; line-height: 1.18; color:#fff; }
@@ -104,28 +110,28 @@ html:has(.admin-current-login), body:has(.admin-current-login) { background: #e9
 .acl-feature small { display: block; font-size: 13px; line-height: 1.5; color: #c1d5dc; margin-top: 5px; font-weight: 500; }
 .acl-login-panel {
   min-width: 0;
-  padding: clamp(26px, 4.8vw, 84px) clamp(22px, 4vw, 72px);
+  padding: clamp(26px, 4.5vw, 72px) clamp(22px, 3.5vw, 60px);
   display: grid;
   align-items: center;
   justify-items: center;
   position: relative;
-  background: radial-gradient(ellipse at 92% 0, #d8eeed 0%, transparent 54%), radial-gradient(ellipse at 6% 100%, #e9ddbd 0%, transparent 43%), linear-gradient(145deg, #eef5f5, #dfeceb);
+  background: transparent;
 }
 .acl-card {
   width: 100%;
-  max-width: 550px;
+  max-width: 480px;
   position: relative;
-  padding: clamp(24px, 3vw, 43px);
-  background: #fff;
+  padding: clamp(24px, 2.5vw, 35px);
+  background: rgba(255,255,255,.92);
   border: 1px solid #d1e1e4;
   border-radius: 19px;
-  box-shadow: 0 10px 36px rgba(13,55,65,.10), 0 1px 3px rgba(13,55,65,.05);
+  box-shadow: 0 16px 42px rgba(5,35,48,.22), 0 2px 5px rgba(13,55,65,.08);
   overflow: hidden;
   animation: acl-enter .35s ease-out 1 both;
 }
 @keyframes acl-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 .acl-card::before { content: ""; position: absolute; top: 0; inset-inline: 0; height: 5px; background: linear-gradient(90deg, #d7ad52 0 16%, #11a193 16% 67%, #10425e 67% 100%); }
-.acl-card-heading { display: flex; align-items: center; gap: 15px; margin-bottom: 33px; }
+.acl-card-heading { display: flex; align-items: center; gap: 15px; margin-bottom: 27px; }
 .acl-card-mark { flex: 0 0 auto; width: 60px; height: 60px; display: grid; place-items: center; color: #087c77; background: #e4f4ef; border: 1px solid #c7e7dc; border-radius: 13px; }
 .acl-card-mark svg { width: 29px; height: 29px; }
 .acl-card h2 { margin: 0; color: #0b334c; font-size: clamp(26px, 2.45vw, 38px); font-weight: 900; line-height: 1.25; }
@@ -179,21 +185,25 @@ html:has(.admin-current-login), body:has(.admin-current-login) { background: #e9
   .acl-brand-copy small { font-size: 10px; }
   .acl-back { padding: 7px 9px; min-height: 38px; font-size: 12px; gap: 4px; }
   .acl-back svg { width: 16px; height: 16px; }
-  .acl-zone { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto; }
+  .acl-zone {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto;
+    background:
+      linear-gradient(180deg, rgba(231,244,241,.58) 0%, rgba(225,241,237,.49) 26%, rgba(7,44,61,.58) 48%, rgba(7,44,61,.64) 71%, rgba(7,44,61,.91) 100%),
+      url("/admin-theme-background.svg") center center / cover no-repeat;
+  }
   .acl-login-panel { order: -1; padding: 24px 16px 28px; }
-  .acl-card { padding: 23px; max-width: 540px; }
+  .acl-card { padding: 23px; max-width: 480px; }
   .acl-card-heading { margin-bottom: 24px; gap: 11px; }
   .acl-card-mark { width: 47px; height: 47px; }
   .acl-card-mark svg { width: 24px; height: 24px; }
   .acl-card-heading p { font-size: 14px; }
   .acl-field, .acl-field input { min-height: 55px; }
   .acl-submit { min-height: 53px; }
-  .acl-showcase { min-height: auto; gap: 100px; padding: 26px 16px 20px; border-inline-end: 0; border-top: 3px solid var(--acl-gold); }
+  .acl-showcase { min-height: auto; gap: 100px; padding: 26px 16px 20px; border: 0; }
   .acl-hero-copy h1 { font-size: 35px; }
   .acl-hero-copy h1::after { margin-top: 10px; height: 3px; }
   .acl-hero-copy p { margin-top: 10px; font-size: 16px; line-height: 1.65; }
-  .acl-showcase::before { background-position: center 53%; }
-  .acl-showcase::after { background: linear-gradient(180deg,#082b40 0%,rgba(8,43,64,.94) 26%,rgba(8,43,64,.28) 49%,rgba(8,43,64,.9) 71%,#0a3749 100%); }
   .acl-tools { gap: 6px; }
   .acl-feature { padding: 10px 8px; gap: 6px; border-radius: 9px; }
   .acl-feature-icon { width: 31px; height: 31px; }
