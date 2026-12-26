@@ -1,26 +1,36 @@
 "use client";
-
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import "./admin-shell.css";
+import {preload} from "react-dom";
+import {usePathname} from "next/navigation";
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const overviewTab = pathname === "/admin" || pathname === "/admin/";
-  const studentsTab = pathname.startsWith("/admin/students");
-  const teachersTab = pathname.startsWith("/admin/teachers");
-
-  return <div className={`admin-smart-shell ${studentsTab ? "students-active" : teachersTab ? "teachers-active" : "overview-active"}`} dir="rtl">
-    <aside className="admin-smart-sidebar">
-      <div className="admin-smart-brand"><span>ل</span><div><b>إدارة البوابة</b><small>مركز الإدارة</small></div></div>
-      <nav>
-        <Link className={overviewTab ? "active" : ""} href="/admin" prefetch><span>⌂</span><div><b>النظرة العامة</b><small>المؤشرات والاختصارات</small></div></Link>
-        <Link className={studentsTab ? "active" : ""} href="/admin/students" prefetch><span>🎓</span><div><b>الطلاب والفصول</b><small>القوائم والفصول والطباعة</small></div></Link>
-        <Link className={teachersTab ? "active" : ""} href="/admin/teachers" prefetch><span>👨‍🏫</span><div><b>المعلمون والإسناد</b><small>الحسابات والمواد والصلاحيات</small></div></Link>
-      </nav>
-      <div className="admin-smart-tip"><b>إدارة مباشرة</b><p>تنقل خفيف بين صفحات الإدارة دون طلبات تحقق أو واجهات مكررة داخل القائمة.</p></div>
-      <Link className="admin-smart-home" href="/">العودة للرئيسية</Link>
-    </aside>
-    <section className="admin-smart-content">{children}</section>
-  </div>;
-}
+type IconName="home"|"students"|"teachers";
+const nav:[{href:string;label:string;note:string;icon:IconName},...{href:string;label:string;note:string;icon:IconName}[]]=[
+ {href:"/admin",label:"نظرة عامة",note:"مؤشرات المدرسة",icon:"home"},
+ {href:"/admin/school-stages",label:"الطلاب والفصول",note:"إدارة طلاب وفصول المرحلة الثانوية",icon:"students"},
+ {href:"/admin/teachers",label:"المعلمون والإسناد",note:"المواد والصلاحيات",icon:"teachers"}
+];
+function NavIcon({name}:{name:IconName}){const p={width:21,height:21,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round" as const,strokeLinejoin:"round" as const};if(name==="home")return <svg {...p}><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></svg>;if(name==="students")return <svg {...p}><path d="M4 20v-1.5A4.5 4.5 0 0 1 8.5 14h3a4.5 4.5 0 0 1 4.5 4.5V20"/><circle cx="10" cy="7.5" r="3.5"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 14.7a4.5 4.5 0 0 1 2 3.8V20"/></svg>;return <svg {...p}><path d="M3.5 5.5h17v11h-17zM8 20h8M12 16.5V20"/><path d="m8 10 2.2 2.2L16 7.5"/></svg>}
+export default function AdminShell({children}:{children:React.ReactNode}){
+ preload("/admin-theme-background.svg",{as:"image",fetchPriority:"high"});const pathname=usePathname();const current=nav.filter(x=>x.href==="/admin"?pathname==="/admin":pathname.startsWith(x.href)).at(-1)||nav[0];async function logout(){await fetch("/api/auth/logout",{method:"POST",cache:"no-store"}).catch(()=>undefined);window.location.assign("/admin")}return <div className="a26" dir="rtl"><style>{`
+.a26{--gold:#e5bd62;--gold2:#b98735;min-height:100dvh;position:relative;display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);background:#eef6f8;color:#0b3552;font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif}.a26:before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(247,251,252,.55),rgba(240,248,249,.72)),url('/admin-theme-background.svg') center/cover no-repeat;z-index:0}.a26 *{box-sizing:border-box}.a26-side,.a26-main{position:relative;z-index:1}.a26-side{height:100dvh;position:sticky;top:0;padding:18px 13px;display:flex;flex-direction:column;background:rgba(3,27,40,.80);border-left:1px solid rgba(229,189,98,.20);backdrop-filter:blur(7px)}.a26-brand{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:3px 4px 17px;border-bottom:1px solid rgba(229,189,98,.16)}.a26-brand img{border-radius:14px;border:1px solid rgba(229,189,98,.55)}.a26-brand small,.a26-user small{display:block;color:#a7bbc1;font-size:9px;font-weight:700}.a26-brand strong{display:block;margin-top:3px;font-size:13px;color:#fff;white-space:nowrap}.a26-brand>div{flex-basis:100%}.a26-nav{display:grid;gap:7px;margin-top:16px}.a26-nav a{min-height:58px;display:grid;grid-template-columns:38px 1fr;align-items:center;gap:9px;padding:7px 9px;border:1px solid transparent;border-radius:13px;color:#d6e1e4;text-decoration:none}.a26-nav a:hover{border-color:rgba(229,189,98,.22);background:rgba(229,189,98,.06)}.a26-nav a.active{border-color:rgba(229,189,98,.42);background:linear-gradient(135deg,rgba(151,104,25,.30),rgba(255,255,255,.04));color:#f5d57e}.a26-nav-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.06);color:#dcb85f}.a26-nav-copy b{display:block;font-size:11px}.a26-nav-copy small{display:block;margin-top:3px;font-size:8px;color:#8fa7ae}.a26-user{margin-top:auto;padding:13px;border:1px solid rgba(229,189,98,.18);border-radius:14px;background:rgba(255,255,255,.035)}.a26-user b{display:block;font-size:12px;color:#fff;margin:4px 0 9px}.a26-user button{width:100%;border:1px solid rgba(229,189,98,.28);border-radius:9px;padding:8px;background:rgba(185,135,53,.13);color:#f1cd72;font-weight:900;cursor:pointer}.a26-main{min-width:0;padding:10px clamp(16px,3vw,38px) 16px;background:transparent}.a26-head{min-height:64px;padding:10px 21px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(229,189,98,.18);background:transparent}.a26-head small{font-size:11px;color:#b98a1d;font-weight:900}.a26-head h1{margin:2px 0;color:#042c4a;font-size:22px}.a26-head p{margin:0;color:#416d85;font-weight:700;font-size:9px}.a26-mark{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(88,202,154,.18);border-radius:999px;background:rgba(36,120,88,.12);color:#0c6b45;font-size:11px;background:rgba(255,255,255,.85);font-weight:900}.a26-mark:before{content:"";width:7px;height:7px;border-radius:50%;background:#58d6a1}.a26-work{padding-top:8px}.a26-gate{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:9px;background:#061923;color:#e7c568}.a26-gate img{border-radius:18px}.a26-gate span{font-size:10px;color:#8fa7ae}@media(max-width:850px){.a26{grid-template-columns:1fr}.a26-side{height:auto;position:relative;padding:9px 10px}.a26-brand{padding:2px 2px 9px}.a26-brand img{width:42px;height:42px}.a26-nav{display:flex;overflow-x:auto;margin-top:8px;gap:6px}.a26-nav a{flex:0 0 142px;min-height:52px;grid-template-columns:34px 1fr;padding:5px 7px}.a26-nav-icon{width:34px;height:34px}.a26-user{display:none}.a26-main{padding:9px 10px 25px}.a26-head{min-height:86px;padding:14px 10px}.a26-head h1{font-size:21px}.a26-mark{display:none}}
+.a26-side{background:linear-gradient(180deg,#0a2e4f,#0d4a63 55%,#0a2e4f)!important;border-inline-end:3px solid #d9a93f}
+.a26-nav a{border-radius:99px!important;padding:11px 16px!important}
+.a26-nav small{display:none!important}
+.a26-nav a.active{background:linear-gradient(90deg,rgba(217,169,63,.35),rgba(255,255,255,.08))!important;border:1px solid rgba(217,169,63,.65)!important}
+.a26-brand{border-bottom:1px solid rgba(217,169,63,.4);padding-bottom:14px}
+.a26-side{position:relative;overflow:hidden}
+.a26-side::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% 12%,rgba(229,189,98,.35),transparent 42%),radial-gradient(circle at 15% 85%,rgba(45,180,190,.28),transparent 45%);pointer-events:none;animation:a26Glow 7s ease-in-out infinite alternate}
+@keyframes a26Glow{from{opacity:.55;transform:translateY(0)}to{opacity:1;transform:translateY(-14px)}}
+.a26-nav a{transition:transform .25s,background .25s}
+.a26-nav a:hover{transform:translateX(-4px)}
+.a26-brand img{transition:transform .3s}
+.a26-brand img:hover{transform:scale(1.07) rotate(-2deg)}
+.a26-side{border-radius:0 0 0 46px;border-inline-end:none;box-shadow:-6px 0 0 #d9a93f}
+.a26-head{background:transparent!important;border:none!important;box-shadow:none!important;min-height:54px!important}
+.a26-work{padding-top:2px!important}
+.a26-head>div:first-child{display:none!important}
+.a26-head{justify-content:flex-end!important;min-height:40px!important;padding:6px 10px!important}
+.a26-main{padding:4px clamp(14px,2.5vw,34px) 12px!important}
+.a26-side{border-radius:0 0 0 64px!important}
+.a26-side{position:sticky!important;top:0!important;height:100dvh!important;min-height:100dvh!important;align-self:start!important;overflow-y:auto!important}`}</style><aside className="a26-side"><div className="a26-brand"><span style={{background:"rgba(255,255,255,.95)",borderRadius:12,padding:"3px 7px",display:"grid",placeItems:"center"}}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="شعار مدارس التهذيب" style={{height:40,width:"auto"}} /></span><Image src="/icons/lahooni-identity-320.jpg" alt="شعار منصة أستاذ لحوني التعليمية" width={46} height={46}/><div><small>بوابة الإدارة</small><strong>بيت الموهبة والإبداع</strong></div></div><nav className="a26-nav">{nav.map(x=>{const active=x.href==="/admin"?pathname==="/admin":pathname.startsWith(x.href);return <Link prefetch={false} key={x.href} href={x.href} className={active?"active":""}><span className="a26-nav-icon"><NavIcon name={x.icon}/></span><span className="a26-nav-copy"><b>{x.label}</b><small>{x.note}</small></span></Link>})}</nav><div className="a26-user"><small>مدير البوابة</small><b>الأستاذ حسن علي الطويل</b><button onClick={logout}>تسجيل الخروج</button></div></aside><section className="a26-main"><header className="a26-head"><div><small>لوحة الإدارة المدرسية</small><h1>{current.label}</h1><p>{current.note}</p></div><span className="a26-mark">النظام متصل</span></header><main className="a26-work">{children}</main></section></div>}

@@ -155,10 +155,6 @@ html:has(.admin-current-login), body:has(.admin-current-login) { background: #e9
 .acl-footer { min-height: 46px; padding: 10px 18px max(10px, env(safe-area-inset-bottom)); display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; color: #c8dce1; background: #06283c; text-align: center; font-size: 13px; font-weight: 500; }
 .acl-footer b { color: #edca78; font-weight: 700; }
 .acl-footer-line { width: 1px; height: 15px; background: #ffffff38; }
-.acl-loading { display: grid; grid-template-rows: auto auto auto; align-content: center; justify-items: center; gap: 9px; background: #e9f2f1; }
-.acl-loading img { border-radius: 17px; border: 1px solid #c7a55a; }
-.acl-loading h1 { margin: 0; font-size: 28px; color: #103b51; }
-.acl-loading p { margin: 0; color: var(--acl-muted); font-size: 15px; }
 @media (min-width: 1500px) {
   .acl-feature { padding: 18px; gap: 12px; }
   .acl-feature small { font-size: 15px; }
