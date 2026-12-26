@@ -16,6 +16,26 @@ const ORDINALS:Record<string,string>={"1":"1","اول":"1","الاول":"1","ا�
 export function clean(value:unknown){return String(value??"").replace(/\s+/g," ").trim()}
 export function westernDigits(value:unknown){return clean(value).replace(/[٠-٩]/g,d=>String(ARABIC_DIGITS.indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))}
 export function normalizeArabic(value:unknown){return westernDigits(value).replace(/[\u064B-\u065F\u0670]/g,"").replace(/ـ/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLowerCase()}
+
+// Guardian names entered by administration always take precedence.
+// For records without one, derive a display-only suggestion from the student's
+// full name; never make additional roster writes or infer a phone number.
+export function inferGuardianName(studentName:unknown):string {
+  const parts=clean(studentName).split(" ").filter(Boolean);
+  if(parts.length<2)return "";
+  const first=normalizeArabic(parts[0]),second=normalizeArabic(parts[1]);
+  const compound=first==="عبد"||(second==="الدين"&&["نور","صلاح","سيف","علاء","بدر","شمس","عز","جمال","بهاء","ضياء","عماد","تقي"].includes(first))||(first==="ابو"&&second==="بكر")||(first==="زين"&&second==="العابدين");
+  const skip=compound?2:1;
+  const rest=parts.slice(skip);
+  if(rest.length>1&&["بن","ابن"].includes(normalizeArabic(rest[0])))rest.shift();
+  return rest.join(" ");
+}
+export function resolveGuardianName(student:{name?:unknown;guardianName?:unknown;parentName?:unknown}){
+  const saved=clean(student.guardianName)||clean(student.parentName);
+  const inferred=saved?"":inferGuardianName(student.name);
+  return {guardianName:saved||inferred,guardianNameInferred:!saved&&!!inferred};
+}
+
 function ordinalValues(value:unknown){const normalized=normalizeArabic(value).replace(/[\/_\-–—]+/g," ");const tokens=normalized.split(/\s+/).filter(Boolean);const values:string[]=[];for(const token of tokens){const direct=ORDINALS[token];if(direct)values.push(direct);else{const numeric=token.match(/^\d+$/)?.[0];if(numeric)values.push(numeric)}}return values}
 export function gradeNumber(value:unknown):1|2|3|null{const exact=Number(westernDigits(value));if(exact===1||exact===2||exact===3)return exact;const first=ordinalValues(value).find(i=>i==="1"||i==="2"||i==="3");return first?Number(first) as 1|2|3:null}
 export function schoolStage(value:unknown,className?:unknown):SchoolStage{const source=normalizeArabic(`${clean(value)} ${clean(className)}`);if(source.includes("متوسط")||source.includes("middle"))return "middle";return "secondary"}
