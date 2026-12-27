@@ -21,7 +21,8 @@ function coverLogo(ctx:CanvasRenderingContext2D,img:HTMLImageElement,x:number,y:
   ctx.drawImage(img,x+(size-w)/2,y+(size-h)/2,w,h);ctx.restore();
 }
 function drawCard(canvas:HTMLCanvasElement,qr:HTMLCanvasElement,school:HTMLImageElement,brand:HTMLImageElement,props:Omit<Props,"onReady">,fontFamily:string){
-  const ctx=canvas.getContext("2d");if(!ctx)throw new Error("تعذر إنشاء الصورة في هذا المتصفح.");
+  const context=canvas.getContext("2d");if(!context)throw new Error("تعذر إنشاء الصورة في هذا المتصفح.");
+  const ctx:CanvasRenderingContext2D=context;
   const font=fontFamily || 'Arial, sans-serif';
   function line(text:string,x:number,y:number,size:number,max:number,color:string,bold=true,align:CanvasTextAlign="center",direction:CanvasDirection="rtl"){
     ctx.direction=direction;ctx.textAlign=align;ctx.textBaseline="middle";
