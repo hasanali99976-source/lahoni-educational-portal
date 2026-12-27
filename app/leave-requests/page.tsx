@@ -12,6 +12,7 @@ import WelcomeCard, { STUDENT_PORTAL_URL, type WelcomeAttachment } from "./welco
 import "./bridge-command-center.css";
 import "./bridge-contact-queue.css";
 import "./bridge-dispatch-studio.css";
+import "./bridge-live-console.css";
 
 type Workspace = { workspaceKey: string; subjectId: string; subjectName: string; grade: number | null; gradeLabel: string; stage?: "middle" | "secondary" };
 type Note = { label: string; message: string; createdAt: string; type?: string; status?: string };
@@ -113,20 +114,15 @@ function buildGuardianMessage(r: Row, type: string, teacher: string, subject: st
   if (type === "welcome") {
     return [
       "السلام عليكم ورحمة الله وبركاته،",
-      "ولي أمر الطالب الكريم، أسعد الله أوقاتكم بكل خير.",
+      "ولي أمر الطالب الكريم، أهلًا بكم في فصل دراسي جديد. نتمنى لابنكم رحلةً تعليميةً حافلة بالنجاح والتميّز.",
       "",
-      "يسرّني أن أرحب بكم وبابنكم في بداية الفصل الدراسي الجديد، ونسأل الله أن يكون فصلًا حافلًا بالنجاح والتميّز. يسعدنا تعاونكم معنا في متابعة رحلته التعليمية من خلال منصة بيت الموهبة والإبداع.",
-      "",
-      "*بيانات الطالب للدخول إلى البوابة:*",
+      "*بيانات دخول بوابة الطالب:*",
       `الطالب: ${r.name}`,
       `الفصل: ${r.className}`,
       `كود الدخول: *${r.code}*`,
-      "",
-      "بوابة الطالب وولي الأمر:",
       STUDENT_PORTAL_URL,
-      "أدخلوا الحرفين ثم الأرقام الأربعة كما في الكود المخصص لابنكم. وفي حال تعذر الدخول، يرجى التواصل مع إدارة المدرسة.",
+      "أدخلوا الحرفين ثم الأرقام الأربعة. عند تعذر الدخول يرجى التواصل مع إدارة المدرسة.",
       "",
-      "نعتز بشراكتكم، ونتطلع إلى فصل دراسي مميز لأبنائنا الطلاب.",
       `معلم ${subject}: ${instructor}`,
       "مدارس التهذيب الأهلية",
       "منصة بيت الموهبة والإبداع | بوابة أستاذ لحوني التعليمية",
@@ -634,7 +630,7 @@ export default function FamilyBridgePage() {
 
               {(view === "all" || view === "attendance") && <div className="ws-status-key" aria-label="دليل ألوان الحالات"><span>دليل الحالات</span><span className="key-present"><i/>حضور</span><span className="key-absent"><i/>غياب وهروب</span><span className="key-late"><i/>تأخر</span><span className="key-excused"><i/>استئذان</span></div>}
               <section className="ws-dispatch" aria-label="لوحة تشغيل مركز الاتصالات">
-                <header className="ws-dispatch-head"><div className="ws-dispatch-title"><span className="ws-dispatch-icon"><Icon name="headset"/></span><div><h3>قائمة الاتصال بالأسرة</h3><p>{currentView.label} · {busy ? "جارٍ التحميل" : `${shown.length} من ${matches.length} طالبًا`}</p></div></div><span className="ws-queue-order"><Icon name="grid"/>{sort === "priority" ? "الأولوية للمتابعة" : sort === "name" ? "ترتيب بالاسم" : sort === "low" ? "الأقل تحصيلًا أولًا" : sort === "high" ? "الأعلى تحصيلًا أولًا" : "الأكثر حالات أولًا"}</span></header>
+                <header className="ws-dispatch-head"><div className="ws-dispatch-title"><span className="ws-dispatch-icon"><Icon name="headset"/></span><div><h3>مركز الاتصالات الأسرية</h3><p>{currentView.label} · {busy ? "جارٍ التحميل" : `${shown.length} من ${matches.length} طالبًا`}</p></div></div><span className="ws-queue-order"><Icon name="grid"/>{sort === "priority" ? "الأولوية للمتابعة" : sort === "name" ? "ترتيب بالاسم" : sort === "low" ? "الأقل تحصيلًا أولًا" : sort === "high" ? "الأعلى تحصيلًا أولًا" : "الأكثر حالات أولًا"}</span></header>
                 <div className="ws-dispatch-metrics">
                   <button type="button" className="dispatch-metric m-ready" disabled={busy||!phoneKnown} aria-pressed={filter==="ready"} onClick={()=>selectView("contacts","ready")}><span><Icon name="phone"/> جاهزون للتواصل</span><b>{busy||!phoneKnown?"—":filterCounts.ready}</b><i>رقم ولي أمر متوفر</i></button>
                   <button type="button" className="dispatch-metric m-missing" disabled={busy||!phoneKnown} aria-pressed={filter==="nophone"} onClick={()=>selectView("contacts","nophone")}><span><Icon name="alert"/> أرقام غير مسجلة</span><b>{busy||!phoneKnown?"—":filterCounts.nophone}</b><i>تحتاج تحديثًا من الإدارة</i></button>
@@ -642,7 +638,15 @@ export default function FamilyBridgePage() {
                   <button type="button" className="dispatch-metric m-prepared" disabled={busy} aria-pressed={filter==="prepared"} onClick={()=>selectView("contacts","prepared")}><span><Icon name="chat"/> محادثات جُهّزت</span><b>{busy?"—":filterCounts.prepared}</b><i>لهذه الجلسة، لا تعني الإرسال</i></button>
                   <button type="button" className="dispatch-welcome" disabled={busy} onClick={()=>selectView("welcome")}><span><Icon name="chat"/></span><div><strong>رسائل الترحيب</strong><small>الرسالة وبطاقة الدخول</small></div><Icon name="chevron"/></button>
                 </div>
-                {!busy && phoneKnown && phonesUnknown>0 && <div className="ws-only-unknown"><Icon name="alert"/>{phonesUnknown} طالبًا لم يتم التحقق من رقم ولي أمره</div>}
+                {!busy && phoneKnown && matches.length > 0 && <div className="ws-dispatch-meter">
+                  <div className="ws-meter-title"><Icon name="phone"/><span>جاهزية الاتصال</span><strong dir="ltr">{pct(filterCounts.ready/matches.length*100)}</strong></div>
+                  <div className="ws-meter-track" role="img" aria-label={`جاهزية الأرقام: ${filterCounts.ready} متوفر، ${filterCounts.nophone} غير مسجل، ${phonesUnknown} غير متحقق`}>
+                    {filterCounts.ready>0 && <i className="meter-ready" style={{flex:filterCounts.ready}}/>}
+                    {filterCounts.nophone>0 && <i className="meter-missing" style={{flex:filterCounts.nophone}}/>}
+                    {phonesUnknown>0 && <i className="meter-unknown" style={{flex:phonesUnknown}}/>}
+                  </div>
+                  <div className="ws-meter-labels"><span><i className="meter-ready"/>متوفر <b>{filterCounts.ready}</b></span><span><i className="meter-missing"/>غير مسجل <b>{filterCounts.nophone}</b></span>{phonesUnknown>0 && <span><i className="meter-unknown"/>غير متحقق <b>{phonesUnknown}</b></span>}</div>
+                </div>}
               </section>
               <div className={`ws-list-head ws-queue-${view}`} aria-hidden="true"><div className="ws-list-head-student"><Icon name="users"/> الطالب والفصل</div>{visibleColumns.map(col=><div key={col} className={`ws-list-head-${col}`}>{columnLabels[col]}</div>)}<div className="ws-list-head-contact"><Icon name="phone"/> التواصل مع ولي الأمر</div></div>
               <ul className="ws-queue-list" aria-label="قائمة الطلاب وملفات التواصل" aria-busy={busy}>
