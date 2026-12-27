@@ -61,3 +61,20 @@ export function absenceScopeLabel(ids:string[],classes:AbsenceClass[]){
   if(ids.length===1)return classes.find(c=>c.id===ids[0])?.name||ids[0];
   return ids.length+" فصول محددة";
 }
+
+export type AbsenceGradeSummary={grade:number;name:string;absent:number;recordedClasses:number;totalClasses:number};
+// Same scoped class totals used by the existing report. No extra reads, and a
+// class without a saved register is never treated as a class with zero absence.
+export function summarizeAbsenceGrades(classRows:ReturnType<typeof scopeAbsenceInsights>["classRows"]):AbsenceGradeSummary[]{
+  const grouped=new Map<number,AbsenceGradeSummary>();
+  for(const row of classRows){
+    const grade=Number(row.id.split("-")[0]);
+    if(![1,2,3].includes(grade))continue;
+    const total=grouped.get(grade)||{grade,name:ABSENCE_GRADE_NAMES[grade],absent:0,recordedClasses:0,totalClasses:0};
+    total.absent+=row.absent;
+    total.totalClasses++;
+    if(row.days>0)total.recordedClasses++;
+    grouped.set(grade,total);
+  }
+  return [...grouped.values()].sort((a,b)=>a.grade-b.grade);
+}

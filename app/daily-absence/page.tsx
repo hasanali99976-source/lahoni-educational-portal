@@ -3,7 +3,7 @@ import "./absence.css";
 import "./absence-workspace-design.css";
 import "./absence-insights.css";
 import {AnalyticsPanel,ReportPanel,ScopePicker,PeriodPicker,absencePeriodLabel,type AbsencePeriod} from "./absence-insights";
-import {buildAbsenceInsights,scopeAbsenceInsights,absenceScopeLabel,type InsightData} from "../../lib/daily-absence-insights";
+import {buildAbsenceInsights,scopeAbsenceInsights,absenceScopeLabel,summarizeAbsenceGrades,type InsightData} from "../../lib/daily-absence-insights";
 import {useEffect,useMemo,useRef,useState} from "react";
 import * as XLSX from "xlsx";
 import {downloadAbsencePdf,type AbsencePdfRow} from "./absence-pdf";
@@ -29,7 +29,7 @@ useEffect(()=>{if(!((workspaceTab==="analytics"&&analyticsPeriod==="all")||(work
 async function exportRankingPdf(){if(!cumulativeRanking||rankingPdfBusy||reportBusy)return;setRankingPdfBusy(true);setMessage("");try{
  const insight=scopeAbsenceInsights(cumulativeRanking.insights,reportIds,students,classes);
  const rows:AbsencePdfRow[]=insight.students.filter(s=>s.count>0).map(s=>({name:s.name,section:s.className,count:s.count}));
- await downloadAbsencePdf({title:"كشف الطلاب الأكثر غيابًا",scope:absenceScopeLabel(reportIds,classes),from:FIRST_ABSENCE_DATE,to:cumulativeRanking.through,rows,recorded:insight.recordedDays>0,ranking:true,filename:"كشف-الغياب-التراكمي.pdf"});
+ await downloadAbsencePdf({title:"كشف الطلاب الأكثر غيابًا",scope:absenceScopeLabel(reportIds,classes),from:FIRST_ABSENCE_DATE,to:cumulativeRanking.through,rows,recorded:insight.recordedDays>0,ranking:true,gradeSummary:summarizeAbsenceGrades(insight.classRows),filename:"كشف-الغياب-التراكمي.pdf"});
  setMessage("✓ تم تجهيز كشف الغياب التراكمي كاملًا");
 }catch(e){setMessage("تعذر تجهيز PDF: "+(e instanceof Error?e.message:String(e)))}finally{setRankingPdfBusy(false)}}
 const analyticsData=useMemo(()=>buildAbsenceInsights(analyticsDocs),[analyticsDocs]);
@@ -71,8 +71,9 @@ async function exportPdf(options?:{from:string;to:string;scope:string;records:Do
     const records=[...dedup.values()];
     const fromDay=options?.from??reportFrom,toDay=options?.to??reportTo;
     const rows=records.flatMap(r=>Object.entries(r.records||{}).filter(([,v])=>v?.status==="absent").map(([id,v])=>({studentId:id,name:v.name,section:r.className||r.classId,classId:r.classId,grade:Number(r.classId.split("-")[0]),date:r.date}))).sort((a,b)=>a.classId.localeCompare(b.classId,"ar",{numeric:true})||a.name.localeCompare(b.name,"ar",{sensitivity:"base"})||a.date.localeCompare(b.date)||a.studentId.localeCompare(b.studentId));
-    await downloadAbsencePdf({title:absencePeriodLabel(reportMode),scope:absenceScopeLabel(ids,classes),from:fromDay,to:toDay,rows,recorded:records.length>0,filename:"كشف-الغياب-"+fromDay+"-"+toDay+".pdf"});
-    setMessage("✓ تم إنشاء كشف الغياب كاملًا، بدءًا من أسماء الطلاب");
+    const insight=scopeAbsenceInsights(buildAbsenceInsights(records),ids,[],classes);
+    await downloadAbsencePdf({title:absencePeriodLabel(reportMode),scope:absenceScopeLabel(ids,classes),from:fromDay,to:toDay,rows,recorded:records.length>0,gradeSummary:summarizeAbsenceGrades(insight.classRows),filename:"كشف-الغياب-"+fromDay+"-"+toDay+".pdf"});
+    setMessage("✓ تم إنشاء كشف الغياب كاملًا مع ملخص الصفوف ثم أسماء الطلاب");
   }catch(e){setMessage("تعذر إنشاء PDF: "+(e instanceof Error?e.message:String(e)))}
   finally{pdfInFlight.current=false;setReportBusy(false)}
 }
@@ -86,8 +87,11 @@ async function exportExcel(){if(!reportValid||reportBusy||rankingPdfBusy)return;
  const rows=alltime?data.students.flatMap(s=>s.classDays.filter(c=>!reportIds.length||reportIds.includes(c.classId)).flatMap(c=>c.dates.map(date=>({"التاريخ":date,"الصف / الفصل":c.className,"كود الطالب":s.id,"اسم الطالب":s.name,"الحالة":"غائب"})))):selected.flatMap(d=>Object.entries(d.records||{}).filter(([,v])=>v.status==="absent").map(([id,v])=>({"التاريخ":d.date,"الصف / الفصل":d.className,"كود الطالب":id,"اسم الطالب":v.name,"الحالة":"غائب"})));
  const book=XLSX.utils.book_new();
  const append=(sheet:XLSX.WorkSheet,name:string,widths:number[])=>{sheet["!cols"]=widths.map(wch=>({wch}));sheet["!views"]=[{rightToLeft:true}];XLSX.utils.book_append_sheet(book,sheet,name)};
- const sheet=XLSX.utils.json_to_sheet(rows,{header:["التاريخ","الصف / الفصل","كود الطالب","اسم الطالب","الحالة"]});if(rows.length)sheet["!autofilter"]={ref:"A1:E"+(rows.length+1)};append(sheet,"سجل الغياب",[17,26,19,43,15]);
  const actualFrom=alltime?FIRST_ABSENCE_DATE:reportFrom,actualTo=alltime?cumulativeRanking!.through:reportTo;
+ const grades=summarizeAbsenceGrades(insight.classRows);
+ append(XLSX.utils.aoa_to_sheet([["ملخص الغياب حسب الصف"],["من تاريخ",actualFrom],["إلى تاريخ",actualTo],["النطاق",absenceScopeLabel(reportIds,classes)],[],["الصف","حالات الغياب","الفصول المرصودة","الفصول المحددة"],...grades.map(g=>[g.name,g.recordedClasses?g.absent:"لا يوجد رصد",g.recordedClasses,g.totalClasses])]),"ملخص الصفوف",[29,24,24,24]);
+ const sheet=XLSX.utils.json_to_sheet(rows,{header:["التاريخ","الصف / الفصل","كود الطالب","اسم الطالب","الحالة"]});if(rows.length)sheet["!autofilter"]={ref:"A1:E"+(rows.length+1)};append(sheet,"سجل الغياب",[17,26,19,43,15]);
+
  append(XLSX.utils.aoa_to_sheet([["تقرير الغياب - منصة بيت الموهبة والإبداع"],["من تاريخ",actualFrom],["إلى تاريخ",actualTo],["النطاق",absenceScopeLabel(reportIds,classes)],["إجمالي حالات الغياب",insight.absent],["الطلاب المتغيبون",insight.absentStudents],["أيام الرصد",insight.recordedDays],[],["الفصل","حالات الغياب","حالات الحضور","أيام الرصد","نسبة الغياب"],...insight.classRows.map(c=>[c.name,c.absent,c.present,c.days,c.rate===null?"لا يوجد رصد":c.rate.toFixed(1)+"%"])]),"الملخص",[37,22,22,20,20]);
  append(XLSX.utils.json_to_sheet(insight.students.map((s,i)=>({"م":i+1,"اسم الطالب":s.name,"الفصل":s.className,"أيام الغياب المسجلة":s.count,"تواريخ الغياب":s.dates.join("، ")})),{header:["م","اسم الطالب","الفصل","أيام الغياب المسجلة","تواريخ الغياب"]}),"جميع الطلاب",[7,36,26,20,60]);
  XLSX.writeFile(book,"تقرير-الغياب-"+actualFrom+"-"+actualTo+".xlsx");setMessage("✓ تم تجهيز Excel لجميع الحالات في النطاق المحدد");

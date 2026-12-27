@@ -1,8 +1,9 @@
 import {jsPDF} from "jspdf";
 import html2canvas from "html2canvas";
+import type {AbsenceGradeSummary} from "../../lib/daily-absence-insights";
 
 export type AbsencePdfRow={name:string;section:string;date?:string;count?:number;grade?:number};
-type Options={title:string;scope:string;from:string;to:string;rows:AbsencePdfRow[];recorded:boolean;ranking?:boolean;filename:string};
+type Options={title:string;scope:string;from:string;to:string;rows:AbsencePdfRow[];recorded:boolean;ranking?:boolean;filename:string;gradeSummary?:AbsenceGradeSummary[]};
 
 const esc=(v:unknown)=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]||ch));
 const fmt=(d:string,calendar:string,long=false)=>{
@@ -12,6 +13,15 @@ const fmt=(d:string,calendar:string,long=false)=>{
 const range=(from:string,to:string,calendar:string)=>fmt(from,calendar,true)+(to!==from?" – "+fmt(to,calendar,true):"");
 const WIDTH=794,HEIGHT=1123;
 const signatures='<div style="display:flex;justify-content:space-between;gap:14px;border-top:1px solid #bed5de;padding:10px 2px 4px;font-size:12px;line-height:1.55"><div><b>مشرف متابعة الغياب: الأستاذ صادق الخلف</b><br>التوقيع: __________________</div><div><b>وكيل شؤون الطلاب: الأستاذ جهاد الهاشم</b><br>التوقيع: __________________</div></div>';
+function gradeSummaryMarkup(rows:AbsenceGradeSummary[]){
+ if(!rows.length)return "";
+ const number=(n:number)=>n.toLocaleString("ar-SA");
+ const cell="padding:5px 10px;border:1px solid #cedce3;vertical-align:middle;";
+ return '<section style="flex:none;border:1px solid #d3e1e6;border-radius:6px;overflow:hidden">'+
+ '<div style="padding:6px 10px;background:#e8f1f4;color:#174b61;font-size:13px;font-weight:900">ملخص الغياب حسب الصف · السجلات المحفوظة</div>'+
+ '<table dir="rtl" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;text-align:right"><colgroup><col style="width:44%"><col style="width:29%"><col style="width:27%"></colgroup><thead><tr style="background:#174b61;color:#fff"><th style="'+cell+'">الصف</th><th style="'+cell+'text-align:center">حالات الغياب</th><th style="'+cell+'text-align:center">الفصول المرصودة</th></tr></thead><tbody>'+
+ rows.map((r,i)=>'<tr style="background:'+(i%2?"#f2f7fa":"#fff")+'"><td style="'+cell+'font-weight:800">'+esc(r.name)+'</td><td style="'+cell+'text-align:center;color:'+(r.recordedClasses?"#a43442":"#647783")+';font-weight:900">'+(r.recordedClasses?number(r.absent):"لا يوجد رصد")+'</td><td style="'+cell+'text-align:center;color:#31566d">'+number(r.recordedClasses)+' / '+number(r.totalClasses)+'</td></tr>').join("")+'</tbody></table></section>';
+}
 function markup(options:Options,rows:AbsencePdfRow[],offset:number,page:number,pages:number,last:boolean){
  const showDates=!options.ranking&&options.from!==options.to;
  const cell="padding:5px 8px;border:1px solid #cedce3;vertical-align:middle;line-height:1.35;overflow-wrap:anywhere;";
@@ -28,6 +38,7 @@ function markup(options:Options,rows:AbsencePdfRow[],offset:number,page:number,p
  +'<div><div style="font-size:11.5px;color:#f2cf83;font-weight:800">مدارس التهذيب الأهلية · المرحلة الثانوية</div><h1 style="font-size:21px;line-height:1.25;margin:2px 0 1px;color:#fff;font-weight:900">'+esc(options.title)+'</h1><div style="font-size:12px;color:#e1eff4;font-weight:750">'+esc(options.scope)+'</div></div>'
  +'<img alt="شعار المنصة" src="/icons/bait-almawhiba-192.png" style="width:46px;height:46px;object-fit:contain;background:#fff;border-radius:7px;padding:2px;box-sizing:border-box"></header>'
  +'<div style="display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;border:1px solid #d6e4e9;background:#f0f6f8;border-radius:5px;padding:6px 9px;font-size:11.5px;line-height:1.4;color:#33576b;font-weight:800"><span>الميلادي: '+esc(range(options.from,options.to,"gregory"))+'</span><span>الهجري: '+esc(range(options.from,options.to,"islamic-umalqura"))+'</span></div>'
+ +(offset===0?gradeSummaryMarkup(options.gradeSummary||[]):"")
  +'<div style="flex:none;min-width:0">'+table+'</div>'
  +'<div style="flex:none;margin-top:auto" data-pdf-footer="true">'+(last?signatures:"")+'<footer style="display:flex;justify-content:space-between;gap:6px;border-top:1px solid #d9e4e9;padding:6px 0 0;font-size:11px;color:#426377;font-weight:700"><span>منصة بيت الموهبة والإبداع · السجلات المحفوظة فقط</span><span>'+(last?(options.ranking?"الطلاب المتغيبون: ":"إجمالي الحالات: ")+options.rows.length+" · ":"")+'صفحة '+page+' من '+pages+'</span></footer></div></div>';
 }
