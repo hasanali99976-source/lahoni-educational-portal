@@ -84,3 +84,44 @@ dialog.tm-notes-dialog .cert-note-history li .tm-entry-footer{padding-top:6px;bo
 @media(prefers-reduced-motion:reduce){dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog)[open],.tm-class-progress-track i,dialog.sm-dialog .sm-options label{animation:none!important;transition:none!important}}
 }
 @media print{dialog:is(.sm-dialog,.cert-note-dialog,.gb-dialog,.tt-dialog){display:none!important}}
+
+/* Counselor referrals: same teacher identity, a compact accessible form. */
+@media screen{
+ dialog.tm-referral-dialog.cert-note-dialog[open]{width:min(620px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;overflow:auto!important;border-radius:17px!important}
+ dialog.tm-referral-dialog .tm-note-title{align-items:center}
+ dialog.tm-referral-dialog .tm-note-title>div{min-width:0;overflow-wrap:anywhere}
+ dialog.tm-referral-dialog.cert-note-dialog .cert-note-dialog-inner>form.tm-referral-form{padding:0!important;gap:0!important}
+ dialog.tm-referral-dialog .tm-referral-body{display:grid;gap:13px;padding:16px 18px 15px;background:#fff}
+ dialog.tm-referral-dialog .tm-referral-field{gap:6px;font-size:13px;font-weight:800;color:#294e64}
+ dialog.tm-referral-dialog .tm-referral-field select{min-height:43px;border-inline-start:3px solid #168a7b!important;background:#f7fbfb!important}
+ dialog.tm-referral-dialog .tm-referral-field textarea{min-height:104px!important;resize:vertical;max-height:36dvh;background:#f8fbfd!important}
+ dialog.tm-referral-dialog .tm-referral-field :is(select,textarea):focus{border-color:#179486!important}
+ dialog.tm-referral-dialog .tm-referral-options{display:grid;min-width:0;padding:0;margin:0;border:0}
+ dialog.tm-referral-dialog .tm-referral-options legend{font-weight:800;color:#294e64;font-size:13px;margin:0 0 7px;padding:0}
+ dialog.tm-referral-dialog .tm-referral-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ dialog.tm-referral-dialog label.tm-referral-choice{--rf-tone:#137d70;--rf-bg:#e9f7f0;--rf-edge:#b4ded0;display:flex!important;align-items:center;gap:8px;min-height:58px;padding:9px 10px;border:1px solid #d5e3e9;border-radius:10px;background:#f7fafb;color:#31566a;font-size:12px;line-height:1.5;cursor:pointer}
+ dialog.tm-referral-dialog label.tm-referral-choice.student{--rf-tone:#356c9d;--rf-bg:#eaf3fb;--rf-edge:#bed7ed}
+ dialog.tm-referral-dialog label.tm-referral-choice.selected{background:var(--rf-bg);border-color:var(--rf-edge);color:var(--rf-tone);box-shadow:inset -3px 0 var(--rf-tone)}
+ dialog.tm-referral-dialog label.tm-referral-choice:has(input:disabled){cursor:default}
+ dialog.tm-referral-dialog .tm-referral-choice-icon{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:#fff9;border:1px solid var(--rf-edge);color:var(--rf-tone)}
+ dialog.tm-referral-dialog .tm-referral-choice-icon svg{width:17px;height:17px}
+ dialog.tm-referral-dialog label.tm-referral-choice>span:nth-child(2){flex:1}
+ dialog.tm-referral-dialog label.tm-referral-choice>input[type=checkbox]{appearance:auto!important;display:block!important;width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important;margin:0!important;padding:0!important;accent-color:var(--rf-tone);cursor:pointer}
+ dialog.tm-referral-dialog .tm-referral-footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:12px 18px;background:#f4f8fa;border-top:1px solid #dbe7ec}
+ dialog.tm-referral-dialog .tm-referral-footer button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 17px;border-radius:9px;font:inherit!important;font-weight:800!important;font-size:13px!important;cursor:pointer;box-sizing:border-box}
+ dialog.tm-referral-dialog .tm-referral-cancel{background:#fff!important;color:#31566c!important;border:1px solid #cddde4!important;min-width:79px}
+ dialog.tm-referral-dialog .tm-referral-submit{background:linear-gradient(110deg,#0c5570,#0c8d7b)!important;color:#fff!important;border:1px solid #107b73!important;flex:1;box-shadow:0 3px 9px #146c6a23}
+ dialog.tm-referral-dialog .tm-referral-submit svg{width:18px;height:18px}
+ dialog.tm-referral-dialog .tm-referral-submit:hover:not(:disabled){background:linear-gradient(110deg,#0b455f,#087d6e)!important}
+ dialog.tm-referral-dialog .tm-referral-status{margin:0;padding:9px 11px;border:1px solid #e8d1aa;border-radius:9px;background:#fff5e2;color:#84561b;font-size:12px;line-height:1.5;font-weight:700}
+ dialog.tm-referral-dialog .tm-referral-status.success{background:#e6f7ed;border-color:#b9e3cb;color:#166d4b}
+ dialog.tm-referral-dialog .tm-referral-whatsapp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;color:#176c4c!important;background:#e8f7ed;border:1px solid #c6e8d0;border-radius:9px;font-size:13px;font-weight:800;text-decoration:none}
+ @media(max-width:520px){
+  dialog.tm-referral-dialog.cert-note-dialog[open]{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 18px)!important;border-radius:13px!important}
+  dialog.tm-referral-dialog .tm-referral-body{gap:10px;padding:12px}
+  dialog.tm-referral-dialog .tm-referral-choice-grid{grid-template-columns:1fr;gap:6px}
+  dialog.tm-referral-dialog label.tm-referral-choice{min-height:44px;padding:7px 9px}
+  dialog.tm-referral-dialog .tm-referral-footer{padding:10px 12px}
+  dialog.tm-referral-dialog .tm-referral-field textarea{min-height:90px!important}
+ }
+}
