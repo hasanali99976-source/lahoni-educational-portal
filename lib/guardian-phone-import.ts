@@ -10,6 +10,20 @@ const tokens=(name:string)=>{
  return parts;
 };
 function nameKey(name:string){const p=tokens(name);return p.length>=2?p[0]+"|"+p[p.length-1]:""}
+// Match spacing variants of a complete family name, such as a joined
+// two-word surname, without edit distance or guessing at missing letters.
+function suffixMatches(parts:string[],family:string){
+ return [1,2,3].some(n=>n<parts.length&&parts.slice(-n).join("")===family);
+}
+function verifiedCompoundFamily(source:GuardianPhoneRow,s:Candidate){
+ const student=tokens(source.name),guardian=tokens(source.guardian),registered=tokens(s.name);
+ const recorded=tokens(clean(s.guardianName)||clean(s.parentName)||inferGuardianName(s.name));
+ const inferred=tokens(inferGuardianName(s.name));
+ if(student.length<2||student.length>4||guardian.length<2||recorded.length<2||inferred.length<2||registered.length<3)return false;
+ const family=student.slice(1).join("");
+ if(family.length<5||student[0]!==registered[0]||guardian[0]!==recorded[0]||guardian[0]!==inferred[0])return false;
+ return suffixMatches(registered,family)&&suffixMatches(guardian,family)&&suffixMatches(recorded,family)&&suffixMatches(inferred,family);
+}
 // Convert only equivalent Saudi mobile representations, never repair an extra,
 // missing or substituted subscriber digit. Keep the original text for review.
 export function canonicalGuardianPhone(value:unknown){
@@ -31,8 +45,10 @@ export function parseGuardianRows(input:unknown):GuardianPhoneRow[]{
 }
 export function matchGuardianPhones(rows:GuardianPhoneRow[],students:Candidate[]):GuardianPhoneMatch[]{
  const byName=new Map<string,Candidate[]>();
+ const byGrade=new Map<number,Candidate[]>();
  for(const s of students){
   if(s.stage!=="secondary"||s.active===false)continue;
+  byGrade.set(s.grade,[...(byGrade.get(s.grade)||[]),s]);
   const key=nameKey(s.name);if(!key)continue;
   const group=s.grade+"|"+key;byName.set(group,[...(byName.get(group)||[]),s]);
  }
@@ -43,13 +59,15 @@ export function matchGuardianPhones(rows:GuardianPhoneRow[],students:Candidate[]
   const key=nameKey(source.name);
   if(!key)return result("invalid","اسم الطالب لا يتضمن اسمًا أول وعائلة");
   const candidates=byName.get(source.grade+"|"+key)||[];
-  if(!candidates.length)return result("unmatched","لا يوجد طالب بنفس الاسم الأول والعائلة في هذا الصف");
   const guardianKey=nameKey(source.guardian);
-  const verified=candidates.filter(s=>{
+  let verified=candidates.filter(s=>{
    const recorded=clean(s.guardianName)||clean(s.parentName);
    const inferred=inferGuardianName(s.name);
    return !!guardianKey&&guardianKey===nameKey(recorded||inferred);
   });
+  const compoundFallback=verified.length===0;
+  if(compoundFallback)verified=(byGrade.get(source.grade)||[]).filter(s=>verifiedCompoundFamily(source,s));
+  if(!candidates.length&&!verified.length)return result("unmatched","لا يوجد طالب بنفس الاسم الأول والعائلة في هذا الصف");
   if(verified.length!==1)return result("ambiguous",verified.length>1?"أكثر من طالب يطابق الاسم وولي الأمر":"اسم ولي الأمر لم يؤكد المطابقة",candidates.length===1?candidates[0]:undefined);
   const student=verified[0];
   const saved=[clean(student.guardianPhone),clean(student.parentPhone)].filter(Boolean);
@@ -57,7 +75,7 @@ export function matchGuardianPhones(rows:GuardianPhoneRow[],students:Candidate[]
    const different=saved.some(v=>canonicalGuardianPhone(v)!==phone);
    return different?result("conflict","رقم مسجل مختلف؛ لم يُستبدل",student,saved.join(" / ")):result("already","الرقم مسجل بالفعل",student,saved[0]);
   }
-  return result("ready","مطابقة الاسم الأول والعائلة والصف وولي الأمر",student);
+  return result("ready",compoundFallback?"مطابقة الاسم الأول والعائلة المركبة والصف واسم الأب":"مطابقة الاسم الأول والعائلة والصف وولي الأمر",student);
  });
  // Never write twice to a target. Two incoming rows for one student are held
  // even if the number happens to be identical.
