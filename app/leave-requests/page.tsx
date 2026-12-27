@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { setGradePlanCurrentTeacher } from "../../lib/grade-plan-local";
 import { GRADE_PLAN_MODE_LABELS, GRADE_CATEGORY_LABELS, type GradePlan, type GradeCategory } from "../../lib/grade-plan";
 import { signOut } from "firebase/auth";
@@ -13,6 +13,8 @@ import "./bridge-command-center.css";
 import "./bridge-contact-queue.css";
 import "./bridge-dispatch-studio.css";
 import "./bridge-live-console.css";
+import { OperationsRoom, CommunicationLog, ConfirmationControls, playContactRing, type ContactEntry, type ContactEvent, type ContactPhase, type ContactStatus } from "./bridge-operations";
+import "./bridge-operations-room.css";
 
 type Workspace = { workspaceKey: string; subjectId: string; subjectName: string; grade: number | null; gradeLabel: string; stage?: "middle" | "secondary" };
 type Note = { label: string; message: string; createdAt: string; type?: string; status?: string };
@@ -28,7 +30,7 @@ type Row = {
 const pct = (n: number) => `${Math.round(n)}%`;
 const tone = (n: number) => n >= 85 ? "good" : n >= 65 ? "mid" : "low";
 const filters = [["all", "الكل"], ["low", "تحصيل منخفض"], ["absent", "غياب / هروب"], ["cases", "حالات مرصودة"], ["notes", "ملاحظات وإحالات"], ["nophone", "بدون رقم"], ["ready","جاهز للتواصل"], ["prepared","محادثة جُهّزت"]] as const;
-type BridgeView = "all" | "grades" | "attendance" | "notes" | "contacts" | "welcome";
+type BridgeView = "all" | "grades" | "attendance" | "notes" | "contacts" | "welcome" | "log";
 type BridgeFilter = typeof filters[number][0];
 type BridgeColumn = "student" | "grade" | "attendance" | "sections" | "events" | "notes" | "noteSummary" | "phone" | "context" | "welcomeCode" | "action";
 const bridgeViews: { id: BridgeView; label: string; icon: string; columns: BridgeColumn[] }[] = [
@@ -38,6 +40,7 @@ const bridgeViews: { id: BridgeView; label: string; icon: string; columns: Bridg
   {id:"notes",label:"الملاحظات والإحالات",icon:"note",columns:["student","noteSummary","notes","phone","action"]},
   {id:"contacts",label:"التواصل الأسري",icon:"phone",columns:["student","phone","context","action"]},
   {id:"welcome",label:"رسائل الترحيب",icon:"chat",columns:["student","welcomeCode","phone","action"]},
+  {id:"log",label:"توثيق التواصل",icon:"note",columns:[]},
 ];
 const columnLabels: Record<BridgeColumn,string> = {student:"الطالب",grade:"التحصيل والرصد",attendance:"الحضور والحالات",sections:"أقسام الدرجات",events:"آخر الحالات المرصودة",notes:"الملاحظات والإحالات",noteSummary:"ملخص الملاحظات",phone:"رقم ولي الأمر",context:"ملخص المتابعة",welcomeCode:"كود دخول الطالب",action:"التواصل"};
 const incidentCount = (r: Row) => r.attendance.absent + r.attendance.late + r.attendance.escaped;
@@ -192,6 +195,8 @@ function Icon({name}:{name:string}) {
     chevron:<path d="m14 6-6 6 6 6"/>,
     x:<path d="m6 6 12 12M18 6 6 18"/>,
     home:<><path d="m3 11 9-8 9 8"/><path d="M5 9.5V21h14V9.5M10 21v-6h4v6"/></>,
+    volume:<><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/></>,
+    mute:<><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6M21 9l-5 6"/></>,
     grid:<><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></>,
   };
   return <svg className="bridge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] || paths.note}</svg>;
@@ -240,6 +245,75 @@ export default function FamilyBridgePage() {
   const [preparedContacts,setPreparedContacts] = useState<Record<string,true>>({});
   const [composerMode,setComposerMode] = useState<"preview"|"edit">("preview");
   const [copyFeedback,setCopyFeedback] = useState("");
+  const [sound,setSound] = useState(true);
+  const [operationPhase,setOperationPhase] = useState<ContactPhase>("idle");
+  const [operationTarget,setOperationTarget] = useState("");
+  const [operationEvents,setOperationEvents] = useState<ContactEvent[]>([]);
+  const [lastLoaded,setLastLoaded] = useState<number|null>(null);
+  const [receipt,setReceipt] = useState<ContactEntry|null>(null);
+  const [pendingShare,setPendingShare] = useState<{ws:Workspace;code:string;name:string;text:string;attemptId:string}|null>(null);
+  const [logEntries,setLogEntries] = useState<ContactEntry[]>([]);
+  const [logLoaded,setLogLoaded] = useState(false);
+  const [logBusy,setLogBusy] = useState(false);
+  const [logError,setLogError] = useState("");
+  const [logCursor,setLogCursor] = useState<string|null>(null);
+  const [confirming,setConfirming] = useState<string|null>(null);
+  const activitySeq = useRef(0);
+  const scopeEpoch = useRef(0);
+  const logFlight = useRef(false);
+  const confirmFlight = useRef(false);
+  useEffect(()=>{try{setSound(localStorage.getItem("lahooni:bridge:sound")!=="off")}catch{}},[]);
+  function toggleSound(){setSound(current=>{const next=!current;try{localStorage.setItem("lahooni:bridge:sound",next?"on":"off")}catch{}return next;});}
+  function recordActivity(phase:ContactPhase,title:string,subtitle:string,target=""){
+    setOperationPhase(phase);setOperationTarget(target);
+    const event={id:++activitySeq.current,time:Date.now(),phase,title,subtitle};
+    setOperationEvents(prev=>[event,...prev].slice(0,6));
+  }
+  function resetOperations(){
+    scopeEpoch.current++;logFlight.current=false;confirmFlight.current=false;
+    setOperationPhase("idle");setOperationTarget("");setOperationEvents([]);setLastLoaded(null);setReceipt(null);setPendingShare(null);
+    setLogEntries([]);setLogLoaded(false);setLogBusy(false);setLogError("");setLogCursor(null);setConfirming(null);
+  }
+  const workspaceParams=(ws:Workspace)=>({subjectId:ws.subjectId,grade:ws.grade,stage:ws.stage || (ws.workspaceKey.includes("--middle")?"middle":"secondary")});
+  async function loadCommunicationLog(ws:Workspace,cursor?:string){
+    if(logFlight.current)return;
+    const epoch=scopeEpoch.current;
+    logFlight.current=true;setLogBusy(true);setLogError("");
+    try{
+      const scope=workspaceParams(ws);
+      const params=new URLSearchParams({subjectId:scope.subjectId,grade:String(scope.grade||""),stage:scope.stage});
+      if(cursor)params.set("cursor",cursor);
+      const res=await fetch(`/api/family-bridge?${params.toString()}`,{cache:"no-store"});
+      const data=await res.json();
+      if(!res.ok||!Array.isArray(data.entries))throw new Error(data.message||"تعذر تحميل توثيق التواصل");
+      if(epoch!==scopeEpoch.current)return;
+      setLogEntries(prev=>cursor?[...new Map([...prev,...data.entries as ContactEntry[]].map(e=>[e.id,e])).values()]:data.entries);
+      setLogCursor(typeof data.nextCursor==="string"?data.nextCursor:null);setLogLoaded(true);
+    }catch(e){if(epoch===scopeEpoch.current)setLogError(e instanceof Error?e.message:"تعذر تحميل السجل");}
+    finally{if(epoch===scopeEpoch.current){logFlight.current=false;setLogBusy(false);}}
+  }
+  function rememberEntry(entry:ContactEntry){
+    setReceipt(entry);
+    setLogEntries(prev=>[entry,...prev.filter(e=>e.id!==entry.id)]);
+  }
+  async function confirmContact(entry:ContactEntry,status:Exclude<ContactStatus,"prepared">,reason?:string){
+    if(!active||busy||sending||logFlight.current||confirmFlight.current)return;
+    const prompt=status==="delivered"?"هل تحققت من وصول الرسالة إلى ولي الأمر الصحيح (علامتا التسليم في واتساب)؟":status==="sent"?"هل أرسلت النص المجهز إلى ولي الأمر الصحيح في واتساب بالفعل؟":reason==="no_whatsapp"?"هل تحققت داخل واتساب من أن الرقم غير متاح في الخدمة؟":"هل تؤكد أنك لم ترسل هذه الرسالة؟";
+    if(!window.confirm(prompt+(entry.attachmentIntended&&(status==="sent"||status==="delivered")?" تأكد أيضًا من إرفاق بطاقة الدخول.":"")))return;
+    const epoch=scopeEpoch.current;
+    confirmFlight.current=true;setConfirming(entry.id);setLogError("");setMessage("");
+    try{
+      const res=await fetch("/api/family-bridge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"confirm",...workspaceParams(active),id:entry.id,status,reason})});
+      const data=await res.json();
+      if(!res.ok||!data.entry)throw new Error(data.message||"تعذر حفظ التأكيد");
+      if(epoch!==scopeEpoch.current)return;
+      const updated=data.entry as ContactEntry;
+      setReceipt(prev=>prev?.id===updated.id?updated:prev);
+      setLogEntries(prev=>prev.map(e=>e.id===updated.id?updated:e));
+      recordActivity(status==="failed"?"error":"confirmed",status==="failed"?"حُفظ تعذر التواصل":status==="sent"?"حُفظ تأكيد الإرسال":"حُفظ تأكيد الوصول",updated.studentName,updated.studentName);
+    }catch(e){if(epoch===scopeEpoch.current){const msg=e instanceof Error?e.message:"تعذر حفظ التأكيد";setLogError(msg);setMessage(msg);}}
+    finally{if(epoch===scopeEpoch.current){confirmFlight.current=false;setConfirming(null);}}
+  }
 
   useEffect(() => { setPage(1); }, [q, cls, filter, view, sort, pageSize, active?.workspaceKey]);
   useEffect(() => {
@@ -266,6 +340,7 @@ export default function FamilyBridgePage() {
   }, [selected]);
 
   async function loadData(ws: Workspace) {
+    setOperationPhase("loading");setOperationTarget("");
     setBusy(true); setMessage(""); setSelected(null); setRows([]); setPlan(null); setDrafts({}); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setPage(1);
     try {
       const stage = ws.stage || (ws.workspaceKey.includes("--middle") ? "middle" : "secondary");
@@ -285,7 +360,9 @@ export default function FamilyBridgePage() {
         setMessage("تعذر التحقق من أرقام أولياء الأمور. حدّث البيانات للمحاولة مرة أخرى.");
         setFilter(current => current === "nophone" ? "all" : current);
       }
-    } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر التحميل"); }
+      setLastLoaded(Date.now());
+      recordActivity(data.hasPhone && typeof data.hasPhone==="object"?"idle":"error","تم تحميل بيانات المدرسة",`${list.length} طالبًا · ${data.hasPhone?"حالة الأرقام متاحة":"تعذر التحقق من الأرقام"}`);
+    } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر التحميل"); recordActivity("error","تعذر تحميل البيانات","أعد التحديث عند توفر الاتصال"); }
     finally { setBusy(false); }
   }
 
@@ -345,21 +422,23 @@ export default function FamilyBridgePage() {
 
   async function logout() {
     if (logoutBusy) return;
+    if(pendingShare&&!window.confirm("هناك توثيق مشاركة لم يُحفظ. هل تريد الخروج دون حفظه؟"))return;
     setLogoutBusy(true);
     try { await Promise.allSettled([fetch("/api/teacher-logout", { method: "POST", cache: "no-store", credentials: "include" }), signOut(auth)]); }
     finally {
       try { sessionStorage.removeItem("lahooni:teacher-entry-complete"); } catch {}
-      setTeacher(""); setSubjects([]); setActive(null); setRows([]); setPlan(null); setDrafts({}); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setCls("all"); setQ(""); setFilter("all"); setView("all"); setMsgType({}); setPreparedContacts({}); setSelected(null); setMessage(""); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
+      setSending(false);resetOperations();setTeacher(""); setSubjects([]); setActive(null); setRows([]); setPlan(null); setDrafts({}); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setCls("all"); setQ(""); setFilter("all"); setView("all"); setMsgType({}); setPreparedContacts({}); setSelected(null); setMessage(""); setNeedLogin(true); setBusy(false); setLogoutBusy(false);
     }
   }
 
   async function switchSubject(ws: Workspace) {
-    if (busy || ws.workspaceKey === active?.workspaceKey) return;
+    if (busy || sending || confirming || logoutBusy || ws.workspaceKey === active?.workspaceKey) return;
+    if(pendingShare){setMessage("احفظ توثيق المشاركة السابقة قبل تغيير المادة.");return;}
     setBusy(true); setMessage(""); setSelected(null);
     try {
       const response = await fetch("/api/teacher-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceKey: ws.workspaceKey }) });
       if (!response.ok) throw new Error("تعذر تبديل المادة. حاول مرة أخرى.");
-      setActive(ws); setQ(""); setCls("all"); setFilter("all"); setView("all"); setMsgType({}); setPreparedContacts({});
+      resetOperations();setActive(ws); setQ(""); setCls("all"); setFilter("all"); setView("all"); setMsgType({}); setPreparedContacts({});
       await loadData(ws);
     } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر تبديل المادة"); setBusy(false); }
   }
@@ -401,9 +480,9 @@ export default function FamilyBridgePage() {
   const resetFilters = () => { setQ(""); setCls("all"); setFilter("all"); setView("all"); setSort("priority"); setPage(1); };
   const currentView = bridgeViews.find(v => v.id === view) || bridgeViews[0];
   const visibleColumns = currentView.columns.filter(col=>col!=="student"&&col!=="phone"&&col!=="action");
-  const phonesUnknown = phoneKnown ? matches.length-filterCounts.ready-filterCounts.nophone : matches.length;
+
   const detailPanel = view === "attendance" ? "attendance" : view === "notes" ? "notes" : "grades";
-  function selectView(next: BridgeView, nextFilter: BridgeFilter = "all") { setView(next); setFilter(nextFilter); setPage(1); }
+  function selectView(next: BridgeView, nextFilter: BridgeFilter = "all") { setView(next); setFilter(nextFilter); setPage(1); if(next==="log"&&active&&!logLoaded&&!logFlight.current)void loadCommunicationLog(active); }
   function selectQuickFilter(next: BridgeFilter) {
     const target: BridgeView = next === "low" ? "grades" : next === "absent" || next === "cases" ? "attendance" : next === "notes" ? "notes" : next === "nophone" || next === "ready" || next === "prepared" ? (view === "welcome" ? "welcome" : "contacts") : view;
     selectView(target, next);
@@ -480,12 +559,50 @@ export default function FamilyBridgePage() {
   const missingNoteCount = uniqueNoteLines(sendableNotes).filter(line => !editedText.includes(line)).length;
   const incidentLines = detail ? attendanceIncidentLines(detail.attendance) : [];
 
+  function newAttemptId(){
+    const digits="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const values=crypto.getRandomValues(new Uint8Array(20));
+    return Array.from(values,v=>digits[v%digits.length]).join("");
+  }
+  async function saveSharedAttempt(attempt:{ws:Workspace;code:string;name:string;text:string;attemptId:string},epoch:number){
+    const res=await fetch("/api/family-bridge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"prepare",...workspaceParams(attempt.ws),code:attempt.code,text:attempt.text,template:"welcome",source:"share",attachmentIntended:true,attemptId:attempt.attemptId})});
+    const data=await res.json();
+    if(!res.ok||!data.entry)throw new Error(data.message||"تعذر توثيق المشاركة");
+    if(epoch!==scopeEpoch.current)return;
+    rememberEntry(data.entry as ContactEntry);
+    setPendingShare(null);
+    setPreparedContacts(prev=>({...prev,[`${attempt.ws.workspaceKey}:${attempt.code}`]:true}));
+    recordActivity("ready","حُفظت مشاركة بانتظار التأكيد",attempt.name,attempt.name);
+    setWelcomeFeedback("تم إتاحة البطاقة والنص للمشاركة. بعد إرسالها لولي الأمر الصحيح، أكد النتيجة أدناه.");
+  }
+  async function retryShareDocumentation(){
+    if(!pendingShare||sending||busy)return;
+    const epoch=scopeEpoch.current;
+    setSending(true);setWelcomeFeedback("");
+    try{await saveSharedAttempt(pendingShare,epoch);}
+    catch{if(epoch===scopeEpoch.current)setWelcomeFeedback("لم يُحفظ التوثيق بعد؛ أعد محاولة حفظ السجل فقط دون إعادة إرسال الرسالة.");}
+    finally{if(epoch===scopeEpoch.current)setSending(false);}
+  }
   async function shareWelcome(r: Row) {
-    if (!welcomeFile || !directShareAvailable || !phoneKnown || !hasPhone[r.code] || sending || busy || messageTooLong || !editedText.trim()) return;
+    if (!welcomeFile || !directShareAvailable || !active || !phoneKnown || !hasPhone[r.code] || sending || busy || messageTooLong || !editedText.trim()) return;
+    if(pendingShare){setWelcomeFeedback("احفظ توثيق المشاركة السابقة أولًا دون إعادة إرسالها.");return;}
+    const text=editedText.trim(),epoch=scopeEpoch.current;
+    const attempt={ws:active,code:r.code,name:r.name,text,attemptId:newAttemptId()};
     setWelcomeFeedback(""); setSending(true);
-    try { await navigator.share({files:[welcomeFile], text:editedText.trim()}); setWelcomeFeedback("تم تسليم البطاقة والنص لخيار المشاركة. تأكد من اختيار ولي أمر الطالب الصحيح."); }
-    catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) setWelcomeFeedback("المشاركة المباشرة غير متاحة الآن؛ استخدم فتح المحادثة وإرفاق البطاقة."); }
-    finally {setSending(false);}
+    recordActivity("preparing","تجهيز مشاركة البطاقة",r.name,r.name);
+    let shared=false;
+    try {
+      const promise=navigator.share({files:[welcomeFile],text});
+      if(sound)playContactRing();
+      await promise;shared=true;
+      if(epoch!==scopeEpoch.current)return;
+      setPendingShare(attempt);
+      await saveSharedAttempt(attempt,epoch);
+    }catch(e){
+      if(epoch!==scopeEpoch.current)return;
+      if(e instanceof DOMException&&e.name==="AbortError"){setOperationPhase("idle");setOperationTarget("");}
+      else{setWelcomeFeedback(shared?"تمت إتاحة المشاركة لكن تعذر حفظ توثيقها. استخدم زر حفظ التوثيق دون إعادة الإرسال.":"المشاركة المباشرة غير متاحة الآن؛ استخدم فتح المحادثة وإرفاق البطاقة.");recordActivity("error",shared?"تعذر حفظ توثيق المشاركة":"تعذر فتح المشاركة",r.name,r.name);}
+    }finally{if(epoch===scopeEpoch.current)setSending(false);}
   }
 
   async function sendWhatsApp(r: Row, attachment?: File) {
@@ -500,13 +617,16 @@ export default function FamilyBridgePage() {
     let copied: Promise<boolean> = Promise.resolve(false);
     if (attachment && clipboardAvailable) { try { copied = navigator.clipboard.write([new ClipboardItem({"image/png":attachment})]).then(() => true, () => false); } catch {} }
     const popup = window.open("about:blank", "_blank");
-    if (!popup) { setMessage("اسمح بفتح نافذة واتساب من المتصفح ثم أعد المحاولة."); return; }
+    if (!popup) { setMessage("اسمح بفتح نافذة واتساب من المتصفح ثم أعد المحاولة."); recordActivity("error","منع المتصفح فتح واتساب",r.name,r.name);return; }
     popup.opener = null;
-    setSending(true);
+    const epoch=scopeEpoch.current;
+    setSending(true);recordActivity("preparing","تجهيز الرسالة وحفظ التوثيق",r.name,r.name);if(sound)playContactRing();
     try {
-      const res = await fetch("/api/family-bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: r.code, text, subjectId: active.subjectId, grade: active.grade, stage: active.stage || (active.workspaceKey.includes("--middle") ? "middle" : "secondary") }) });
+      const res = await fetch("/api/family-bridge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action:"prepare",code: r.code, text, ...workspaceParams(active),template:msgType[r.code]||"summary",source:"whatsapp",attachmentIntended:!!attachment }) });
       const data = await res.json();
-      if (!res.ok || !data.url) throw new Error(data.message || "تعذر تجهيز رسالة واتساب");
+      if (!res.ok || !data.url || !data.entry) throw new Error(data.message || "تعذر تجهيز رسالة واتساب");
+      if(epoch!==scopeEpoch.current){popup.close();return;}
+      rememberEntry(data.entry as ContactEntry);
       const url = new URL(data.url);
       if (url.origin !== "https://wa.me") throw new Error("تعذر تجهيز رابط واتساب");
       if (attachment) {
@@ -515,10 +635,11 @@ export default function FamilyBridgePage() {
       }
       popup.location.replace(url.href);
       setPreparedContacts(prev=>({...prev,[`${active.workspaceKey}:${r.code}`]:true}));
+      recordActivity("ready","حُفظت رسالة بانتظار التأكيد",r.name,r.name);
     } catch (e) {
       popup.close();
-      setMessage(e instanceof Error ? e.message : "تعذر تجهيز الرسالة");
-    } finally { setSending(false); }
+      if(epoch===scopeEpoch.current){setMessage(e instanceof Error ? e.message : "تعذر تجهيز الرسالة");recordActivity("error","تعذر تجهيز المحادثة",r.name,r.name);}
+    } finally { if(epoch===scopeEpoch.current)setSending(false); }
   }
 
   return (
@@ -583,14 +704,16 @@ export default function FamilyBridgePage() {
               <div className="ws-subject-area">
                 <span>المادة</span>
                 <div className="ws-subjects">
-                  {subjects.map((s) => <button key={s.workspaceKey} type="button" aria-pressed={active?.workspaceKey === s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} disabled={busy} onClick={() => switchSubject(s)}><span><b>{s.subjectName}</b><small>{s.gradeLabel}</small></span></button>)}
+                  {subjects.map((s) => <button key={s.workspaceKey} type="button" aria-pressed={active?.workspaceKey === s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} disabled={busy || sending || !!confirming || !!pendingShare} onClick={() => switchSubject(s)}><span><b>{s.subjectName}</b><small>{s.gradeLabel}</small></span></button>)}
                 </div>
               </div>
-              <button className="ws-refresh" onClick={() => { setBusy(true); void initSession(); }} disabled={busy || !active}><Icon name="refresh" />{busy ? "جارٍ التحديث" : "تحديث"}</button>
+              <button className="ws-refresh" onClick={() => { setBusy(true); void initSession(); }} disabled={busy || sending || !!confirming || !active}><Icon name="refresh" />{busy ? "جارٍ التحديث" : "تحديث"}</button>
             </div>
 
-            <section className="ws-command" aria-label="مركز الاتصال والمتابعة">
-              <div className="ws-command-head"><div className="ws-command-heading"><span className="ws-command-icon"><Icon name="headset"/><i aria-hidden="true"/></span><div><h2>مركز اتصال الأسرة والمعلم</h2><p>{active?.subjectName} · {active?.gradeLabel} · {cls === "all" ? "جميع الفصول المسندة" : cls}</p></div></div><div className="ws-command-actions"><span className="ws-command-scope"><span className={`ws-signal ${busy || !phoneKnown ? "pending" : "ready"}`}/>{busy ? "جارٍ تحديث البيانات" : phoneKnown ? "حالة الأرقام متاحة" : "الأرقام غير متحققة"}</span><button type="button" className="ws-start-welcome" onClick={() => selectView("welcome")} disabled={busy} aria-pressed={view === "welcome"}><Icon name="chat"/><span><b>رسائل بداية الدراسة</b><small>ترحيب · كود · باركود</small></span><Icon name="chevron"/></button></div></div>
+            {pendingShare&&<div className="ops-pending-retry" role="alert"><span>توثيق مشاركة {pendingShare.name} لم يُحفظ بعد.</span><button type="button" disabled={sending||busy} onClick={retryShareDocumentation}>حفظ التوثيق دون إعادة الإرسال</button></div>}
+            <OperationsRoom Icon={Icon} busy={busy} phase={operationPhase} events={operationEvents} target={operationTarget} lastLoaded={lastLoaded} sound={sound} onSound={toggleSound} ready={phoneKnown?filterCounts.ready:null} missing={phoneKnown?filterCounts.nophone:null} notes={filterCounts.notes} prepared={filterCounts.prepared} total={matches.length} openReady={()=>selectView("contacts","ready")} openMissing={()=>selectView("contacts","nophone")} openNotes={()=>selectView("notes","notes")} openPrepared={()=>selectView("contacts","prepared")} openLog={()=>selectView("log")} openWelcome={()=>selectView("welcome")}/>
+            <section className="ws-command ops-education" aria-label="المؤشرات التعليمية">
+              <div className="ws-command-head"><div className="ws-command-heading"><span className="ws-command-icon"><Icon name="headset"/><i aria-hidden="true"/></span><div><h2>مؤشرات التحصيل والمتابعة</h2><p>{active?.subjectName} · {active?.gradeLabel} · {cls === "all" ? "جميع الفصول المسندة" : cls}</p></div></div><div className="ws-command-actions"><span className="ws-command-scope"><span className={`ws-signal ${busy || !phoneKnown ? "pending" : "ready"}`}/>{busy ? "جارٍ تحديث البيانات" : phoneKnown ? "حالة الأرقام متاحة" : "الأرقام غير متحققة"}</span><button type="button" className="ws-start-welcome" onClick={() => selectView("welcome")} disabled={busy} aria-pressed={view === "welcome"}><Icon name="chat"/><span><b>رسائل بداية الدراسة</b><small>ترحيب · كود · باركود</small></span><Icon name="chevron"/></button></div></div>
             <div className="ws-stats ws-command-stats" aria-label={cls === "all" ? "مؤشرات جميع فصول المادة" : `مؤشرات الفصل ${cls}`}>
               <button type="button" className="stat-card stat-students" disabled={busy} aria-pressed={view === "all" && filter === "all"} onClick={() => selectView("all", "all")}><div className="stat-top"><span>الطلاب</span><i><Icon name="users" /></i></div><strong>{busy ? "—" : classRows.length}<small>{busy ? "—" : cls === "all" ? `${classes.length} ${classes.length === 1 ? "فصل" : "فصول"}` : cls}</small></strong><span className="ws-stat-arrow" aria-hidden="true"><Icon name="chevron"/></span></button>
               <button type="button" className="stat-card stat-grade" disabled={busy} aria-pressed={view === "grades" && filter === "all"} onClick={() => selectView("grades", "all")}><div className="stat-top"><span>متوسط التحصيل</span><i><Icon name="chart" /></i></div><div className="stat-value"><strong dir="ltr">{busy || !classRows.length ? "—" : pct(avg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,avg))}%`}} /></div></div><span className="ws-stat-arrow" aria-hidden="true"><Icon name="chevron"/></span></button>
@@ -607,20 +730,21 @@ export default function FamilyBridgePage() {
               <div className="ws-directory-bar">
                 <div className="ws-directory-head">
                   <h2 id="ws-directory-title"><Icon name={currentView.icon} /> {currentView.label}</h2>
-                  <span className="ws-count" role="status"><b>{busy ? "—" : shown.length}</b> طالبًا</span>
+                  <span className="ws-count" role="status"><b>{busy ? "—" : view==="log"?logEntries.length:shown.length}</b> {view==="log"?"سجل محمّل":"طالبًا"}</span>
                 </div>
                 <div className="ws-tools">
                   <label className="ws-search"><Icon name="search" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="بحث بالاسم أو الكود…" aria-label="بحث باسم الطالب أو الكود" />{q && <button className="ws-clear" onClick={() => setQ("")} aria-label="مسح البحث"><Icon name="x" /></button>}</label>
                   <label className="ws-select"><span>الفصل</span><select value={cls} onChange={(e) => setCls(e.target.value)} aria-label="الفصل"><option value="all">كل فصولي</option>{classes.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
-                  <label className="ws-select"><span>الترتيب</span><select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="الترتيب">
+                  {view!=="log"&&<label className="ws-select"><span>الترتيب</span><select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="الترتيب">
                     <option value="priority">الأولوية للمتابعة</option><option value="name">الاسم</option><option value="low">التحصيل: الأقل أولًا</option><option value="high">التحصيل: الأعلى أولًا</option><option value="cases">الحالات: الأكثر أولًا</option>
-                  </select></label>
+                  </select></label>}
                   <button className="ws-reset" onClick={resetFilters} disabled={!q && cls === "all" && filter === "all" && sort === "priority" && view === "all"} title="إعادة ضبط الفلاتر">إعادة ضبط</button>
                 </div>
               </div>
               <nav className="ws-view-tabs" aria-label="عروض مركز الاتصال">
                 {bridgeViews.map(v => <button type="button" key={v.id} className={`ws-view-tab ws-tab-${v.id}${view === v.id ? " active" : ""}`} aria-pressed={view === v.id} onClick={() => selectView(v.id)}><span><Icon name={v.icon}/></span><b>{v.label}</b>{view === v.id && <Icon name="check"/>}</button>)}
               </nav>
+              {view==="log"?<CommunicationLog key={active?.workspaceKey||"none"} Icon={Icon} entries={logEntries} loading={logBusy} loaded={logLoaded} error={logError} nextCursor={logCursor} onRefresh={()=>active&&void loadCommunicationLog(active)} onMore={()=>active&&logCursor&&void loadCommunicationLog(active,logCursor)} onConfirm={confirmContact} confirming={confirming||(logBusy?"loading":null)} query={q} cls={cls}/>:<>
               {view === "welcome" && <div className="ws-welcome-guide"><Icon name="chat"/><div><strong>ترحيب مخصص لكل ولي أمر</strong><span>اختر الطالب لمعاينة الرسالة وبطاقة الدخول باسمه وكوده، ثم أرسل بنفسك عبر واتساب.</span></div><b>{busy || !phoneKnown ? "—" : matches.filter(r=>hasPhone[r.code]===true).length} جاهز للتواصل</b></div>}
               <div className="ws-filters" aria-label="تصنيف الطلاب">
                 <span className="ws-filter-label">تصفية:</span>
@@ -629,25 +753,6 @@ export default function FamilyBridgePage() {
               </div>
 
               {(view === "all" || view === "attendance") && <div className="ws-status-key" aria-label="دليل ألوان الحالات"><span>دليل الحالات</span><span className="key-present"><i/>حضور</span><span className="key-absent"><i/>غياب وهروب</span><span className="key-late"><i/>تأخر</span><span className="key-excused"><i/>استئذان</span></div>}
-              <section className="ws-dispatch" aria-label="لوحة تشغيل مركز الاتصالات">
-                <header className="ws-dispatch-head"><div className="ws-dispatch-title"><span className="ws-dispatch-icon"><Icon name="headset"/></span><div><h3>مركز الاتصالات الأسرية</h3><p>{currentView.label} · {busy ? "جارٍ التحميل" : `${shown.length} من ${matches.length} طالبًا`}</p></div></div><span className="ws-queue-order"><Icon name="grid"/>{sort === "priority" ? "الأولوية للمتابعة" : sort === "name" ? "ترتيب بالاسم" : sort === "low" ? "الأقل تحصيلًا أولًا" : sort === "high" ? "الأعلى تحصيلًا أولًا" : "الأكثر حالات أولًا"}</span></header>
-                <div className="ws-dispatch-metrics">
-                  <button type="button" className="dispatch-metric m-ready" disabled={busy||!phoneKnown} aria-pressed={filter==="ready"} onClick={()=>selectView("contacts","ready")}><span><Icon name="phone"/> جاهزون للتواصل</span><b>{busy||!phoneKnown?"—":filterCounts.ready}</b><i>رقم ولي أمر متوفر</i></button>
-                  <button type="button" className="dispatch-metric m-missing" disabled={busy||!phoneKnown} aria-pressed={filter==="nophone"} onClick={()=>selectView("contacts","nophone")}><span><Icon name="alert"/> أرقام غير مسجلة</span><b>{busy||!phoneKnown?"—":filterCounts.nophone}</b><i>تحتاج تحديثًا من الإدارة</i></button>
-                  <button type="button" className="dispatch-metric m-follow" disabled={busy} aria-pressed={filter==="notes"} onClick={()=>selectView("notes","notes")}><span><Icon name="note"/> ملاحظات وإحالات</span><b>{busy?"—":filterCounts.notes}</b><i>طلاب لديهم ملاحظات</i></button>
-                  <button type="button" className="dispatch-metric m-prepared" disabled={busy} aria-pressed={filter==="prepared"} onClick={()=>selectView("contacts","prepared")}><span><Icon name="chat"/> محادثات جُهّزت</span><b>{busy?"—":filterCounts.prepared}</b><i>لهذه الجلسة، لا تعني الإرسال</i></button>
-                  <button type="button" className="dispatch-welcome" disabled={busy} onClick={()=>selectView("welcome")}><span><Icon name="chat"/></span><div><strong>رسائل الترحيب</strong><small>الرسالة وبطاقة الدخول</small></div><Icon name="chevron"/></button>
-                </div>
-                {!busy && phoneKnown && matches.length > 0 && <div className="ws-dispatch-meter">
-                  <div className="ws-meter-title"><Icon name="phone"/><span>جاهزية الاتصال</span><strong dir="ltr">{pct(filterCounts.ready/matches.length*100)}</strong></div>
-                  <div className="ws-meter-track" role="img" aria-label={`جاهزية الأرقام: ${filterCounts.ready} متوفر، ${filterCounts.nophone} غير مسجل، ${phonesUnknown} غير متحقق`}>
-                    {filterCounts.ready>0 && <i className="meter-ready" style={{flex:filterCounts.ready}}/>}
-                    {filterCounts.nophone>0 && <i className="meter-missing" style={{flex:filterCounts.nophone}}/>}
-                    {phonesUnknown>0 && <i className="meter-unknown" style={{flex:phonesUnknown}}/>}
-                  </div>
-                  <div className="ws-meter-labels"><span><i className="meter-ready"/>متوفر <b>{filterCounts.ready}</b></span><span><i className="meter-missing"/>غير مسجل <b>{filterCounts.nophone}</b></span>{phonesUnknown>0 && <span><i className="meter-unknown"/>غير متحقق <b>{phonesUnknown}</b></span>}</div>
-                </div>}
-              </section>
               <div className={`ws-list-head ws-queue-${view}`} aria-hidden="true"><div className="ws-list-head-student"><Icon name="users"/> الطالب والفصل</div>{visibleColumns.map(col=><div key={col} className={`ws-list-head-${col}`}>{columnLabels[col]}</div>)}<div className="ws-list-head-contact"><Icon name="phone"/> التواصل مع ولي الأمر</div></div>
               <ul className="ws-queue-list" aria-label="قائمة الطلاب وملفات التواصل" aria-busy={busy}>
                     {busy && <li className="ws-empty ws-queue-empty"><span className="bridge-spinner" />جارٍ تحميل بيانات المادة…</li>}
@@ -685,6 +790,7 @@ export default function FamilyBridgePage() {
                 <label>عدد الطلاب في الصفحة <select value={pageSize} onChange={e => setPageSize(Number(e.target.value))}>{pageSizes.map(size => <option key={size} value={size}>{size || "الكل"}</option>)}</select></label>
                 <div className="ws-page-buttons"><button disabled={busy || currentPage <= 1} onClick={() => setPage(currentPage - 1)}>السابق</button><span dir="ltr">{currentPage} / {totalPages}</span><button disabled={busy || currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>التالي</button></div>
               </footer>
+              </>}
             </section>
 
             {detail && (
@@ -781,7 +887,10 @@ export default function FamilyBridgePage() {
                     </div>
                     <div id="ws-message-length" className={`ws-message-length ${messageTooLong ? "over" : ""}`}><span dir="ltr">{editedText.trim().length} / {MAX_MESSAGE_LENGTH}</span><span>{messageTooLong ? "اختصر النص قبل فتح واتساب؛ لن تُحذف أي أحرف تلقائيًا." : "تعديلاتك مؤقتة حتى تحديث البيانات أو تبديل المادة."}</span></div>
                     {message && <p className="bridge-message" role="alert">{message}</p>}
-                    <div className="ws-studio-delivery-label"><Icon name="phone"/> <b>إجراء التواصل</b><span>لا تُسجل الرسالة كمرسلة من المنصة</span></div>
+                    <div className="ws-studio-delivery-label"><Icon name="phone"/> <b>إجراء التواصل</b><span>يُحفظ التجهيز، ثم تؤكد الإرسال أو الوصول بنفسك</span></div>
+                    {pendingShare&&<div className="ops-pending-retry"><span>توثيق المشاركة السابقة بانتظار الحفظ</span><button type="button" disabled={busy||sending} onClick={retryShareDocumentation}>حفظ التوثيق فقط</button></div>}
+                    {receipt?.code===detail.code&&<ConfirmationControls Icon={Icon} entry={receipt} onConfirm={confirmContact} confirming={!!confirming||logBusy}/>}
+                    {sending&&<div className="ops-sending-feedback" role="status"><span className="ops-live"><i/></span> جاري تجهيز المحادثة وحفظ سجل التوثيق…</div>}
                     {welcomeSelected ? <div className="ws-welcome-delivery">
                       <div className="ws-delivery-title"><Icon name="chat"/><b>إرسال الترحيب والباركود</b><span>{welcomeFile ? "البطاقة جاهزة" : "جارٍ إعداد البطاقة"}</span></div>
                       {directShareAvailable && <button type="button" className="ws-wa-send ws-share-combined" disabled={!phoneKnown || !hasPhone[detail.code] || sending || busy || !editedText.trim() || messageTooLong || !welcomeFile} onClick={()=>shareWelcome(detail)}><Icon name="chat"/>مشاركة الصورة والرسالة معًا<small>اختر واتساب ثم ولي أمر الطالب بنفسك</small></button>}
