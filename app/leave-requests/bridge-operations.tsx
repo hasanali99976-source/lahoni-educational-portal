@@ -67,22 +67,42 @@ export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,o
 }
 export function ConfirmationControls({entry,Icon,onConfirm,confirming}:{entry:ContactEntry;Icon:Glyph;onConfirm:Confirm;confirming:boolean}) {
   return <div className={"ops-confirm "+entry.status}><div><span className="ops-status-mark"><Icon name={entry.status==="failed"?"alert":entry.status==="prepared"?"clock":"check"}/></span><div><strong>{statusLabels[entry.status]}</strong><small>{entry.status==="prepared"?"أرسل الرسالة في واتساب أولًا، ثم عد لتوثيق النتيجة.":entry.status==="failed"?reasonLabels[entry.failureReason||"other"]:"تم التوثيق بإقرار المعلم، وليس تحققًا آليًا من واتساب."}</small></div></div>
-    {(entry.status==="prepared"||entry.status==="sent")&&<div className="ops-confirm-buttons">{entry.status==="prepared"&&<button className="ops-confirm-send" disabled={confirming} onClick={()=>onConfirm(entry,"sent")}><Icon name="check"/> أؤكد الإرسال</button>}<button className="ops-confirm-deliver" disabled={confirming} onClick={()=>onConfirm(entry,"delivered")}><Icon name="check"/> أؤكد الوصول</button>{entry.status==="prepared"&&<><button className="ops-confirm-fail" disabled={confirming} onClick={()=>onConfirm(entry,"failed","no_whatsapp")}>الرقم بدون واتساب</button><button className="ops-confirm-fail" disabled={confirming} onClick={()=>onConfirm(entry,"failed","not_sent")}>لم أرسل</button></>}</div>}
+    {(entry.status==="prepared"||entry.status==="sent")&&<div className="ops-confirm-buttons">{entry.status==="prepared"&&<button className="ops-confirm-send" disabled={confirming} onClick={()=>onConfirm(entry,"sent")}><Icon name="check"/> أؤكد الإرسال</button>}<button className="ops-confirm-deliver" disabled={confirming} onClick={()=>onConfirm(entry,"delivered")}><Icon name="check"/> أؤكد الوصول</button>{entry.status==="prepared"&&<><button className="ops-confirm-fail" disabled={confirming} onClick={()=>onConfirm(entry,"failed","no_whatsapp")}>الرقم بدون واتساب</button><button className="ops-confirm-fail" disabled={confirming} onClick={()=>onConfirm(entry,"failed","not_sent")} title="حذف محاولة التجهيز غير المرسلة">لم أرسل · حذف</button></>}</div>}
   </div>;
 }
-export function CommunicationLog({Icon,entries,loading,loaded,error,nextCursor,onRefresh,onMore,onConfirm,confirming,query,cls}:{Icon:Glyph;entries:ContactEntry[];loading:boolean;loaded:boolean;error:string;nextCursor:string|null;onRefresh:()=>void;onMore:()=>void;onConfirm:Confirm;confirming:string|null;query:string;cls:string}) {
+export function CommunicationLog({Icon,entries,loading,loaded,error,nextCursor,onRefresh,onMore,onConfirm,confirming,query,cls,teacher,subject,collectEntries}:{Icon:Glyph;entries:ContactEntry[];loading:boolean;loaded:boolean;error:string;nextCursor:string|null;onRefresh:()=>void;onMore:()=>void;onConfirm:Confirm;confirming:string|null;query:string;cls:string;teacher:string;subject:string;collectEntries:()=>Promise<ContactEntry[]>}) {
   const [status,setStatus]=useState<"all"|ContactStatus>("all");
-  const scoped=useMemo(()=>entries.filter(e=>(cls==="all"||e.className===cls)&&(!query.trim()||e.studentName.includes(query.trim())||e.code.toLowerCase().includes(query.trim().toLowerCase()))),[entries,cls,query]);
+  const [template,setTemplate]=useState("all");
+  const [exporting,setExporting]=useState(false);
+  const [exportFeedback,setExportFeedback]=useState("");
+  const [exportError,setExportError]=useState(false);
+  const matches=(e:ContactEntry)=>(!(e.status==="failed"&&e.failureReason==="not_sent"))&&(cls==="all"||e.className===cls)&&(!query.trim()||e.studentName.includes(query.trim())||e.code.toLowerCase().includes(query.trim().toLowerCase()))&&(template==="all"||e.template===template);
+  const scoped=useMemo(()=>entries.filter(matches),[entries,cls,query,template]);
   const counts=useMemo(()=>Object.fromEntries((["prepared","sent","delivered","failed"] as const).map(s=>[s,scoped.filter(e=>e.status===s).length])) as Record<ContactStatus,number>,[scoped]);
   const filtered=scoped.filter(e=>status==="all"||e.status===status);
-  return <section className="ops-journal" aria-label="سجل توثيق التواصل"><header><div><h3><Icon name="note"/> سجل توثيق التواصل</h3><p>سجل محفوظ لكل رسالة · الأرقام أدناه من السجلات المحمّلة، وحالة الإرسال أو الوصول تُؤكد من المعلم.</p></div><button onClick={onRefresh} disabled={loading}><Icon name="refresh"/> {loading?"جارٍ التحميل":"تحديث السجل"}</button></header>
-    <div className="ops-journal-metrics">{(["prepared","sent","delivered","failed"] as const).map(s=><button className={"journal-stat "+s} key={s} aria-pressed={status===s} onClick={()=>setStatus(status===s?"all":s)}><strong>{counts[s]}</strong><span>{statusLabels[s]}</span></button>)}</div>
-    <div className="ops-journal-bar"><span>{filtered.length} من {scoped.length} سجل محمّل</span><button className="ops-show-all" onClick={()=>setStatus("all")} disabled={status==="all"}>عرض جميع الحالات</button></div>
+  async function exportReport(){
+    if(exporting||loading||confirming)return;
+    setExporting(true);setExportError(false);setExportFeedback("جارٍ جمع السجلات المطلوبة وإعداد التقرير الكامل…");
+    try{
+      const all=await collectEntries();
+      const selected=all.filter(matches).filter(e=>status==="all"||e.status===status);
+      if(!selected.length){setExportFeedback("لا توجد رسائل مطابقة لاختيارك لتنزيلها.");return;}
+      const {downloadCommunicationReport}=await import("./bridge-communication-pdf");
+      await downloadCommunicationReport({entries:selected,teacher,subject,scope:cls==="all"?"جميع الفصول المختارة":cls,typeLabel:template==="all"?"جميع أنواع الرسائل":templateLabels[template],statusLabel:status==="all"?"جميع الحالات":statusLabels[status],search:query.trim(),templateLabels,statusLabels,reasonLabels});
+      setExportFeedback(`تم تجهيز تقرير ${selected.length} سجل للتنزيل.`);
+    }catch(e){setExportError(true);setExportFeedback(e instanceof Error?e.message:"تعذر إعداد PDF؛ أعد المحاولة.");}
+    finally{setExporting(false);}
+  }
+  return <section className="ops-journal" aria-label="سجل توثيق التواصل"><header><div><h3><Icon name="note"/> سجل توثيق التواصل</h3><p>سجل الرسائل المجهزة والمؤكدة · حالات الإرسال والوصول بتأكيد المعلم.</p></div><div className="ops-journal-actions"><button onClick={onRefresh} disabled={loading||exporting||!!confirming}><Icon name="refresh"/> {loading?"جارٍ التحميل":"تحديث السجل"}</button><button className="ops-pdf-button" onClick={exportReport} disabled={exporting||loading||!!confirming||(!filtered.length&&!nextCursor&&loaded)}><Icon name="note"/> {exporting?"جارٍ إعداد PDF":"تحميل تقرير PDF"}</button></div></header>
+    <div className="ops-journal-filters"><label><span>نوع الرسالة</span><select value={template} onChange={e=>{setTemplate(e.target.value);setExportFeedback("");}} disabled={exporting}><option value="all">جميع أنواع الرسائل</option>{Object.entries(templateLabels).map(([id,label])=><option value={id} key={id}>{label}</option>)}</select></label><div className="ops-export-hint"><Icon name="note"/><span>التقرير يشمل جميع السجلات المطابقة لنوع الرسالة والفصل والحالة والبحث، حتى الصفحات الأقدم.</span></div></div>
+    <div className="ops-journal-metrics">{(["prepared","sent","delivered","failed"] as const).map(s=><button className={"journal-stat "+s} key={s} disabled={exporting} aria-pressed={status===s} onClick={()=>{setStatus(status===s?"all":s);setExportFeedback("");}}><strong>{counts[s]}</strong><span>{statusLabels[s]}</span></button>)}</div>
+    <div className="ops-journal-bar"><span>{filtered.length} من {scoped.length} سجل محمّل{nextCursor?" · توجد سجلات أقدم":""}</span><button className="ops-show-all" onClick={()=>setStatus("all")} disabled={status==="all"||exporting}>عرض جميع الحالات</button></div>
+    {exportFeedback&&<p className={exportError?"ops-journal-error":"ops-export-feedback"} role={exportError?"alert":"status"}>{exportFeedback}</p>}
     {error&&<p className="ops-journal-error" role="alert">{error}</p>}
     {loading&&!loaded&&<p className="ops-journal-empty">جارٍ تحميل سجلات التواصل…</p>}
-    {!loading&&!filtered.length&&<p className="ops-journal-empty">{loaded?"لا توجد سجلات مطابقة في الصفحة المحمّلة.":"لم يُحمّل السجل بعد."}</p>}
-    <div className="ops-journal-entries">{filtered.map(e=><article key={e.id} className="ops-journal-entry"><div className="ops-journal-identity"><Icon name="users"/><div><strong>{e.studentName}</strong><small>{e.className} · {templateLabels[e.template]||"رسالة"} · رقم ينتهي بـ <bdi>{e.phoneLast4}</bdi></small></div><time dir="ltr">{stamp(e.createdAt)}</time></div><details><summary>عرض النص المجهز{e.attachmentIntended?" · بطاقة دخول مهيأة":""}</summary><p>{e.text}</p><small>النص كما جُهز من المنصة؛ قد يختلف إذا عُدّل داخل واتساب.</small></details><ConfirmationControls Icon={Icon} entry={e} onConfirm={onConfirm} confirming={!!confirming}/>{e.confirmedAt&&<small className="ops-confirm-date">آخر تأكيد: <bdi>{stamp(e.confirmedAt)}</bdi></small>}</article>)}</div>
-    {nextCursor&&<button className="ops-load-more" onClick={onMore} disabled={loading}>{loading?"تحميل…":"تحميل السجلات الأقدم"}</button>}
-    <p className="ops-journal-foot">السجل مخصص لفصولك الحالية؛ لا تعتبر المحادثة المفتوحة رسالة مرسلة. تأكد من رقم ولي الأمر وعلامات التسليم داخل واتساب.</p>
+    {!loading&&!filtered.length&&<p className="ops-journal-empty">{loaded?"لا توجد سجلات مطابقة في الصفحات المحمّلة.":"لم يُحمّل السجل بعد."}</p>}
+    <div className="ops-journal-entries">{filtered.map(e=><article key={e.id} className="ops-journal-entry"><div className="ops-journal-identity"><Icon name="users"/><div><strong>{e.studentName}</strong><small>{e.className} · {templateLabels[e.template]||"رسالة"} · رقم ينتهي بـ <bdi>{e.phoneLast4}</bdi></small></div><time dir="ltr">{stamp(e.createdAt)}</time></div><details><summary>عرض النص المجهز{e.attachmentIntended?" · بطاقة دخول مهيأة":""}</summary><p>{e.text}</p><small>النص كما جُهز من المنصة؛ قد يختلف إذا عُدّل داخل واتساب.</small></details><ConfirmationControls Icon={Icon} entry={e} onConfirm={onConfirm} confirming={!!confirming||exporting}/>{e.confirmedAt&&<small className="ops-confirm-date">آخر تأكيد: <bdi>{stamp(e.confirmedAt)}</bdi></small>}</article>)}</div>
+    {nextCursor&&<button className="ops-load-more" onClick={onMore} disabled={loading||exporting}>{loading?"تحميل…":"تحميل السجلات الأقدم"}</button>}
+    <p className="ops-journal-foot">لا تُحفظ المحاولة عند اختيار «لم أرسل». لا تعد المحادثة المفتوحة رسالة مرسلة؛ أكد النتيجة من واتساب بنفسك.</p>
   </section>;
 }

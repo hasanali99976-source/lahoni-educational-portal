@@ -51,3 +51,72 @@
 @media(prefers-reduced-motion:reduce){.ws-ops-room *,.ops-confirm *,.ops-sending-feedback *{animation:none!important;transition:none!important}}
 
 .ops-pending-retry{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #d7a958;color:#745123;background:#fff2d3;border-radius:10px;font-size:13px;font-weight:800}.ops-pending-retry button{color:#fff;background:#88601f;border:1px solid #88601f;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}.ops-pending-retry button:disabled{opacity:.5;cursor:not-allowed}.ops-education .ws-start-welcome{display:none!important}.ops-education .ws-contact-readiness{display:none!important}
+
+/* Compact console and readable, color-signaled roster. Motion uses only CSS. */
+.bridge-page .bridge-workspace .ws-ops-room{padding:10px 12px;border-radius:14px}
+.ws-ops-room .ops-header{margin-bottom:8px;padding-bottom:8px;gap:8px}
+.ws-ops-room .ops-heading h2{font-size:clamp(19px,1.6vw,25px)}
+.ws-ops-room .ops-heading p{font-size:11px;margin-top:1px}
+.ws-ops-room .ops-emblem{width:39px;height:39px;border-radius:10px}.ws-ops-room .ops-emblem .bridge-icon{width:23px;height:23px}
+.ws-ops-room .ops-sound,.ws-ops-room .ops-log-link{min-height:35px;padding:6px 10px;font-size:12px}
+.ws-ops-room .ops-grid{grid-template-columns:.92fr 1.08fr 1fr;gap:8px}
+.ws-ops-room .ops-grid>section{padding:9px 10px;border-radius:10px}
+.ws-ops-room .ops-zone-title{padding-bottom:6px;font-size:12px;gap:6px}
+.ws-ops-room .ops-terminal-main{grid-template-columns:80px minmax(0,1fr);gap:9px;padding:8px 0}
+.ws-ops-room .ops-radar{width:78px;height:78px}.ops-radar .orbit1{inset:6px}.ops-radar .orbit2{inset:13px}.ops-radar .orbit3{inset:23px}
+.ws-ops-room .ops-radar-core{width:36px;height:36px}.ws-ops-room .ops-radar-core .bridge-icon{width:21px;height:21px}
+.ops-radar .ops-radar-dot{left:11px;top:17px;width:5px;height:5px}.ops-terminal-text>b{font-size:15px}.ops-terminal-text>span{font-size:11px}
+.ops-wave{height:19px;gap:3px}.ops-wave>i{max-height:20px;width:3px}.ops-flow{padding-top:7px}.ops-flow>div{font-size:10px}.ops-flow>div .bridge-icon{width:14px;height:14px}
+.ops-metrics{padding:6px 0;gap:5px}.ws-ops-room .ops-metric{min-height:50px;padding:5px 7px;border-radius:7px;gap:0 5px}.ops-metric>strong{font-size:22px}.ops-metric>span{font-size:10px}.ops-metric>.bridge-icon{width:14px;height:14px}.ops-quality{font-size:10px}
+.ops-event-list{min-height:85px;max-height:109px;overflow:auto;padding:4px 0;gap:3px;scrollbar-width:thin;scrollbar-color:#40657b transparent}.ops-event{padding:3px 0;gap:4px}.ops-event strong,.ops-event small{font-size:10px}.ops-event time{font-size:10px}
+.ws-ops-room .ops-welcome{padding:6px 8px;min-height:30px;font-size:11px}
+.bridge-page .bridge-workspace .ops-education .ws-command-stats button.stat-card{min-height:74px;padding:7px 10px}
+.bridge-page .bridge-workspace .ops-education .ws-command-stats button.stat-card strong{font-size:23px}
+.bridge-page .bridge-workspace .ops-education .ws-command-head h2{font-size:18px}
+.bridge-page .bridge-workspace .ops-education .ws-command-icon{width:39px;height:39px}
+.bridge-page .bridge-workspace .ws-list-head{background:#102c43;border:1px solid #315d72;border-radius:11px;padding:6px;gap:5px;margin-bottom:7px}
+.bridge-page .bridge-workspace .ws-list-head>div{background:linear-gradient(120deg,#11344b,#1b455b);border:1px solid color-mix(in srgb,var(--head-accent,#6ab4dd) 55%,#18384d);border-top:3px solid var(--head-accent,#6ab4dd);color:var(--head-accent,#c9efff);min-height:38px;padding:6px 8px;border-radius:6px;box-shadow:none}
+.bridge-page .bridge-workspace .ws-list-head .ws-list-head-student{--head-accent:#85c9fb;color:#c9eaff}
+.bridge-page .bridge-workspace .ws-list-head .ws-list-head-grade,.bridge-page .bridge-workspace .ws-list-head .ws-list-head-sections{--head-accent:#d4b0f3;color:#e8d3ff}
+.bridge-page .bridge-workspace .ws-list-head .ws-list-head-attendance,.bridge-page .bridge-workspace .ws-list-head .ws-list-head-events{--head-accent:#68e2e5;color:#abf4f3}
+.bridge-page .bridge-workspace .ws-list-head .ws-list-head-notes,.bridge-page .bridge-workspace .ws-list-head .ws-list-head-noteSummary,.bridge-page .bridge-workspace .ws-list-head .ws-list-head-welcomeCode{--head-accent:#f9ca79;color:#ffe4af}
+.bridge-page .bridge-workspace .ws-list-head .ws-list-head-contact{--head-accent:#76e6b4;color:#b7ffdc;border-top:3px solid var(--head-accent)}
+.bridge-page .bridge-workspace .ws-queue-list{gap:7px}
+.bridge-page .bridge-workspace .ws-queue-card{position:relative;padding:6px;border-radius:11px;background:#1a3850;border:1px solid #365c75;box-shadow:0 3px 8px #183d5b20;gap:6px;min-height:116px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.bridge-page .bridge-workspace .ws-queue-card:nth-child(even){background:#213f55}
+.bridge-page .bridge-workspace .ws-queue-card:hover,.bridge-page .bridge-workspace .ws-queue-card:focus-within,.bridge-page .bridge-workspace .ws-queue-card.sel{background:#1e4b5b;border-color:#75d6d8;box-shadow:0 0 0 2px #6cdbdf6a,0 5px 12px #153d5c24;transform:translateY(-1px)}
+.bridge-page .bridge-workspace .ws-queue-card .ws-queue-identity{border:1px solid #5e8da8;border-inline-start:3px solid #6bc3f1;background:linear-gradient(135deg,#214963,#19354e);border-radius:8px;padding:10px;gap:9px}
+.bridge-page .bridge-workspace .ws-queue-card .ws-name>b{color:#fff;font-weight:900;font-size:15px;line-height:1.5}
+.bridge-page .bridge-workspace .ws-queue-card .ws-name>small{color:#c0dceb;font-size:12px}
+.bridge-page .bridge-workspace .ws-queue-card .ws-student-seq{background:#315d79;color:#d4edff;border:1px solid #649cbe}
+.bridge-page .bridge-workspace .ws-queue-card .ws-student-button{border:0;background:transparent;color:inherit;text-align:right;min-width:0}
+.bridge-page .bridge-workspace .ws-queue-card .ws-queue-module,.bridge-page .bridge-workspace .ws-queue-card .ws-queue-contact{border-radius:8px;--layer:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-inline-start:1px solid var(--line);padding:7px 9px;box-shadow:none}
+.bridge-page .bridge-workspace .ws-queue-card .ws-q-grade,.bridge-page .bridge-workspace .ws-queue-card .ws-q-sections{--surface:#eee6f9;--line:#bda6dd;--accent:#905cb9;--module-ink:#563b7c}
+.bridge-page .bridge-workspace .ws-queue-card .ws-q-attendance,.bridge-page .bridge-workspace .ws-queue-card .ws-q-events{--surface:#dff5f6;--line:#95cbd0;--accent:#1d9eaa;--module-ink:#176576}
+.bridge-page .bridge-workspace .ws-queue-card .ws-q-notes,.bridge-page .bridge-workspace .ws-queue-card .ws-q-noteSummary{--surface:#fff0d9;--line:#e0ba7e;--accent:#cb8d30;--module-ink:#89551b}
+.bridge-page .bridge-workspace .ws-queue-card .ws-q-context{--surface:#e1effb;--line:#9ec4e2;--accent:#418ac0;--module-ink:#1c5b89}
+.bridge-page .bridge-workspace .ws-queue-card .ws-queue-contact{--surface:#e0f4e9;--line:#98cdb1;--accent:#28a479;--module-ink:#14644a}
+.bridge-page .bridge-workspace .ws-queue-card[data-contact=missing] .ws-queue-contact{--surface:#fbe5e8;--line:#db9da8;--accent:#d16b7d;--module-ink:#8d3547}
+.bridge-page .bridge-workspace .ws-queue-card[data-contact=unknown] .ws-queue-contact{--surface:#fff0d6;--line:#dab67d;--accent:#d19d45;--module-ink:#785823}
+.bridge-page .bridge-workspace .ws-queue-card .ws-phone.ok{background:#d0f4dd;color:#116342;border-color:#7abd9a}
+.bridge-page .bridge-workspace .ws-queue-card .ws-phone.ok i{background:#1ea773;box-shadow:0 0 0 3px #43c48d25}
+.bridge-page .bridge-workspace .ws-queue-card:hover .ws-phone.ok i,.bridge-page .bridge-workspace .ws-queue-card:focus-within .ws-phone.ok i{animation:ops-beacon 1.15s ease-in-out 3}
+.bridge-page .bridge-workspace .ws-queue-card .ws-bar>i{transform-origin:right center;animation:ops-roster-meter .48s cubic-bezier(.17,.74,.26,1) both}
+.bridge-page .bridge-workspace .ws-queue-card .ws-phone.no{background:#fdd5dd;color:#9f324a}
+.bridge-page .bridge-workspace .ws-queue-card .ws-phone.unknown{background:#f8dfab;color:#79551c}
+.bridge-page .bridge-workspace .ws-queue-card .ws-row-actions>button:focus-visible,.bridge-page .bridge-workspace .ws-queue-card .ws-student-button:focus-visible{outline:2px solid #41a7d0;outline-offset:2px}
+.bridge-page .bridge-workspace .ws-queue-card .ws-wa-btn:not(:disabled){background:linear-gradient(125deg,#0a5e46,#11885c);border:1px solid #0c6e4e;box-shadow:inset 0 -2px #07543b;color:white}
+.bridge-page .bridge-workspace .ws-queue-card .ws-wa-btn:not(:disabled):hover{background:linear-gradient(125deg,#09855c,#13a572);transform:translateY(-2px)}
+.bridge-page .bridge-workspace .ws-queue-card .ws-local-prepared{color:#8a5c12;background:#fff1d3;border:1px solid #dfba75;border-radius:6px;padding:4px}
+.bridge-page .bridge-workspace .ws-queue-card .ws-queue-module-title{color:var(--module-ink,#244b64);font-weight:850}
+@keyframes ops-roster-meter{from{transform:scaleX(.05);opacity:.6}to{transform:scaleX(1);opacity:1}}
+.ops-journal-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.ops-journal header .ops-pdf-button{background:linear-gradient(135deg,#087e75,#0a685e);border-color:#73d6bf;color:#fff;box-shadow:inset 0 -2px #064e48}
+.ops-journal-filters{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid #b7d6e3;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.ops-journal-filters label{display:grid;gap:4px;min-width:240px;font-size:12px;font-weight:850;color:#234e66}
+.ops-journal-filters select{width:100%;min-height:40px;padding:6px 11px;border:1px solid #9dccda;border-radius:7px;background:#f0f8fa;color:#19495e;font-family:inherit;font-size:14px;font-weight:750}
+.ops-export-hint{display:flex;align-items:center;gap:8px;color:#426679;font-size:12px;line-height:1.6}.ops-export-hint .bridge-icon{flex:none;color:#17877f}
+.ops-export-feedback{padding:10px 12px;border-radius:8px;background:#e5f5ed;border:1px solid #91cbb0;color:#17634a;font-size:13px;font-weight:800}
+@media(max-width:1100px){.ws-ops-room .ops-grid{grid-template-columns:1fr 1fr}.ops-event-list{min-height:0;max-height:85px}}
+@media(max-width:640px){.ws-ops-room .ops-grid{grid-template-columns:1fr}.ws-ops-room .ops-terminal-main{grid-template-columns:70px 1fr}.ws-ops-room .ops-radar{width:68px;height:68px}.ws-ops-room .ops-radar-core{width:31px;height:31px}.ws-ops-room .ops-radar-core .bridge-icon{width:19px;height:19px}.ops-event-list{max-height:83px}.ops-journal-filters{flex-direction:column;align-items:stretch;gap:7px}.ops-journal-filters label{min-width:0}.ops-journal-actions{width:100%}.ops-journal-actions button{flex:1}.bridge-page .bridge-workspace .ws-queue-card .ws-name>b{font-size:14px}.bridge-page .bridge-workspace .ws-queue-card .ws-queue-module,.bridge-page .bridge-workspace .ws-queue-card .ws-queue-contact{padding:6px}.bridge-page .bridge-workspace .ws-list-head{display:none}}
+@media(prefers-reduced-motion:reduce){.bridge-page .bridge-workspace .ws-queue-card,.bridge-page .bridge-workspace .ws-queue-card *{animation:none!important;transition:none!important;transform:none!important}}

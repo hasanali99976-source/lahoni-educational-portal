@@ -275,21 +275,54 @@ export default function FamilyBridgePage() {
     setLogEntries([]);setLogLoaded(false);setLogBusy(false);setLogError("");setLogCursor(null);setConfirming(null);
   }
   const workspaceParams=(ws:Workspace)=>({subjectId:ws.subjectId,grade:ws.grade,stage:ws.stage || (ws.workspaceKey.includes("--middle")?"middle":"secondary")});
+  async function fetchCommunicationPage(ws:Workspace,cursor?:string){
+    const scope=workspaceParams(ws);
+    const params=new URLSearchParams({subjectId:scope.subjectId,grade:String(scope.grade||""),stage:scope.stage});
+    if(cursor)params.set("cursor",cursor);
+    const res=await fetch(`/api/family-bridge?${params.toString()}`,{cache:"no-store"});
+    const data=await res.json();
+    if(!res.ok||!Array.isArray(data.entries))throw new Error(data.message||"تعذر تحميل توثيق التواصل");
+    const entries=(data.entries as ContactEntry[]).filter(e=>!(e.status==="failed"&&e.failureReason==="not_sent"));
+    return {entries,nextCursor:typeof data.nextCursor==="string"?data.nextCursor as string:null};
+  }
   async function loadCommunicationLog(ws:Workspace,cursor?:string){
-    if(logFlight.current)return;
+    if(logFlight.current||confirmFlight.current)return;
     const epoch=scopeEpoch.current;
     logFlight.current=true;setLogBusy(true);setLogError("");
     try{
-      const scope=workspaceParams(ws);
-      const params=new URLSearchParams({subjectId:scope.subjectId,grade:String(scope.grade||""),stage:scope.stage});
-      if(cursor)params.set("cursor",cursor);
-      const res=await fetch(`/api/family-bridge?${params.toString()}`,{cache:"no-store"});
-      const data=await res.json();
-      if(!res.ok||!Array.isArray(data.entries))throw new Error(data.message||"تعذر تحميل توثيق التواصل");
+      const data=await fetchCommunicationPage(ws,cursor);
       if(epoch!==scopeEpoch.current)return;
-      setLogEntries(prev=>cursor?[...new Map([...prev,...data.entries as ContactEntry[]].map(e=>[e.id,e])).values()]:data.entries);
-      setLogCursor(typeof data.nextCursor==="string"?data.nextCursor:null);setLogLoaded(true);
+      setLogEntries(prev=>cursor?[...new Map([...prev,...data.entries].map(e=>[e.id,e])).values()]:data.entries);
+      setLogCursor(data.nextCursor);setLogLoaded(true);
     }catch(e){if(epoch===scopeEpoch.current)setLogError(e instanceof Error?e.message:"تعذر تحميل السجل");}
+    finally{if(epoch===scopeEpoch.current){logFlight.current=false;setLogBusy(false);}}
+  }
+  // Only a user-requested complete PDF loads the remaining pages. Reuse already
+  // loaded history and never silently produce a partial report.
+  async function collectCommunicationLog():Promise<ContactEntry[]>{
+    if(!active||busy||logFlight.current||confirmFlight.current||sending)throw new Error("انتظر انتهاء العملية الحالية ثم أعد المحاولة.");
+    const ws=active,epoch=scopeEpoch.current;
+    logFlight.current=true;setLogBusy(true);setLogError("");
+    const merged=new Map<string,ContactEntry>(logLoaded?logEntries.map(e=>[e.id,e]):[]);
+    let cursor=logLoaded?logCursor:null;
+    const seen=new Set<string>();
+    try{
+      if(!logLoaded){
+        const first=await fetchCommunicationPage(ws);
+        if(epoch!==scopeEpoch.current)throw new Error("تغيرت جلسة المعلم.");
+        first.entries.forEach(e=>merged.set(e.id,e));cursor=first.nextCursor;
+      }
+      while(cursor){
+        if(seen.has(cursor))throw new Error("تعذر استكمال صفحات السجل؛ حدّث السجل وأعد المحاولة.");
+        seen.add(cursor);
+        const next=await fetchCommunicationPage(ws,cursor);
+        if(epoch!==scopeEpoch.current)throw new Error("تغيرت جلسة المعلم.");
+        next.entries.forEach(e=>merged.set(e.id,e));cursor=next.nextCursor;
+      }
+      if(epoch!==scopeEpoch.current)throw new Error("تغيرت جلسة المعلم.");
+      const entries=[...merged.values()].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id));
+      setLogEntries(entries);setLogLoaded(true);setLogCursor(null);return entries;
+    }catch(e){if(epoch===scopeEpoch.current)setLogError(e instanceof Error?e.message:"تعذر جمع السجل الكامل");throw e;}
     finally{if(epoch===scopeEpoch.current){logFlight.current=false;setLogBusy(false);}}
   }
   function rememberEntry(entry:ContactEntry){
@@ -298,15 +331,26 @@ export default function FamilyBridgePage() {
   }
   async function confirmContact(entry:ContactEntry,status:Exclude<ContactStatus,"prepared">,reason?:string){
     if(!active||busy||sending||logFlight.current||confirmFlight.current)return;
-    const prompt=status==="delivered"?"هل تحققت من وصول الرسالة إلى ولي الأمر الصحيح (علامتا التسليم في واتساب)؟":status==="sent"?"هل أرسلت النص المجهز إلى ولي الأمر الصحيح في واتساب بالفعل؟":reason==="no_whatsapp"?"هل تحققت داخل واتساب من أن الرقم غير متاح في الخدمة؟":"هل تؤكد أنك لم ترسل هذه الرسالة؟";
+    const prompt=status==="delivered"?"هل تحققت من وصول الرسالة إلى ولي الأمر الصحيح (علامتا التسليم في واتساب)؟":status==="sent"?"هل أرسلت النص المجهز إلى ولي الأمر الصحيح في واتساب بالفعل؟":reason==="no_whatsapp"?"هل تحققت داخل واتساب من أن الرقم غير متاح في الخدمة؟":"هل تؤكد أنك لم ترسل هذه الرسالة؟ ستُحذف محاولة التجهيز من سجل التوثيق.";
     if(!window.confirm(prompt+(entry.attachmentIntended&&(status==="sent"||status==="delivered")?" تأكد أيضًا من إرفاق بطاقة الدخول.":"")))return;
     const epoch=scopeEpoch.current;
     confirmFlight.current=true;setConfirming(entry.id);setLogError("");setMessage("");
     try{
       const res=await fetch("/api/family-bridge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"confirm",...workspaceParams(active),id:entry.id,status,reason})});
       const data=await res.json();
-      if(!res.ok||!data.entry)throw new Error(data.message||"تعذر حفظ التأكيد");
+      if(!res.ok||(!data.entry&&data.deleted!==true))throw new Error(data.message||"تعذر حفظ التأكيد");
       if(epoch!==scopeEpoch.current)return;
+      if(data.deleted===true){
+        setReceipt(prev=>prev?.id===entry.id?null:prev);
+        setLogEntries(prev=>prev.filter(e=>e.id!==entry.id));
+        if(!logEntries.some(e=>e.id!==entry.id&&e.code===entry.code)){
+          setPreparedContacts(prev=>{const next={...prev};delete next[`${active.workspaceKey}:${entry.code}`];return next;});
+        }
+        // Remove the discarded preparation from the session activity view as well.
+        setOperationEvents(prev=>prev.filter(e=>!(e.subtitle===entry.studentName&&(e.phase==="preparing"||e.phase==="ready"))));
+        setOperationPhase("idle");setOperationTarget("");setWelcomeFeedback("");
+        return;
+      }
       const updated=data.entry as ContactEntry;
       setReceipt(prev=>prev?.id===updated.id?updated:prev);
       setLogEntries(prev=>prev.map(e=>e.id===updated.id?updated:e));
@@ -432,7 +476,7 @@ export default function FamilyBridgePage() {
   }
 
   async function switchSubject(ws: Workspace) {
-    if (busy || sending || confirming || logoutBusy || ws.workspaceKey === active?.workspaceKey) return;
+    if (busy || sending || confirming || logFlight.current || logoutBusy || ws.workspaceKey === active?.workspaceKey) return;
     if(pendingShare){setMessage("احفظ توثيق المشاركة السابقة قبل تغيير المادة.");return;}
     setBusy(true); setMessage(""); setSelected(null);
     try {
@@ -704,7 +748,7 @@ export default function FamilyBridgePage() {
               <div className="ws-subject-area">
                 <span>المادة</span>
                 <div className="ws-subjects">
-                  {subjects.map((s) => <button key={s.workspaceKey} type="button" aria-pressed={active?.workspaceKey === s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} disabled={busy || sending || !!confirming || !!pendingShare} onClick={() => switchSubject(s)}><span><b>{s.subjectName}</b><small>{s.gradeLabel}</small></span></button>)}
+                  {subjects.map((s) => <button key={s.workspaceKey} type="button" aria-pressed={active?.workspaceKey === s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} disabled={busy || sending || logBusy || !!confirming || !!pendingShare} onClick={() => switchSubject(s)}><span><b>{s.subjectName}</b><small>{s.gradeLabel}</small></span></button>)}
                 </div>
               </div>
               <button className="ws-refresh" onClick={() => { setBusy(true); void initSession(); }} disabled={busy || sending || !!confirming || !active}><Icon name="refresh" />{busy ? "جارٍ التحديث" : "تحديث"}</button>
@@ -744,7 +788,7 @@ export default function FamilyBridgePage() {
               <nav className="ws-view-tabs" aria-label="عروض مركز الاتصال">
                 {bridgeViews.map(v => <button type="button" key={v.id} className={`ws-view-tab ws-tab-${v.id}${view === v.id ? " active" : ""}`} aria-pressed={view === v.id} onClick={() => selectView(v.id)}><span><Icon name={v.icon}/></span><b>{v.label}</b>{view === v.id && <Icon name="check"/>}</button>)}
               </nav>
-              {view==="log"?<CommunicationLog key={active?.workspaceKey||"none"} Icon={Icon} entries={logEntries} loading={logBusy} loaded={logLoaded} error={logError} nextCursor={logCursor} onRefresh={()=>active&&void loadCommunicationLog(active)} onMore={()=>active&&logCursor&&void loadCommunicationLog(active,logCursor)} onConfirm={confirmContact} confirming={confirming||(logBusy?"loading":null)} query={q} cls={cls}/>:<>
+              {view==="log"?<CommunicationLog key={active?.workspaceKey||"none"} Icon={Icon} entries={logEntries} loading={logBusy} loaded={logLoaded} error={logError} nextCursor={logCursor} onRefresh={()=>active&&void loadCommunicationLog(active)} onMore={()=>active&&logCursor&&void loadCommunicationLog(active,logCursor)} onConfirm={confirmContact} confirming={confirming||(logBusy?"loading":null)} query={q} cls={cls} teacher={teacher} subject={`${active?.subjectName||""} · ${active?.gradeLabel||""}`} collectEntries={collectCommunicationLog}/>:<>
               {view === "welcome" && <div className="ws-welcome-guide"><Icon name="chat"/><div><strong>ترحيب مخصص لكل ولي أمر</strong><span>اختر الطالب لمعاينة الرسالة وبطاقة الدخول باسمه وكوده، ثم أرسل بنفسك عبر واتساب.</span></div><b>{busy || !phoneKnown ? "—" : matches.filter(r=>hasPhone[r.code]===true).length} جاهز للتواصل</b></div>}
               <div className="ws-filters" aria-label="تصنيف الطلاب">
                 <span className="ws-filter-label">تصفية:</span>
@@ -778,7 +822,7 @@ export default function FamilyBridgePage() {
                         welcomeCode: <div className="ws-student-code"><bdi>{r.code}</bdi><small>كود الطالب وولي الأمر</small></div>,
                         action: <div className="ws-row-actions">{view === "welcome" ? <button type="button" className="ws-welcome-row-btn" onClick={() => openWelcome(r)}><Icon name="chat"/>{ready ? "تجهيز الترحيب" : "معاينة البطاقة"}</button> : <><button className="ws-detail-btn" onClick={() => openStudent(r,detailPanel)}><Icon name="note"/>التفاصيل</button><button className="ws-wa-btn" disabled={!ready} title={ready ? "معاينة رسالة واتساب لولي الأمر" : "رقم ولي الأمر غير متاح"} onClick={() => openStudent(r,panel)}><Icon name="chat"/>واتساب</button>{(view === "contacts" || view === "all") && <button type="button" className="ws-welcome-row-btn" onClick={() => openWelcome(r)}><Icon name="chat"/>ترحيب</button>}</>}</div>,
                       };
-                      return <li key={r.code} className={`ws-queue-card ws-queue-${view}${selected === r.code ? " sel" : ""}`}>
+                      return <li key={r.code} className={`ws-queue-card ws-queue-${view}${selected === r.code ? " sel" : ""}`} data-contact={ready?"ready":numberChecked?"missing":"unknown"}>
                         <div className="ws-queue-identity">{cells.student}</div>
                         {visibleColumns.map(col=><div key={col} className={`ws-queue-module ws-q-${col}`}><span className="ws-queue-module-title">{columnLabels[col]}</span>{cells[col]}</div>)}
                         <div className="ws-queue-contact"><span className="ws-queue-module-title"><Icon name="phone"/> التواصل مع ولي الأمر</span>{cells.phone}{preparedContacts[`${active?.workspaceKey || ""}:${r.code}`] && <span className="ws-local-prepared"><Icon name="check"/> جُهّزت المحادثة · لا يعني الإرسال</span>}{cells.action}</div>

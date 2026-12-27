@@ -45,7 +45,7 @@ export async function GET(request: Request) {
     const page = await query.limit(pageLimit + 1).get();
     const docs = page.docs.slice(0,pageLimit);
     const last = docs[docs.length - 1];
-    return reply({ok:true,entries:docs.filter(doc=>allowed.has(clean(doc.data().classId))).map(doc=>({...doc.data(),id:doc.id})),
+    return reply({ok:true,entries:docs.filter(doc=>allowed.has(clean(doc.data().classId))&&!(doc.data().status==="failed"&&doc.data().failureReason==="not_sent")).map(doc=>({...doc.data(),id:doc.id})),
       nextCursor:page.docs.length>pageLimit && last ? `${last.data().createdAt}|${last.id}` : null});
   } catch (error) {
     console.error("communication log unavailable",error);
@@ -84,6 +84,14 @@ export async function POST(request: Request) {
         const ref = history.doc(id);
         const snap = await tx.get(ref);
         const old = snap.data();
+        // Cancel only a pending preparation; an already confirmed communication cannot be erased this way.
+        if (status === "failed" && reason === "not_sent") {
+          if (!snap.exists) return {status:200,entry:null,deleted:true};
+          if (!old || !ids.includes(clean(old.classId))) return {status:404,entry:null};
+          if (old.status !== "prepared" && !(old.status === "failed" && old.failureReason === "not_sent")) return {status:409,entry:null};
+          tx.delete(ref);
+          return {status:200,entry:null,deleted:true};
+        }
         if (!snap.exists || !old || !ids.includes(clean(old.classId))) return {status:404,entry:null};
         if (old.status === status) return {status:200,entry:{...old,id}};
         if (old.status !== "prepared" && !(old.status === "sent" && status === "delivered")) return {status:409,entry:null};
@@ -97,6 +105,7 @@ export async function POST(request: Request) {
         tx.update(ref,update);
         return {status:200,entry:{...old,...update,id}};
       });
+      if ("deleted" in result && result.deleted) return reply({ok:true,deleted:true,id});
       return result.entry ? reply({ok:true,entry:result.entry}) : reply({ok:false,message:result.status === 404 ? "السجل غير متاح ضمن فصولك" : "حالة الرسالة تغيرت؛ حدّث سجل التوثيق."},result.status);
     }
     if (body.action && body.action !== "prepare") return reply({ok:false,message:"إجراء غير صالح"},400);
