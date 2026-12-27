@@ -4,6 +4,8 @@ import {useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import "./certificates.css";
 import "./report-workspace.css";
 import "./student-report-unified.css";
+import "./report-command-center.css";
+import {monitorSummary,monitorReasons,matchesMonitorFocus,REPEATED_ABSENCE,type MonitorFocus,type MasteryState,type MonitorAttendance} from "../../../lib/student-report-command";
 import {createPortal,flushSync} from "react-dom";
 import {useTeacherClient} from "../../../lib/teacher-client";
 import type {GradePlanMode} from "../../../lib/grade-plan";
@@ -35,6 +37,19 @@ function masteryOf(row:Row,indices:number[]){
  return{percent,state:percent===null?"incomplete":percent>75?"mastered":"support"};
 }
 const viewLabels:Record<ReportView,string>={all:"التقرير الشامل",attendance:"سجل المتابعة",mastery:"الإتقان والمتابعة",notes:"الملاحظات والإحالات",discipline:"الانضباط"};
+const commandTiles:Array<{key:MonitorFocus;title:string;detail:string;tone:string;symbol:string}>=[
+ {key:"all",title:"الطلاب في النطاق",detail:"جميع السجلات",tone:"cyan",symbol:"users"},
+ {key:"attention",title:"أولوية المتابعة",detail:"طلاب بحاجة لمراجعة",tone:"rose",symbol:"signal"},
+ {key:"absence",title:"غياب متكرر",detail:"3 حالات فأكثر",tone:"amber",symbol:"calendar"},
+ {key:"support",title:"دعم التحصيل",detail:"بحسب معيار الإتقان",tone:"violet",symbol:"chart"},
+ {key:"referrals",title:"الإحالات",detail:"طلاب لديهم إحالة",tone:"blue",symbol:"link"},
+ {key:"incomplete",title:"بانتظار الرصد",detail:"إتقان غير مكتمل",tone:"slate",symbol:"clock"}
+];
+const attendanceSignals:Array<{key:keyof MonitorAttendance;label:string}>= [{key:"present",label:"حضور"},{key:"absent",label:"غياب"},{key:"late",label:"تأخر"},{key:"escaped",label:"هروب"},{key:"excused",label:"استئذان"}];
+function CommandIcon({name}:{name:string}){
+ const paths:Record<string,string>={users:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M22 21v-2a4 4 0 0 0-3-3.9M16 3.2a4 4 0 0 1 0 7.6",signal:"M2 12h4l3-8 5 16 3-8h5",calendar:"M3 5h18v16H3zM16 3v4M8 3v4M3 10h18m-12 7 6-4m-6 0 6 4",chart:"M3 3v18h18M8 16v-4m5 4V8m5 8V5",link:"M4 4h7v7H4zM13 13h7v7h-7zM11 7h6v6M7 11v6h6",clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2",refresh:"M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 2M19 16a8 8 0 0 1-13 3l-2-2"};
+ return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={paths[name]||paths.signal}/></svg>;
+}
 const reportInflight=new Map<string,Promise<ReportData>>();
 function requestReport(teacher:string,subject:string,grade:number,stage:string){
  const key=[teacher,subject,grade,stage].join(":");const existing=reportInflight.get(key);if(existing)return existing;
@@ -49,6 +64,7 @@ export default function Certificates(){
  const [open,setOpen]=useState(false),[previewSource,setPreviewSource]=useState<"full"|"filtered">("full"),[printClass,setPrintClass]=useState(""),[loading,setLoading]=useState(true),[loaded,setLoaded]=useState(false),[planMode,setPlanMode]=useState<GradePlanMode|null>(null),[noteCode,setNoteCode]=useState(""),[referralCodes,setReferralCodes]=useState<string[]>([]),[reload,setReload]=useState(0),[loadError,setLoadError]=useState(""),[needsSelection,setNeedsSelection]=useState(false);
  const [deletingReferral,setDeletingReferral]=useState(""),[referralFeedback,setReferralFeedback]=useState<{message:string;ok:boolean}|null>(null);
  const referralDeleteLock=useRef(false);
+ const [monitorFocus,setMonitorFocus]=useState<MonitorFocus>("all"),[lastLoaded,setLastLoaded]=useState<number|null>(null);
  const stage=String(session.workspaceKey||"").includes("--middle")||String(session.activeGradeLabel||"").includes("المتوسط")?"middle":"secondary";
  const initialClass=useRef(false);
  useEffect(()=>{
@@ -60,7 +76,7 @@ export default function Certificates(){
    setPlanMode(data.plan?.mode||null);
    const requested=!initialClass.current?new URLSearchParams(window.location.search).get("class"):null;initialClass.current=true;
    setCls(current=>requested&&allowedSet.has(requested)?requested:allowedSet.has(current)?current:"__all__");
-   setStudent(current=>scoped.some(r=>r.code===current)?current:"");setPicked(current=>current.filter(code=>scoped.some(r=>r.code===code)));setLoaded(true);
+   setStudent(current=>scoped.some(r=>r.code===current)?current:"");setPicked(current=>current.filter(code=>scoped.some(r=>r.code===code)));setLoaded(true);setLastLoaded(Date.now());
   }).catch(error=>{if(active)setLoadError(error instanceof Error?error.message:"تعذر تحميل التقرير.");}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};
  },[session.teacherId,session.subjectKey,session.activeGrade,stage,reload]);
  const classRows=useMemo(()=>cls==="__all__"?rows:rows.filter(r=>r.className===cls),[rows,cls]);
@@ -68,16 +84,23 @@ export default function Certificates(){
  const sectionHeading=planMode==="periods"?"الفترة":planMode==="units"?"الوحدة":"قسم الخطة";
  const allHeading=planMode==="periods"?"جميع الفترات":planMode==="units"?"جميع الوحدات":"جميع أقسام الخطة";
  const baseRows=useMemo(()=>classRows.filter(r=>(scope!=="student"||!student||r.code===student)&&(!q.trim()||r.name.includes(q.trim())||r.className.includes(q.trim())||r.code.toUpperCase().includes(q.trim().toUpperCase()))),[classRows,scope,student,q]);
+ const monitorRecords=useMemo(()=>new Map(baseRows.map(r=>[r.code,{attendance:r.attendance,referralCount:r.referrals.length,mastery:masteryOf(r,selectedUnits).state as MasteryState}] as const)),[baseRows,selectedUnits]);
+ const command=useMemo(()=>monitorSummary([...monitorRecords.values()]),[monitorRecords]);
+ const tabCounts=useMemo(()=>({notes:baseRows.filter(r=>r.notes.length||r.referrals.length||r.alerts.length).length,discipline:baseRows.filter(r=>caseTotal(r)>0).length}),[baseRows]);
+ const focusTitle=commandTiles.find(t=>t.key===monitorFocus)?.title||"جميع الطلاب";
+ const lastLoadedLabel=lastLoaded?new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(lastLoaded)):"—";
+ const activeCommandFocus=(focus:MonitorFocus)=>{setMonitorFocus(focus);setView("all");setMasteryFilter("all");setCaseFilter("all");};
  const matches=useMemo(()=>baseRows.filter(r=>{
+   const monitor=monitorRecords.get(r.code);
+   if(monitor&&!matchesMonitorFocus(monitor,monitorFocus))return false;
   if(view==="notes"&&!r.notes.length&&!r.referrals.length&&!r.alerts.length)return false;
   if(view==="discipline"&&!caseTotal(r))return false;
   if(view==="mastery"&&masteryFilter!=="all"&&masteryOf(r,selectedUnits).state!==masteryFilter)return false;
   if((view==="attendance"||view==="discipline")&&caseFilter!=="all"&&!(Number(r.attendance[caseFilter as keyof Row["attendance"]])>0))return false;
   return true;
- }).sort((a,b)=>((view==="attendance"||view==="discipline")&&caseFilter!=="all")?Number(b.attendance[caseFilter as keyof Row["attendance"]])-Number(a.attendance[caseFilter as keyof Row["attendance"]]):0),[baseRows,view,masteryFilter,caseFilter,selectedUnits]);
- const masteryCounts=useMemo(()=>baseRows.reduce((n,r)=>{n[masteryOf(r,selectedUnits).state]++;return n;},{mastered:0,support:0,incomplete:0} as Record<string,number>),[baseRows,selectedUnits]);
+ }).sort((a,b)=>((view==="attendance"||view==="discipline")&&caseFilter!=="all")?Number(b.attendance[caseFilter as keyof Row["attendance"]])-Number(a.attendance[caseFilter as keyof Row["attendance"]]):monitorFocus==="absence"?b.attendance.absent-a.attendance.absent:monitorFocus==="attention"?(monitorReasons(monitorRecords.get(b.code)!).length-monitorReasons(monitorRecords.get(a.code)!).length||b.attendance.absent-a.attendance.absent):0),[baseRows,view,masteryFilter,caseFilter,selectedUnits,monitorFocus,monitorRecords]);
  const pageSize=25,totalPages=Math.max(1,Math.ceil(matches.length/pageSize)),currentPage=Math.min(page,totalPages),shown=matches.slice((currentPage-1)*pageSize,currentPage*pageSize);
- useEffect(()=>{setPage(1);setPicked([])},[q,cls,student,scope,view,masteryFilter,caseFilter,selectedUnits]);
+ useEffect(()=>{setPage(1);setPicked([])},[q,cls,student,scope,view,masteryFilter,caseFilter,selectedUnits,monitorFocus]);
  const reportRows=scope==="class"?classRows:selected?[selected]:[],previewRows=previewSource==="filtered"?matches:reportRows,printClasses=[...new Set(previewRows.map(r=>r.className))],activePrintClass=printClasses.includes(printClass)?printClass:"__all__",visibleReportRows=activePrintClass==="__all__"?previewRows:previewRows.filter(r=>r.className===activePrintClass);
  const noteTarget=rows.find(r=>r.code===noteCode);
  const onNoteSaved=(code:string,note:ReportNote)=>setRows(prev=>withReportNote(prev,code,note));
@@ -103,7 +126,24 @@ export default function Certificates(){
  if(!loaded&&loading)return <main className="cert-page" dir="rtl">جارٍ تجهيز تقرير الطلاب…</main>;
  if(!loaded&&loadError)return <main className="cert-page" dir="rtl"><p role="alert">{loadError}</p><button type="button" onClick={()=>setReload(v=>v+1)}>إعادة المحاولة</button></main>;
  return <main className={"cert-page "+(open?"paper-mode":"")} dir="rtl">{!open?<div className="student-report-unified">
-  <section className="sr-head"><div><h1>تقرير الطلاب</h1><p>{session.subject} · {session.activeGradeLabel}</p></div><button type="button" onClick={()=>setReload(v=>v+1)} disabled={loading}>{loading?"جارٍ التحديث…":"تحديث البيانات"}</button></section>
+  <section className="sr-command" aria-label="مركز متابعة الطلاب">
+    <header className="sr-command-head">
+     <div className="sr-command-identity"><div className="sr-command-emblem"><CommandIcon name="signal"/></div><div><h1>مركز متابعة الطلاب</h1><p>{session.subject} <span>·</span> {session.activeGradeLabel} <span>·</span> {cls==="__all__"?"جميع الفصول المختارة":cls}</p></div></div>
+     <div className="sr-command-status"><span className={"sr-connection "+(loadError?"warning":loading?"loading":"ready")}><i/>{loadError?"تعذر التحديث":loading?"جارٍ التحديث":"آخر تحديث"}<time>{lastLoadedLabel}</time></span><button className="sr-refresh" type="button" onClick={()=>setReload(v=>v+1)} disabled={loading}><CommandIcon name="refresh"/>{loading?"جارٍ التحديث…":"تحديث البيانات"}</button></div>
+    </header>
+    {!needsSelection&&<>
+     <div className="sr-command-grid">{commandTiles.map(tile=><button key={tile.key} type="button" className={"sr-command-tile tone-"+tile.tone+(monitorFocus===tile.key&&view==="all"?" selected":"")} aria-pressed={monitorFocus===tile.key&&view==="all"} onClick={()=>activeCommandFocus(tile.key)} title={tile.key==="attention"?"غياب 3 مرات فأكثر، هروب، حاجة إلى دعم تحصيلي، أو إحالة مسجلة":tile.detail}>
+       <div className="sr-tile-top"><span>{tile.title}</span><span className="sr-tile-icon"><CommandIcon name={tile.symbol}/></span></div>
+       <strong>{command.counts[tile.key]}</strong>
+       <small>{tile.key==="referrals"?command.referralCount+" إحالة مسجلة":tile.key==="all"?command.mastered+" طالب متقن":tile.detail}</small>
+     </button>)}</div>
+     <div className="sr-monitor-strip">
+      <div className="sr-monitor-rate"><span>نسبة الحضور من السجلات</span><strong>{command.attendanceRate===null?"—":command.attendanceRate+"%"}</strong></div>
+      <div className="sr-monitor-distribution"><div className="sr-monitor-bar" role="img" aria-label={attendanceSignals.map(item=>item.label+" "+command.attendance[item.key]).join("، ")}>{command.total>0&&attendanceSignals.map(item=>command.attendance[item.key]>0?<span key={item.key} className={"signal-"+item.key} style={{width:command.attendance[item.key]/command.total*100+"%"}}/>:null)}</div><div className="sr-monitor-legend">{attendanceSignals.map(item=><span key={item.key}><i className={"signal-"+item.key}/>{item.label}<b>{command.attendance[item.key]}</b></span>)}</div></div>
+      <div className="sr-monitor-count"><span>إجمالي سجلات المتابعة</span><b>{command.total}</b></div>
+     </div>
+    </>}
+   </section>
   {loadError&&<p className="sr-warning" role="alert">{loadError}</p>}
   {referralFeedback&&<p className={"sr-referral-feedback"+(referralFeedback.ok?" success":"")} role="status">{referralFeedback.message}</p>}
   {needsSelection?<section className="sr-empty"><h2>حدد فصول المادة أولًا</h2><p>يُعرض هنا وفي مركز الاتصالات طلاب الفصول التي اخترتها من إدارة الطلاب فقط.</p><Link href="/teacher/students" prefetch={false}>إدارة الطلاب والفصول</Link></section>:<>
@@ -114,22 +154,22 @@ export default function Certificates(){
    {scope==="student"&&<label>الطالب<select value={student} onChange={e=>setStudent(e.target.value)}><option value="">اختر الطالب</option>{classRows.map(r=><option value={r.code} key={r.code}>{r.name} — {r.className}</option>)}</select></label>}
    <details className="sr-unit-picker"><summary>{selectedUnits.length?selectedUnits.length+" أقسام مختارة":allHeading}</summary><fieldset disabled={!planMode}><legend>اختر {sectionHeading}</legend><label><input type="checkbox" checked={!selectedUnits.length} onChange={()=>setSelectedUnits([])}/>{allHeading}</label>{units.map((u,i)=><label key={i}><input type="checkbox" checked={selectedUnits.includes(i)} onChange={e=>setSelectedUnits(prev=>e.target.checked?[...prev,i].sort((a,b)=>a-b):prev.filter(x=>x!==i))}/>{u.label}</label>)}</fieldset></details>
   </section>
-  <section className="sr-metrics"><div className="sr-blue"><small>الطلاب</small><b>{baseRows.length}</b></div><div className="sr-green"><small>متقن</small><b>{masteryCounts.mastered}</b></div><div className="sr-gold"><small>يحتاج متابعة</small><b>{masteryCounts.support}</b></div><div className="sr-red"><small>طلاب لديهم حالات</small><b>{baseRows.filter(r=>caseTotal(r)>0).length}</b></div><div className="sr-purple"><small>الملاحظات والإحالات</small><b>{baseRows.reduce((n,r)=>n+r.notes.length+r.referrals.length,0)}</b></div></section>
-  <section className="sr-directory"><nav className="sr-views" aria-label="أقسام تقرير الطلاب">{(Object.keys(viewLabels) as ReportView[]).map(key=><button key={key} aria-pressed={view===key} className={view===key?"active":""} type="button" onClick={()=>setView(key)}>{viewLabels[key]}</button>)}</nav>
+  <section className="sr-directory"><div className="sr-register-heading"><div><h2>سجل الطلاب</h2><small>{monitorFocus==="all"?viewLabels[view]:focusTitle} · {matches.length} طالب</small></div><div className="sr-register-meta">{picked.length>0&&<span>{picked.length} محدد</span>}{monitorFocus!=="all"&&<button type="button" className="sr-clear-focus" onClick={()=>activeCommandFocus("all")}>عرض الكل ×</button>}</div></div><nav className="sr-views" aria-label="أقسام تقرير الطلاب">{(Object.keys(viewLabels) as ReportView[]).map(key=><button key={key} aria-pressed={view===key} className={view===key?"active":""} type="button" onClick={()=>{setView(key);setMonitorFocus("all");}}>{viewLabels[key]}{(key==="notes"||key==="discipline")&&<span className="sr-tab-count">{tabCounts[key]}</span>}</button>)}</nav>
+    {monitorFocus==="attention"&&<p className="sr-focus-explanation">الأولوية للمراجعة: {REPEATED_ABSENCE} غيابات فأكثر، هروب، حاجة للدعم التحصيلي، أو إحالة مسجلة. لا تُرسل أي إشعارات تلقائيًا.</p>}
    <div className="sr-actions">
     <span>{matches.length} طالبًا</span>
     {view==="mastery"&&<label>الإتقان<select value={masteryFilter} onChange={e=>setMasteryFilter(e.target.value)}><option value="all">كل الحالات</option><option value="mastered">متقن (أعلى من 75٪)</option><option value="support">يحتاج متابعة</option><option value="incomplete">بانتظار الرصد</option></select></label>}
     {(view==="attendance"||view==="discipline")&&<label>الحالة<select value={caseFilter} onChange={e=>setCaseFilter(e.target.value)}><option value="all">كل الحالات</option><option value="absent">الأكثر غيابًا</option><option value="late">الأكثر تأخرًا</option><option value="escaped">الأكثر هروبًا</option><option value="excused">الأكثر استئذانًا</option><option value="present">الأكثر حضورًا</option></select></label>}
-    <button type="button" disabled={!shown.length} onClick={()=>setPicked(current=>[...new Set([...current,...shown.map(r=>r.code)])])}>تحديد الصفحة</button>
+    <button type="button" disabled={!shown.length} onClick={()=>setPicked(current=>shown.every(r=>current.includes(r.code))?current.filter(code=>!shown.some(r=>r.code===code)):[...new Set([...current,...shown.map(r=>r.code)])])}>{shown.length&&shown.every(r=>picked.includes(r.code))?"إلغاء تحديد الصفحة":"تحديد الصفحة"}</button>
     <button type="button" disabled={!selectedReferralRows.length} onClick={()=>setReferralCodes(selectedReferralRows.map(r=>r.code))}>إحالة المحددين ({selectedReferralRows.length})</button>
     <button type="button" disabled={!matches.length} onClick={openPrintList}>معاينة نتائج التصفية</button>
     <button type="button" className="sr-primary" disabled={!reportRows.length} onClick={()=>{setPreviewSource("full");setPrintClass("");setOpen(true)}}>معاينة التقرير</button>
    </div>
-   <div className="sr-table-wrap"><table><thead><tr><th>الطالب</th><th>التحصيل العلمي</th><th>الإتقان</th><th>سجل المتابعة والانضباط</th><th>الملاحظات والإحالات</th><th>الإجراءات</th></tr></thead><tbody>{shown.map(r=>{const score=scoreOf(r,selectedUnits),mastery=masteryOf(r,selectedUnits);return <tr key={r.code}>
-    <td data-label="الطالب"><label className="sr-student"><input type="checkbox" checked={picked.includes(r.code)} onChange={e=>setPicked(current=>e.target.checked?[...new Set([...current,r.code])]:current.filter(code=>code!==r.code))}/><span><b>{r.name}</b><small>{r.className}</small></span></label></td>
-    <td data-label="التحصيل"><b className="sr-score">{score?score.percent+"٪":"—"}</b><small>{score?score.earned+" / "+score.maximum:"بانتظار الرصد"}</small></td>
+   <div className="sr-table-wrap"><table><thead><tr><th>الطالب</th><th>التحصيل العلمي</th><th>الإتقان</th><th>سجل المتابعة والانضباط</th><th>الملاحظات والإحالات</th><th>الإجراءات</th></tr></thead><tbody>{shown.map(r=>{const score=scoreOf(r,selectedUnits),mastery=masteryOf(r,selectedUnits),reasons=monitorReasons(monitorRecords.get(r.code)!);return <tr key={r.code} className={reasons.length?"sr-needs-review":""}>
+    <td data-label="الطالب"><label className="sr-student"><input type="checkbox" checked={picked.includes(r.code)} onChange={e=>setPicked(current=>e.target.checked?[...new Set([...current,r.code])]:current.filter(code=>code!==r.code))}/><span><b>{r.name}</b><small>{r.className}</small>{reasons.length>0&&<span className="sr-row-status" title={reasons.join("، ")}><i/>{reasons.join(" · ")}</span>}</span></label></td>
+    <td data-label="التحصيل"><b className={"sr-score"+(score&&score.percent<=75?" score-support":"")}>{score?score.percent+"%":"—"}</b><small>{score?score.earned+" / "+score.maximum:"بانتظار الرصد"}</small>{score&&<div className="sr-score-track" role="presentation"><span style={{width:Math.max(0,Math.min(100,score.percent))+"%"}}/></div>}</td>
     <td data-label="الإتقان"><span className={"sr-mastery "+mastery.state}>{mastery.state==="mastered"?"متقن":mastery.state==="support"?"يحتاج متابعة":"غير مرصود"}</span>{mastery.percent!==null&&<small>{mastery.percent}٪</small>}</td>
-    <td data-label="المتابعة"><div className="sr-attendance"><span className="present">حضور <b>{r.attendance.present}</b></span><span className="absent">غياب <b>{r.attendance.absent}</b></span><span className="late">تأخر <b>{r.attendance.late}</b></span><span className="escaped">هروب <b>{r.attendance.escaped}</b></span><span className="excused">استئذان <b>{r.attendance.excused}</b></span></div><small>{attendanceTotal(r)?r.attendance.percentage+"٪ حضور":"لا يوجد حضور مرصود"}</small></td>
+    <td data-label="المتابعة"><div className="sr-attendance"><span className="present">حضور <b>{r.attendance.present}</b></span><span className="absent">غياب <b>{r.attendance.absent}</b></span><span className="late">تأخر <b>{r.attendance.late}</b></span><span className="escaped">هروب <b>{r.attendance.escaped}</b></span><span className="excused">استئذان <b>{r.attendance.excused}</b></span></div><small>{attendanceTotal(r)?r.attendance.percentage+"% حضور":"لا يوجد حضور مرصود"}</small>{attendanceTotal(r)>0&&<div className="sr-row-attendance-bar" role="presentation">{attendanceSignals.map(item=>r.attendance[item.key]>0?<span key={item.key} className={"signal-"+item.key} style={{width:r.attendance[item.key]/attendanceTotal(r)*100+"%"}}/>:null)}</div>}</td>
     <td data-label="الملاحظات"><div className="sr-note-list">{r.notes.map((n,i)=><div key={n.id||i}><b>{n.label}</b><span>{n.message}</span></div>)}{r.referrals.map((n,i)=><div className="sr-referral" key={n.id||"r"+i}><b>{n.label}</b><span>{n.message}</span>{n.id&&<div className="sr-referral-tools">{n.createdAt&&<time>{formatNoteDate(n.createdAt)}</time>}<button type="button" className="sr-referral-remove" disabled={!!deletingReferral||loading} onClick={()=>void removeReferral(r,n)} aria-label={"حذف إحالة "+r.name}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>{deletingReferral===n.id?"جارٍ الحذف…":"حذف الإحالة"}</button></div>}</div>)}{r.alerts.map((n,i)=><div className="sr-referral" key={"a"+i}><b>{n.label}</b><span>{n.message}</span></div>)}{!r.notes.length&&!r.referrals.length&&!r.alerts.length&&<small>لا توجد ملاحظات</small>}</div><button type="button" className="cert-note-add" onClick={()=>setNoteCode(r.code)}>الملاحظات ({r.notes.length}) + إضافة</button></td>
     <td data-label="الإجراءات"><div className="sr-row-actions"><button type="button" onClick={()=>openStudent(r)}>تقرير الطالب</button><button type="button" onClick={()=>setReferralCodes([r.code])}>إحالة</button></div></td>
    </tr>})}</tbody></table>{!shown.length&&<div className="sr-empty">لا توجد نتائج مطابقة.</div>}</div>
