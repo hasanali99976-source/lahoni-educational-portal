@@ -8,6 +8,8 @@ import { auth } from "../../lib/firebase";
 import "./leave-requests.css";
 import "./bridge-login-full.css";
 import "./bridge-operations-views.css";
+import WelcomeCard, { STUDENT_PORTAL_URL } from "./welcome-card";
+import "./bridge-command-center.css";
 
 type Workspace = { workspaceKey: string; subjectId: string; subjectName: string; grade: number | null; gradeLabel: string; stage?: "middle" | "secondary" };
 type Note = { label: string; message: string; createdAt: string; type?: string; status?: string };
@@ -23,17 +25,18 @@ type Row = {
 const pct = (n: number) => `${Math.round(n)}%`;
 const tone = (n: number) => n >= 85 ? "good" : n >= 65 ? "mid" : "low";
 const filters = [["all", "الكل"], ["low", "تحصيل منخفض"], ["absent", "غياب / هروب"], ["cases", "حالات مرصودة"], ["notes", "ملاحظات وإحالات"], ["nophone", "بدون رقم"]] as const;
-type BridgeView = "all" | "grades" | "attendance" | "notes" | "contacts";
+type BridgeView = "all" | "grades" | "attendance" | "notes" | "contacts" | "welcome";
 type BridgeFilter = typeof filters[number][0];
-type BridgeColumn = "student" | "grade" | "attendance" | "sections" | "events" | "notes" | "noteSummary" | "phone" | "context" | "action";
+type BridgeColumn = "student" | "grade" | "attendance" | "sections" | "events" | "notes" | "noteSummary" | "phone" | "context" | "welcomeCode" | "action";
 const bridgeViews: { id: BridgeView; label: string; icon: string; columns: BridgeColumn[] }[] = [
   {id:"all",label:"المشهد الشامل",icon:"grid",columns:["student","grade","attendance","notes","phone","action"]},
   {id:"grades",label:"التحصيل الدراسي",icon:"chart",columns:["student","grade","sections","phone","action"]},
   {id:"attendance",label:"الحضور والانضباط",icon:"check",columns:["student","attendance","events","phone","action"]},
   {id:"notes",label:"الملاحظات والإحالات",icon:"note",columns:["student","noteSummary","notes","phone","action"]},
   {id:"contacts",label:"التواصل الأسري",icon:"phone",columns:["student","phone","context","action"]},
+  {id:"welcome",label:"رسائل الترحيب",icon:"chat",columns:["student","welcomeCode","phone","action"]},
 ];
-const columnLabels: Record<BridgeColumn,string> = {student:"الطالب",grade:"التحصيل والرصد",attendance:"الحضور والحالات",sections:"أقسام الدرجات",events:"آخر الحالات المرصودة",notes:"الملاحظات والإحالات",noteSummary:"ملخص الملاحظات",phone:"رقم ولي الأمر",context:"ملخص المتابعة",action:"التواصل"};
+const columnLabels: Record<BridgeColumn,string> = {student:"الطالب",grade:"التحصيل والرصد",attendance:"الحضور والحالات",sections:"أقسام الدرجات",events:"آخر الحالات المرصودة",notes:"الملاحظات والإحالات",noteSummary:"ملخص الملاحظات",phone:"رقم ولي الأمر",context:"ملخص المتابعة",welcomeCode:"كود دخول الطالب",action:"التواصل"};
 const incidentCount = (r: Row) => r.attendance.absent + r.attendance.late + r.attendance.escaped;
 
 const totalNotes = (r: Row) => r.notes.length + r.alerts.length + (r.referrals?.length || 0);
@@ -105,6 +108,28 @@ function insertMessageText(current: string, addition: string) {
 function buildGuardianMessage(r: Row, type: string, teacher: string, subject: string, plan?: GradePlan | null) {
   const teacherName = teacher.trim();
   const instructor = teacherName ? (/^(?:الأستاذ|أستاذ|أ\s*[./])/.test(teacherName) ? teacherName : `الأستاذ ${teacherName}`) : "معلم المادة";
+  if (type === "welcome") {
+    return [
+      "السلام عليكم ورحمة الله وبركاته،",
+      "ولي أمر الطالب الكريم، أسعد الله أوقاتكم بكل خير.",
+      "",
+      "يسرّني أن أرحب بكم وبابنكم في بداية الفصل الدراسي الجديد، ونسأل الله أن يكون فصلًا حافلًا بالنجاح والتميّز. يسعدنا تعاونكم معنا في متابعة رحلته التعليمية من خلال منصة بيت الموهبة والإبداع.",
+      "",
+      "*بيانات الطالب للدخول إلى البوابة:*",
+      `الطالب: ${r.name}`,
+      `الفصل: ${r.className}`,
+      `كود الدخول: *${r.code}*`,
+      "",
+      "بوابة الطالب وولي الأمر:",
+      STUDENT_PORTAL_URL,
+      "أدخلوا الحرفين ثم الأرقام الأربعة كما في الكود المخصص لابنكم. وفي حال تعذر الدخول، يرجى التواصل مع إدارة المدرسة.",
+      "",
+      "نعتز بشراكتكم، ونتطلع إلى فصل دراسي مميز لأبنائنا الطلاب.",
+      `معلم ${subject}: ${instructor}`,
+      "مدارس التهذيب الأهلية",
+      "منصة بيت الموهبة والإبداع | بوابة أستاذ لحوني التعليمية",
+    ].join("\n");
+  }
   const head = [
     "السلام عليكم ورحمة الله وبركاته،",
     "ولي أمر الطالب الكريم، حفظكم الله.",
@@ -371,7 +396,7 @@ export default function FamilyBridgePage() {
   const detailPanel = view === "attendance" ? "attendance" : view === "notes" ? "notes" : "grades";
   function selectView(next: BridgeView, nextFilter: BridgeFilter = "all") { setView(next); setFilter(nextFilter); setPage(1); }
   function selectQuickFilter(next: BridgeFilter) {
-    const target: BridgeView = next === "low" ? "grades" : next === "absent" || next === "cases" ? "attendance" : next === "notes" ? "notes" : next === "nophone" ? "contacts" : view;
+    const target: BridgeView = next === "low" ? "grades" : next === "absent" || next === "cases" ? "attendance" : next === "notes" ? "notes" : next === "nophone" ? (view === "welcome" ? "welcome" : "contacts") : view;
     selectView(target, next);
   }
   const detail = rows.find((r) => r.code === selected) || null;
@@ -382,11 +407,13 @@ export default function FamilyBridgePage() {
   const attendanceAvg = classRows.length ? classRows.reduce((n, r) => n + r.attendance.percentage, 0) / classRows.length : 0;
   const phoneReady = classRows.filter((r) => hasPhone[r.code]).length;
 
-  function openStudent(r: Row, panel: "grades" | "attendance" | "notes" = "grades") {
+  function openStudent(r: Row, panel: "grades" | "attendance" | "notes" = "grades", template?: "welcome") {
     setMessage("");
+    setMsgType(prev => template === "welcome" ? {...prev,[r.code]:"welcome"} : prev[r.code] === "welcome" ? {...prev,[r.code]:"summary"} : prev);
     setDrawerPanel(panel);
     setSelected(r.code);
   }
+  function openWelcome(r: Row) { openStudent(r, "grades", "welcome"); }
   function switchDrawerPanel(panel: "grades" | "attendance" | "notes") {
     setDrawerPanel(panel);
     document.getElementById("ws-drawer-detail")?.scrollTo({ top: 0 });
@@ -425,6 +452,7 @@ export default function FamilyBridgePage() {
   }
   const editedText = detail ? buildText(detail) : "";
   const messageTooLong = editedText.trim().length > MAX_MESSAGE_LENGTH;
+  const welcomeSelected = !!detail && msgType[detail.code] === "welcome";
   const recordedBreakdown = detail ? recordedGradeText(detail) : "";
   const detailNotes = detail ? displayNotes(detail) : [];
   const sendableNotes = detail ? guardianNotes(detail) : [];
@@ -525,7 +553,7 @@ export default function FamilyBridgePage() {
             </div>
 
             <section className="ws-command" aria-label="مركز الاتصال والمتابعة">
-              <div className="ws-command-head"><div><span className="ws-command-icon"><Icon name="headset"/></span><div><h2>مركز اتصال الأسرة والمعلم</h2><p>{active?.subjectName} · {active?.gradeLabel} · {cls === "all" ? "جميع الفصول المسندة" : cls}</p></div></div><span className="ws-command-scope"><Icon name="users"/> {busy ? "جارٍ التحديث" : "المؤشرات حسب الفصل المختار"}</span></div>
+              <div className="ws-command-head"><div className="ws-command-heading"><span className="ws-command-icon"><Icon name="headset"/><i aria-hidden="true"/></span><div><h2>مركز اتصال الأسرة والمعلم</h2><p>{active?.subjectName} · {active?.gradeLabel} · {cls === "all" ? "جميع الفصول المسندة" : cls}</p></div></div><div className="ws-command-actions"><span className="ws-command-scope"><span className={`ws-signal ${busy || !phoneKnown ? "pending" : "ready"}`}/>{busy ? "جارٍ تحديث البيانات" : phoneKnown ? "حالة الأرقام متاحة" : "الأرقام غير متحققة"}</span><button type="button" className="ws-start-welcome" onClick={() => selectView("welcome")} disabled={busy} aria-pressed={view === "welcome"}><Icon name="chat"/><span><b>رسائل بداية الدراسة</b><small>ترحيب · كود · باركود</small></span><Icon name="chevron"/></button></div></div>
             <div className="ws-stats ws-command-stats" aria-label={cls === "all" ? "مؤشرات جميع فصول المادة" : `مؤشرات الفصل ${cls}`}>
               <button type="button" className="stat-card stat-students" disabled={busy} aria-pressed={view === "all" && filter === "all"} onClick={() => selectView("all", "all")}><div className="stat-top"><span>الطلاب</span><i><Icon name="users" /></i></div><strong>{busy ? "—" : classRows.length}<small>{busy ? "—" : cls === "all" ? `${classes.length} ${classes.length === 1 ? "فصل" : "فصول"}` : cls}</small></strong><span className="ws-stat-arrow" aria-hidden="true"><Icon name="chevron"/></span></button>
               <button type="button" className="stat-card stat-grade" disabled={busy} aria-pressed={view === "grades" && filter === "all"} onClick={() => selectView("grades", "all")}><div className="stat-top"><span>متوسط التحصيل</span><i><Icon name="chart" /></i></div><div className="stat-value"><strong dir="ltr">{busy || !classRows.length ? "—" : pct(avg)}</strong><div className="stat-track"><i style={{width: `${Math.max(0,Math.min(100,avg))}%`}} /></div></div><span className="ws-stat-arrow" aria-hidden="true"><Icon name="chevron"/></span></button>
@@ -535,7 +563,7 @@ export default function FamilyBridgePage() {
               <button type="button" className="stat-card stat-phone" disabled={busy} aria-pressed={view === "contacts" && filter === "all"} onClick={() => selectView("contacts", "all")}><div className="stat-top"><span>أرقام أولياء الأمور</span><i><Icon name="phone" /></i></div><strong>{busy || !phoneKnown ? "—" : phoneReady}<small> من {busy ? "—" : classRows.length}</small></strong><span className="ws-stat-arrow" aria-hidden="true"><Icon name="chevron"/></span></button>
             </div>
 
-              {!busy && phoneKnown && classRows.length > 0 && <div className="ws-contact-readiness"><strong>جاهزية التواصل</strong><div className="ws-readiness-track" role="progressbar" aria-label="نسبة الطلاب الذين تتوفر أرقام أولياء أمورهم" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phoneReady/classRows.length*100)}><i style={{width: pct(phoneReady/classRows.length*100)}}/></div><span><b>{phoneReady}</b> جاهز</span><span><b>{classRows.filter(r=>hasPhone[r.code]===false).length}</b> بدون رقم</span>{classRows.some(r=>typeof hasPhone[r.code]!=="boolean")&&<span>لم يُتحقق من بعض الأرقام</span>}</div>}
+              {!busy && phoneKnown && classRows.length > 0 && <div className="ws-contact-readiness"><strong>جاهزية التواصل</strong><div className="ws-readiness-track" role="progressbar" aria-label="نسبة الطلاب الذين تتوفر أرقام أولياء أمورهم" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(phoneReady/classRows.length*100)}><i style={{width: pct(phoneReady/classRows.length*100)}}/></div><span className="ws-ready-label"><i/><b>{phoneReady}</b> جاهز</span><span className="ws-missing-label"><i/><b>{classRows.filter(r=>hasPhone[r.code]===false).length}</b> بدون رقم</span>{classRows.some(r=>typeof hasPhone[r.code]!=="boolean")&&<span>لم يُتحقق من بعض الأرقام</span>}</div>}
             </section>
 
             <section className={`ws-directory ws-view-${view}`} aria-labelledby="ws-directory-title">
@@ -556,12 +584,14 @@ export default function FamilyBridgePage() {
               <nav className="ws-view-tabs" aria-label="عروض مركز الاتصال">
                 {bridgeViews.map(v => <button type="button" key={v.id} className={`ws-view-tab ws-tab-${v.id}${view === v.id ? " active" : ""}`} aria-pressed={view === v.id} onClick={() => selectView(v.id)}><span><Icon name={v.icon}/></span><b>{v.label}</b>{view === v.id && <Icon name="check"/>}</button>)}
               </nav>
+              {view === "welcome" && <div className="ws-welcome-guide"><Icon name="chat"/><div><strong>ترحيب مخصص لكل ولي أمر</strong><span>اختر الطالب لمعاينة الرسالة وبطاقة الدخول باسمه وكوده، ثم أرسل بنفسك عبر واتساب.</span></div><b>{busy || !phoneKnown ? "—" : matches.filter(r=>hasPhone[r.code]===true).length} جاهز للتواصل</b></div>}
               <div className="ws-filters" aria-label="تصنيف الطلاب">
                 <span className="ws-filter-label">تصفية:</span>
-                {filters.map(([v,l]) => <button key={v} className={`filter-${v} ${filter === v ? "active" : ""}`} aria-pressed={filter === v} disabled={busy || (v === "nophone" && !phoneKnown)} onClick={() => selectQuickFilter(v)}>{l}<span>{busy || (v === "nophone" && !phoneKnown) ? "—" : filterCounts[v]}</span></button>)}
+                {filters.filter(([v])=>view!=="welcome" || v==="all" || v==="nophone").map(([v,l]) => <button key={v} className={`filter-${v} ${filter === v ? "active" : ""}`} aria-pressed={filter === v} disabled={busy || (v === "nophone" && !phoneKnown)} onClick={() => selectQuickFilter(v)}>{l}<span>{busy || (v === "nophone" && !phoneKnown) ? "—" : filterCounts[v]}</span></button>)}
                 <div className="ws-page-quick"><button aria-label="الصفحة السابقة" disabled={busy || currentPage <= 1} onClick={() => setPage(currentPage - 1)}>السابق</button><span dir="ltr">{currentPage} / {totalPages}</span><button aria-label="الصفحة التالية" disabled={busy || currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>التالي</button></div>
               </div>
 
+              {(view === "all" || view === "attendance") && <div className="ws-status-key" aria-label="دليل ألوان الحالات"><span>دليل الحالات</span><span className="key-present"><i/>حضور</span><span className="key-absent"><i/>غياب وهروب</span><span className="key-late"><i/>تأخر</span><span className="key-excused"><i/>استئذان</span></div>}
               <div className="ws-table-wrap" tabIndex={0} aria-label="جدول الطلاب">
                 <table className="ws-table">
                   <colgroup>{currentView.columns.map(col => <col key={col} className={`w-${col}`}/>)}</colgroup>
@@ -579,16 +609,17 @@ export default function FamilyBridgePage() {
                       const panel = view === "attendance" ? "attendance" : view === "notes" ? "notes" : view === "grades" ? "grades" : studentNotes.length ? "notes" : "grades";
                       const risk = r.attendance.absent + r.attendance.escaped > 0 ? "attention" : studentNotes.length ? "follow" : "normal";
                       const cells: Record<BridgeColumn, React.ReactNode> = {
-                        student: <button type="button" className="ws-student-button" onClick={() => openStudent(r, detailPanel)}><span className="ws-student-mark">{r.name.trim().charAt(0) || "ط"}</span><span className="ws-name"><b>{r.name}</b><small>{r.className}</small></span></button>,
+                        student: <button type="button" className="ws-student-button" onClick={() => view === "welcome" ? openWelcome(r) : openStudent(r, detailPanel)}><span className="ws-student-mark">{r.name.trim().charAt(0) || "ط"}</span><span className="ws-name"><b>{r.name}</b><small>{r.className}</small></span></button>,
                         grade: <><div className="ws-grade-main"><span className={`ws-pct ${r.grade.completion > 0 ? tone(r.grade.percentage) : ""}`} dir="ltr">{r.grade.completion > 0 ? pct(r.grade.percentage) : "—"}</span><span className={`ws-bar ${tone(r.grade.percentage)}`}><i style={{width: r.grade.completion > 0 ? pct(Math.max(0,Math.min(100,r.grade.percentage))) : "0%"}}/></span></div><small className="ws-sub ws-grade-sub"><span>الدرجة <bdi>{r.grade.completion > 0 ? `${r.grade.earned}/${r.grade.maximum}` : "—"}</bdi></span><span>الرصد <bdi>{pct(r.grade.completion)}</bdi></span></small></>,
-                        attendance: <div className="ws-attendance-cell"><div className="ws-attendance-top"><strong className={`ws-att ${tone(r.attendance.percentage)}`}>{r.attendance.total > 0 ? pct(r.attendance.percentage) : "—"}</strong><small>حضور {r.attendance.present} · {r.attendance.total} سجل</small></div><span className="ws-bar"><i style={{width: r.attendance.total > 0 ? pct(Math.max(0,Math.min(100,r.attendance.percentage))) : "0%"}}/></span><div className="ws-cases">{([["absent","غياب"],["late","تأخر"],["escaped","هروب"],["excused","استئذان"]] as const).map(([status,label])=><i key={status} className={`case-${status}${r.attendance[status] ? " has-case" : ""}`}><span>{label}</span><b>{r.attendance[status]}</b></i>)}</div></div>,
+                        attendance: <div className="ws-attendance-cell"><div className="ws-attendance-top"><strong className={`ws-att ${tone(r.attendance.percentage)}`}>{r.attendance.total > 0 ? pct(r.attendance.percentage) : "—"}</strong><small>حضور {r.attendance.present} · {r.attendance.total} سجل</small></div><span className={`ws-bar ${tone(r.attendance.percentage)}`}><i style={{width: r.attendance.total > 0 ? pct(Math.max(0,Math.min(100,r.attendance.percentage))) : "0%"}}/></span><div className="ws-cases">{([["absent","غياب"],["late","تأخر"],["escaped","هروب"],["excused","استئذان"]] as const).map(([status,label])=><i key={status} className={`case-${status}${r.attendance[status] ? " has-case" : ""}`}><span>{label}</span><b>{r.attendance[status]}</b></i>)}</div></div>,
                         sections: <div className="ws-section-list">{r.grade.sections.length ? <>{r.grade.sections.slice(0,4).map((sec,i) => {const recorded = sec.items?.some(item => item.recorded === true);return <div key={i} className="ws-section-item"><span>{sec.label}</span><bdi>{recorded ? `${sec.earned}/${sec.maximum}` : "غير مرصود"}</bdi></div>})}{r.grade.sections.length > 4 && <button className="ws-inline-link" onClick={() => openStudent(r,"grades")}>عرض جميع الأقسام ({r.grade.sections.length})</button>}</> : <span className="ws-none">لا توجد أقسام درجات</span>}</div>,
                         events: <div className="ws-event-list">{events.length ? <>{events.slice(0,3).map((e,i) => <div className={`ws-event-item case-${e.status}`} key={i}><b>{caseLabel[e.status] || e.status}</b><span dir="ltr">{noteDate(e.date) || "—"}</span>{e.period ? <small>الحصة {e.period}</small> : null}</div>)}<button className="ws-inline-link" onClick={() => openStudent(r,"attendance")}>عرض سجل الحضور</button></> : <span className="ws-none">{incidentCount(r)+r.attendance.excused ? "لا تتوفر تفاصيل التواريخ" : "لا توجد حالات مرصودة"}</span>}</div>,
                         noteSummary: <div className="ws-note-summary">{(["note","alert","referral"] as const).map(kind => <span key={kind} className={kind}><b>{studentNotes.filter(n => n.kind === kind).length}</b>{noteKindLabel[kind]}</span>)}</div>,
                         notes: <div className="ws-note-compact">{studentNotes.length ? <ul className="ws-note-list" aria-label={`أحدث ملاحظات ${r.name}`}>{studentNotes.slice(0,view === "notes" ? 3 : 1).map((note,index) => <li key={index} className={`ws-note-entry ${note.kind}`}><button type="button" className="ws-note-item" onClick={() => openStudent(r,"notes")}><span className="ws-note-meta"><b>{noteKindLabel[note.kind]}{note.label && note.label !== note.message && note.label !== noteKindLabel[note.kind] ? ` · ${note.label}` : ""}</b>{noteDate(note.createdAt) && <time dateTime={noteDate(note.createdAt)}>{noteDate(note.createdAt)}</time>}</span><span className="ws-note-content">{note.message || note.label || "—"}</span>{note.status && note.kind === "referral" && <small className="ws-note-status">{note.status}</small>}</button></li>)}</ul> : <span className="ws-none">لا ملاحظات</span>}<button type="button" className="ws-note-open" onClick={() => openStudent(r,"notes")}><Icon name="note"/>{studentNotes.length ? "عرض وإدراج بالرسالة" : "عرض الملاحظات"}{studentNotes.length > 0 && <span>{studentNotes.length}</span>}</button></div>,
                         phone: <div className="ws-phone-cell"><span className={`ws-phone ${!numberChecked ? "unknown" : ready ? "ok" : "no"}`}><i/>{!numberChecked ? "غير متحقق" : ready ? "جاهز للتواصل" : "غير مسجل"}</span>{view === "contacts" && <small>{!numberChecked ? "حالة الرقم غير مؤكدة" : ready ? "يمكن معاينة رسالة ولي الأمر" : "يضاف الرقم من بوابة الإدارة"}</small>}</div>,
                         context: <div className="ws-context"><span className="context-grade"><small>التحصيل</small><b>{r.grade.completion > 0 ? pct(r.grade.percentage) : "—"}</b></span><span className="context-att"><small>الحضور</small><b>{r.attendance.total > 0 ? pct(r.attendance.percentage) : "—"}</b></span><span className="context-cases"><small>الحالات</small><b>{incidentCount(r)}</b></span><span className="context-note"><small>الملاحظات والإحالات</small><b>{studentNotes.length}</b></span></div>,
-                        action: <div className="ws-row-actions"><button className="ws-detail-btn" onClick={() => openStudent(r,detailPanel)}><Icon name="note"/>التفاصيل</button><button className="ws-wa-btn" disabled={!ready} title={ready ? "معاينة رسالة واتساب لولي الأمر" : "رقم ولي الأمر غير متاح"} onClick={() => openStudent(r,panel)}><Icon name="chat"/>واتساب</button></div>,
+                        welcomeCode: <div className="ws-student-code"><bdi>{r.code}</bdi><small>كود الطالب وولي الأمر</small></div>,
+                        action: <div className="ws-row-actions">{view === "welcome" ? <button type="button" className="ws-welcome-row-btn" onClick={() => openWelcome(r)}><Icon name="chat"/>{ready ? "تجهيز الترحيب" : "معاينة البطاقة"}</button> : <><button className="ws-detail-btn" onClick={() => openStudent(r,detailPanel)}><Icon name="note"/>التفاصيل</button><button className="ws-wa-btn" disabled={!ready} title={ready ? "معاينة رسالة واتساب لولي الأمر" : "رقم ولي الأمر غير متاح"} onClick={() => openStudent(r,panel)}><Icon name="chat"/>واتساب</button>{view === "contacts" && <button type="button" className="ws-welcome-row-btn" onClick={() => openWelcome(r)}><Icon name="chat"/>ترحيب</button>}</>}</div>,
                       };
                       return <tr key={r.code} className={`ws-risk-${risk}${selected === r.code ? " sel" : ""}`}>{currentView.columns.map(col => <td key={col} className={`ws-cell-${col}${col==="student"?" col-student":col==="notes"?" col-notes":col==="action"?" col-act":""}`} data-label={col === "student" || col === "action" ? undefined : columnLabels[col]}>{cells[col]}</td>)}</tr>;
                     })}
@@ -605,13 +636,14 @@ export default function FamilyBridgePage() {
             {detail && (
               <>
                 <button className="ws-backdrop" aria-label="إغلاق التفاصيل" onClick={() => setSelected(null)} />
-                <aside className="ws-drawer" role="dialog" aria-modal="true" aria-labelledby="ws-drawer-title">
+                <aside className={`ws-drawer${welcomeSelected ? " ws-welcome-drawer" : ""}`} role="dialog" aria-modal="true" aria-labelledby="ws-drawer-title">
                   <header>
                     <span className="ws-avatar big">{detail.name.trim().charAt(0) || "ط"}</span>
                     <div><strong id="ws-drawer-title">{detail.name}</strong><small>{detail.className} · {active?.subjectName} · {active?.gradeLabel}</small></div>
                     <button id="ws-drawer-close" className="ws-close" onClick={() => setSelected(null)} aria-label="إغلاق"><Icon name="x"/></button>
                   </header>
                   <div className="ws-drawer-body" id="ws-drawer-detail">
+                    {welcomeSelected ? <WelcomeCard key={detail.code} name={detail.name} code={detail.code} className={detail.className} text={editedText} /> : <>
                     <nav className="ws-drawer-tabs" aria-label="تفاصيل الطالب">
                       <button type="button" className={drawerPanel === "grades" ? "active" : ""} aria-pressed={drawerPanel === "grades"} onClick={() => switchDrawerPanel("grades")}><Icon name="chart" />الدرجات</button>
                       <button type="button" className={drawerPanel === "attendance" ? "active" : ""} aria-pressed={drawerPanel === "attendance"} onClick={() => switchDrawerPanel("attendance")}><Icon name="check" />الحضور</button>
@@ -670,17 +702,18 @@ export default function FamilyBridgePage() {
                       })}
                       {!detailNotes.length && <p className="ws-none">لا ملاحظات أو إحالات مسجلة في المادة.</p>}
                     </section>
+                    </>}
                   </div>
                   <footer className="ws-composer">
                     <h3><Icon name="chat"/> تجهيز رسالة ولي الأمر</h3>
                     <label>نوع الرسالة
                       <select disabled={sending} value={msgType[detail.code] || "summary"} onChange={(e) => setMsgType({ ...msgType, [detail.code]: e.target.value })}>
-                        <option value="summary">التحصيل والحضور مع تفصيل الدرجات</option><option value="grades">الدرجات المرصودة حسب الخطة</option><option value="brief">ملخص مختصر</option><option value="note">آخر ملاحظة</option><option value="allNotes">جميع الملاحظات والتنبيهات</option><option value="cases">الحالات (غياب/تأخر/هروب)</option>
+                        <option value="welcome">رسالة ترحيبية وبطاقة الدخول</option><option value="summary">التحصيل والحضور مع تفصيل الدرجات</option><option value="grades">الدرجات المرصودة حسب الخطة</option><option value="brief">ملخص مختصر</option><option value="note">آخر ملاحظة</option><option value="allNotes">جميع الملاحظات والتنبيهات</option><option value="cases">الحالات (غياب/تأخر/هروب)</option>
                       </select>
                     </label>
                     <div className="ws-composer-tools">
-                      <button type="button" className="ws-insert-grade" disabled={!recordedBreakdown || editedText.includes(recordedBreakdown) || sending} onClick={() => addToMessage(detail, recordedBreakdown)}>+ كل الدرجات المرصودة</button>
-                      <button type="button" className="ws-insert-grade" disabled={!missingNoteCount || sending} onClick={() => addNotesToMessage(detail, sendableNotes)}>+ بقية الملاحظات{missingNoteCount > 0 ? ` (${missingNoteCount})` : ""}</button>
+                      {!welcomeSelected && <><button type="button" className="ws-insert-grade" disabled={!recordedBreakdown || editedText.includes(recordedBreakdown) || sending} onClick={() => addToMessage(detail, recordedBreakdown)}>+ كل الدرجات المرصودة</button>
+                      <button type="button" className="ws-insert-grade" disabled={!missingNoteCount || sending} onClick={() => addNotesToMessage(detail, sendableNotes)}>+ بقية الملاحظات{missingNoteCount > 0 ? ` (${missingNoteCount})` : ""}</button></>}
                       <button type="button" className="ws-reset" disabled={drafts[draftKey(detail)] === undefined || sending} onClick={() => restoreText(detail)}>استعادة القالب</button>
                     </div>
                     {sendableNotes.length > 2 && (msgType[detail.code] || "summary") === "summary" && <small className="ws-note-template-hint">الملخص يبدأ بأحدث ملاحظتين. أضف البقية بالزر أو اختر ملاحظات بعينها.</small>}
@@ -692,7 +725,7 @@ export default function FamilyBridgePage() {
                     <button className="ws-wa-send" disabled={!phoneKnown || !hasPhone[detail.code] || sending || busy || !editedText.trim() || messageTooLong} onClick={() => sendWhatsApp(detail)}>
                       {sending ? "جارٍ تجهيز الرسالة…" : (!phoneKnown || typeof hasPhone[detail.code] !== "boolean") ? "تعذر التحقق من الرقم" : hasPhone[detail.code] ? "فتح واتساب بالرسالة" : "رقم ولي الأمر غير مسجل"}
                     </button>
-                    <small>الرقم محمي. تفتح الرسالة في واتساب لتراجعها وترسلها بنفسك.</small>
+                    <small>{welcomeSelected ? "تفتح الرسالة النصية على رقم ولي الأمر. لإرسال الباركود، أرفق البطاقة المحفوظة أو المنسوخة في نفس المحادثة." : "الرقم محمي. تفتح الرسالة في واتساب لتراجعها وترسلها بنفسك."}</small>
                   </footer>
                 </aside>
               </>
