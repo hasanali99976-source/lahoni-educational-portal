@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { collection, deleteDoc, doc, onSnapshot } from "firebase/firestore";
-import { db } from "../../../lib/firebase";
-import { tenantCollection } from "../../../lib/teacher-tenant";
+import { useEffect, useState } from "react";
 import { useTeacherClient } from "../../../lib/teacher-client";
 
 type Referral = {
   id: string;
   studentName?: string;
+  studentId?: string;
+  studentCode?: string;
+  accessCode?: string;
   className?: string;
   reason?: string;
   referralTypeLabel?: string;
@@ -30,27 +30,46 @@ function esc(value: string) {
 export default function ReferralManagerV510() {
   const session = useTeacherClient();
   const teacherId = session.teacherId || "";
-  const subjectKey = session.subjectKey || "history";
+  const subjectKey = String(session.subjectKey || "history").split("--")[0];
   const subject = session.subject || "المادة";
   const [items, setItems] = useState<Referral[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState("");
-  const path = useMemo(() => teacherId ? tenantCollection(teacherId, subjectKey as never, "counselorReferrals") : "", [teacherId, subjectKey]);
-
+  const [error, setError] = useState("");
   useEffect(() => {
-    if (!path) return;
+    if (!teacherId || !subjectKey) return;
+    const controller = new AbortController();
     setLoading(true);
-    return onSnapshot(collection(db, path), snapshot => {
-      setItems(snapshot.docs.map(item => ({ id: item.id, ...item.data() }) as Referral).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))));
-      setLoading(false);
-    }, () => setLoading(false));
-  }, [path]);
+    setItems([]);
+    setError("");
+    void fetch(`/api/teacher/counselor-referrals?subjectId=${encodeURIComponent(subjectKey)}`, {
+      credentials: "same-origin", cache: "no-store", signal: controller.signal
+    }).then(async response => {
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.message || "تعذر تحميل الإحالات.");
+      if (!controller.signal.aborted) setItems((result.referrals || []).sort((a: Referral, b: Referral) => String(b.createdAt || "").localeCompare(String(a.createdAt || ""))));
+    }).catch(error => {
+      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "تعذر تحميل الإحالات.");
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [teacherId, subjectKey]);
 
   async function removeReferral(item: Referral) {
-    if (!path || deleting) return;
-    if (!window.confirm(`حذف إحالة ${item.studentName || "الطالب"}؟`)) return;
+    if (!teacherId || deleting) return;
+    if (!window.confirm(`حذف إحالة ${item.studentName || "الطالب"} نهائيًا من سجلات المنصة؟ لا يشمل الحذف الملاحظات أو الدرجات الأخرى.`)) return;
     setDeleting(item.id);
-    try { await deleteDoc(doc(db, path, item.id)); } finally { setDeleting(""); }
+    setError("");
+    try {
+      const response = await fetch("/api/teacher/counselor-referrals", {
+        method: "DELETE", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subjectId: subjectKey, referralId: item.id, studentCode: item.studentCode || item.accessCode || item.studentId })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.message || "تعذر حذف الإحالة.");
+      setItems(previous => previous.filter(entry => entry.id !== item.id));
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "تعذر حذف الإحالة.");
+    } finally { setDeleting(""); }
   }
 
   function printAll() {
@@ -72,13 +91,14 @@ export default function ReferralManagerV510() {
       </summary>
       <div className="referral-drawer-body-v511">
         <div className="referral-toolbar-v511"><div><b>الطلاب المحالون للمرشد الطلابي</b><small>{items.length} إحالة محفوظة لهذه المادة</small></div><button type="button" onClick={printAll} disabled={loading || !items.length}>طباعة قائمة المحالين</button></div>
+        {error && <p role="alert" style={{color:"#a3242b"}}>{error}</p>}
         {loading ? <div className="referral-loading-v510">جارٍ تحميل قائمة المحالين…</div> : items.length ? <div className="referral-list-v511">{items.map((item, index) => <article key={item.id} className="referral-item-v511">
           <span className="referral-index-v511">{index + 1}</span>
           <div className="referral-person-v511"><strong>{item.studentName || "—"}</strong><small>{item.className || "الفصل غير محدد"}</small></div>
           <div className="referral-kind-v511"><span>{item.referralTypeLabel || "إحالة للمرشد"}</span><small>{item.status || "جديدة"}</small></div>
           <p className="referral-reason-v511">{item.reason || "بدون سبب مسجل"}</p>
           <time className="referral-date-v511">{dateLabel(item.createdAt)}</time>
-          <button type="button" className="referral-delete-v511" disabled={deleting === item.id} onClick={() => void removeReferral(item)}>{deleting === item.id ? "جارٍ الحذف…" : "حذف"}</button>
+          <button type="button" className="referral-delete-v511" disabled={!!deleting} onClick={() => void removeReferral(item)}>{deleting === item.id ? "جارٍ الحذف…" : "حذف"}</button>
         </article>)}</div> : <div className="referral-empty-v511">لا توجد إحالات مسجلة في هذه المادة.</div>}
       </div>
     </details>

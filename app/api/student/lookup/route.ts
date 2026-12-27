@@ -17,7 +17,14 @@ type TeacherDirectoryEntry={teacherId:string;teacherData:Record<string,unknown>}
 const STUDENT_CODE_PATTERN=new RegExp("^(?:TH|MT)[123][0-9]{3}$");const MAX_SUBJECT_MATCHES=30;const STUDENT_ACCESS_TTL_MS=10*24*60*60*1000;
 function isQuotaError(error:unknown){const source=error as {code?:unknown;message?:unknown};const text=`${String(source?.code||"")} ${String(source?.message||"")}`.toLowerCase();return text.includes("resource-exhausted")||text.includes("quota exceeded")}
 function hasVerifiedTeacherNotice(data:Record<string,unknown>){const notice=data.parentCounselorLastNotice;return !!notice&&typeof notice==="object"&&(notice as Record<string,unknown>).teacherCreated===true}
-function withoutUnverifiedCounselorNotice(data:Record<string,unknown>){if(!data.parentCounselorLastNotice||hasVerifiedTeacherNotice(data))return data;const{parentCounselorLastNotice:_notice,parentCounselorNoticeCount:_count,...safe}=data;return safe}
+function withoutUnverifiedCounselorNotice(data:Record<string,unknown>){
+ // Lookup is a lightweight subject chooser; linked referrals are always
+ // resolved from their current source when the student opens the profile.
+ const{counselorReferrals:_referrals,parentCounselorLastNotice:_notice,parentCounselorNoticeCount:_count,...safe}=data;
+ const notice=_notice&&typeof _notice==="object"?_notice as Record<string,unknown>:null;
+ if(notice&&hasVerifiedTeacherNotice(data)&&!String(notice.referralId||"").trim())return {...safe,parentCounselorLastNotice:notice,parentCounselorNoticeCount:1};
+ return safe;
+}
 function parseStudentPath(path:string,data:Record<string,unknown>):LocatedStudent|null{const parts=path.split("/");if(parts.length!==6||parts[0]!=="portalV2Data"||parts[2]!=="subjects"||parts[4]!=="students")return null;const[,teacherId,,subjectId,,studentId]=parts;if(!teacherId||!subjectId||!studentId)return null;return{teacherId,subjectId,studentId,data}}
 async function findExistingStudentDocuments(_accessCode:string){return[] as LocatedStudent[]}
 function linkTag(teacherId:string,subjectId:string,code:string){return `student-link:${teacherId}:${subjectId}:${code}`}

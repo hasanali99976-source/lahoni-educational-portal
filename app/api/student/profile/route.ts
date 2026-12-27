@@ -8,6 +8,7 @@ import { readSubjectAttendance, readSubjectTimetable, readSubjectTimetableHistor
 import { readActiveGradePlanForSubject } from "../../../../lib/server/grade-plan-store";
 import { normalizeClass } from "../../../../lib/unified-roster";
 import { normalizeStudentRecord, SCHOOL_STUDENTS_COLLECTION } from "../../../../lib/school-roster";
+import { sameReferralStudent, visibleReferral } from "../../../../lib/referral-cleanup";
 
 type AttendanceStatus = "present" | "absent" | "late" | "excused" | "escaped";
 type AttendanceEntry = { status: AttendanceStatus; updatedAt: string; period?: number };
@@ -102,27 +103,29 @@ export async function GET(request: Request) {
     readSubjectTimetableHistory(access.teacherId, access.subjectId).catch(() => null),
   ]);
 
+  const normalizedAliases=new Set([...aliases].map(value=>value.toUpperCase()));
+  const matchesReferral=(item:ReferralRow)=>visibleReferral(item,access.teacherId,access.subjectId.split("--")[0])&&sameReferralStudent(item,normalizedAliases);
+  const referralView=(item:ReferralRow)=>({ id: clean(item.id), referralType: clean(item.referralType) || "other", referralTypeLabel: clean(item.referralTypeLabel) || "إحالة للمرشد الطلابي", reason: clean(item.reason) || "إحالة للمتابعة مع المرشد الطلابي", status: clean(item.status) || "جديدة", teacherName: clean(item.teacherName), subject: clean(item.subject), createdAt: clean(item.createdAt), severity: clean(item.severity) || "high", teacherCreated: true, source: "teacher_action" });
   const counselorReferrals = referralSnapshot.docs
-    .map(document => ({ id: document.id, ...(document.data() as Record<string, unknown>) }) as ReferralRow)
-    .filter(item => {
-      const explicit = item.teacherCreated === true || item.explicitTeacherAction === true || clean(item.source) === "teacher_action";
-      if (!explicit) return false;
-      if (clean(item.teacherId) && clean(item.teacherId) !== access.teacherId) return false;
-      const subjectId = clean(item.subjectId);
-      if (subjectId && subjectId.split("--")[0] !== access.subjectId.split("--")[0]) return false;
-      if (item.visibleToStudent === false) return false;
-      const status = clean(item.status);
-      if (status === "ملغاة" || status === "محذوفة") return false;
-      const referralAliases = [clean(item.studentId), clean(item.studentCode), clean(item.rosterStudentId)].filter(Boolean);
-      return referralAliases.some(alias => aliases.has(alias));
-    })
-    .map(item => ({ id: clean(item.id), referralType: clean(item.referralType) || "other", referralTypeLabel: clean(item.referralTypeLabel) || "إحالة للمرشد الطلابي", reason: clean(item.reason) || "إحالة للمتابعة مع المرشد الطلابي", status: clean(item.status) || "جديدة", teacherName: clean(item.teacherName), subject: clean(item.subject), createdAt: clean(item.createdAt), severity: clean(item.severity) || "high", teacherCreated: true, source: "teacher_action" }))
+    .map(document => ({ ...(document.data() as Record<string, unknown>), id: document.id }) as ReferralRow)
+    .filter(matchesReferral).map(referralView)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 20);
 
-  const latestExplicitReferral = counselorReferrals[0];
   const storedNotice = studentData.parentCounselorLastNotice && typeof studentData.parentCounselorLastNotice === "object" ? studentData.parentCounselorLastNotice as Record<string, unknown> : null;
   const storedNoticeExplicit = storedNotice && (storedNotice.teacherCreated === true || storedNotice.explicitTeacherAction === true || clean(storedNotice.source) === "teacher_action");
-  const parentCounselorLastNotice = latestExplicitReferral ? { title: "إحالة للمرشد الطلابي", message: latestExplicitReferral.reason, referralType: latestExplicitReferral.referralType, subject: latestExplicitReferral.subject, teacherName: latestExplicitReferral.teacherName, teacherCreated: true, source: "teacher_action", referralId: latestExplicitReferral.id, createdAt: latestExplicitReferral.createdAt } : storedNoticeExplicit ? storedNotice : undefined;
+  const noticeId=clean(storedNotice?.referralId);
+  // A linked notice is only a projection, never an independent referral. Verify
+  // a legacy alias pointer if the normal studentId query missed it. Deleted
+  // referrals must not revive through an old projection or cached student data.
+  if(!counselorReferrals.length&&storedNoticeExplicit&&/^[A-Za-z0-9_-]{1,128}$/.test(noticeId)){
+    const linked=await adminDb().collection(`${root}/counselorReferrals`).doc(noticeId).get();
+    if(linked.exists){
+      const item={...(linked.data() as Record<string,unknown>),id:linked.id} as ReferralRow;
+      if(matchesReferral(item))counselorReferrals.push(referralView(item));
+    }
+  }
+  const latestExplicitReferral = counselorReferrals[0];
+  const parentCounselorLastNotice = latestExplicitReferral ? { title: "إحالة للمرشد الطلابي", message: latestExplicitReferral.reason, referralType: latestExplicitReferral.referralType, subject: latestExplicitReferral.subject, teacherName: latestExplicitReferral.teacherName, teacherCreated: true, source: "teacher_action", referralId: latestExplicitReferral.id, createdAt: latestExplicitReferral.createdAt } : storedNoticeExplicit&&!noticeId ? storedNotice : undefined;
 
   // Recover old and current attendance records using every known student identifier.
   // This reads the existing records in place; it does not rename, migrate or delete attendance data.

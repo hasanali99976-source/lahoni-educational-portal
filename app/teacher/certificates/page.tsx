@@ -10,7 +10,7 @@ import type {GradePlanMode} from "../../../lib/grade-plan";
 type ReportNote={id?:string;type?:string;label:string;message:string;createdAt?:string;updatedAt?:string};
 type Item={label:string;earned:number;maximum:number;recorded:boolean};
 type Section={label:string;earned:number;maximum:number;items:Item[]};
-type Row={code:string;name:string;className:string;grade:{earned:number;maximum:number;percentage:number;completion?:number;sections:Section[]};attendance:{present:number;absent:number;late:number;excused:number;escaped:number;percentage:number;events:Array<{date:string;period:number|null;status:string}>};notes:ReportNote[];referrals:Array<{label:string;message:string;status:string;createdAt?:string}>;alerts:Array<{label:string;message:string}>};
+type Row={code:string;name:string;className:string;grade:{earned:number;maximum:number;percentage:number;completion?:number;sections:Section[]};attendance:{present:number;absent:number;late:number;excused:number;escaped:number;percentage:number;events:Array<{date:string;period:number|null;status:string}>};notes:ReportNote[];referrals:Array<{id?:string;label:string;message:string;status:string;createdAt?:string}>;alerts:Array<{label:string;message:string}>};
 type ClassStats={percent:number|null;earned:number|null;maximum:number|null;count:number};
 type ReportView="all"|"attendance"|"mastery"|"notes"|"discipline";
 type ReportData={rows?:Row[];selectedClassNames?:string[];needsClassSelection?:boolean;plan?:{mode?:GradePlanMode};message?:string};
@@ -47,6 +47,8 @@ export default function Certificates(){
  const [rows,setRows]=useState<Row[]>([]),[classes,setClasses]=useState<string[]>([]),[cls,setCls]=useState("__all__"),[student,setStudent]=useState(""),[scope,setScope]=useState<"student"|"class">("class"),[selectedUnits,setSelectedUnits]=useState<number[]>([]);
  const [view,setView]=useState<ReportView>("all"),[q,setQ]=useState(""),[masteryFilter,setMasteryFilter]=useState("all"),[caseFilter,setCaseFilter]=useState("all"),[picked,setPicked]=useState<string[]>([]),[page,setPage]=useState(1);
  const [open,setOpen]=useState(false),[previewSource,setPreviewSource]=useState<"full"|"filtered">("full"),[printClass,setPrintClass]=useState(""),[loading,setLoading]=useState(true),[loaded,setLoaded]=useState(false),[planMode,setPlanMode]=useState<GradePlanMode|null>(null),[noteCode,setNoteCode]=useState(""),[referralCodes,setReferralCodes]=useState<string[]>([]),[reload,setReload]=useState(0),[loadError,setLoadError]=useState(""),[needsSelection,setNeedsSelection]=useState(false);
+ const [deletingReferral,setDeletingReferral]=useState(""),[referralFeedback,setReferralFeedback]=useState<{message:string;ok:boolean}|null>(null);
+ const referralDeleteLock=useRef(false);
  const stage=String(session.workspaceKey||"").includes("--middle")||String(session.activeGradeLabel||"").includes("المتوسط")?"middle":"secondary";
  const initialClass=useRef(false);
  useEffect(()=>{
@@ -80,6 +82,20 @@ export default function Certificates(){
  const noteTarget=rows.find(r=>r.code===noteCode);
  const onNoteSaved=(code:string,note:ReportNote)=>setRows(prev=>withReportNote(prev,code,note));
  const onNoteRemoved=(code:string,id:string)=>setRows(prev=>prev.map(r=>r.code===code?{...r,notes:r.notes.filter(n=>n.id!==id)}:r));
+ async function removeReferral(row:Row,referral:Row["referrals"][number]){
+  const id=referral.id,subjectId=String(session.subjectKey||"");
+  if(!id||!subjectId||referralDeleteLock.current||loading)return;
+  if(!window.confirm("حذف الإحالة الخاصة بالطالب "+row.name+" من سجلات المعلم والطالب والإشعارات المرتبطة؟\nلن تُحذف ملاحظات أو درجات أخرى."))return;
+  referralDeleteLock.current=true;setDeletingReferral(id);setReferralFeedback(null);
+  try{
+   const response=await fetch("/api/teacher/counselor-referrals",{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({subjectId,studentCode:row.code,referralId:id})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.ok)throw Error(result.message||"تعذر حذف الإحالة.");
+   setRows(current=>current.map(r=>({...r,referrals:r.referrals.filter(item=>item.id!==id)})));
+   setReferralFeedback({ok:true,message:result.message||"تم حذف الإحالة من السجلات المرتبطة."});setReload(v=>v+1);
+  }catch(error){setReferralFeedback({ok:false,message:error instanceof Error?error.message:"تعذر حذف الإحالة."});}
+  finally{referralDeleteLock.current=false;setDeletingReferral("");}
+ }
  const selectClass=(value:string)=>{setCls(value);setStudent("");setScope("class");setSelectedUnits([]);};
  const openStudent=(r:Row)=>{setCls(r.className);setStudent(r.code);setScope("student");setPreviewSource("full");setPrintClass("");setOpen(true)};
  const selectedReferralRows=matches.filter(r=>picked.includes(r.code));
@@ -89,6 +105,7 @@ export default function Certificates(){
  return <main className={"cert-page "+(open?"paper-mode":"")} dir="rtl">{!open?<div className="student-report-unified">
   <section className="sr-head"><div><h1>تقرير الطلاب</h1><p>{session.subject} · {session.activeGradeLabel}</p></div><button type="button" onClick={()=>setReload(v=>v+1)} disabled={loading}>{loading?"جارٍ التحديث…":"تحديث البيانات"}</button></section>
   {loadError&&<p className="sr-warning" role="alert">{loadError}</p>}
+  {referralFeedback&&<p className={"sr-referral-feedback"+(referralFeedback.ok?" success":"")} role="status">{referralFeedback.message}</p>}
   {needsSelection?<section className="sr-empty"><h2>حدد فصول المادة أولًا</h2><p>يُعرض هنا وفي مركز الاتصالات طلاب الفصول التي اخترتها من إدارة الطلاب فقط.</p><Link href="/teacher/students" prefetch={false}>إدارة الطلاب والفصول</Link></section>:<>
   <section className="sr-controls">
    <label>الفصل<select value={cls} onChange={e=>selectClass(e.target.value)}><option value="__all__">جميع فصولك المختارة</option>{classes.map(c=><option key={c}>{c}</option>)}</select></label>
@@ -113,7 +130,7 @@ export default function Certificates(){
     <td data-label="التحصيل"><b className="sr-score">{score?score.percent+"٪":"—"}</b><small>{score?score.earned+" / "+score.maximum:"بانتظار الرصد"}</small></td>
     <td data-label="الإتقان"><span className={"sr-mastery "+mastery.state}>{mastery.state==="mastered"?"متقن":mastery.state==="support"?"يحتاج متابعة":"غير مرصود"}</span>{mastery.percent!==null&&<small>{mastery.percent}٪</small>}</td>
     <td data-label="المتابعة"><div className="sr-attendance"><span className="present">حضور <b>{r.attendance.present}</b></span><span className="absent">غياب <b>{r.attendance.absent}</b></span><span className="late">تأخر <b>{r.attendance.late}</b></span><span className="escaped">هروب <b>{r.attendance.escaped}</b></span><span className="excused">استئذان <b>{r.attendance.excused}</b></span></div><small>{attendanceTotal(r)?r.attendance.percentage+"٪ حضور":"لا يوجد حضور مرصود"}</small></td>
-    <td data-label="الملاحظات"><div className="sr-note-list">{r.notes.map((n,i)=><div key={n.id||i}><b>{n.label}</b><span>{n.message}</span></div>)}{r.referrals.map((n,i)=><div className="sr-referral" key={"r"+i}><b>{n.label}</b><span>{n.message}</span></div>)}{r.alerts.map((n,i)=><div className="sr-referral" key={"a"+i}><b>{n.label}</b><span>{n.message}</span></div>)}{!r.notes.length&&!r.referrals.length&&!r.alerts.length&&<small>لا توجد ملاحظات</small>}</div><button type="button" className="cert-note-add" onClick={()=>setNoteCode(r.code)}>الملاحظات ({r.notes.length}) + إضافة</button></td>
+    <td data-label="الملاحظات"><div className="sr-note-list">{r.notes.map((n,i)=><div key={n.id||i}><b>{n.label}</b><span>{n.message}</span></div>)}{r.referrals.map((n,i)=><div className="sr-referral" key={n.id||"r"+i}><b>{n.label}</b><span>{n.message}</span>{n.id&&<div className="sr-referral-tools">{n.createdAt&&<time>{formatNoteDate(n.createdAt)}</time>}<button type="button" className="sr-referral-remove" disabled={!!deletingReferral||loading} onClick={()=>void removeReferral(r,n)} aria-label={"حذف إحالة "+r.name}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7"/></svg>{deletingReferral===n.id?"جارٍ الحذف…":"حذف الإحالة"}</button></div>}</div>)}{r.alerts.map((n,i)=><div className="sr-referral" key={"a"+i}><b>{n.label}</b><span>{n.message}</span></div>)}{!r.notes.length&&!r.referrals.length&&!r.alerts.length&&<small>لا توجد ملاحظات</small>}</div><button type="button" className="cert-note-add" onClick={()=>setNoteCode(r.code)}>الملاحظات ({r.notes.length}) + إضافة</button></td>
     <td data-label="الإجراءات"><div className="sr-row-actions"><button type="button" onClick={()=>openStudent(r)}>تقرير الطالب</button><button type="button" onClick={()=>setReferralCodes([r.code])}>إحالة</button></div></td>
    </tr>})}</tbody></table>{!shown.length&&<div className="sr-empty">لا توجد نتائج مطابقة.</div>}</div>
    <footer className="sr-pagination"><button disabled={currentPage<=1} onClick={()=>setPage(currentPage-1)}>السابق</button><span>{currentPage} / {totalPages}</span><button disabled={currentPage>=totalPages} onClick={()=>setPage(currentPage+1)}>التالي</button></footer>

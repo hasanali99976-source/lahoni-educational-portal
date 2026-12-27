@@ -44,3 +44,14 @@
 @media(max-width:900px){.sr-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.sr-head h1{font-size:20px}.sr-table-wrap{max-height:none}}
 @media(max-width:520px){.sr-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sr-metrics>div{padding:8px}.sr-metrics b{font-size:23px}.sr-controls>label{min-width:125px}.sr-table-wrap table{min-width:900px}.sr-actions>span{margin-inline-end:0}.sr-views button{flex:1 1 100px}}
 }
+
+@media screen{
+ .student-report-unified .sr-referral-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:5px;padding-top:5px;border-top:1px solid #eed0d2}
+ .student-report-unified .sr-referral-tools time{font-size:10px;color:#7f565d;line-height:1.3}
+ .student-report-unified button.sr-referral-remove{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin-inline-start:auto;padding:5px 8px;background:#fff9fa;color:#a52d3b;border:1px solid #eac2c8;border-radius:6px;font-size:11px;font-weight:800;white-space:nowrap}
+ .student-report-unified button.sr-referral-remove:not(:disabled):hover{background:#ffdee2;border-color:#c95f70}
+ .sr-referral-remove svg{width:14px;height:14px;flex:none}
+ .sr-referral-feedback{margin:0!important;padding:9px 12px;border:1px solid #efc9cd;background:#fff0f1;color:#9e3541;border-radius:8px;font-size:13px;font-weight:800}
+ .sr-referral-feedback.success{background:#e5f6ed;color:#166b50;border-color:#bce2ce}
+}
+@media print{.sr-referral-tools,.sr-referral-feedback{display:none!important}}
