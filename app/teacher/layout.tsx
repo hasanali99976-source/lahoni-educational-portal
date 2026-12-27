@@ -9,6 +9,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import "./workspace-shell.css";
 import "./teacher-header-current.css";
 import "./teacher-dialogs.css";
+import "./teacher-command-navigation.css";
 import { signOut } from "firebase/auth";
 import { auth } from "../../lib/firebase";
 import { getSubjectConfig, type SubjectKey } from "../../lib/subject-config";
@@ -113,7 +114,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="tss-hilal-fan-banner" aria-label="هوية نادي الهلال السعودي"><div className="tss-hilal-team-photo" role="img" aria-label="صورة حديثة للاعبي الهلال من تدريبات أكتوبر 2026"></div><div className="tss-hilal-brand"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Al_Hilal_SFC_Logo.svg" alt="شعار نادي الهلال السعودي" loading="lazy" referrerPolicy="no-referrer"/><span>الهلال <small>AL HILAL</small></span></div><div className="tss-hilal-motto"><strong>الهلال.. عشق لا ينتهي</strong><span>بروح الزعيم نواصل صناعة الإنجاز</span></div><div className="tss-hilal-stadium" aria-hidden="true"><span>★ ★ ★</span><b>الزعيم</b></div></div>
-          {!awaitingChoice&&<><nav className="tss-hero-shortcuts" aria-label="التنقل في بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} className={pathname.startsWith(tab.href)?"active":""} aria-current={pathname.startsWith(tab.href)?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{tab.label}</b></Link>)}</nav>
+          {!awaitingChoice&&<><nav className="tss-hero-shortcuts tss-command-nav" aria-label="التنقل في بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} data-tab={tab.key} title={tab.note} className={pathname.startsWith(tab.href)?"active":""} aria-current={pathname.startsWith(tab.href)?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{tab.label}</b></Link>)}</nav>
           </>}
           {!awaitingChoice&&subjectError&&<p className="teacher-subject-error" role="alert">{subjectError}</p>}
         </header>

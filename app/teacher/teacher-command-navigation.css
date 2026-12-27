@@ -1,0 +1,46 @@
+/* Compact navigation, deliberately scoped to the signed-in teacher shell. */
+@media screen{
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav{
+ display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important;
+ padding:5px!important;margin:0!important;background:#f7fbfc!important;border:1px solid #cbdde6!important;
+ border-radius:12px!important;box-shadow:0 3px 12px #123c4e12!important;
+}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab]{
+ --nav-accent:#287b9d;--nav-wash:#e3f1fa;
+ position:relative;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;min-width:0!important;min-height:44px!important;height:auto!important;padding:6px 5px!important;
+ border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;
+ text-decoration:none!important;transition:background .16s,color .16s,border-color .16s;
+}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab="attendance"]{--nav-accent:#9a5d15;--nav-wash:#fbefd7}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab="grades"]{--nav-accent:#087c66;--nav-wash:#dcf2e9}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab="certificate"]{--nav-accent:#7a52ab;--nav-wash:#eee6f9}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab="diagnostics"]{--nav-accent:#aa556b;--nav-wash:#f9e8ec}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab="gradeplan"]{--nav-accent:#956922;--nav-wash:#faefd5}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab="students"]{--nav-accent:#167d81;--nav-wash:#dff3f1}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab] b{
+ font-family:inherit!important;color:#24485e!important;font-size:12px!important;font-weight:800!important;line-height:1.35!important;
+ white-space:normal!important;text-wrap:balance;text-align:center!important;min-width:0!important
+}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav .tss-hero-shortcut-icon{
+ width:28px!important;height:28px!important;flex:0 0 28px!important;border-radius:8px!important;
+ background:var(--nav-wash)!important;color:var(--nav-accent)!important;display:grid!important;place-items:center!important
+}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav .tss-hero-shortcut-icon svg{width:17px!important;height:17px!important}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab]:hover:not(.active){background:var(--nav-wash)!important;border-color:#cfe0e6!important}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab].active{
+ background:linear-gradient(110deg,#163b55,#147a78)!important;border-color:transparent!important;box-shadow:inset 0 -2px #e5bd68,0 2px 6px #153a5540!important
+}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a.active b{color:white!important}
+html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a.active .tss-hero-shortcut-icon{color:#ffe5a5!important;background:#ffffff20!important}
+@media(max-width:1160px){html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:600px){
+ html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav{padding:4px!important;gap:3px!important}
+ html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab]{flex-direction:column!important;gap:3px!important;min-height:51px!important;padding:4px 2px!important}
+ html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab] b{font-size:10px!important}
+ html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav .tss-hero-shortcut-icon{width:23px!important;height:23px!important;flex-basis:23px!important;border-radius:6px!important}
+ html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav .tss-hero-shortcut-icon svg{width:15px!important;height:15px!important}
+}
+@media(prefers-reduced-motion:reduce){html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme] .tss-hero-shortcuts.tss-command-nav a[data-tab]{transition:none}}
+}
+@media print{.tss-command-nav{display:none!important}}
