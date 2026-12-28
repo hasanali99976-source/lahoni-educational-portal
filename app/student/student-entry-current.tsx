@@ -16,7 +16,7 @@ function EntryIcon({name}:{name:IconName}){
   note:<><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/></>,
   award:<><circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/></>
  };
- return <svg className="student-entry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
+ return <svg className="campus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 const features:{name:string;description:string;icon:IconName;tone:string}[]=[
  {name:"التحصيل والدرجات",description:"متابعة نتائج المواد",icon:"chart",tone:"teal"},
@@ -26,44 +26,44 @@ const features:{name:string;description:string;icon:IconName;tone:string}[]=[
 ];
 
 export default function StudentEntry({code,loading,message,onCodeChange,onSubmit}:{code:string;loading:boolean;message:string;onCodeChange:(value:string)=>void;onSubmit:(event:FormEvent)=>void}){
- return <main className="student-entry-page" dir="rtl">
-   <div className="student-entry-shell">
-     <section className="student-entry-visual" aria-labelledby="student-entry-title">
-       <div className="student-entry-visual-content">
-         <div className="student-entry-brand">
-           <div className="student-entry-logos">
-             <img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/>
-             <img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/>
-           </div>
-           <div><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع</span><span>تابعة لبوابة أستاذ لحوني التعليمية</span></div>
-         </div>
-         <div className="student-entry-intro">
-           <h1 id="student-entry-title">بوابة الطالب <em>وولي الأمر</em></h1>
-           <p>مساحتك لمتابعة التقدم الدراسي والدرجات والحضور، والتعرّف على إنجازاتك أولًا بأول.</p>
-         </div>
-         <div className="student-entry-illustration" aria-hidden="true">
-           <span className="student-entry-orbit orbit-one"/><span className="student-entry-orbit orbit-two"/>
-           <span className="student-entry-cartoon"/>
-         </div>
-         <ul className="student-entry-features" aria-label="خدمات بوابة الطالب">
-           {features.map(feature=><li key={feature.name} className={"student-entry-feature-"+feature.tone}><span className="student-feature-icon"><EntryIcon name={feature.icon}/></span><div><b>{feature.name}</b><small>{feature.description}</small></div></li>)}
-         </ul>
-       </div>
-     </section>
-     <section className="student-entry-login" aria-labelledby="student-login-title">
-       <div className="student-entry-login-content">
+ return <main className="campus-entry" dir="rtl">
+   <div className="campus-entry-frame">
+     <header className="campus-masthead">
+       <span className="campus-brand-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span>
+       <div className="campus-brand-copy"><strong>مدارس التهذيب <span>·</span> منصة بيت الموهبة والإبداع</strong><small>بوابة أستاذ لحوني التعليمية</small></div>
+       <span className="campus-brand-logo"><img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/></span>
+     </header>
 
-        <div className="student-entry-login-heading"><span className="student-entry-login-symbol"><EntryIcon name="student"/></span><div><h2 id="student-login-title">تسجيل الدخول</h2><p>مرحبًا بك! ابدأ متابعة رحلتك التعليمية.</p></div></div>
-        <form className="student-entry-form" onSubmit={onSubmit}>
-         <label htmlFor="student-access-code">كود الطالب</label>
-         <div className="student-entry-field"><EntryIcon name="key"/><input id="student-access-code" name="accessCode" value={code} onChange={e=>onCodeChange(e.target.value)} placeholder="TH1001" autoCapitalize="characters" autoComplete="off" inputMode="text" enterKeyHint="go" spellCheck={false} dir="ltr" disabled={loading} aria-invalid={!!message} aria-describedby={message?"student-entry-error":"student-entry-help"}/></div>
-         <small id="student-entry-help" className="student-entry-code-help">استخدم كود الطالب المعتمد من إدارة المدرسة.</small>
-         {message&&<p id="student-entry-error" className="student-entry-error" role="alert">{message}</p>}
-         <button type="submit" className="student-entry-submit" disabled={loading} aria-busy={loading}>{loading?<span className="student-entry-spinner" aria-hidden="true"/>:null}<span>{loading?"جارٍ التحقق…":"دخول بوابة الطالب"}</span>{!loading&&<EntryIcon name="arrow"/>}</button>
-        </form>
-        <div className="student-entry-support"><EntryIcon name="note"/><p><b>ليس لديك كود الدخول؟</b><span>يرجى التواصل مع إدارة المدرسة.</span></p></div>
-       </div>
-     </section>
+     <div className="campus-stage">
+       <section className="campus-welcome" aria-labelledby="student-entry-title">
+         <div className="campus-welcome-copy">
+           <h1 id="student-entry-title">بوابة الطالب <em>وولي الأمر</em></h1>
+           <p>تابع درجاتك وحضورك، واكتشف إنجازاتك في رحلتك التعليمية.</p>
+         </div>
+         <div className="campus-illustration" aria-hidden="true">
+           <span className="campus-orbit campus-orbit-one"/><span className="campus-orbit campus-orbit-two"/><span className="campus-mascot"/>
+         </div>
+       </section>
+
+       <section className="campus-login" aria-labelledby="student-login-title">
+         <header className="campus-login-head">
+           <span className="campus-login-art" aria-hidden="true"/>
+           <div><h2 id="student-login-title">تسجيل الدخول</h2><p>أهلًا بك في رحلتك التعليمية!</p></div>
+         </header>
+         <form className="campus-form" onSubmit={onSubmit}>
+           <label htmlFor="student-access-code">كود الطالب</label>
+           <div className="campus-field"><span className="campus-key"><EntryIcon name="key"/></span><input id="student-access-code" name="accessCode" value={code} onChange={e=>onCodeChange(e.target.value)} placeholder="TH1001" autoCapitalize="characters" autoComplete="off" inputMode="text" enterKeyHint="go" spellCheck={false} dir="ltr" disabled={loading} aria-invalid={!!message} aria-describedby={message?"student-entry-error":"student-entry-help"}/></div>
+           <small id="student-entry-help" className="campus-help">استخدم كود الطالب المعتمد من إدارة المدرسة.</small>
+           {message&&<p id="student-entry-error" className="campus-error" role="alert">{message}</p>}
+           <button type="submit" className="campus-submit" disabled={loading} aria-busy={loading}>{loading?<span className="campus-spinner" aria-hidden="true"/>:null}<span>{loading?"جارٍ التحقق…":"دخول بوابة الطالب"}</span>{!loading&&<span className="campus-submit-arrow"><EntryIcon name="arrow"/></span>}</button>
+         </form>
+         <aside className="campus-support"><span className="campus-support-icon"><EntryIcon name="note"/></span><p><b>ليس لديك كود الدخول؟</b><span>يرجى التواصل مع إدارة المدرسة.</span></p></aside>
+       </section>
+     </div>
+
+     <ul className="campus-features" aria-label="خدمات بوابة الطالب">
+       {features.map(feature=><li key={feature.name} className={"campus-feature campus-feature-"+feature.tone}><span className="campus-feature-art" aria-hidden="true"/><div><b>{feature.name}</b><small>{feature.description}</small></div></li>)}
+     </ul>
    </div>
  </main>
 }

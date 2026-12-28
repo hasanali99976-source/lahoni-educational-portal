@@ -1,78 +1,122 @@
-/* Student entry. Shared school identity, with a brighter student-focused sign-in area. */
-html:has(.student-entry-page),body:has(.student-entry-page){margin:0;width:100%;max-width:100%;background:#f4f8fa}
-.student-entry-page{--entry-navy:#123b57;--entry-teal:#087e79;--entry-gold:#efc46c;box-sizing:border-box;display:block;width:100%;min-height:100vh;min-height:100dvh;color:var(--entry-navy);background:#f5faf9;isolation:isolate;font-family:inherit}
-.student-entry-page *{box-sizing:border-box}
-.student-entry-shell{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);width:100%;min-height:100vh;min-height:100dvh;align-items:stretch}
-.student-entry-visual{position:relative;display:flex;align-items:stretch;justify-content:center;min-width:0;overflow:hidden;color:#fff;padding:clamp(30px,4vw,70px);border-inline-end:3px solid var(--entry-gold);background:#123d50;isolation:isolate}
-.student-entry-visual::before,.student-entry-visual::after{position:absolute;inset:0;content:"";pointer-events:none;z-index:-1}
-.student-entry-visual::before{background:url('/student-learning-background-v1.webp') 75% center/cover no-repeat}
-.student-entry-visual::after{background:linear-gradient(180deg,#071f37eb 0%,#0c3851bc 28%,#0f344b21 54%,#0b4055d8 100%)}
-.student-entry-visual-content{width:min(100%,650px);display:flex;flex-direction:column;gap:clamp(22px,3.1vh,36px);min-width:0;position:relative}
-.student-entry-brand{display:flex;align-items:center;gap:13px}
-.student-entry-logos{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.student-entry-logos img{display:block;width:56px;height:56px;padding:3px;object-fit:contain;background:#fff;border-radius:13px;box-shadow:0 4px 12px #05213230}
-.student-entry-brand strong,.student-entry-brand span{display:block;line-height:1.5}
-.student-entry-brand strong{font-size:18px;font-weight:900;color:#fff}
-.student-entry-brand span{font-size:14px;font-weight:700;color:#d5eee9}
-.student-entry-intro h1{font-size:clamp(30px,3.4vw,55px);margin:0;color:white;line-height:1.23;font-weight:900;letter-spacing:0;text-wrap:balance;text-shadow:0 2px 14px #07233844}
-.student-entry-intro h1 em{font-style:normal;color:#f4d18b}
-.student-entry-intro h1::after{content:"";display:block;width:70px;height:4px;border-radius:4px;background:linear-gradient(90deg,#f4cb73,#61cbbc);margin-top:15px}
-.student-entry-intro p{max-width:540px;margin:14px 0 0;color:#f6fbfc;line-height:1.7;font-size:clamp(15px,1.16vw,19px);font-weight:600;text-shadow:0 1px 5px #092c44b3}
-.student-entry-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:auto 0 0;padding-top:clamp(110px,23vh,205px)}
-.student-entry-features li{--feature:#7fe0ca;--feature-ink:#0c534b;display:flex;align-items:center;gap:10px;min-width:0;min-height:73px;padding:12px;border:1px solid #ffffff4f;border-inline-start:3px solid var(--feature);border-radius:13px;background:linear-gradient(140deg,#f9fdfcf2,#e8f0f0f2);box-shadow:0 5px 15px #061d3329}
-.student-entry-features li b,.student-entry-features li small{display:block}
-.student-entry-features li b{font-size:clamp(13px,1.07vw,17px);font-weight:900;color:#143b50;line-height:1.4}
-.student-entry-features li small{font-size:clamp(12px,.96vw,14px);color:#486b7d;margin-top:2px;line-height:1.45}
-.student-entry-icon{display:block;width:21px;height:21px;flex:0 0 auto}
-.student-feature-icon{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:11px;color:var(--feature-ink);background:#d8f2ee}
-.student-entry-feature-gold{--feature:#e0aa45!important;--feature-ink:#926418!important}
-.student-entry-feature-gold .student-feature-icon{background:#fff0d0}
-.student-entry-feature-blue{--feature:#6ba9e2!important;--feature-ink:#215d9b!important}
-.student-entry-feature-blue .student-feature-icon{background:#deeafa}
-.student-entry-feature-violet{--feature:#bc9de1!important;--feature-ink:#7046a3!important}
-.student-entry-feature-violet .student-feature-icon{background:#eee4fa}
-.student-entry-login{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;padding:clamp(25px,4.7vw,78px);background:radial-gradient(ellipse at 11% 2%,#287aa0b3 0%,transparent 54%),radial-gradient(ellipse at 95% 98%,#19b6a58c 0%,transparent 55%),linear-gradient(150deg,#102c51 0%,#155879 47%,#087e79 100%)}
-.student-entry-login::before,.student-entry-login::after{content:"";position:absolute;z-index:-1;pointer-events:none}
-.student-entry-login::before{inset:0;background:radial-gradient(circle,#c4f1eb3d 1px,transparent 1.4px) 0 0/22px 22px;mask-image:linear-gradient(140deg,#000 0%,transparent 42%,transparent 65%,#000 100%);opacity:.48}
-.student-entry-login::after{width:160%;height:122px;bottom:7%;inset-inline-start:-30%;transform:rotate(-24deg);background:linear-gradient(90deg,#dceaf509,#66dfd819,#e6c46d19,#ffffff06);border-block:1px solid #e7c9752a;box-shadow:0 28px 0 -27px #d3f2eb35,0 -28px 0 -27px #ffffff16;animation:student-entry-accent .75s ease-out both}
-@keyframes student-entry-accent{from{opacity:.1;transform:translate3d(0,18px,0) rotate(-24deg)}to{opacity:1;transform:translate3d(0,0,0) rotate(-24deg)}}
-.student-entry-login-content{width:min(100%,535px);display:grid;gap:22px;min-width:0;z-index:1;animation:student-entry-arrive .55s ease-out both}
-@keyframes student-entry-arrive{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-.student-entry-login-heading{display:flex;align-items:center;gap:15px;position:relative;padding-block:4px 5px}
-.student-entry-login-symbol{position:relative;background:linear-gradient(145deg,#fff3d8,#efc66c);color:#16435b;display:grid;place-items:center;width:66px;height:66px;border-radius:19px;border:1px solid #ffdc91;flex-shrink:0;box-shadow:0 8px 21px #092d4b64}
-.student-entry-login-symbol::after{position:absolute;content:"";width:12px;height:12px;border-radius:50%;background:#68d6bb;inset-inline-end:-4px;top:-4px;border:2px solid #f8fcfa}
-.student-entry-login-symbol .student-entry-icon{width:34px;height:34px}
-.student-entry-login-heading h2{font-size:clamp(30px,3.1vw,43px);line-height:1.2;font-weight:900;margin:0;color:#fff;text-shadow:0 2px 10px #092b4933}
-.student-entry-login-heading p{margin:6px 0 0;font-size:15px;font-weight:600;color:#e3f6f5;line-height:1.55}
-.student-entry-form{display:grid;gap:12px;position:relative;overflow:hidden;padding:clamp(20px,2.2vw,32px);border:1px solid #ffffffa8;border-radius:20px;background:#fff;box-shadow:0 18px 46px #061e3d4d,0 2px 5px #193f5415}
-.student-entry-form::before{content:"";position:absolute;top:0;inset-inline:0;height:5px;background:linear-gradient(90deg,#f3c76b 0%,#e8be65 17%,#26bba4 39%,#0a8b99 67%,#17476c 100%)}
-.student-entry-form label{font-size:17px;font-weight:900;color:#163e59;line-height:1.45}
-.student-entry-field{min-height:63px;display:flex;align-items:center;gap:8px;border:1.5px solid #c4d8e4;border-radius:12px;background:#f3f8fb;padding:0 10px;color:#087e79;transition:border-color .2s,box-shadow .2s,background .2s}
-.student-entry-field>.student-entry-icon{width:40px;height:40px;padding:9px;border-radius:9px;background:#e0f1ee;color:#087c73}
-.student-entry-field:focus-within{border-color:#07938b;background:#fff;box-shadow:0 0 0 3px #087b7317}
-.student-entry-field:has(input[aria-invalid="true"]){border-color:#bd5361}
-.student-entry-field input{width:100%;min-width:0;flex:1;padding:15px 0 15px 40px;border:0;outline:none!important;box-shadow:none!important;background:transparent;color:#10334c;font-family:inherit;font-size:22px;letter-spacing:2px;text-align:center;font-weight:800}
-.student-entry-field input::placeholder{color:#758d9d;font-size:18px;font-weight:600;letter-spacing:1px}
-.student-entry-code-help{font-size:13px;color:#476779;font-weight:500;line-height:1.65}
-.student-entry-submit{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;isolation:isolate;overflow:hidden;min-height:61px;margin:8px 0 0;padding:12px 52px;border:1px solid #0b7779;border-radius:13px;background:linear-gradient(110deg,#15466c 0%,#0d728b 44%,#0ba08a 100%);color:#fff;box-shadow:0 8px 18px #087b7343;cursor:pointer;font:inherit;font-weight:900;font-size:17px;transition:transform .2s,box-shadow .2s}
-.student-entry-submit::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(120deg,transparent 25%,#ffffff26 49%,transparent 73%);transform:translateX(100%);transition:transform .65s;animation:student-entry-button-glint 1.25s .55s ease-out both;pointer-events:none}
-.student-entry-submit>.student-entry-icon{position:absolute;inset-inline-end:10px;width:38px;height:38px;padding:9px;border-radius:10px;background:linear-gradient(145deg,#fff0c7,#edc364);color:#17405d;box-shadow:0 3px 10px #053d4655;transition:transform .2s}
-@keyframes student-entry-button-glint{0%{transform:translateX(110%)}100%{transform:translateX(-110%)}}
-.student-entry-submit:hover:not(:disabled)>.student-entry-icon{transform:translateX(-2px)}
-.student-entry-submit:hover:not(:disabled){box-shadow:0 8px 24px #087b7350;transform:translateY(-1px)}
-.student-entry-submit:hover:not(:disabled)::after{animation:none;transform:translateX(-100%)}
-.student-entry-submit:active:not(:disabled){transform:translateY(1px)}
-.student-entry-submit:disabled{opacity:.68;cursor:wait}
-.student-entry-spinner{width:18px;height:18px;border:2px solid #ffffff60;border-top-color:#fff;border-radius:50%;animation:student-entry-spin .8s linear infinite}
-@keyframes student-entry-spin{to{transform:rotate(360deg)}}
-.student-entry-error{margin:0;padding:11px 12px;border-radius:9px;color:#9c273a;background:#fef1f2;border:1px solid #f2ccd3;font-size:14px;line-height:1.65}
-.student-entry-support{display:flex;align-items:center;gap:12px;background:#ffffff13;border:1px solid #f1d79277;border-inline-start:3px solid #f1cb73;padding:13px 15px;border-radius:12px;color:#f0f8f7}
-.student-entry-support .student-entry-icon{color:#173c54;background:#f4d38e;border-radius:9px;width:38px;height:38px;padding:9px}
-.student-entry-support p{margin:0;line-height:1.6;font-size:13px}
-.student-entry-support b,.student-entry-support span{display:block}
-.student-entry-support b{color:#ffe2a4;font-size:14px;font-weight:800}
-.student-entry-page :where(button,a):focus-visible{outline:3px solid #d5a84e;outline-offset:3px}
-@media (min-width:761px) and (max-height:730px){.student-entry-visual,.student-entry-login{padding-block:24px}.student-entry-visual-content{gap:18px}.student-entry-features{padding-top:60px}.student-entry-features li{min-height:65px}.student-entry-login-content{gap:16px}.student-entry-form{padding:23px;gap:10px}}
-@media (max-width:1050px){.student-entry-shell{grid-template-columns:1fr 1fr}.student-entry-visual,.student-entry-login{padding-inline:25px}.student-entry-features li{padding:10px;gap:8px}.student-feature-icon{width:36px;height:36px}.student-entry-login-symbol{width:56px;height:56px}.student-entry-form{padding:22px}}
-@media (max-width:760px){.student-entry-shell{grid-template-columns:1fr;min-height:100dvh;grid-template-rows:auto 1fr}.student-entry-visual{padding:20px 19px 23px;border-inline-end:0;border-bottom:3px solid var(--entry-gold);align-items:flex-start}.student-entry-visual::before{background-position:center 42%}.student-entry-visual::after{background:linear-gradient(90deg,#092c43dc,#0d5263bd)}.student-entry-visual-content{gap:17px;max-width:535px}.student-entry-logos img{width:42px;height:42px;border-radius:10px}.student-entry-brand{gap:10px}.student-entry-brand strong{font-size:15px}.student-entry-brand span{font-size:12px}.student-entry-intro h1{font-size:clamp(25px,6vw,35px)}.student-entry-intro h1::after{margin-top:9px;width:40px}.student-entry-intro p{font-size:13px;margin-top:9px;line-height:1.55}.student-entry-features{display:none;padding:0}.student-entry-login{padding:24px 20px max(27px,env(safe-area-inset-bottom));align-items:flex-start}.student-entry-login-content{gap:17px}.student-entry-login-heading h2{font-size:29px}.student-entry-login-symbol{width:50px;height:50px;border-radius:14px}.student-entry-login-symbol .student-entry-icon{width:27px;height:27px}.student-entry-login-heading p{font-size:13px}.student-entry-form{padding:21px 17px;gap:11px;border-radius:16px}.student-entry-form label{font-size:15px}.student-entry-field{min-height:56px}.student-entry-submit{min-height:54px}.student-entry-login::after{bottom:5%;height:90px}}
-@media (prefers-reduced-motion:reduce){.student-entry-page *,.student-entry-login::before,.student-entry-login::after,.student-entry-submit::after{animation:none!important;transition:none!important}}
+/* A unified, RTL campus gateway. All visual assets are reused from the student portal. */
+html:has(.campus-entry),body:has(.campus-entry){margin:0;width:100%;max-width:100%;min-height:100%;background:#224e8b;}
+.campus-entry,.campus-entry *{box-sizing:border-box}
+.campus-entry{--campus-navy:#183f73;--campus-gold:#ffd77a;--campus-ink:#183b60;min-height:100vh;min-height:100dvh;width:100%;max-width:100%;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;justify-items:center;padding:clamp(18px,3vw,40px);color:#fff;font-family:inherit;background:#28568d url('/student-adventure-campus.webp') center center/cover no-repeat;}
+.campus-entry::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#18356c1f 0%,#16477b0d 38%,#112f578e 100%),radial-gradient(ellipse at 45% 44%,#60c8dc26,transparent 66%)}
+.campus-entry-frame{width:min(100%,1490px);margin-inline:auto;min-width:0;display:grid;gap:clamp(14px,2vh,21px)}
+.campus-masthead{justify-self:center;display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.1vw,16px);min-width:0;max-width:100%;padding:9px 13px;border:1px solid #fff;border-bottom:3px solid #f2cb76;border-radius:19px;background:linear-gradient(140deg,#f8fffff2,#d7f3f4eb);box-shadow:0 7px 22px #173e7144;text-align:center}
+.campus-masthead .campus-brand-logo{display:grid;place-items:center;width:clamp(44px,4vw,62px);height:clamp(44px,4vw,62px);flex:none;border-radius:12px;border:1px solid #a9d7e2;background:#fff;box-shadow:0 2px 0 #bad5e5;overflow:hidden}
+.campus-masthead .campus-brand-logo img{position:static!important;display:block;width:100%;height:100%;max-width:100%;padding:3px;object-fit:contain;transform:none!important;animation:none!important;border-radius:9px;box-shadow:none!important;margin:0!important;float:none}
+.campus-brand-copy{display:grid;gap:3px;min-width:0}
+.campus-brand-copy strong{color:#193c68;font-weight:900;font-size:clamp(14px,1.23vw,20px);line-height:1.4;overflow-wrap:anywhere}
+.campus-brand-copy strong span{color:#16999a;padding-inline:2px}
+.campus-brand-copy small{color:#457489;font-size:clamp(11px,.93vw,14px);font-weight:750;line-height:1.35}
+.campus-stage{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,.85fr);align-items:stretch;gap:clamp(14px,1.6vw,22px);min-width:0;}
+.campus-welcome{min-width:0;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);align-items:center;gap:3px;position:relative;isolation:isolate;overflow:hidden;padding:clamp(16px,2vw,28px);border:1px solid #c4ebffb8;border-bottom:4px solid #41c7c2;border-radius:25px;background:radial-gradient(ellipse at 70% 90%,#2cd4bf5e,transparent 60%),linear-gradient(120deg,#1d3776e8,#28599be3 48%,#137c8cd1);box-shadow:0 14px 30px #102a5d56;}
+.campus-welcome::before{position:absolute;content:"";z-index:-1;pointer-events:none;inset:0;background:linear-gradient(0deg,#102b5b3b,transparent 45%),radial-gradient(circle at 16% 42%,#c5f7fc42,transparent 39%);opacity:.85}
+.campus-welcome::after{content:"";position:absolute;z-index:-1;width:54%;aspect-ratio:1;inset-inline-end:-8%;bottom:-40%;border-radius:50%;border:1px solid #dcf3ff2c;box-shadow:0 0 0 26px #d5f7fa09,0 0 0 54px #fff1;pointer-events:none}
+.campus-welcome-copy{min-width:0;position:relative;z-index:1}
+.campus-welcome-copy h1{margin:0;color:#fdfdff;font-size:clamp(28px,3vw,51px);letter-spacing:0;line-height:1.25;font-weight:950;text-shadow:0 3px 8px #102d5c63;overflow-wrap:anywhere;}
+.campus-welcome-copy h1 em{display:block;color:#ffe096;font-style:normal;line-height:1.4}
+.campus-welcome-copy h1::after{content:"";display:block;width:66px;height:4px;border-radius:20px;margin-top:13px;background:linear-gradient(90deg,#ffd275,#9be9e3)}
+.campus-welcome-copy p{margin:14px 0 0;font-size:clamp(13px,1.1vw,18px);line-height:1.75;font-weight:650;color:#e4f8ff;max-width:330px;text-wrap:pretty;text-shadow:0 2px 5px #102e5b40;}
+.campus-illustration{position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;width:100%;height:clamp(200px,35vh,350px);}
+.campus-mascot{position:relative;z-index:1;width:100%;max-width:100%;height:100%;display:block;background:url('/student-cartoon-learning.webp') center/contain no-repeat;filter:drop-shadow(0 9px 9px #132d5b55);animation:campus-float 5s ease-in-out infinite;pointer-events:none}
+.campus-orbit{position:absolute;border-radius:50%;width:87%;aspect-ratio:1.2;transform:rotate(-20deg);border:1px solid #d2f6fa79;box-shadow:0 0 14px #6ae1dd27;pointer-events:none}
+.campus-orbit-two{width:100%;transform:rotate(18deg);border-color:#ffe1a270;box-shadow:none}
+@keyframes campus-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.campus-login{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:13px;position:relative;isolation:isolate;overflow:hidden;padding:clamp(15px,1.9vw,26px);border:1px solid #d5f3ffeb;border-top:2px solid #ffe3a1;border-bottom:4px solid #af91e5;border-radius:25px;background:radial-gradient(ellipse at 94% 0%,#8f75c659,transparent 60%),linear-gradient(145deg,#142e61f5,#32569de8 58%,#246c92e8);box-shadow:0 14px 30px #102a5d66;}
+.campus-login-head{display:flex;align-items:center;gap:13px;min-width:0;padding:0 0 11px;border-bottom:1px solid #badcfc45}
+.campus-login-art{display:block;flex:none;width:clamp(53px,5vw,69px);height:clamp(53px,5vw,69px);border-radius:17px;border:1px solid #ffe8b6;border-bottom:3px solid #c28d36;background-image:url('/student-adventure-icons.webp'),linear-gradient(145deg,#fff2ce,#ffdb83);background-size:300% 200%,100% 100%;background-position:50% 100%,center;background-repeat:no-repeat;box-shadow:0 4px 10px #061f5038;position:relative}
+.campus-login-head h2{margin:0;color:#fff;font-size:clamp(24px,2.2vw,35px);line-height:1.3;font-weight:950}
+.campus-login-head p{margin:3px 0 0;color:#d9eaff;font-weight:650;font-size:clamp(12px,.95vw,14px);line-height:1.45}
+.campus-form{display:grid;gap:9px;margin:0;min-width:0}
+.campus-form label{font-size:15px;color:#fff;font-weight:850;line-height:1.5}
+.campus-field{display:flex;align-items:center;gap:7px;width:100%;min-width:0;min-height:57px;padding:5px 7px;border:1px solid #e8f7ff;border-bottom:3px solid #b6d6f1;border-radius:13px;background:linear-gradient(145deg,#fbffff,#e4f2ff);box-shadow:0 4px 8px #102d632e;transition:box-shadow .18s,border-color .18s}
+.campus-icon{display:block;width:21px;height:21px;flex:none}
+.campus-key{display:grid;place-items:center;width:36px;height:36px;flex:none;color:#10726e;border:1px solid #c8efe5;border-radius:10px;background:linear-gradient(145deg,#e9fff7,#bce9df)}
+.campus-field input{min-width:0;width:100%;flex:1;height:auto;padding:10px 34px 10px 0;border:0;outline:0!important;box-shadow:none!important;background:transparent;color:#193e6f;text-align:center;letter-spacing:1.5px;font:inherit;font-size:19px;font-weight:850}
+.campus-field input::placeholder{color:#6c88a4;font-size:16px;font-weight:650;letter-spacing:1px}
+.campus-field:focus-within{border-color:#ffe2a1;box-shadow:0 0 0 3px #ffd97a8c}
+.campus-field:has(input[aria-invalid=true]){border-color:#f08595}
+.campus-help{font-size:12px;line-height:1.6;color:#dbefff;font-weight:600}
+.campus-submit{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;isolation:isolate;min-height:56px;width:100%;margin:3px 0 0;padding:10px 46px;border:1px solid #fff0bd;border-bottom:4px solid #b97e2f;border-radius:13px;color:#4a3516;background:linear-gradient(110deg,#ffefbc,#ffd277 62%,#ffc15d);box-shadow:0 6px 14px #0c235741;font:inherit;font-size:16px;font-weight:950;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.campus-submit-arrow{position:absolute;inset-inline-end:8px;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:#fff;background:linear-gradient(145deg,#398db4,#195c86);box-shadow:0 2px 4px #785c2b45;transition:transform .18s}
+.campus-submit:hover:enabled{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 9px 16px #0b214e6a;}
+.campus-submit:hover:enabled .campus-submit-arrow{transform:translateX(-2px)}
+.campus-submit:active:enabled{transform:translateY(2px)}
+.campus-submit:disabled{opacity:.72;cursor:wait}
+.campus-submit:focus-visible{outline:3px solid #b4faff;outline-offset:3px}
+.campus-spinner{width:17px;height:17px;border:2px solid #785b2b65;border-top-color:#52360b;border-radius:50%;animation:campus-spin .75s linear infinite}
+@keyframes campus-spin{to{transform:rotate(360deg)}}
+.campus-error{margin:0;padding:8px 10px;font-size:13px;color:#8c2038;background:#ffe4e9;border:1px solid #ef9cac;border-radius:10px;line-height:1.6}
+.campus-support{display:flex;align-items:center;gap:9px;padding:9px 10px;background:#102b5269;border:1px solid #bfe5ff48;border-inline-start:3px solid #ffda8a;border-radius:12px;color:#e2f3ff;min-width:0}
+.campus-support-icon{display:grid;place-items:center;color:#65501c;background:linear-gradient(145deg,#fff4ce,#ffdc82);width:35px;height:35px;border-radius:8px;flex:none}
+.campus-support-icon .campus-icon{width:18px;height:18px}
+.campus-support p{margin:0;font-size:12px;line-height:1.5}
+.campus-support b,.campus-support p span{display:block}
+.campus-support b{color:#ffe49f;font-weight:850;font-size:13px}
+.campus-features{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,1.1vw,15px);min-width:0}
+.campus-feature{--f-light:#e0fff4;--f-dark:#a7e5d1;--f-ink:#11655b;--f-edge:#58c7b1;display:flex;align-items:center;gap:clamp(8px,.8vw,12px);padding:clamp(10px,1.1vw,16px);min-width:0;min-height:83px;border:1px solid #fff;border-bottom:4px solid var(--f-edge);border-radius:17px;background:linear-gradient(145deg,var(--f-light),var(--f-dark));box-shadow:0 6px 15px #102f6854}
+.campus-feature.campus-feature-gold{--f-light:#fff5d7;--f-dark:#ffdc8c;--f-ink:#805318;--f-edge:#dbab54}
+.campus-feature.campus-feature-blue{--f-light:#e0f5ff;--f-dark:#b7d6fb;--f-ink:#205387;--f-edge:#76a7e0}
+.campus-feature.campus-feature-violet{--f-light:#f7ebff;--f-dark:#dfc5fb;--f-ink:#6c3d99;--f-edge:#a783d2}
+.campus-feature-art{width:clamp(41px,4.1vw,60px);height:clamp(41px,4.1vw,60px);flex:none;border-radius:13px;border:1px solid #fff9;background-color:#fff9;background-image:url('/student-adventure-icons.webp');background-size:300% 200%;background-position:50% 0;background-repeat:no-repeat;box-shadow:0 3px 0 #1a3d6c1a}
+.campus-feature-gold .campus-feature-art{background-position:100% 0}
+.campus-feature-blue .campus-feature-art{background-position:0 100%}
+.campus-feature-violet .campus-feature-art{background-position:50% 100%}
+.campus-feature div{min-width:0;overflow-wrap:anywhere}
+.campus-feature b,.campus-feature small{display:block;color:var(--f-ink)}
+.campus-feature b{font-size:clamp(13px,1.06vw,17px);font-weight:900;line-height:1.4}
+.campus-feature small{font-size:clamp(11px,.85vw,13px);font-weight:600;line-height:1.4;opacity:.9;margin-top:3px}
+@media(max-width:1150px) and (min-width:761px){
+ .campus-stage{grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)}
+ .campus-welcome{grid-template-columns:minmax(0,1fr);gap:0;padding:18px;text-align:center}
+ .campus-welcome-copy h1{font-size:30px}
+ .campus-welcome-copy h1 em{display:inline}
+ .campus-welcome-copy h1::after{margin-inline:auto;margin-top:8px}
+ .campus-welcome-copy p{margin:6px auto 0}
+ .campus-illustration{height:clamp(160px,25vh,245px)}
+ .campus-mascot{width:100%}
+ .campus-feature{padding:9px;gap:6px}
+}
+@media(min-width:761px) and (max-height:720px){
+ .campus-entry{padding-block:13px}
+ .campus-entry-frame{gap:12px}
+ .campus-masthead{padding:6px 10px}
+ .campus-masthead .campus-brand-logo{width:43px;height:43px}
+ .campus-login{padding:13px;gap:10px}
+ .campus-login-head{padding-bottom:8px}
+ .campus-login-art{width:53px;height:53px}
+ .campus-form{gap:7px}
+ .campus-field,.campus-submit{min-height:50px}
+ .campus-feature{min-height:69px;padding-block:7px}
+}
+@media(max-width:760px){
+ .campus-entry{padding:14px 12px 18px;align-items:start;background-position:center top;}
+ .campus-entry-frame{gap:10px}
+ .campus-masthead{padding:6px 8px;gap:7px;border-radius:13px}
+ .campus-masthead .campus-brand-logo{width:37px;height:37px;border-radius:8px}
+ .campus-brand-copy strong{font-size:12px}
+ .campus-brand-copy small{font-size:10px}
+ .campus-stage{display:flex;flex-direction:column;gap:10px}
+ .campus-welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.72fr);padding:12px 13px;gap:2px;border-radius:18px}
+ .campus-welcome-copy h1{font-size:clamp(23px,5vw,30px)}
+ .campus-welcome-copy h1::after{height:3px;width:38px;margin-top:7px}
+ .campus-welcome-copy p{font-size:12px;margin-top:7px;line-height:1.5}
+ .campus-illustration{height:135px}
+ .campus-mascot{width:100%}
+ .campus-login{padding:15px;border-radius:19px;gap:10px}
+ .campus-login-head{padding-bottom:8px}
+ .campus-login-art{width:48px;height:48px;border-radius:12px}
+ .campus-login-head h2{font-size:25px}
+ .campus-form label{font-size:14px}
+ .campus-field,.campus-submit{min-height:51px}
+ .campus-features{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .campus-feature{min-height:65px;padding:7px;border-radius:12px;gap:6px}
+ .campus-feature-art{width:32px;height:32px;border-radius:8px}
+ .campus-feature b{font-size:11px}
+ .campus-feature small{font-size:10px;margin-top:1px}
+}
+@media(max-width:350px){.campus-masthead .campus-brand-logo{width:30px;height:30px}.campus-welcome{grid-template-columns:minmax(0,1fr) 100px}.campus-illustration{height:110px}.campus-feature-art{width:26px;height:26px}}
+@media(prefers-reduced-motion:reduce){.campus-entry *{animation:none!important;transition:none!important}}
