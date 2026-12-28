@@ -760,13 +760,21 @@ export default function FamilyBridgePage() {
             </div>
           </div>
           <form className="bridge-login" onSubmit={submitLogin}>
-            <div className="bridge-login-logos">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />
+            <div className="bridge-login-heading">
+              <div className="bridge-login-station">
+                <div className="bridge-login-signal" aria-hidden="true">
+                  <span className="bridge-login-headset"><Icon name="headset" /></span>
+                  <span className="bridge-login-wave"><i/><i/><i/><i/><i/><i/><i/></span>
+                </div>
+                <div className="bridge-login-logos">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />
+                </div>
+              </div>
+              <h2>تسجيل دخول المعلم</h2>
             </div>
-            <h2>تسجيل دخول المعلم</h2>
             <p>سجّل الدخول ببيانات حسابك في بوابة المعلم للوصول إلى مركز الاتصالات.</p>
             <label>اسم المعلم<input value={loginName} onChange={(e) => { setLoginName(e.target.value); setLoginError(""); }} autoComplete="username" autoFocus required placeholder="اكتب اسم المعلم" /></label>
             <label>الرقم السري<span className="bridge-password"><input type={showPassword ? "text" : "password"} value={loginPassword} onChange={(e) => { setLoginPassword(e.target.value); setLoginError(""); }} autoComplete="current-password" required placeholder="اكتب الرقم السري" /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "إخفاء" : "إظهار"}</button></span></label>
