@@ -41,6 +41,10 @@ export default function StudentEntry({code,loading,message,onCodeChange,onSubmit
            <h1 id="student-entry-title">بوابة الطالب <em>وولي الأمر</em></h1>
            <p>مساحتك لمتابعة التقدم الدراسي والدرجات والحضور، والتعرّف على إنجازاتك أولًا بأول.</p>
          </div>
+         <div className="student-entry-illustration" aria-hidden="true">
+           <span className="student-entry-orbit orbit-one"/><span className="student-entry-orbit orbit-two"/>
+           <span className="student-entry-cartoon"/>
+         </div>
          <ul className="student-entry-features" aria-label="خدمات بوابة الطالب">
            {features.map(feature=><li key={feature.name} className={"student-entry-feature-"+feature.tone}><span className="student-feature-icon"><EntryIcon name={feature.icon}/></span><div><b>{feature.name}</b><small>{feature.description}</small></div></li>)}
          </ul>
