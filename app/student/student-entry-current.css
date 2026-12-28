@@ -163,3 +163,92 @@ html:has(.gateway-entry),body:has(.gateway-entry){margin:0;min-height:100%;width
  .gateway-path-art{width:34px;height:34px}
 }
 @media(max-width:820px){.gateway-entry{background-position:70% center;background-attachment:scroll}}
+
+/* Integrated glass entrance, legible on the illustrated campus. */
+.gateway-masthead{justify-content:center;gap:clamp(15px,3vw,42px);padding-inline:clamp(12px,2vw,25px);border:1px solid #b2dce67d;border-bottom:2px solid #e6c477;background:linear-gradient(105deg,rgba(21,38,77,.86),rgba(15,79,91,.75));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.gateway-brand{gap:9px}
+.gateway-brand-copy{gap:4px;text-align:right}
+.gateway-brand-copy strong{font-size:clamp(16px,1.35vw,22px);line-height:1.15;color:#fff}
+.gateway-brand-copy span{font-size:clamp(11px,.95vw,15px);color:#bfece9;line-height:1.45}
+.gateway-brand-copy small{display:inline;color:#c9dcec;font-size:inherit;font-weight:600}
+.gateway-logo{width:clamp(42px,3.8vw,55px);height:clamp(42px,3.8vw,55px);box-shadow:0 2px 0 #8bd7d69c}
+.gateway-title{display:flex;align-items:center;gap:12px;padding-inline-start:clamp(15px,2.7vw,39px);border-inline-start:1px solid #9dc8dd6b}
+.gateway-title h1{font-size:clamp(20px,2.05vw,31px);color:#fff;line-height:1.35}
+.gateway-title>.gateway-title-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;margin:0;color:#f8da8d;border:1px solid #dbc07b91;border-radius:11px;background:#f8da8d20}
+.gateway-title-icon .gateway-icon{height:27px;width:27px}
+.gateway-access{position:relative;isolation:isolate;overflow:visible;justify-content:center;border:1px solid #b1d8eab3;border-top:2px solid #e8cc87;border-bottom:3px solid #68d3cf;border-radius:18px;background:radial-gradient(ellipse at 10% 95%,rgba(42,150,165,.31),transparent 56%),linear-gradient(145deg,rgba(18,32,69,.72),rgba(23,67,100,.57) 62%,rgba(14,83,88,.63));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);box-shadow:0 12px 32px #061b3c55,inset 0 1px 0 #ffffff39}
+.gateway-access::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:115px;height:115px;left:0;top:0;border:1px solid #f5df9c37;border-radius:18px 0 100% 0;box-shadow:inset 0 0 0 16px #e3eaf709}
+.gateway-access[data-code-state=entered],.gateway-access:focus-within{border-top-color:#82e8dc;box-shadow:0 10px 28px #061b3c55,0 0 0 2px #88e6da35}
+.gateway-access[data-code-state=error]{border-top-color:#fa9eaf}
+.gateway-access-head{padding-bottom:clamp(8px,1.4vh,13px);border-bottom:1px solid #c2dfed46}
+.gateway-avatar{border-color:#f1d48e;box-shadow:0 3px 0 #ccb37177,0 0 0 3px #e5d7a228;background-color:#c3e6e3}
+.gateway-access-head h2{color:#fff;text-shadow:0 2px 8px #081c42a6}
+.gateway-access-head p{color:#c9e7ec}
+.gateway-form label{color:#eefaff}
+.gateway-field{background:linear-gradient(120deg,#e6f7ff25,#e0f5ee1c);border-color:#a4d3e299;border-bottom:2px solid #86d6d4;box-shadow:0 2px 7px #10234833}
+.gateway-field input{color:#fff}
+.gateway-field input::placeholder{color:#c0d9e7}
+.gateway-field:focus-within{background:#dff8ff32;border-color:#8be4db;box-shadow:0 0 0 3px #84e4d52b}
+.gateway-field:has(input[aria-invalid=true]){border-color:#ffb1bf}
+.gateway-key{color:#b0f6e5;background:#77d9ca28;border-color:#99e8d956}
+.gateway-help{color:#c7dce9}
+.gateway-submit{background:linear-gradient(110deg,#fff0ba,#ffd582 65%,#f1bb58);color:#4c3518;border:1px solid #ffe4a1;border-bottom:3px solid #ab7622;box-shadow:0 5px 14px #0c244952}
+.gateway-submit:hover:enabled{filter:brightness(1.05);box-shadow:0 6px 21px #f8ce7269}
+.gateway-submit .gateway-spinner{border-color:#8f602b65;border-top-color:#533416}
+.gateway-support{border-color:#c0def444}
+.gateway-support>.gateway-icon{color:#ffe9b1;background:#ffdb8c24;border-color:#f2ce8a7a}
+.gateway-support p{color:#d1e4ed}
+.gateway-support b{color:#ffe1a1}
+.gateway-selected{background:var(--path-bg);color:var(--path-ink);border-color:var(--path-border)}
+.gateway-discovery{background:linear-gradient(110deg,rgba(17,36,71,.86),rgba(19,85,95,.65));border:1px solid #a7d3e6a3;box-shadow:0 8px 24px #081f3d55;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.gateway-service-head h2{color:#f2faff}
+.gateway-service-head>span{color:#c3e3ef}
+.gateway-entry .gateway-path.path-teal{--tile-start:#08756f;--tile-end:#129788;--tile-edge:#6fe2c6;--tile-text:#ecfffa}
+.gateway-entry .gateway-path.path-gold{--tile-start:#925b15;--tile-end:#bf862b;--tile-edge:#f8da91;--tile-text:#fff9ea}
+.gateway-entry .gateway-path.path-blue{--tile-start:#28548b;--tile-end:#3f7fba;--tile-edge:#a9daff;--tile-text:#f0f8ff}
+.gateway-entry .gateway-path.path-violet{--tile-start:#643d8e;--tile-end:#8b5caf;--tile-edge:#e2c4ff;--tile-text:#faf4ff}
+.gateway-path{position:relative;isolation:isolate;overflow:hidden;gap:clamp(7px,1vw,12px);background:linear-gradient(135deg,var(--tile-start),var(--tile-end));color:var(--tile-text);border:1px solid var(--tile-edge);border-bottom:3px solid var(--tile-edge);box-shadow:0 3px 8px #071d3455}
+.gateway-path::before{content:"";position:absolute;top:-55px;right:-25px;width:130px;height:130px;border-radius:50%;background:#ffffff14;pointer-events:none;z-index:-1;box-shadow:0 0 0 22px #ffffff08}
+.gateway-path-art{background-color:#ffffff24;border-color:#ffffffe0;box-shadow:0 2px 0 #06263d45}
+.gateway-path-copy strong{color:var(--tile-text);text-shadow:0 1px 2px #0003;font-weight:900}
+.gateway-path-copy small{color:#fff;font-weight:650;opacity:.91}
+.gateway-path-arrow{color:var(--tile-text);background:#ffffff22;border:1px solid #ffffff40}
+.gateway-path:hover:enabled{transform:translateY(-3px);filter:brightness(1.1);box-shadow:0 5px 16px #001f4555,0 0 12px var(--tile-edge)}
+.gateway-path[aria-pressed=true]{background:linear-gradient(135deg,var(--tile-start),var(--tile-end));outline:2px solid #fff5cd;outline-offset:2px;box-shadow:0 0 0 4px #ffdb8b55,0 0 16px var(--tile-edge)}
+.gateway-path[aria-pressed=true] .gateway-path-arrow{background:#fff2c5;color:#624517}
+.gateway-path:focus-visible,.gateway-submit:focus-visible,.gateway-selected button:focus-visible{outline-color:#ffdc86}
+@media(min-width:821px) and (min-height:560px){.gateway-shell{max-height:760px}.gateway-hero-image{background-position:62% center}}
+@media(min-width:821px) and (max-height:760px){
+ .gateway-masthead{gap:20px;padding-block:6px}
+ .gateway-logo{width:41px;height:41px}
+ .gateway-brand-copy{gap:2px}.gateway-brand-copy strong{font-size:16px}.gateway-brand-copy span{font-size:12px}
+ .gateway-title{gap:9px;padding-inline-start:20px}
+ .gateway-title h1{font-size:clamp(19px,1.8vw,27px)}
+ .gateway-title>.gateway-title-icon{width:35px;height:35px}
+ .gateway-title-icon .gateway-icon{width:23px;height:23px}
+ .gateway-access-head{padding-bottom:7px}
+}
+@media(min-width:821px) and (max-height:620px){
+ .gateway-masthead{padding-block:5px}
+ .gateway-logo{width:35px;height:35px}
+ .gateway-brand-copy span{font-size:11px}
+ .gateway-brand-copy strong{font-size:14px}
+ .gateway-title>.gateway-title-icon{width:30px;height:30px}
+ .gateway-title-icon .gateway-icon{width:19px;height:19px}
+ .gateway-access-head{padding-bottom:4px}
+}
+@media(max-width:820px){
+ .gateway-masthead{justify-content:space-between;gap:9px;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .gateway-brand-copy strong{font-size:13px}.gateway-brand-copy span{font-size:11px}
+ .gateway-brand-copy small{display:block;font-size:10px}
+ .gateway-title{gap:5px;padding-inline-start:10px}
+ .gateway-title h1{font-size:18px}.gateway-title>.gateway-title-icon{width:31px;height:31px}.gateway-title-icon .gateway-icon{width:20px;height:20px}
+ .gateway-access,.gateway-discovery{backdrop-filter:none;-webkit-backdrop-filter:none;background-color:#122e59b0}
+}
+@media(max-width:470px){
+ .gateway-masthead{gap:6px}.gateway-brand{justify-content:center}.gateway-brand-copy{flex:0 1 auto}
+ .gateway-title{justify-content:center;border-inline-start:none;padding-inline-start:0}
+ .gateway-title h1{font-size:18px}
+ .gateway-path-copy strong,.gateway-path-copy small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.gateway-entry *,.gateway-entry *::before,.gateway-entry *::after{animation:none!important;transition:none!important}}

@@ -41,9 +41,9 @@ export default function StudentEntry({code,loading,message,destination,onDestina
        <div className="gateway-brand">
          <span className="gateway-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span>
          <span className="gateway-logo"><img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/></span>
-         <div className="gateway-brand-copy"><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع</span><small>بوابة أستاذ لحوني التعليمية</small></div>
+         <div className="gateway-brand-copy"><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع <small>· بوابة أستاذ لحوني التعليمية</small></span></div>
        </div>
-       <div className="gateway-title"><h1>بوابة الطالب وولي الأمر</h1><span>متابعة أكاديمية</span></div>
+       <div className="gateway-title"><span className="gateway-title-icon"><EntryIcon name="student"/></span><h1>بوابة الطالب وولي الأمر</h1></div>
      </header>
      <div className="gateway-stage">
        <section className="gateway-welcome" aria-label="رحلتك التعليمية">
@@ -71,7 +71,7 @@ export default function StudentEntry({code,loading,message,destination,onDestina
        </section>
      </div>
      <section className="gateway-discovery" aria-labelledby="gateway-services-title">
-       <div className="gateway-service-head"><h2 id="gateway-services-title">الخدمات الأكاديمية</h2><span>اختر خدمة للانتقال إليها بعد تسجيل الدخول</span></div>
+       <div className="gateway-service-head"><h2 id="gateway-services-title">الخدمات الأكاديمية</h2><span>اختر خدمتك ثم سجّل الدخول</span></div>
        <div className="gateway-paths">
          {sections.map(section=><button type="button" key={section.id} className={"gateway-path path-"+section.tone} aria-pressed={destination===section.id} disabled={loading} onClick={()=>selectDestination(section.id)}>
            <span className="gateway-path-art" aria-hidden="true"/><span className="gateway-path-copy"><strong>{section.name}</strong><small>{section.description}</small></span><span className="gateway-path-arrow"><EntryIcon name={destination===section.id?"check":"arrow"}/></span>
