@@ -479,7 +479,7 @@
 /* One branded identity header: logos, portal, operator and assigned subject selector. */
 .bridge-page.bridge-desk-page .bridge-desk-hero{
   display:grid;
-  grid-template-columns:minmax(220px,1fr) minmax(125px,.62fr) minmax(240px,1.48fr) auto;
+  grid-template-columns:minmax(max-content,1.08fr) minmax(125px,.58fr) minmax(220px,1.40fr) auto;
   grid-template-areas:"brand teacher channels nav";
   align-items:center;
   gap:10px;
@@ -494,8 +494,8 @@
 }
 .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-brand>img{width:40px;height:40px}
 .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title{min-width:0;border-inline-start:0;padding-inline-start:0}
-.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title h1{font-size:clamp(15px,1.33vw,22px);line-height:1.25;white-space:normal}
-.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title>span{color:#d7eff4;font-size:10px;line-height:1.4}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title h1{font-size:clamp(15px,1.33vw,22px);line-height:1.25;white-space:nowrap}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title>span{display:block;color:#d7eff4;font-size:10px;line-height:1.4;white-space:nowrap;overflow:visible}
 .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-topnav{
   grid-area:nav;
   display:flex;
@@ -624,7 +624,7 @@
 .bridge-desk-page .ops-compact .ops-control-strip .ops-compact-action{min-height:34px}
 @media(max-width:1190px){
   .bridge-page.bridge-desk-page .bridge-desk-hero{
-    grid-template-columns:minmax(160px,.7fr) minmax(0,1.3fr);
+    grid-template-columns:minmax(max-content,.84fr) minmax(0,1.16fr);
     grid-template-areas:"brand nav" "teacher channels";
     gap:8px 10px;
     min-height:0;
@@ -641,7 +641,7 @@
   }
   .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-brand>img{width:36px;height:36px}
   .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title h1{font-size:17px}
-  .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title>span{font-size:10px}
+  .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title>span{font-size:clamp(9px,2.5vw,10px);white-space:nowrap}
   .bridge-page.bridge-desk-page .bridge-header-avatar{width:30px;height:30px;flex-basis:30px;border-radius:8px}
   .bridge-page.bridge-desk-page .bridge-header-avatar>.bridge-icon{width:19px;height:19px}
   .bridge-page.bridge-desk-page .bridge-header-teacher{gap:6px}
