@@ -495,3 +495,53 @@
 @media print{
   .student-adventure-shell :is(.adventure-cert-controls,.adventure-cert-preview-heading){display:none!important;}
 }
+
+/* Assessment stations: compact, playable card layout using the existing school sprites. */
+@media screen {
+  .dc-shell.student-adventure-shell .adventure-game-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start; }
+  .dc-shell.student-adventure-shell .adventure-game-grid .adventure-game-card { background:linear-gradient(145deg,#243e75eb,#142d59ed);border:1px solid var(--unit-border);border-bottom:5px solid var(--unit-shadow);border-radius:19px;box-shadow:0 6px 18px #0b1d513f;padding:0;min-width:0;overflow:hidden; }
+  .dc-shell.student-adventure-shell .adventure-game-grid .adventure-game-card>.adventure-game-header { display:grid;grid-template-columns:48px minmax(0,1fr) 65px;gap:9px;align-items:center;min-height:88px;padding:10px;border-radius:17px 17px 0 0; }
+  .dc-shell.student-adventure-shell .adventure-game-header .adventure-station-art { width:48px;height:48px;border-radius:13px;background-color:#ffffff29;border:1px solid #ffffff65;box-shadow:0 3px 0 #1426503d;transition:transform .2s; }
+  .dc-shell.student-adventure-shell .adventure-game-grid .adventure-game-header h2 { min-height:0;font-size:15px;line-height:1.37;margin:0 0 4px;overflow-wrap:anywhere; }
+  .dc-shell.student-adventure-shell .adventure-game-title { min-width:0; }
+  .dc-shell.student-adventure-shell .adventure-game-title small { color:#fff;font-weight:650;font-size:11px;display:flex;flex-wrap:wrap;align-items:center;gap:5px; }
+  .dc-shell.student-adventure-shell .adventure-game-title small b { font-size:13px;color:#ffefbb;font-weight:900;white-space:nowrap; }
+  .dc-shell.student-adventure-shell .adventure-unit-wheel { position:relative;display:grid;place-items:center;width:65px;height:65px;border-radius:50%;background:conic-gradient(#ffe18e var(--assessment-p),#ffffff45 0);box-shadow:0 0 0 1px #fff9,0 4px 9px #071c4739;isolation:isolate; }
+  .dc-shell.student-adventure-shell .adventure-unit-wheel:before { content:"";position:absolute;inset:6px;background:#193b69;border-radius:50%;z-index:-1; }
+  .dc-shell.student-adventure-shell .adventure-unit-wheel span { color:white;font-weight:950;font-size:17px; }
+  .dc-shell.student-adventure-shell .adventure-assessment-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;padding:9px;min-width:0; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile { --tile-a:#d5edff;--tile-b:#8bc5ff;--tile-edge:#4c87cf;--tile-ink:#164477;--tile-meter:#236cc1;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:3px;width:100%;max-width:100%;min-width:0;padding:7px 8px 6px;border:1px solid #ffffffc9;border-bottom:4px solid var(--tile-edge);border-radius:13px;background:linear-gradient(145deg,var(--tile-a),var(--tile-b));color:var(--tile-ink);text-align:start;box-shadow:0 2px 6px #0d1b3b46;overflow:hidden;cursor:pointer;transition:transform .18s,box-shadow .18s,outline-color .18s;font-family:inherit; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile:before { content:"";position:absolute;z-index:-1;inset-inline-end:-22px;top:-31px;width:90px;height:90px;background:#ffffff36;border-radius:50%;box-shadow:0 0 0 8px #ffffff19;pointer-events:none; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile.assess-attendance { --tile-a:#e1fff0;--tile-b:#93e0bb;--tile-edge:#329b76;--tile-ink:#115b43;--tile-meter:#058b63; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile.assess-participation { --tile-a:#f3e6ff;--tile-b:#c6a2f2;--tile-edge:#885ab9;--tile-ink:#542a8b;--tile-meter:#8545ce; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile.assess-practice { --tile-a:#e0f9ff;--tile-b:#87d9ee;--tile-edge:#389eae;--tile-ink:#14586b;--tile-meter:#078caa; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile.assess-exam { --tile-a:#fff2c9;--tile-b:#ffd371;--tile-edge:#c28b31;--tile-ink:#71430c;--tile-meter:#b67a12; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile.pending { --tile-a:#eff3f8;--tile-b:#cbd9e8;--tile-edge:#8da6bd;--tile-ink:#425b72;--tile-meter:#708aa7; }
+  .dc-shell.student-adventure-shell .adventure-assessment-top { display:flex;align-items:center;justify-content:space-between;gap:5px; }
+  .dc-shell.student-adventure-shell .adventure-assessment-top i { width:38px;height:38px;border-radius:10px;background-color:#ffffff73;border:1px solid #ffffffb8;box-shadow:0 2px 0 #20315321;transition:transform .2s ease; }
+  .dc-shell.student-adventure-shell .adventure-assessment-state { width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:var(--tile-meter);color:#fff;font-size:12px;font-weight:900;box-shadow:0 0 0 2px #ffffffaa; }
+  .dc-shell.student-adventure-shell .adventure-assessment-label { color:var(--tile-ink);font-weight:900;font-size:14px;line-height:1.33;overflow-wrap:anywhere; }
+  .dc-shell.student-adventure-shell .adventure-assessment-score { display:flex;align-items:baseline;justify-content:flex-end;gap:4px;color:var(--tile-ink);margin-top:auto;white-space:nowrap;line-height:1.12; }
+  .dc-shell.student-adventure-shell .adventure-assessment-score b { font-size:23px;font-weight:950; }
+  .dc-shell.student-adventure-shell .adventure-assessment-score small { font-size:12px;font-weight:750; }
+  .dc-shell.student-adventure-shell .adventure-assessment-meter { display:block;height:5px;background:#ffffffa8;border-radius:20px;overflow:hidden;margin-block:2px; }
+  .dc-shell.student-adventure-shell .adventure-assessment-meter>span { display:block;height:100%;background:var(--tile-meter);border-radius:20px;transition:width .25s ease; }
+  .dc-shell.student-adventure-shell .adventure-assessment-cue { display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:10px;font-weight:800;line-height:1.3; }
+  .dc-shell.student-adventure-shell .adventure-assessment-cue>span { display:grid;place-items:center;background:#ffffff8c;border-radius:6px;width:20px;height:17px;font-size:13px;flex:none; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile:hover { transform:translateY(-2px);box-shadow:0 5px 9px #0b234650; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile:hover .adventure-assessment-top i { transform:rotate(-8deg) scale(1.09); }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile:active { transform:translateY(2px);box-shadow:none; }
+  .dc-shell.student-adventure-shell .adventure-assessment-tile.selected,.dc-shell.student-adventure-shell .adventure-assessment-tile:focus-visible { outline:3px solid #ffdf83;outline-offset:1px;box-shadow:0 0 10px #ffe18c6b; }
+  .dc-shell.student-adventure-shell .adventure-assessment-inspection { margin:0 9px 9px;padding:9px 10px;border:1px solid #ffdc84;border-radius:12px;background:#14294c;color:#fff;display:grid;gap:7px; }
+  .dc-shell.student-adventure-shell .adventure-assessment-inspection>div { display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px; }
+  .dc-shell.student-adventure-shell .adventure-assessment-inspection strong { font-size:13px;color:#ffe4a1; }
+  .dc-shell.student-adventure-shell .adventure-assessment-inspection small { color:#cce1fc;font-size:10px; }
+  .dc-shell.student-adventure-shell .adventure-assessment-inspection dl { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0; }
+  .dc-shell.student-adventure-shell .adventure-assessment-inspection dl div { border-radius:8px;background:#ffffff13;padding:5px;min-width:0;text-align:center; }
+  .dc-shell.student-adventure-shell .adventure-assessment-inspection dt { font-size:10px;color:#d2e3fb; }
+  .dc-shell.student-adventure-shell .adventure-assessment-inspection dd { font-size:14px;font-weight:900;margin:1px 0 0; }
+  @media(max-width:1100px) { .dc-shell.student-adventure-shell .adventure-game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media(max-width:620px) { .dc-shell.student-adventure-shell .adventure-game-grid { grid-template-columns:minmax(0,1fr); } }
+  @media(max-width:350px) { .dc-shell.student-adventure-shell .adventure-assessment-grid { grid-template-columns:minmax(0,1fr); } }
+  @media(prefers-reduced-motion:reduce) { .dc-shell.student-adventure-shell .adventure-assessment-tile,.dc-shell.student-adventure-shell .adventure-assessment-top i { transition:none;transform:none!important; } }
+}

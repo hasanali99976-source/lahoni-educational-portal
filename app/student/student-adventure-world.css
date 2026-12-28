@@ -160,9 +160,9 @@
   .student-adventure-shell .dc-home>*{flex:none;}
   .student-adventure-shell .dc-hero{
     grid-template-columns:minmax(0,1.25fr) auto minmax(0,.9fr);
-    min-height:195px;gap:clamp(13px,2.5vw,38px);padding:17px clamp(18px,2vw,34px);
+    min-height:132px;gap:clamp(10px,1.8vw,28px);padding:9px clamp(14px,1.7vw,26px);
     position:relative;isolation:isolate;overflow:hidden;
-    color:white;border:1px solid #c9eaef;border-bottom:4px solid #f5c96b;border-radius:26px;
+    color:white;border:1px solid #c9eaef;border-bottom:3px solid #f5c96b;border-radius:21px;
     background:#204a9c;box-shadow:0 9px 25px #162e723b;
     animation:adventure-enter .43s cubic-bezier(.15,.8,.3,1) backwards;
   }
@@ -175,30 +175,30 @@
     inset-inline-end:auto;z-index:-1;border-radius:50%;box-shadow:0 0 0 25px #d2e6ff10,0 0 0 48px #d2e6ff0a;
     animation:none;
   }
-  .student-adventure-shell .dc-hero-text h2{font-size:clamp(25px,2.4vw,39px);color:#fff;text-shadow:0 2px 6px #0c255c4f;}
-  .student-adventure-shell .dc-hero-text p{color:#e4faff;font-size:14px;}
+  .student-adventure-shell .dc-hero-text h2{font-size:clamp(22px,1.8vw,30px);margin:0 0 4px;color:#fff;text-shadow:0 2px 6px #0c255c4f;}
+  .student-adventure-shell .dc-hero-text p{color:#e4faff;font-size:13px;margin:0 0 7px;}
   .student-adventure-shell .dc-hero-text p b{color:#ffdf88;}
   .student-adventure-shell .dc-hero-text button{
     background:linear-gradient(150deg,#ffebaa,#ffc64d);color:#42341c;
     border:1px solid #fff0bf;border-bottom:4px solid #b87a25;border-radius:13px;
     box-shadow:0 5px 12px #0f235a5b;transition:transform .2s,filter .2s;
-    padding:11px 17px;
+    padding:7px 13px;font-size:12px;
   }
   .student-adventure-shell .dc-hero-text button:hover{background:linear-gradient(150deg,#fff1b7,#ffd66b);transform:translateY(-3px);}
   .student-adventure-shell .dc-ring{
-    appearance:none;cursor:pointer;width:clamp(105px,9vw,142px);height:auto;aspect-ratio:1;
+    appearance:none;cursor:pointer;width:clamp(88px,7vw,110px);height:auto;aspect-ratio:1;
     border:3px solid #f8e6ca;border-radius:50%;
     background:conic-gradient(#ffdb72 var(--p,0%),#91cbff57 0);
     box-shadow:0 0 0 6px #e8f8ff23,0 0 23px #fff1ac57;
     align-self:center;justify-self:center;transition:transform .2s,box-shadow .2s;
     animation:adventure-enter .55s .08s ease-out backwards;
   }
-  .student-adventure-shell .dc-ring::before{inset:10px;background:radial-gradient(circle at 25% 20%,#235eac,#17346c 75%);}
-  .student-adventure-shell .dc-ring b{color:#ffe48f;font-size:clamp(23px,2.1vw,33px);}
-  .student-adventure-shell .dc-ring small{color:#fff;font-size:11px;}
+  .student-adventure-shell .dc-ring::before{inset:8px;background:radial-gradient(circle at 25% 20%,#235eac,#17346c 75%);}
+  .student-adventure-shell .dc-ring b{color:#ffe48f;font-size:clamp(21px,1.65vw,27px);}
+  .student-adventure-shell .dc-ring small{color:#fff;font-size:10px;}
   .student-adventure-shell .dc-ring:hover{transform:scale(1.055);box-shadow:0 0 0 7px #ecfbff4d,0 0 27px #ffdb729c;}
   .student-adventure-shell .dc-hero-art{
-    position:relative;display:block;min-width:0;height:clamp(155px,14.4vw,210px);width:100%;
+    position:relative;display:block;min-width:0;height:clamp(100px,9.6vw,132px);width:100%;
     background:url('/student-cartoon-learning.webp') center/contain no-repeat;
     animation:adventure-float 5s ease-in-out infinite;
     filter:drop-shadow(0 9px 8px #102b5d35);
@@ -365,8 +365,8 @@
     .student-adventure-shell .dc-tab{gap:4px;padding:5px 6px;min-height:54px;}
     .student-adventure-shell .dc-tab .dc-nav-art{width:37px;height:37px;}
     .student-adventure-shell .dc-tab .dc-nav-caption{font-size:12px;}
-    .student-adventure-shell .dc-hero{grid-template-columns:minmax(0,1fr) auto minmax(0,.7fr);min-height:145px;padding:14px;gap:11px;}
-    .student-adventure-shell .dc-hero-art{height:136px;}
+    .student-adventure-shell .dc-hero{grid-template-columns:minmax(0,1fr) auto minmax(0,.7fr);min-height:125px;padding:9px 11px;gap:9px;}
+    .student-adventure-shell .dc-hero-art{height:105px;}
     .student-adventure-shell .dc-metric-top span{font-size:13px;}
     .student-adventure-shell .dc-metric-top i{width:37px;height:37px;font-size:0;}
     .student-adventure-shell .dc-unit-list{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -392,14 +392,14 @@
     .student-adventure-shell .dc-main{padding:8px 7px;overflow:visible;flex:none;}
     .student-adventure-shell .ob-stage{overflow:visible;display:block;}
     .student-adventure-shell .dc-home,.student-adventure-shell .ob-page{height:auto;overflow:visible;padding:1px 0 10px;gap:9px;}
-    .student-adventure-shell .dc-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'text art' 'text ring';min-height:184px;padding:11px;gap:6px 10px;border-radius:20px;}
-    .student-adventure-shell .dc-hero-text h2{font-size:23px;}
+    .student-adventure-shell .dc-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'text art' 'text ring';min-height:142px;padding:8px 10px;gap:4px 8px;border-radius:17px;}
+    .student-adventure-shell .dc-hero-text h2{font-size:20px;}
     .student-adventure-shell .dc-hero-text p{font-size:12px;}
     .student-adventure-shell .dc-hero-text button{font-size:11px;padding:7px 9px;}
-    .student-adventure-shell .dc-hero-art{grid-area:art;height:77px;width:116px;}
-    .student-adventure-shell .dc-ring{grid-area:ring;width:80px;}
+    .student-adventure-shell .dc-hero-art{grid-area:art;height:62px;width:95px;}
+    .student-adventure-shell .dc-ring{grid-area:ring;width:73px;}
     .student-adventure-shell .dc-ring::before{inset:7px;}
-    .student-adventure-shell .dc-ring b{font-size:21px;}
+    .student-adventure-shell .dc-ring b{font-size:19px;}
     .student-adventure-shell .dc-ring small{font-size:9px;}
     .student-adventure-shell .dc-spark{font-size:17px;}
     .student-adventure-shell .dc-kpi-grid{gap:6px;}
@@ -423,8 +423,8 @@
     .student-adventure-shell .dc-tab{min-height:49px;}
     .student-adventure-shell .dc-tab .dc-nav-art{width:37px;height:37px;}
     .student-adventure-shell .dc-main{padding-top:8px;}
-    .student-adventure-shell .dc-hero{min-height:150px;padding-block:11px;}
-    .student-adventure-shell .dc-hero-art{height:136px;}
+    .student-adventure-shell .dc-hero{min-height:116px;padding-block:7px;}
+    .student-adventure-shell .dc-hero-art{height:100px;}
   }
   .student-adventure-shell[data-motion="off"] *,.student-adventure-shell[data-motion="off"] *::before,.student-adventure-shell[data-motion="off"] *::after{
     animation:none!important;transition:none!important;

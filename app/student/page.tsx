@@ -49,6 +49,13 @@ function metricFor(match:Match):SubjectMetric{
 }
 function statusLabel(metric:SubjectMetric){if(!metric.plan)return"بانتظار الخطة";if(!metric.hasData)return"بانتظار الرصد";if(metric.completion<100)return"الرصد مستمر";if(metric.percentage>=90)return"متميز";if(metric.percentage>=80)return"متقدم";if(metric.percentage>=70)return"جيد";return"يحتاج دعمًا";}
 function subjectSymbol(key:string){const value=key.split("--")[0];if(value==="history")return"🏛️";if(value==="critical-thinking")return"🧠";if(/math|financial/.test(value))return"∑";if(/science|physics|chemistry|biology/.test(value))return"⚗️";if(/arabic|linguistic/.test(value))return"ض";if(value==="english")return"A";if(/islam|quran|hadith|fiqh|tawhid|tafsir/.test(value))return"☪";if(/digital|computer/.test(value))return"⌘";return"📘";}
+function assessmentVisual(label:string){
+  if(/حضور|انضباط/.test(label))return{tone:"attendance",art:"adventure-status-art status-art-present"};
+  if(/مشارك|تفاعل|شفهي/.test(label))return{tone:"participation",art:"adventure-detail-art art-notes"};
+  if(/واجب|مشروع|بحث|أدائ|نشاط/.test(label))return{tone:"practice",art:"adventure-station-art station-1"};
+  if(/اختبار|تقويم|تقييم|كويز/.test(label))return{tone:"exam",art:"adventure-detail-art art-discipline"};
+  return{tone:"general",art:"adventure-detail-art art-grades"};
+}
 function compactDate(){return new Intl.DateTimeFormat("ar-SA-u-nu-latn",{year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Riyadh"}).format(new Date());}
 function feedDate(value:string){if(!value)return"بدون تاريخ";const date=new Date(value);if(Number.isNaN(date.getTime()))return value;return new Intl.DateTimeFormat("ar-SA-u-nu-latn",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);}
 
@@ -59,6 +66,7 @@ export default function StudentPage(){
   const [motionEnabled,setMotionEnabled]=useState(true);
   const [attendanceFilter,setAttendanceFilter]=useState<"all"|AttendanceEvent["status"]>("all");
   const [feedFilter,setFeedFilter]=useState<"all"|FeedItem["kind"]>("all");
+  const [activeAssessment,setActiveAssessment]=useState<{sectionId:string;itemKey:string}|null>(null);
   useEffect(()=>{
     if(view!=="grades"||pendingGradeUnit.current===null)return;
     const unitId=pendingGradeUnit.current;pendingGradeUnit.current=null;
@@ -76,7 +84,7 @@ export default function StudentPage(){
   function speakWelcome(name:string){try{if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(`مرحبًا ${name}. أهلًا بك في منصة بيت الموهبة والإبداع. نتمنى لك يومًا دراسيًا مميزًا.`);utterance.lang="ar-SA";utterance.rate=.94;utterance.pitch=1;window.speechSynthesis.speak(utterance);}catch{}}
   async function lookup(value:string,allowVoice=true){const code=normalizeStudentCode(value);setMessage("");if(!CODE_PATTERN.test(code))return setMessage("أدخل كود الطالب الصحيح: TH للثانوي أو MT للمتوسط.");setLoading(true);try{const response=await fetch("/api/student/lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessCode:code}),cache:"default"});const payload=await response.json().catch(()=>({}));if(!response.ok){setMessage(payload.message||"تعذر الدخول بكود الطالب.");return;}const raw=Array.isArray(payload.matches)?payload.matches as Match[]:[];if(!raw.length)return setMessage("لا توجد مواد مرتبطة بهذا الطالب حتى الآن.");setAccessCode(code);sessionEpoch.current++;const cachedRaw=raw;setMatches(cachedRaw);setSelectedKey("");setView("home");setSubjectGate(true);setLoading(false);const knownName=cachedRaw[0]?.data?.name||"طالبنا";if(allowVoice)window.setTimeout(()=>speakWelcome(knownName),120);/* The lookup already returns grade summaries for the subject chooser. Details load on selection. */}catch{setMessage("تعذر الاتصال بالبوابة الآن.");}finally{setLoading(false);}}
   function submit(event:FormEvent){event.preventDefault();void lookup(accessCode,true);}
-  async function chooseSubject(key:string){if(subjectBusy.current)return;const match=matches.find(item=>item.subjectKey===key);if(!match)return;subjectBusy.current=true;const epoch=sessionEpoch.current;setMessage("");setSubjectLoading(key);try{const next=await hydrate(match);if(epoch!==sessionEpoch.current)return;setMatches(current=>current.map(item=>profileKey(item)===profileKey(match)?next:item));setSelectedKey(key);setCertificateSections([]);setAttendanceFilter("all");setFeedFilter("all");setSubjectGate(false);setView("home");window.scrollTo({top:0,behavior:"auto"});}catch(error){if(epoch===sessionEpoch.current)setMessage(error instanceof Error?error.message:"تعذر تحميل المادة.");}finally{if(epoch===sessionEpoch.current){subjectBusy.current=false;setSubjectLoading("");}}}
+  async function chooseSubject(key:string){if(subjectBusy.current)return;const match=matches.find(item=>item.subjectKey===key);if(!match)return;subjectBusy.current=true;const epoch=sessionEpoch.current;setMessage("");setSubjectLoading(key);try{const next=await hydrate(match);if(epoch!==sessionEpoch.current)return;setMatches(current=>current.map(item=>profileKey(item)===profileKey(match)?next:item));setSelectedKey(key);setCertificateSections([]);setAttendanceFilter("all");setFeedFilter("all");setActiveAssessment(null);setSubjectGate(false);setView("home");window.scrollTo({top:0,behavior:"auto"});}catch(error){if(epoch===sessionEpoch.current)setMessage(error instanceof Error?error.message:"تعذر تحميل المادة.");}finally{if(epoch===sessionEpoch.current){subjectBusy.current=false;setSubjectLoading("");}}}
   function logout(){sessionEpoch.current++;subjectBusy.current=false;notesBusy.current=false;setSubjectLoading("");setNotesLoading(false);setNotesError("");profileCache.clear();try{window.speechSynthesis?.cancel();}catch{}setMatches([]);setSelectedKey("");setSubjectGate(false);setView("home");setAccessCode("");setMessage("");}
 
   useEffect(()=>{const query=new URLSearchParams(window.location.search);const code=normalizeStudentCode(query.get("code")||"");if(code)setAccessCode(code);if(query.size)window.history.replaceState({},"","/student");if(CODE_PATTERN.test(code)&&!automaticLoginStarted.current){automaticLoginStarted.current=true;void lookup(code,false);}},[]);
@@ -226,18 +234,35 @@ export default function StudentPage(){
       {view==="grades"&&<div className="ob-page ob-grades adventure-detail-page">
         <header className="ob-page-head adventure-detail-head"><div className="adventure-detail-title"><i className="adventure-detail-art art-grades" aria-hidden="true"/><div><small>تحصيلي</small><h1>{selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</h1></div></div><div className="ob-orb adventure-detail-score"><b dir="ltr">{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)} • {selectedMetric.hasData?pct(selectedMetric.percentage):"بانتظار الرصد"}</span></div></header>
         {!plan?<div className="ob-empty adventure-empty">لم يعتمد المعلم خطة تحصيل لهذه المادة حتى الآن.</div>:<>
-        <div className="ob-grade-grid adventure-grade-grid">{sections.map((section:any,index:number)=><article key={section.id} className={`ob-tile adventure-grade-card tone-${index%5}`} data-student-grade-unit={String(section.id)} tabIndex={-1}>
-          <header>
-            <div className="adventure-grade-top"><i className={`adventure-station-art station-${index%5}`} aria-hidden="true"/><div><small>نسبة التحصيل</small><strong dir="ltr">{section.recordedMaximum>0?pct(section.percentage):"—"}</strong></div><em dir="ltr">{ar(section.earned)} / {ar(section.maximum)}</em></div>
-            <h2>{section.label}</h2>
-            <u className="ob-meter"><b style={{width:`${Math.min(100,Math.max(0,Number(section.percentage)||0))}%`}}/></u>
-          </header>
-          <div className="ob-items">{section.items.map((item:any)=><div key={item.key} className={item.recorded?"recorded":"pending"}>
-            <span className="adventure-grade-item-label"><i aria-hidden="true">{item.recorded?"✓":"•"}</i><span className="adventure-grade-item-name"><b>{item.item.label}</b><small>{item.recorded?"تم الرصد":"بانتظار الرصد"}</small></span></span>
-            <strong dir="ltr">{item.recorded?ar(item.value):"—"} <em>/ {ar(item.maximum)}</em></strong>
-            <u><b style={{width:`${item.maximum?Math.min(100,Math.max(0,item.counted/item.maximum*100)):0}%`}}/></u>
-          </div>)}</div>
-        </article>)}</div>
+        <div className="ob-grade-grid adventure-grade-grid adventure-game-grid">{sections.map((section:any,index:number)=>{
+          const sectionId=String(section.id);
+          const selectedItem=activeAssessment?.sectionId===sectionId?section.items.find((entry:any)=>String(entry.key)===activeAssessment?.itemKey):null;
+          return <article key={section.id} className={`ob-tile adventure-grade-card adventure-game-card tone-${index%5}`} data-student-grade-unit={sectionId} tabIndex={-1}>
+            <header className="adventure-game-header">
+              <i className={`adventure-station-art station-${index%5}`} aria-hidden="true"/>
+              <div className="adventure-game-title"><h2>{section.label}</h2><small>الدرجة <b dir="ltr">{ar(section.earned)} / {ar(section.maximum)}</b></small></div>
+              <div className="adventure-unit-wheel" style={{"--assessment-p":`${section.recordedMaximum?Math.min(100,Math.max(0,Number(section.percentage)||0)):0}%`} as CSSProperties}><span dir="ltr">{section.recordedMaximum>0?pct(section.percentage):"—"}</span></div>
+            </header>
+            <div className="adventure-assessment-grid">
+              {section.items.map((item:any)=>{
+                const visual=assessmentVisual(String(item.item.label||""));
+                const isSelected=activeAssessment?.sectionId===sectionId&&activeAssessment?.itemKey===String(item.key);
+                const percentage=item.recorded&&item.maximum?Math.min(100,Math.max(0,Number(item.counted)/Number(item.maximum)*100||0)):0;
+                return <button type="button" key={item.key} className={`adventure-assessment-tile assess-${visual.tone} ${item.recorded?"recorded":"pending"} ${isSelected?"selected":""}`} aria-expanded={isSelected} aria-label={`تفاصيل ${item.item.label}: ${item.recorded?ar(item.value):"بانتظار الرصد"} من ${ar(item.maximum)}`} onClick={()=>setActiveAssessment(current=>current?.sectionId===sectionId&&current?.itemKey===String(item.key)?null:{sectionId,itemKey:String(item.key)})}>
+                  <span className="adventure-assessment-top"><i className={visual.art} aria-hidden="true"/><span className="adventure-assessment-state" title={item.recorded?"تم الرصد":"بانتظار الرصد"}>{item.recorded?"✓":"•"}</span></span>
+                  <strong className="adventure-assessment-label">{item.item.label}</strong>
+                  <span className="adventure-assessment-score" dir="ltr"><b>{item.recorded?ar(item.value):"—"}</b><small>/ {ar(item.maximum)}</small></span>
+                  <span className="adventure-assessment-meter" aria-hidden="true"><span style={{width:`${percentage}%`}}/></span>
+                  <span className="adventure-assessment-cue">{item.recorded?"عرض التفاصيل":"بانتظار الرصد"}<span aria-hidden="true">{isSelected?"−":"←"}</span></span>
+                </button>;
+              })}
+            </div>
+            {selectedItem&&<div className="adventure-assessment-inspection" role="status">
+              <div><strong>{selectedItem.item.label}</strong><small>{selectedItem.recorded?"تفاصيل الدرجة المرصودة":"لم يرصد المعلم الدرجة بعد"}</small></div>
+              <dl><div><dt>الدرجة</dt><dd dir="ltr">{selectedItem.recorded?ar(selectedItem.value):"—"}</dd></div><div><dt>من</dt><dd dir="ltr">{ar(selectedItem.maximum)}</dd></div><div><dt>نسبة الاحتساب</dt><dd dir="ltr">{selectedItem.recorded?pct(selectedItem.maximum?selectedItem.counted/selectedItem.maximum*100:0):"—"}</dd></div></dl>
+            </div>}
+          </article>;
+        })}</div>
         {dimensions.length>0&&<section className="ob-tile ob-dimensions adventure-dimensions"><header><h2>📊 مؤشرات عناصر التقييم</h2></header><div>{dimensions.map((d:any)=><article key={d.key}><span>{d.label}</span><b dir="ltr">{pct(d.percentage)}</b><u><b style={{width:`${Math.min(100,Math.max(0,Number(d.percentage)||0))}%`}}/></u><small>{ar(d.earned)} من {ar(d.maximum)}</small></article>)}</div></section>}
         </>}
         {selectedMetric.deducted>0&&<aside className="ob-alert">خصم معتمد: تم تطبيق خصم قدره {ar(selectedMetric.deducted)} درجة على النتيجة الحالية.</aside>}
