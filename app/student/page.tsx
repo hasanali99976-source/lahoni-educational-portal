@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { preload } from "react-dom";
 import { calculateGradePlanResult, normalizeGradePlan, type GradePlan, type GradeValueMap } from "../../lib/grade-plan";
 import "./student-design-c.css";
 import "./student-dashboard-current.css";
@@ -10,7 +9,7 @@ import "./student-adventure-world.css";
 import "./student-certificate-current.css";
 import "./student-adventure-details.css";
 import { printStudentCertificates, downloadStudentCertificates } from "./student-certificate-print";
-import StudentEntry from "./student-entry-current";
+import StudentEntry, {type EntryDestination} from "./student-entry-current";
 
 type GradeDeduction={id?:string;planId?:string;scope?:"plan"|"section"|"item";sectionId?:string;itemId?:string;amount?:number;reason?:string;note?:string;reversedAt?:string};
 type AttendanceDayCounts={present?:number;absent?:number;late?:number;excused?:number;escaped?:number;total?:number};
@@ -60,6 +59,7 @@ function compactDate(){return new Intl.DateTimeFormat("ar-SA-u-nu-latn",{year:"n
 function feedDate(value:string){if(!value)return"بدون تاريخ";const date=new Date(value);if(Number.isNaN(date.getTime()))return value;return new Intl.DateTimeFormat("ar-SA-u-nu-latn",{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Riyadh"}).format(date);}
 
 export default function StudentPage(){
+  const [entryDestination,setEntryDestination]=useState<EntryDestination>("home");
   const [accessCode,setAccessCode]=useState("");const [message,setMessage]=useState("");const [loading,setLoading]=useState(false);
   const [matches,setMatches]=useState<Match[]>([]);const [selectedKey,setSelectedKey]=useState("");const [subjectGate,setSubjectGate]=useState(false);const [view,setView]=useState<StudentView>("home");const [certificateSections,setCertificateSections]=useState<string[]>([]);const [certificateAction,setCertificateAction]=useState<"print"|"pdf"|null>(null);const [certificateError,setCertificateError]=useState("");const automaticLoginStarted=useRef(false);const stageRef=useRef<HTMLElement>(null);
   const pendingGradeUnit=useRef<string|null>(null);
@@ -80,12 +80,12 @@ export default function StudentPage(){
 
   async function hydrate(match:Match,force=false){const key=profileKey(match);const cached=profileCache.get(key);if(!force&&cached&&cached.expiresAt>Date.now())return cached.match;const pending=profileInflight.get(key);if(pending)return pending;const request=(async()=>{const response=await fetch("/api/student/profile",{headers:{Authorization:`Bearer ${match.accessToken}`},cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok||!payload.data)throw new Error(payload.message||"تعذر تحميل تفاصيل المادة الآن.");const next={...match,data:payload.data as StudentRecord};if(profileCache.size>=60)profileCache.delete(profileCache.keys().next().value!);profileCache.set(key,{expiresAt:Date.now()+PROFILE_CACHE_TTL_MS,match:next});return next;})();profileInflight.set(key,request);try{return await request;}finally{profileInflight.delete(key);}}
   // Full cross-subject notes are loaded only when the student actually opens that page.
-  async function hydrateNotes(){if(notesBusy.current)return;notesBusy.current=true;const epoch=sessionEpoch.current;setNotesLoading(true);setNotesError("");let failed=false;const list=[...matches];try{for(let index=0;index<list.length;index+=3){if(epoch!==sessionEpoch.current)return;const results=await Promise.allSettled(list.slice(index,index+3).map(match=>hydrate(match,true)));if(epoch!==sessionEpoch.current)return;const updated=new Map<string,Match>();for(const result of results){if(result.status==="fulfilled")updated.set(profileKey(result.value),result.value);else failed=true;}setMatches(current=>current.map(match=>updated.get(profileKey(match))||match));}}finally{if(epoch===sessionEpoch.current){notesBusy.current=false;setNotesLoading(false);if(failed)setNotesError("تعذر تحديث بعض المواد. أعد فتح مركز الملاحظات للمحاولة مجددًا.");}}}
+  async function hydrateNotes(alreadyHydrated?:string){if(notesBusy.current)return;notesBusy.current=true;const epoch=sessionEpoch.current;setNotesLoading(true);setNotesError("");let failed=false;const list=matches.filter(match=>profileKey(match)!==alreadyHydrated);try{for(let index=0;index<list.length;index+=3){if(epoch!==sessionEpoch.current)return;const results=await Promise.allSettled(list.slice(index,index+3).map(match=>hydrate(match,true)));if(epoch!==sessionEpoch.current)return;const updated=new Map<string,Match>();for(const result of results){if(result.status==="fulfilled")updated.set(profileKey(result.value),result.value);else failed=true;}setMatches(current=>current.map(match=>updated.get(profileKey(match))||match));}}finally{if(epoch===sessionEpoch.current){notesBusy.current=false;setNotesLoading(false);if(failed)setNotesError("تعذر تحديث بعض المواد. أعد فتح مركز الملاحظات للمحاولة مجددًا.");}}}
   function speakWelcome(name:string){try{if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(`مرحبًا ${name}. أهلًا بك في منصة بيت الموهبة والإبداع. نتمنى لك يومًا دراسيًا مميزًا.`);utterance.lang="ar-SA";utterance.rate=.94;utterance.pitch=1;window.speechSynthesis.speak(utterance);}catch{}}
   async function lookup(value:string,allowVoice=true){const code=normalizeStudentCode(value);setMessage("");if(!CODE_PATTERN.test(code))return setMessage("أدخل كود الطالب الصحيح: TH للثانوي أو MT للمتوسط.");setLoading(true);try{const response=await fetch("/api/student/lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessCode:code}),cache:"default"});const payload=await response.json().catch(()=>({}));if(!response.ok){setMessage(payload.message||"تعذر الدخول بكود الطالب.");return;}const raw=Array.isArray(payload.matches)?payload.matches as Match[]:[];if(!raw.length)return setMessage("لا توجد مواد مرتبطة بهذا الطالب حتى الآن.");setAccessCode(code);sessionEpoch.current++;const cachedRaw=raw;setMatches(cachedRaw);setSelectedKey("");setView("home");setSubjectGate(true);setLoading(false);const knownName=cachedRaw[0]?.data?.name||"طالبنا";if(allowVoice)window.setTimeout(()=>speakWelcome(knownName),120);/* The lookup already returns grade summaries for the subject chooser. Details load on selection. */}catch{setMessage("تعذر الاتصال بالبوابة الآن.");}finally{setLoading(false);}}
   function submit(event:FormEvent){event.preventDefault();void lookup(accessCode,true);}
-  async function chooseSubject(key:string){if(subjectBusy.current)return;const match=matches.find(item=>item.subjectKey===key);if(!match)return;subjectBusy.current=true;const epoch=sessionEpoch.current;setMessage("");setSubjectLoading(key);try{const next=await hydrate(match);if(epoch!==sessionEpoch.current)return;setMatches(current=>current.map(item=>profileKey(item)===profileKey(match)?next:item));setSelectedKey(key);setCertificateSections([]);setAttendanceFilter("all");setFeedFilter("all");setActiveAssessment(null);setSubjectGate(false);setView("home");window.scrollTo({top:0,behavior:"auto"});}catch(error){if(epoch===sessionEpoch.current)setMessage(error instanceof Error?error.message:"تعذر تحميل المادة.");}finally{if(epoch===sessionEpoch.current){subjectBusy.current=false;setSubjectLoading("");}}}
-  function logout(){sessionEpoch.current++;subjectBusy.current=false;notesBusy.current=false;setSubjectLoading("");setNotesLoading(false);setNotesError("");profileCache.clear();try{window.speechSynthesis?.cancel();}catch{}setMatches([]);setSelectedKey("");setSubjectGate(false);setView("home");setAccessCode("");setMessage("");}
+  async function chooseSubject(key:string){if(subjectBusy.current)return;const match=matches.find(item=>item.subjectKey===key);if(!match)return;subjectBusy.current=true;const epoch=sessionEpoch.current;setMessage("");setSubjectLoading(key);try{const next=await hydrate(match);if(epoch!==sessionEpoch.current)return;setMatches(current=>current.map(item=>profileKey(item)===profileKey(match)?next:item));setSelectedKey(key);setCertificateSections([]);setAttendanceFilter("all");setFeedFilter("all");setActiveAssessment(null);setSubjectGate(false);setView(entryDestination);setEntryDestination("home");if(entryDestination==="notes")void hydrateNotes(profileKey(match));window.scrollTo({top:0,behavior:"auto"});}catch(error){if(epoch===sessionEpoch.current)setMessage(error instanceof Error?error.message:"تعذر تحميل المادة.");}finally{if(epoch===sessionEpoch.current){subjectBusy.current=false;setSubjectLoading("");}}}
+  function logout(){sessionEpoch.current++;subjectBusy.current=false;notesBusy.current=false;setSubjectLoading("");setNotesLoading(false);setNotesError("");profileCache.clear();try{window.speechSynthesis?.cancel();}catch{}setMatches([]);setSelectedKey("");setSubjectGate(false);setView("home");setEntryDestination("home");setAccessCode("");setMessage("");}
 
   useEffect(()=>{const query=new URLSearchParams(window.location.search);const code=normalizeStudentCode(query.get("code")||"");if(code)setAccessCode(code);if(query.size)window.history.replaceState({},"","/student");if(CODE_PATTERN.test(code)&&!automaticLoginStarted.current){automaticLoginStarted.current=true;void lookup(code,false);}},[]);
   // Student profiles are already cached and deduplicated by hydrate().
@@ -114,7 +114,7 @@ export default function StudentPage(){
     return rows.sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   },[matches]);
 
-  if(!matches.length){preload("/student-cartoon-learning.webp",{as:"image",fetchPriority:"high"});return <StudentEntry code={accessCode} loading={loading} message={message} onCodeChange={value=>setAccessCode(normalizeStudentCode(value))} onSubmit={submit}/>;}
+  if(!matches.length){return <StudentEntry code={accessCode} loading={loading} message={message} destination={entryDestination} onDestinationChange={setEntryDestination} onCodeChange={value=>setAccessCode(normalizeStudentCode(value))} onSubmit={submit}/>;}
 
   if(subjectGate||!selectedKey)return <main className={`student-current-gate ${accessCode.startsWith("MT")?"middle-girls-theme":""}`} dir="rtl">
     <div className="student-scene" aria-hidden="true"/>
@@ -130,7 +130,7 @@ export default function StudentPage(){
         </div>
       </header>
       <div className="scg-content">
-        <section className="scg-title"><h1>اختر مادتك الدراسية</h1><p>تابع درجاتك وحضورك وملاحظات معلمك في كل مادة.</p></section>
+        <section className="scg-title"><h1>اختر مادتك الدراسية</h1><p>{entryDestination==="home"?"تابع درجاتك وحضورك وملاحظات معلمك في كل مادة.":`اختر المادة للانتقال إلى ${({grades:"التحصيل والدرجات",discipline:"الحضور والانضباط",notes:"الملاحظات والتقارير",certificate:"الشهادات والإنجازات"})[entryDestination]}.`}</p></section>
         {scored.length>0&&<section className="lahoni-student-awards" aria-label="أوسمة التحفيز التعليمي">
           <strong>🏆 أوسمة تقدمك الدراسي</strong><div>{scored.filter(item=>item.completion>=80&&item.percentage>=90).map(item=><span key={item.match.subjectKey} title={item.match.subjectLabel}>🥇 وسام التفوق · {item.match.subjectLabel}</span>)}{scored.filter(item=>item.completion>=80&&item.percentage>=75&&item.percentage<90).map(item=><span key={item.match.subjectKey}>⭐ وسام الإنجاز · {item.match.subjectLabel}</span>)}{!scored.some(item=>item.completion>=80&&item.percentage>=75)&&<small>استمر في التعلم ورصد أعمالك لتظهر أوسمتك عند تحقيقها.</small>}</div>
         </section>}
