@@ -114,9 +114,9 @@ export default function StudentPage(){
     return rows.sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   },[matches]);
 
-  if(!matches.length){return <StudentEntry code={accessCode} loading={loading} message={message} destination={entryDestination} onDestinationChange={setEntryDestination} onCodeChange={value=>setAccessCode(normalizeStudentCode(value))} onSubmit={submit}/>;}
+  if(!matches.length){return <StudentEntry code={accessCode} loading={loading} message={message} destination={entryDestination} motionEnabled={motionEnabled} onDestinationChange={setEntryDestination} onCodeChange={value=>setAccessCode(normalizeStudentCode(value))} onSubmit={submit}/>;}
 
-  if(subjectGate||!selectedKey)return <main className={`student-current-gate ${accessCode.startsWith("MT")?"middle-girls-theme":""}`} dir="rtl">
+  if(subjectGate||!selectedKey)return <main className={`student-current-gate ${accessCode.startsWith("MT")?"middle-girls-theme":""}`} data-motion={motionEnabled?"on":"off"} dir="rtl">
     <div className="student-scene" aria-hidden="true"/>
     <section className="scg-shell">
       <header className="scg-header">

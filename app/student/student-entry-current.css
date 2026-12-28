@@ -252,3 +252,63 @@ html:has(.gateway-entry),body:has(.gateway-entry){margin:0;min-height:100%;width
  .gateway-path-copy strong,.gateway-path-copy small{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.gateway-entry *,.gateway-entry *::before,.gateway-entry *::after{animation:none!important;transition:none!important}}
+
+/* Brand anchored to right and portal title anchored to left. Motion uses only
+   compositor-friendly transforms/opacity, with no added network requests. */
+@media(min-width:471px){
+ .gateway-masthead{justify-content:space-between;gap:clamp(10px,2vw,24px);padding-inline:clamp(13px,2vw,28px)}
+ .gateway-brand{flex:0 1 auto;justify-content:flex-start;min-width:0;text-align:right}
+ .gateway-title{flex:0 0 auto;padding-inline-start:0;border-inline-start:0;justify-content:flex-end;text-align:left}
+ .gateway-title h1{white-space:nowrap}
+}
+@media(min-width:471px) and (max-width:820px){
+ .gateway-brand-copy small{font-size:10px}
+ .gateway-title h1{white-space:normal;font-size:clamp(15px,2.4vw,19px)}
+ .gateway-title{flex:0 1 auto}
+}
+.gateway-entry .gateway-logo{transition:transform .24s ease,box-shadow .24s ease}
+.gateway-entry[data-motion=on] .gateway-logo{animation:student-logo-arrive .62s cubic-bezier(.2,.8,.3,1) backwards}
+.gateway-entry[data-motion=on] .gateway-logo:nth-child(2){animation-delay:.1s}
+.gateway-entry[data-motion=on] .gateway-logo:hover{transform:translateY(-3px) rotate(-4deg);box-shadow:0 5px 12px #bdf2e654}
+.gateway-entry[data-motion=on] .gateway-title-icon{animation:student-icon-arrive .62s .1s cubic-bezier(.2,.8,.3,1) backwards}
+.gateway-entry[data-motion=on] .gateway-access{animation:student-panel-arrive .5s .03s ease-out backwards}
+.gateway-entry[data-motion=on] .gateway-hero-image{animation:student-hero-reveal 1.05s cubic-bezier(.2,.7,.3,1) backwards}
+.gateway-entry[data-motion=on] .gateway-hero-copy{animation:student-panel-arrive .6s .08s ease-out backwards}
+.gateway-entry[data-motion=on] .gateway-avatar{animation:student-icon-arrive .65s .12s cubic-bezier(.2,.8,.3,1) backwards}
+.gateway-entry[data-motion=on] .gateway-path{animation:student-panel-arrive .42s .12s ease-out backwards}
+.gateway-entry[data-motion=on] .gateway-path:nth-child(2){animation-delay:.18s}
+.gateway-entry[data-motion=on] .gateway-path:nth-child(3){animation-delay:.24s}
+.gateway-entry[data-motion=on] .gateway-path:nth-child(4){animation-delay:.3s}
+.gateway-entry[data-motion=on] .gateway-path[aria-pressed=true] .gateway-path-art{animation:student-icon-arrive .38s cubic-bezier(.2,.8,.3,1) backwards}
+.gateway-entry[data-motion=on] .gateway-selected{animation:student-panel-arrive .25s ease-out backwards}
+.gateway-entry .gateway-submit{overflow:hidden;isolation:isolate}
+.gateway-entry .gateway-submit::before{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,#fff8 49%,transparent 67%);transform:translateX(110%);opacity:0}
+.gateway-entry[data-motion=on] .gateway-submit:hover:enabled::before{animation:student-button-shine .68s ease-out}
+.gateway-entry[data-motion=on] .gateway-submit:active:enabled{transform:translateY(1px) scale(.99)}
+.gateway-entry .gateway-path-arrow,.gateway-entry .gateway-submit>.gateway-icon{transition:transform .2s ease}
+.gateway-entry[data-motion=on] .gateway-path:hover:enabled .gateway-path-arrow,.gateway-entry[data-motion=on] .gateway-submit:hover:enabled>.gateway-icon{transform:translateX(-3px)}
+.gateway-entry[data-motion=on] .gateway-hero-rule{animation:student-accent-reveal .85s .2s ease-out backwards;transform-origin:right center}
+@keyframes student-logo-arrive{0%{transform:translateY(-6px) scale(.94);opacity:.6}72%{transform:translateY(1px) scale(1.035);opacity:1}100%{transform:none;opacity:1}}
+@keyframes student-panel-arrive{from{transform:translateY(5px);opacity:.78}to{transform:none;opacity:1}}
+@keyframes student-icon-arrive{0%{transform:scale(.91) rotate(-4deg)}65%{transform:scale(1.06) rotate(2deg)}100%{transform:none}}
+@keyframes student-hero-reveal{from{transform:scale(1.035)}to{transform:scale(1)}}
+@keyframes student-button-shine{0%{transform:translateX(110%);opacity:0}15%,85%{opacity:1}100%{transform:translateX(-110%);opacity:0}}
+@keyframes student-accent-reveal{from{transform:scaleX(.35);opacity:.6}to{transform:scaleX(1);opacity:1}}
+/* Subject chooser and dashboard: subtle arrival cues, no animated data values. */
+.student-current-gate[data-motion=on] .scg-logos img,.student-adventure-shell[data-motion=on] .dc-logos img{animation:student-logo-arrive .6s ease-out backwards;transition:transform .2s ease}
+.student-current-gate[data-motion=on] .scg-logos img:nth-child(2),.student-adventure-shell[data-motion=on] .dc-logos img:nth-child(2){animation-delay:.1s}
+.student-current-gate[data-motion=on] .scg-subject-card:nth-child(-n+8){animation:student-panel-arrive .4s ease-out backwards}
+.student-current-gate[data-motion=on] .scg-subject-card:nth-child(2n){animation-delay:.07s}
+.student-current-gate[data-motion=on] .scg-subject-card:hover:not(:disabled) .scg-card-top i{animation:student-icon-arrive .4s ease-out}
+.student-current-gate[data-motion=on] .scg-card-arrow{transition:transform .2s ease}
+.student-current-gate[data-motion=on] .scg-subject-card:hover:not(:disabled) .scg-card-arrow{transform:translateX(-4px)}
+.student-adventure-shell[data-motion=on] .dc-ring{animation:student-icon-arrive .55s .1s ease-out backwards}
+.student-adventure-shell[data-motion=on] .adventure-assessment-meter>span{transform-origin:right center;animation:student-accent-reveal .55s ease-out backwards}
+.student-adventure-shell[data-motion=on] .adventure-feed-card:nth-child(-n+6){animation:student-panel-arrive .34s ease-out backwards}
+.student-adventure-shell[data-motion=on] .adventure-feed-card:nth-child(2n){animation-delay:.06s}
+.student-adventure-shell[data-motion=on] .adventure-stat[aria-pressed=true] .adventure-status-art{animation:student-icon-arrive .35s ease-out backwards}
+.student-adventure-shell[data-motion=on] .adventure-cert-picks label:hover .adventure-station-art{animation:student-icon-arrive .35s ease-out}
+.gateway-entry[data-motion=off] *,.gateway-entry[data-motion=off] *::before,.gateway-entry[data-motion=off] *::after,.student-current-gate[data-motion=off] *,.student-current-gate[data-motion=off] *::before,.student-current-gate[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){.gateway-entry *,.gateway-entry *::before,.gateway-entry *::after,.student-current-gate *,.student-current-gate *::before,.student-current-gate *::after,.student-adventure-shell *,.student-adventure-shell *::before,.student-adventure-shell *::after{animation:none!important;transition:none!important}}
+
+.gateway-entry[data-motion=off] .gateway-path:hover,.gateway-entry[data-motion=off] .gateway-submit:hover,.gateway-entry[data-motion=off] .gateway-path:hover .gateway-path-art,.student-current-gate[data-motion=off] .scg-subject-card:hover{transform:none!important}

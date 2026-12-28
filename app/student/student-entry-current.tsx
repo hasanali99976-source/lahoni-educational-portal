@@ -26,7 +26,7 @@ const sections = [
  {id:"certificate",name:"الشهادات والإنجازات",description:"عرض الشهادات وتحميلها",tone:"violet"}
 ] as const;
 
-export default function StudentEntry({code,loading,message,destination,onDestinationChange,onCodeChange,onSubmit}:{code:string;loading:boolean;message:string;destination:EntryDestination;onDestinationChange:(value:EntryDestination)=>void;onCodeChange:(value:string)=>void;onSubmit:(event:FormEvent)=>void}){
+export default function StudentEntry({code,loading,message,destination,motionEnabled,onDestinationChange,onCodeChange,onSubmit}:{code:string;loading:boolean;message:string;destination:EntryDestination;motionEnabled:boolean;onDestinationChange:(value:EntryDestination)=>void;onCodeChange:(value:string)=>void;onSubmit:(event:FormEvent)=>void}){
  const inputRef=useRef<HTMLInputElement>(null);
  const active=sections.find(section=>section.id===destination);
  function selectDestination(id:EntryDestination){
@@ -35,7 +35,7 @@ export default function StudentEntry({code,loading,message,destination,onDestina
    onDestinationChange(next);
    if(next!=="home")inputRef.current?.focus({preventScroll:false});
  }
- return <main className="gateway-entry" dir="rtl">
+ return <main className="gateway-entry" data-motion={motionEnabled?"on":"off"} dir="rtl">
    <div className="gateway-shell">
      <header className="gateway-masthead">
        <div className="gateway-brand">
