@@ -1,6 +1,6 @@
 "use client";
 
-import type {FormEvent,ReactNode} from "react";
+import {useState,type FormEvent,type ReactNode} from "react";
 import "./student-entry-current.css";
 
 type IconName="student"|"user"|"key"|"arrow"|"chart"|"check"|"note"|"award";
@@ -16,54 +16,53 @@ function EntryIcon({name}:{name:IconName}){
   note:<><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/></>,
   award:<><circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/></>
  };
- return <svg className="campus-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
+ return <svg className="gateway-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
-const features:{name:string;description:string;icon:IconName;tone:string}[]=[
- {name:"التحصيل والدرجات",description:"متابعة نتائج المواد",icon:"chart",tone:"teal"},
- {name:"الحضور والانضباط",description:"مراجعة سجل الحضور",icon:"check",tone:"gold"},
- {name:"الملاحظات والتقارير",description:"متابعة تقدمك الدراسي",icon:"note",tone:"blue"},
- {name:"الشهادات والإنجازات",description:"استعراض شهاداتك",icon:"award",tone:"violet"}
-];
+const paths = [
+ {id:"grades",label:"التحصيل",name:"التحصيل والدرجات",description:"تعرّف على درجات الوحدات، ونسب التحصيل، وتفاصيل عناصر التقييم.",tone:"teal"},
+ {id:"attendance",label:"الانضباط",name:"الحضور والانضباط",description:"راجع سجل حضورك وغيابك وتأخرك، ومؤشر الانضباط الدراسي.",tone:"gold"},
+ {id:"notes",label:"المتابعة",name:"الملاحظات والتقارير",description:"اطّلع على ملاحظات معلميك وتوجيهاتهم ومتابعتك الأكاديمية.",tone:"blue"},
+ {id:"certificates",label:"الإنجازات",name:"الشهادات والإنجازات",description:"استعرض شهادات التحصيل والإنجازات المتاحة لك بعد تسجيل الدخول.",tone:"violet"}
+] as const;
 
 export default function StudentEntry({code,loading,message,onCodeChange,onSubmit}:{code:string;loading:boolean;message:string;onCodeChange:(value:string)=>void;onSubmit:(event:FormEvent)=>void}){
- return <main className="campus-entry" dir="rtl">
-   <div className="campus-entry-frame">
-     <header className="campus-masthead">
-       <span className="campus-brand-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span>
-       <div className="campus-brand-copy"><strong>مدارس التهذيب <span>·</span> منصة بيت الموهبة والإبداع</strong><small>بوابة أستاذ لحوني التعليمية</small></div>
-       <span className="campus-brand-logo"><img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/></span>
-     </header>
-
-     <div className="campus-stage">
-       <section className="campus-welcome" aria-labelledby="student-entry-title">
-         <div className="campus-welcome-copy">
-           <h1 id="student-entry-title">بوابة الطالب <em>وولي الأمر</em></h1>
-           <p>تابع درجاتك وحضورك، واكتشف إنجازاتك في رحلتك التعليمية.</p>
-         </div>
-         <div className="campus-illustration" aria-hidden="true">
-           <span className="campus-orbit campus-orbit-one"/><span className="campus-orbit campus-orbit-two"/><span className="campus-mascot"/>
-         </div>
-       </section>
-
-       <section className="campus-login" aria-labelledby="student-login-title">
-         <header className="campus-login-head">
-           <span className="campus-login-art" aria-hidden="true"/>
-           <div><h2 id="student-login-title">تسجيل الدخول</h2><p>أهلًا بك في رحلتك التعليمية!</p></div>
-         </header>
-         <form className="campus-form" onSubmit={onSubmit}>
-           <label htmlFor="student-access-code">كود الطالب</label>
-           <div className="campus-field"><span className="campus-key"><EntryIcon name="key"/></span><input id="student-access-code" name="accessCode" value={code} onChange={e=>onCodeChange(e.target.value)} placeholder="TH1001" autoCapitalize="characters" autoComplete="off" inputMode="text" enterKeyHint="go" spellCheck={false} dir="ltr" disabled={loading} aria-invalid={!!message} aria-describedby={message?"student-entry-error":"student-entry-help"}/></div>
-           <small id="student-entry-help" className="campus-help">استخدم كود الطالب المعتمد من إدارة المدرسة.</small>
-           {message&&<p id="student-entry-error" className="campus-error" role="alert">{message}</p>}
-           <button type="submit" className="campus-submit" disabled={loading} aria-busy={loading}>{loading?<span className="campus-spinner" aria-hidden="true"/>:null}<span>{loading?"جارٍ التحقق…":"دخول بوابة الطالب"}</span>{!loading&&<span className="campus-submit-arrow"><EntryIcon name="arrow"/></span>}</button>
-         </form>
-         <aside className="campus-support"><span className="campus-support-icon"><EntryIcon name="note"/></span><p><b>ليس لديك كود الدخول؟</b><span>يرجى التواصل مع إدارة المدرسة.</span></p></aside>
-       </section>
+ const [selectedPath,setSelectedPath]=useState<(typeof paths)[number]["id"]>("grades");
+ const activePath=paths.find(path=>path.id===selectedPath)||paths[0];
+ return <main className="gateway-entry" dir="rtl" data-path={activePath.tone}>
+   <header className="gateway-brand">
+     <div className="gateway-logo-pair">
+       <span className="gateway-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span>
+       <span className="gateway-logo"><img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/></span>
      </div>
-
-     <ul className="campus-features" aria-label="خدمات بوابة الطالب">
-       {features.map(feature=><li key={feature.name} className={"campus-feature campus-feature-"+feature.tone}><span className="campus-feature-art" aria-hidden="true"/><div><b>{feature.name}</b><small>{feature.description}</small></div></li>)}
-     </ul>
+     <div className="gateway-brand-copy"><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع</span><small>بوابة أستاذ لحوني التعليمية</small></div>
+   </header>
+   <div className="gateway-stage">
+     <section className="gateway-welcome" aria-labelledby="student-entry-title">
+       <h1 id="student-entry-title">بوابة الطالب <em>وولي الأمر</em></h1>
+       <p>رحلتك نحو المعرفة والإنجاز تبدأ هنا.</p>
+     </section>
+     <section className="gateway-access" data-code-state={loading?"checking":message?"error":code.trim()?"entered":"idle"} aria-labelledby="student-login-title">
+       <header className="gateway-access-head">
+         <span className="gateway-avatar" aria-hidden="true"/>
+         <div><h2 id="student-login-title">ابدأ رحلتك</h2><p>تسجيل الدخول بكود الطالب</p></div>
+       </header>
+       <form className="gateway-form" onSubmit={onSubmit}>
+         <label htmlFor="student-access-code">كود الطالب</label>
+         <div className="gateway-field"><span className="gateway-key"><EntryIcon name="key"/></span><input id="student-access-code" name="accessCode" value={code} onChange={e=>onCodeChange(e.target.value)} placeholder="TH1001" autoCapitalize="characters" autoComplete="off" inputMode="text" enterKeyHint="go" spellCheck={false} dir="ltr" disabled={loading} aria-invalid={!!message} aria-describedby={message?"student-entry-error":"student-entry-help"}/></div>
+         <small className="gateway-help" id="student-entry-help">استخدم الكود المعتمد من إدارة المدرسة.</small>
+         {message&&<p id="student-entry-error" className="gateway-error" role="alert">{message}</p>}
+         <button type="submit" className="gateway-submit" disabled={loading} aria-busy={loading}>{loading?<span className="gateway-spinner" aria-hidden="true"/>:null}<span>{loading?"جارٍ التحقق…":"دخول بوابة الطالب"}</span>{!loading&&<span className="gateway-submit-arrow"><EntryIcon name="arrow"/></span>}</button>
+       </form>
+       <aside className="gateway-support"><EntryIcon name="note"/><p><b>ليس لديك كود الدخول؟</b><span>يرجى التواصل مع إدارة المدرسة.</span></p></aside>
+     </section>
    </div>
+   <section className="gateway-discovery" aria-label="استكشف خدمات البوابة">
+     <div className="gateway-paths" role="group" aria-label="اختر قسمًا لاستكشافه">
+       {paths.map(path=><button type="button" key={path.id} className={"gateway-path path-"+path.tone} aria-pressed={activePath.id===path.id} onClick={()=>setSelectedPath(path.id)}><span className="gateway-path-art" aria-hidden="true"/><b>{path.label}</b></button>)}
+     </div>
+     <div className={"gateway-path-info info-"+activePath.tone} aria-live="polite">
+       <small>استكشف البوابة</small><h3>{activePath.name}</h3><p>{activePath.description}</p>
+     </div>
+   </section>
  </main>
 }
