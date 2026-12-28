@@ -6,6 +6,7 @@ import { calculateGradePlanResult, normalizeGradePlan, type GradePlan, type Grad
 import "./student-design-c.css";
 import "./student-dashboard-current.css";
 import "./student-learning-cartoon.css";
+import "./student-adventure-world.css";
 import "./student-certificate-current.css";
 import { printStudentCertificates, downloadStudentCertificates } from "./student-certificate-print";
 import StudentEntry from "./student-entry-current";
@@ -25,7 +26,7 @@ type FeedItem={id:string;kind:"referral"|"note"|"alert";subject:string;title:str
 
 const CODE_PATTERN=new RegExp("^(?:TH|MT)[123][0-9]{3}$");
 const LOGO="/icons/lahooni-identity-320.jpg";
-const AVATAR="/student/student-avatar.svg";
+const AVATAR="/student-adventure-avatar.webp";
 const ar=(value:number)=>new Intl.NumberFormat("ar-SA-u-nu-latn",{maximumFractionDigits:2}).format(Number.isFinite(value)?value:0);
 const pct=(v:number)=>`${ar(Math.round(v))}%`;
 const gradeWord=(value:number)=>value>=90?"ممتاز":value>=80?"جيد جدًا":value>=70?"جيد":value>=60?"مقبول":"يحتاج دعمًا";
@@ -54,6 +55,7 @@ export default function StudentPage(){
   const [accessCode,setAccessCode]=useState("");const [message,setMessage]=useState("");const [loading,setLoading]=useState(false);
   const [matches,setMatches]=useState<Match[]>([]);const [selectedKey,setSelectedKey]=useState("");const [subjectGate,setSubjectGate]=useState(false);const [view,setView]=useState<StudentView>("home");const [certificateSections,setCertificateSections]=useState<string[]>([]);const [certificateAction,setCertificateAction]=useState<"print"|"pdf"|null>(null);const [certificateError,setCertificateError]=useState("");const automaticLoginStarted=useRef(false);const stageRef=useRef<HTMLElement>(null);
   const pendingGradeUnit=useRef<string|null>(null);
+  const [motionEnabled,setMotionEnabled]=useState(true);
   useEffect(()=>{
     if(view!=="grades"||pendingGradeUnit.current===null)return;
     const unitId=pendingGradeUnit.current;pendingGradeUnit.current=null;
@@ -112,7 +114,7 @@ export default function StudentPage(){
           <span><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب وولي الأمر</small></span>
         </div>
         <div className="scg-account">
-          <div className="scg-student"><img src={AVATAR} alt=""/><span><strong>{studentName}</strong><b>{className}</b></span><button onClick={()=>speakWelcome(studentName)} title="تشغيل الترحيب" aria-label="تشغيل الترحيب">🔊</button></div>
+          <div className="scg-student"><img src={accessCode.startsWith("MT")?"/student/student-avatar.svg":AVATAR} alt=""/><span><strong>{studentName}</strong><b>{className}</b></span><button onClick={()=>speakWelcome(studentName)} title="تشغيل الترحيب" aria-label="تشغيل الترحيب">🔊</button></div>
           <button className="scg-logout" onClick={logout}><span aria-hidden="true">↪</span> تسجيل الخروج</button>
         </div>
       </header>
@@ -142,7 +144,7 @@ export default function StudentPage(){
   const firstName=studentName.split(" ")[0];
   const weakSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>a.percentage-b.percentage)[0];
   const strongSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>b.percentage-a.percentage)[0];
-  const go=(key:StudentView)=>{setView(key);if(key==="notes")void hydrateNotes();requestAnimationFrame(()=>stageRef.current?.querySelectorAll(".dc-home,.ob-page").forEach(el=>{el.scrollTop=0}));};
+  const go=(key:StudentView)=>{if(window.matchMedia("(max-width:650px)").matches)window.scrollTo({top:0,behavior:"auto"});setView(key);if(key==="notes")void hydrateNotes();requestAnimationFrame(()=>stageRef.current?.querySelectorAll(".dc-home,.ob-page").forEach(el=>{el.scrollTop=0}));};
   const openGradeUnit=(id:string)=>{pendingGradeUnit.current=id;go("grades");};
   async function runCertificateAction(action:"print"|"pdf"){
     if(certificateAction||!certificateSections.length)return;
@@ -151,34 +153,37 @@ export default function StudentPage(){
     catch{setCertificateError("تعذّر تجهيز الشهادة. يرجى المحاولة مرة أخرى.");}
     finally{setCertificateAction(null);}
   }
-  return <main className="dc-shell" data-view={view} dir="rtl">
+  return <main className="dc-shell student-adventure-shell" data-view={view} data-motion={motionEnabled?"on":"off"} dir="rtl">
     <div className="dc-scene" aria-hidden="true"/>
-    <header className="dc-sidebar">
-      <div className="dc-brand">
-        <span className="dc-logos"><img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب"/><img src="/icons/bait-almawhiba-192.png" alt="شعار المنصة"/></span>
-        <span className="dc-brand-text"><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب الأكاديمية</small></span>
+    <header className="dc-sidebar dc-adventure-header">
+      <div className="dc-adventure-topline">
+        <div className="dc-brand">
+          <span className="dc-logos"><img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب"/><img src="/icons/bait-almawhiba-192.png" alt="شعار المنصة"/></span>
+          <span className="dc-brand-text"><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب الأكاديمية</small></span>
+        </div>
+        <div className="dc-welcome"><h1>مرحبًا، {firstName} <span className="dc-wave" aria-hidden="true">👋</span></h1><small>{selectedMetric.match.subjectLabel} • المعلم: {selectedMetric.match.teacherName} • {compactDate()}</small></div>
+        <div className="dc-adventure-account">
+          <button type="button" className="dc-motion-toggle" aria-label={motionEnabled?"إيقاف الحركة":"تشغيل الحركة"} aria-pressed={motionEnabled} title={motionEnabled?"إيقاف الحركة":"تشغيل الحركة"} onClick={()=>setMotionEnabled(value=>!value)}><span aria-hidden="true">{motionEnabled?"✦":"◌"}</span><small>الحركة</small></button>
+          <div className="dc-student"><img src={accessCode.startsWith("MT")?"/student/student-avatar.svg":AVATAR} alt="رمز الطالب الكرتوني"/><span><strong>{studentName}</strong><small>{className}</small></span></div>
+          <button type="button" className="dc-exit" onClick={logout} aria-label="تسجيل الخروج" title="تسجيل الخروج"><span aria-hidden="true">↪</span><small>خروج</small></button>
+        </div>
       </div>
       <nav className="dc-nav" aria-label="أقسام بوابة الطالب">
-        {nav.map(item=><button key={item.key} className={`dc-tab tab-${item.key} ${view===item.key?"active":""}`} aria-current={view===item.key?"page":undefined} onClick={()=>go(item.key)}><i>{item.icon}</i><span>{item.label}</span>{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
-        <button className="dc-tab tab-subjects plain" onClick={()=>setSubjectGate(true)}><i>📚</i><span>المواد</span></button>
-        <button className="dc-tab tab-logout plain" onClick={logout}><i>↪</i><span>خروج</span></button>
+        {nav.map(item=><button type="button" key={item.key} className={`dc-tab tab-${item.key} ${view===item.key?"active":""}`} aria-current={view===item.key?"page":undefined} onClick={()=>go(item.key)}><i className="dc-nav-art" aria-hidden="true">{item.icon}</i><span className="dc-nav-caption">{item.label}</span>{typeof item.count==="number"&&item.count>0?<em>{ar(item.count)}</em>:null}</button>)}
+        <button type="button" className="dc-tab tab-subjects plain" onClick={()=>setSubjectGate(true)}><i className="dc-nav-art" aria-hidden="true">📚</i><span className="dc-nav-caption">المواد</span></button>
       </nav>
     </header>
     <div className="dc-main">
-      <header className="dc-top">
-        <div className="dc-welcome"><h1>مرحبًا، {firstName} 👋</h1><small>📅 {compactDate()} • {selectedMetric.match.subjectLabel} • المعلم: {selectedMetric.match.teacherName}</small></div>
-        <div className="dc-student"><img src={AVATAR} alt="صورة الطالب"/><span><strong>{studentName}</strong><small>{className}</small></span></div>
-      </header>
       <section className="ob-stage" ref={stageRef}>
       {view==="home"&&<div className="dc-home">
         <section className="dc-hero">
           <div className="dc-hero-text">
-            <h2>أكمل رحلتك التعليمية</h2>
+            <h2>رحلتك التعليمية</h2>
             <p>{plan?<>اكتمال رصد خطة {selectedMetric.match.subjectLabel}: <b dir="ltr">{pct(selectedMetric.completion)}</b></>:"بانتظار اعتماد خطة التحصيل من المعلم."}</p>
             <button onClick={()=>go("grades")}>عرض خطة التحصيل <span aria-hidden="true">←</span></button>
           </div>
-          <div className="dc-ring" style={{"--p":`${selectedMetric.hasData?Math.max(0,Math.min(100,selectedMetric.percentage)):0}%`} as CSSProperties}><span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b><small>تحصيل المادة</small></span></div>
-          <div className="dc-hero-art" aria-hidden="true"/>
+          <button type="button" className="dc-ring" onClick={()=>go("grades")} aria-label="عرض تحصيل المادة" style={{"--p":`${selectedMetric.hasData?Math.max(0,Math.min(100,selectedMetric.percentage)):0}%`} as CSSProperties}><span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b><small>تحصيل المادة</small></span></button>
+          <div className="dc-hero-art" aria-hidden="true"><span className="dc-spark spark-one">✦</span><span className="dc-spark spark-two">✧</span><span className="dc-spark spark-three">✧</span></div>
         </section>
 
         <section className="dc-kpi-grid" aria-label="مؤشرات تقدمي">
@@ -197,11 +202,11 @@ export default function StudentPage(){
         </section>
 
         <section className="dc-card dc-units-card">
-          <header><div><h3>وحدات {selectedMetric.match.subjectLabel}</h3><small>درجاتك وتقدمك في كل وحدة</small></div><button onClick={()=>go("grades")}>كل التفاصيل <span aria-hidden="true">←</span></button></header>
+          <header><div><h3>محطات {selectedMetric.match.subjectLabel}</h3><small>اختر الوحدة لاستكشاف درجاتك</small></div><button onClick={()=>go("grades")}>كل التفاصيل <span aria-hidden="true">←</span></button></header>
           {sections.length?<div className="dc-unit-list">
             {sections.map((section:any,index:number)=><button type="button" key={section.id} className={`dc-unit-tile tone-${index%5}`} onClick={()=>openGradeUnit(String(section.id))} title="عرض تفاصيل الوحدة">
-              <div className="dc-unit-top"><i aria-hidden="true">{["📖","📘","🌟","🗺️","🎓"][index%5]}</i><div className="dc-unit-label"><strong>{section.label}</strong><small>{section.recordedMaximum>0?`${ar(section.earned)} من ${ar(section.maximum)}`:"بانتظار الرصد"}</small></div><em dir="ltr">{section.recordedMaximum>0?pct(section.percentage||0):"—"}</em></div>
-              <u aria-hidden="true"><b style={{width:`${section.recordedMaximum>0?Math.min(100,Math.max(0,Number(section.percentage)||0)):0}%`}}/></u>
+              <div className="dc-unit-top"><i aria-hidden="true">{["📖","🏛️","🌟","🗺️","🎓"][index%5]}</i><div className="dc-unit-label"><strong>{section.label}</strong><small>{section.recordedMaximum>0?`${ar(section.earned)} من ${ar(section.maximum)}`:"بانتظار الرصد"}</small></div><em dir="ltr">{section.recordedMaximum>0?pct(section.percentage||0):"—"}</em></div>
+              <u aria-hidden="true"><b style={{width:`${section.recordedMaximum>0?Math.min(100,Math.max(0,Number(section.percentage)||0)):0}%`}}/></u><span className="dc-unit-action">استكشف الوحدة <span aria-hidden="true">←</span></span>
             </button>)}
           </div>:<p className="dc-unit-empty">لم تعتمد خطة تحصيل لهذه المادة حتى الآن.</p>}
         </section>
