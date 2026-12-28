@@ -48,12 +48,14 @@ type CompactMetric={id:string;label:string;value:string;detail?:string;icon:stri
 type OperationsRoomProps={
   Icon:Glyph;busy:boolean;phase:ContactPhase;events:ContactEvent[];target:string;lastLoaded:number|null;
   sound:boolean;onSound:()=>void;scope:string;classLabel:string;selectedMetric:string;
+  teacher:string;channels:Array<{workspaceKey:string;subjectName:string;gradeLabel:string}>;
+  activeChannel:string;switchLocked:boolean;refreshLocked:boolean;onChannel:(key:string)=>void;onRefresh:()=>void;
   ready:number|null;missing:number|null;notes:number;notesStudents:number;prepared:number;total:number;
   gradeAverage:number;attendanceAverage:number;cases:number;studentsWithCases:number;
   openStudents:()=>void;openGrades:()=>void;openAttendance:()=>void;openCases:()=>void;
   openReady:()=>void;openMissing:()=>void;openNotes:()=>void;openPrepared:()=>void;openLog:()=>void;openWelcome:()=>void;
 };
-export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,onSound,scope,classLabel,selectedMetric,ready,missing,notes,notesStudents,prepared,total,gradeAverage,attendanceAverage,cases,studentsWithCases,openStudents,openGrades,openAttendance,openCases,openReady,openMissing,openNotes,openPrepared,openLog,openWelcome}:OperationsRoomProps) {
+export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,onSound,scope,classLabel,selectedMetric,teacher,channels,activeChannel,switchLocked,refreshLocked,onChannel,onRefresh,ready,missing,notes,notesStudents,prepared,total,gradeAverage,attendanceAverage,cases,studentsWithCases,openStudents,openGrades,openAttendance,openCases,openReady,openMissing,openNotes,openPrepared,openLog,openWelcome}:OperationsRoomProps) {
   const state=busy?"loading":phase;
   const [showActivity,setShowActivity]=useState(false);
   const active=state==="preparing"||state==="loading";
@@ -71,13 +73,31 @@ export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,o
     {id:"prepared",label:"محادثات جُهزت",value:number(prepared),detail:"هذه الجلسة",icon:"chat",tone:"sky",onClick:openPrepared},
   ];
   return <section className="ws-ops-room ops-compact" data-phase={state} aria-label="مركز الاتصالات ومؤشرات التحصيل والمتابعة">
-    <header className="ops-compact-head">
-      <div className="ops-compact-identity">
-        <span className="ops-radar ops-mini-radar" aria-hidden="true"><i className="ops-orbit orbit1"/><i className="ops-sweep"/><span className="ops-radar-core"><Icon name="headset"/></span></span>
-        <div><h2>مركز الاتصالات الأسرية</h2><p>{scope}</p></div>
+    <header className="ops-compact-head ops-workstation">
+      <div className="ops-operator">
+        <span className="ops-operator-avatar" aria-hidden="true"><Icon name="headset"/><i/></span>
+        <div className="ops-operator-name"><small>المعلم المسؤول</small><strong>{teacher||"—"}</strong></div>
       </div>
-      <div className="ops-compact-state" aria-live="polite"><span className="ops-live"><i/></span><div><strong>{phaseLabels[state]}</strong><small>{target&&state!=="loading"?target:lastLoaded?`آخر تحميل: ${clock(lastLoaded)}`:"بانتظار البيانات"}</small></div>{active&&<span className="ops-wave moving" aria-hidden="true">{[11,20,14,22,10].map((height,i)=><i key={i} style={{height,animationDelay:`${i*75}ms`}}/>)}</span>}</div>
-      <div className="ops-compact-actions">
+      <div className="ops-channel-workspace">
+        <div className="ops-channel-caption"><span><Icon name="book"/> قنوات المواد</span><small>{scope}</small></div>
+        {channels.length>0 ? <>
+          <div className={`ops-channel-tabs${channels.length>3?" is-many":""}`} role="group" aria-label="المواد المسندة">
+            {channels.map(channel=><button type="button" key={channel.workspaceKey} className="ops-channel-button" aria-pressed={activeChannel===channel.workspaceKey} disabled={switchLocked} onClick={()=>onChannel(channel.workspaceKey)}>
+              <span className="ops-channel-dot" aria-hidden="true"/><span className="ops-channel-label"><b>{channel.subjectName}</b><small>{channel.gradeLabel}</small></span>{activeChannel===channel.workspaceKey&&<span className="ops-channel-check"><Icon name="check"/></span>}
+            </button>)}
+          </div>
+          <select className={`ops-channel-select${channels.length>3?" is-many":""}`} aria-label="اختيار المادة المسندة" value={activeChannel} disabled={switchLocked} onChange={e=>onChannel(e.target.value)}>
+            {!channels.some(c=>c.workspaceKey===activeChannel)&&<option value="">اختر المادة</option>}
+            {channels.map(channel=><option key={channel.workspaceKey} value={channel.workspaceKey}>{channel.subjectName} · {channel.gradeLabel}</option>)}
+          </select>
+        </>:<span className="ops-no-channel">{busy?"جارٍ تحميل المواد…":"لا توجد مواد مسندة"}</span>}
+      </div>
+      <div className="ops-compact-state ops-station-signal" aria-live="polite">
+        <span className="ops-radar ops-mini-radar" aria-hidden="true"><i className="ops-orbit orbit1"/><i className="ops-sweep"/><span className="ops-radar-core"><Icon name="phone"/></span></span>
+        <div><strong>{phaseLabels[state]}</strong><small>{target&&state!=="loading"?target:lastLoaded?`آخر تحديث: ${clock(lastLoaded)}`:"بانتظار البيانات"}</small></div>{active&&<span className="ops-wave moving" aria-hidden="true">{[11,20,14,22,10].map((height,i)=><i key={i} style={{height,animationDelay:`${i*75}ms`}}/>)}</span>}
+      </div>
+      <div className="ops-compact-actions" aria-label="أدوات مركز الاتصال">
+        <button type="button" className="ops-compact-action ops-refresh-action" title="تحديث البيانات" aria-label={busy?"جارٍ تحديث البيانات":"تحديث البيانات"} disabled={refreshLocked} onClick={onRefresh}><Icon name="refresh"/><span>تحديث</span></button>
         <button type="button" className="ops-compact-action ops-audio" title={sound?"كتم صوت الاتصال":"تشغيل صوت الاتصال"} aria-label={sound?"كتم صوت الاتصال":"تشغيل صوت الاتصال"} aria-pressed={sound} onClick={onSound}><Icon name={sound?"volume":"mute"}/></button>
         <button type="button" className="ops-compact-action" aria-expanded={showActivity} aria-controls="ops-compact-history" onClick={()=>setShowActivity(v=>!v)}><Icon name="clock"/><span>النشاط</span><span className="ops-chevron" aria-hidden="true">{showActivity?"−":"+"}</span></button>
         <button type="button" className="ops-compact-action ops-welcome-action" onClick={openWelcome} disabled={busy}><Icon name="chat"/><span>الترحيب</span></button>

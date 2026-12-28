@@ -181,3 +181,73 @@
 @media(max-width:560px){.bridge-page .bridge-workspace .ws-ops-room.ops-compact{padding:7px}.ops-compact .ops-compact-head{gap:6px;padding-bottom:6px;margin-bottom:6px}.ops-compact .ops-compact-identity{flex:1 1 100%}.ops-compact .ops-compact-state{flex:1 1 100%;padding:5px 8px}.ops-compact .ops-compact-state>div{display:flex;gap:8px;align-items:center;flex:1}.ops-compact .ops-compact-state small{margin-inline-start:auto}.ops-compact .ops-compact-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ops-compact .ops-compact-metric{min-height:62px;padding:5px 4px 6px;border-radius:6px;border-inline-start-width:2px;gap:4px}.ops-compact .ops-compact-label{font-size:9px;gap:2px;align-items:flex-start}.ops-compact .ops-compact-label .bridge-icon{width:12px;height:12px}.ops-compact .ops-compact-value{flex-wrap:wrap;gap:2px}.ops-compact .ops-compact-value strong{font-size:19px}.ops-compact .ops-compact-value small{font-size:9px}.ops-compact .ops-compact-events{grid-template-columns:1fr}.ops-compact .ops-compact-action{font-size:11px;padding:5px}.bridge-page .bridge-workspace .ws-view-tabs .ws-view-tab{min-height:40px;font-size:11px;padding:5px}}
 @media(max-width:350px){.ops-compact .ops-compact-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-compact .ops-compact-label{font-size:10px}.ops-compact .ops-compact-metric{min-height:51px}}
 @media(prefers-reduced-motion:reduce){.ops-compact *{animation:none!important;transition:none!important}}
+
+/* The authenticated bridge is a compact operator desk, not a separate teacher form. */
+.bridge-page.bridge-desk-page .bridge-desk-hero{position:relative;width:100%;max-width:1920px;padding:8px 14px;gap:14px;border:1px solid #4b8c98;border-bottom:2px solid #d4b267;border-radius:12px;background:linear-gradient(105deg,#09233a,#123e54 55%,#0c6466);box-shadow:0 5px 13px #0b2c4824}
+.bridge-desk-page .bridge-desk-hero .bridge-brand{gap:8px;flex:1 1 auto}
+.bridge-desk-page .bridge-desk-hero .bridge-brand>img{width:40px;height:40px;border-radius:9px;background:#fff;padding:3px;box-shadow:0 0 0 1px #8fdad18c}
+.bridge-desk-page .bridge-desk-hero .bridge-brand>img.bridge-desk-brand-logo{background:#0e293c;padding:1px;border:1px solid #e1bb64}
+.bridge-desk-page .bridge-desk-hero .bridge-title{padding-inline-start:6px;border-inline-start:1px solid #a4d5db56}
+.bridge-desk-page .bridge-desk-hero .bridge-title h1{font-size:clamp(17px,1.45vw,24px);font-weight:900;line-height:1.25}
+.bridge-desk-page .bridge-desk-hero .bridge-title>span{color:#d0e5e8;font-size:11px}
+.bridge-desk-page .bridge-desk-hero .bridge-topnav{gap:5px}
+.bridge-desk-page .bridge-desk-hero .bridge-topnav>a,.bridge-desk-page .bridge-desk-hero .bridge-topnav>button{background:#173e51;border:1px solid #648a9d;border-radius:8px;min-height:35px;padding:6px 9px;font-weight:800;font-size:12px;color:#f0fbff}
+.bridge-desk-page .bridge-desk-hero .bridge-topnav .bridge-logout{border-color:#bb8490;background:#593645;color:#ffe0e5}
+.bridge-desk-page .bridge-desk-hero .bridge-topnav>a:hover,.bridge-desk-page .bridge-desk-hero .bridge-topnav>button:hover{background:#29647a}
+.bridge-desk-page .bridge-desk-hero .bridge-topnav .bridge-logout:hover{background:#7a4052}
+.bridge-page.bridge-desk-page .bridge-workspace{padding:9px;gap:8px;border-radius:13px;background:linear-gradient(135deg,#d7e7f2,#e1eef1 60%,#d5e9e6)}
+.bridge-page .bridge-workspace .ws-ops-room.ops-compact{border:1px solid #3d8896;background:linear-gradient(115deg,#0b253a 0%,#163b4f 57%,#0d4f55 100%);padding:8px 9px 9px}
+.ops-compact .ops-workstation{display:grid;grid-template-columns:minmax(160px,.86fr) minmax(270px,1.8fr) minmax(165px,.92fr) auto;gap:9px;align-items:stretch;border-bottom:1px solid #94c5cf38;padding:0 0 8px;margin:0 0 8px}
+.ops-compact .ops-operator{display:flex;align-items:center;gap:9px;min-width:0;background:#0c2d3f;border:1px solid #6db0bb80;border-inline-start:3px solid #65d1c1;border-radius:8px;padding:7px 9px;box-shadow:inset 0 0 16px #3f9eaa0d}
+.ops-compact .ops-operator-avatar{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(140deg,#1b5d6e,#135b52);border:1px solid #6bd8c4;color:#ccfff0;flex:none}
+.ops-compact .ops-operator-avatar>.bridge-icon{width:23px;height:23px}
+.ops-compact .ops-operator-avatar i{position:absolute;inset-inline-end:-2px;bottom:-2px;width:9px;height:9px;background:#7ae5cb;border:2px solid #0c2d3f;border-radius:50%}
+.ops-compact .ops-operator-name{display:grid;gap:2px;min-width:0}
+.ops-compact .ops-operator-name>small{font-size:10px;line-height:1.25;color:#8dd8ce;font-weight:800}
+.ops-compact .ops-operator-name>strong{font-size:clamp(14px,1.2vw,19px);line-height:1.38;color:#f7fcff;font-weight:900;overflow-wrap:anywhere}
+.ops-compact .ops-channel-workspace{display:flex;flex-direction:column;gap:4px;min-width:0;justify-content:center}
+.ops-compact .ops-channel-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;color:#c7e4ec;font-size:10px;font-weight:850}
+.ops-compact .ops-channel-caption>span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.ops-compact .ops-channel-caption>span>.bridge-icon{height:13px;width:13px;color:#9ddad7}
+.ops-compact .ops-channel-caption>small{color:#c0d7df;font-size:10px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ops-compact .ops-channel-tabs{display:flex;gap:5px;min-width:0}
+.ops-compact .ops-channel-button{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0;flex:1 1 0%;min-height:40px;padding:5px 7px;border-radius:7px;border:1px solid #638c9e;background:#214457;color:#e7f1f6;box-shadow:inset 0 1px #ffffff0d}
+.ops-compact .ops-channel-button[aria-pressed=true]{background:linear-gradient(120deg,#135e63,#087b6b);border-color:#78e3ca;box-shadow:inset 0 -2px #8beac1;color:#fff}
+.ops-compact .ops-channel-button:not(:disabled):hover{filter:brightness(1.13);transform:translateY(-1px)}
+.ops-compact .ops-channel-label{display:grid;min-width:0;gap:1px;text-align:right}
+.ops-compact .ops-channel-label>b{font-size:12px;font-weight:850;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.ops-compact .ops-channel-label>small{font-size:9.5px;line-height:1.25;color:#c7dce7;white-space:normal}
+.ops-compact .ops-channel-button[aria-pressed=true] .ops-channel-label>small{color:#d1ffeb}
+.ops-compact .ops-channel-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#87a4b4;border:1px solid #adc4cd}
+.ops-compact .ops-channel-button[aria-pressed=true] .ops-channel-dot{background:#aefede;border-color:#aefede;box-shadow:0 0 0 3px #aefede2c;animation:ops-beacon 2.5s ease-in-out 2}
+.ops-compact .ops-channel-check{margin-inline-start:auto;display:grid;place-items:center;border-radius:5px;background:#055d5477;color:#c3ffe6;width:19px;height:19px;flex:none}
+.ops-compact .ops-channel-check .bridge-icon{width:14px;height:14px}
+.ops-compact .ops-channel-select{display:none;width:100%;min-width:0;min-height:40px;padding:6px 9px;background:#153e4f;border:1px solid #70c7c5;border-radius:7px;color:#f1ffff;font-family:inherit;font-size:13px;font-weight:850}
+.ops-compact .ops-channel-tabs.is-many{display:none}.ops-compact .ops-channel-select.is-many{display:block}
+.ops-compact .ops-no-channel{color:#bbdbe1;border:1px dashed #6395a5;padding:8px;border-radius:7px;font-size:12px}
+.ops-compact .ops-station-signal{display:flex;width:100%;min-width:0;padding:6px 8px;background:#092b3b;border:1px solid #81bfc45c;gap:7px;border-radius:8px;align-self:stretch}
+.ops-compact .ops-station-signal .ops-mini-radar{width:32px;height:32px;flex:0 0 32px}
+.ops-compact .ops-station-signal .ops-mini-radar .ops-radar-core{width:20px;height:20px}.ops-compact .ops-station-signal .ops-mini-radar .ops-radar-core>.bridge-icon{width:13px;height:13px}
+.ops-compact .ops-station-signal strong{white-space:normal;color:#b2ffe4;font-size:11px}
+.ops-compact .ops-station-signal small{font-size:10px;line-height:1.3}
+.ops-compact .ops-workstation .ops-compact-actions{gap:5px;justify-content:flex-end;align-self:center}
+.ops-compact .ops-workstation .ops-compact-action{min-height:36px;white-space:nowrap;padding:5px 8px;font-size:11px;box-shadow:inset 0 1px #ffffff14}
+.ops-compact .ops-workstation .ops-audio{width:36px;padding:5px}
+.ops-compact .ops-refresh-action{background:#183e59;border-color:#72a7c6;color:#e8f6ff}
+.ops-compact .ops-refresh-action .bridge-icon{color:#a7dbfa}
+.ops-compact[data-phase=loading] .ops-refresh-action .bridge-icon{animation:ops-sweep 1s linear infinite}
+.bridge-desk-page .bridge-workspace .ws-directory{border:1px solid #84afc4;box-shadow:0 2px 9px #0f354b16;border-radius:11px}
+.bridge-desk-page .bridge-workspace .ws-directory-bar{background:linear-gradient(115deg,#12364e,#155561);border-bottom:2px solid #75bcb6}
+.bridge-desk-page .bridge-workspace .ws-directory-head h2{font-weight:900;letter-spacing:0}
+.bridge-desk-page .bridge-workspace .ws-view-tabs{background:#153a4e;border-bottom:1px solid #80b1c4;gap:5px;padding:6px 8px}
+.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab{background:#1b465c!important;border:1px solid #5e8da3;border-top:2px solid var(--tab-ring,#8ac2fb);border-radius:7px;color:#e5f4fa;box-shadow:none;min-height:41px;padding:6px 7px;gap:5px;font-size:12px;font-weight:750}
+.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab>span{background:#123347;border:1px solid #6eb2ce58;color:var(--tab-ring,#9ac8f3);width:26px;height:26px;border-radius:6px}
+.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab>span .bridge-icon{width:15px;height:15px}
+.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab.active{background:linear-gradient(125deg,#0d6366,#156e65)!important;border-color:#9ff2d5;border-top-color:#bcffe5;color:#f5ffff;box-shadow:inset 0 -2px #8ce8be}
+.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab.active>span{background:#0a5154;border-color:#95e5d0;color:#c9ffeb}
+.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab:hover{background:#2a5f70!important;transform:translateY(-1px);box-shadow:none}
+.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab.active:hover{background:#0d7970!important}
+.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab:focus-visible,.ops-compact .ops-channel-select:focus-visible{outline:2px solid #ffe29a;outline-offset:2px}
+@media(max-width:1180px){.ops-compact .ops-workstation{grid-template-columns:minmax(163px,.7fr) minmax(0,1.6fr);gap:7px}.ops-compact .ops-operator{min-height:46px}.ops-compact .ops-channel-button{min-height:35px}.ops-compact .ops-station-signal{align-self:stretch;min-height:35px;padding:4px 8px}.ops-compact .ops-workstation .ops-compact-actions{justify-content:flex-end;flex-wrap:wrap}.ops-compact .ops-workstation .ops-compact-action{flex:0 1 auto}.ops-compact .ops-workstation .ops-audio{flex:0 0 36px}.ops-compact .ops-channel-label>b{font-size:11px}.ops-compact .ops-channel-caption{font-size:10px}}
+@media(max-width:640px){.bridge-page.bridge-desk-page .bridge-desk-hero{display:grid;grid-template-columns:1fr;gap:7px;padding:7px 8px}.bridge-desk-page .bridge-desk-hero .bridge-brand>img{width:34px;height:34px}.bridge-desk-page .bridge-desk-hero .bridge-title h1{font-size:17px}.bridge-desk-page .bridge-desk-hero .bridge-title>span{font-size:10px}.bridge-desk-page .bridge-desk-hero .bridge-topnav>a,.bridge-desk-page .bridge-desk-hero .bridge-topnav>button{min-height:32px;font-size:11px;flex:1 1 0;padding:4px 5px}.bridge-page.bridge-desk-page .bridge-workspace{padding:6px}.ops-compact .ops-workstation{grid-template-columns:minmax(110px,.83fr) minmax(0,1.17fr);gap:6px;padding-bottom:7px;margin-bottom:7px}.ops-compact .ops-operator{padding:6px;gap:6px}.ops-compact .ops-operator-avatar{width:30px;height:30px}.ops-compact .ops-operator-avatar>.bridge-icon{width:19px;height:19px}.ops-compact .ops-operator-name>strong{font-size:13px}.ops-compact .ops-operator-name>small{font-size:9px}.ops-compact .ops-channel-caption>small{display:none}.ops-compact .ops-channel-tabs{display:none}.ops-compact .ops-channel-select{display:block;min-height:35px;font-size:11px;padding:5px}.ops-compact .ops-station-signal{grid-column:1/-1;min-height:34px;padding:4px 7px}.ops-compact .ops-station-signal>div{display:flex;align-items:center;gap:7px}.ops-compact .ops-station-signal strong{font-size:10px}.ops-compact .ops-station-signal .ops-mini-radar{width:25px;height:25px;flex-basis:25px}.ops-compact .ops-station-signal .ops-radar-core{width:17px!important;height:17px!important}.ops-compact .ops-workstation .ops-compact-actions{grid-column:1/-1;justify-content:stretch;gap:4px;flex-wrap:nowrap}.ops-compact .ops-workstation .ops-compact-actions>.ops-compact-action{flex:1 1 auto;min-height:35px;font-size:10px;padding:4px;gap:3px}.ops-compact .ops-workstation .ops-compact-actions>.ops-audio{flex:0 0 31px;width:31px}.ops-compact .ops-workstation .ops-compact-action>.bridge-icon{width:14px;height:14px}.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab{font-size:11px;min-height:36px;padding:5px;gap:4px}.bridge-desk-page .bridge-workspace .ws-view-tabs .ws-view-tab>span{width:22px;height:22px}}
+@media(prefers-reduced-motion:reduce){.ops-compact .ops-channel-dot,.ops-compact .ops-refresh-action .bridge-icon{animation:none!important}}

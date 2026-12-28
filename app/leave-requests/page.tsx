@@ -687,11 +687,12 @@ export default function FamilyBridgePage() {
   }
 
   return (
-    <main dir="rtl" className={`bridge-page${needLogin === true ? " bridge-login-page" : ""}`}>
-      <header className="bridge-hero">
+    <main dir="rtl" className={`bridge-page${needLogin === true ? " bridge-login-page" : needLogin===false?" bridge-desk-page":""}`}>
+      <header className={`bridge-hero${needLogin===false?" bridge-desk-hero":""}`}>
         <div className="bridge-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب" />
+          {needLogin===false&&<img className="bridge-desk-brand-logo" src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع"/>}
           <div className="bridge-title">
             <h1>مركز الاتصالات</h1>
             <span>{needLogin === true ? "مدارس التهذيب · منصة بيت الموهبة والإبداع" : "مدارس التهذيب · جسر الأسرة والمعلم"}</span>
@@ -703,7 +704,7 @@ export default function FamilyBridgePage() {
           {needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "خروج"}</button>}
         </nav>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="bridge-portal-logo" src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />
+        {needLogin!==false&&<img className="bridge-portal-logo" src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />}
       </header>
 
       {message && !detail && <p className="bridge-message" role="status">{message}</p>}
@@ -743,24 +744,13 @@ export default function FamilyBridgePage() {
       ) : (
         <>
           <section className="bridge-workspace" aria-busy={busy}>
-            <div className="ws-toolbar">
-              <div className="ws-greeting"><span className="ws-teacher-icon"><Icon name="users" /></span><span>المعلم <strong>{teacher || "—"}</strong></span></div>
-              <div className="ws-subject-area">
-                <span>المادة</span>
-                <div className="ws-subjects">
-                  {subjects.map((s) => <button key={s.workspaceKey} type="button" aria-pressed={active?.workspaceKey === s.workspaceKey} className={active?.workspaceKey === s.workspaceKey ? "active" : ""} disabled={busy || sending || logBusy || !!confirming || !!pendingShare} onClick={() => switchSubject(s)}><span><b>{s.subjectName}</b><small>{s.gradeLabel}</small></span></button>)}
-                </div>
-              </div>
-              <button className="ws-refresh" onClick={() => { setBusy(true); void initSession(); }} disabled={busy || sending || !!confirming || !active}><Icon name="refresh" />{busy ? "جارٍ التحديث" : "تحديث"}</button>
-            </div>
-
             {pendingShare&&<div className="ops-pending-retry" role="alert"><span>توثيق مشاركة {pendingShare.name} لم يُحفظ بعد.</span><button type="button" disabled={sending||busy} onClick={retryShareDocumentation}>حفظ التوثيق دون إعادة الإرسال</button></div>}
-            <OperationsRoom Icon={Icon} busy={busy} phase={operationPhase} events={operationEvents} target={operationTarget} lastLoaded={lastLoaded} sound={sound} onSound={toggleSound} scope={`${active?.subjectName||""} · ${active?.gradeLabel||""} · ${cls==="all"?"جميع الفصول المسندة":cls}`} classLabel={cls==="all"?`${classes.length} ${classes.length===1?"فصل":"فصول"}`:cls} selectedMetric={view==="all"&&filter==="all"?"students":view==="grades"&&filter==="all"?"grades":view==="attendance"&&filter==="all"?"attendance":view==="attendance"&&filter==="cases"?"cases":view==="notes"&&filter==="notes"?"notes":view==="contacts"&&filter==="ready"?"ready":view==="contacts"&&filter==="nophone"?"missing":view==="contacts"&&filter==="prepared"?"prepared":""} ready={phoneKnown?phoneReady:null} missing={phoneKnown?classRows.filter(r=>hasPhone[r.code]===false).length:null} notes={notesCount} notesStudents={classRows.filter(r=>totalNotes(r)>0).length} prepared={classRows.filter(r=>preparedContacts[`${active?.workspaceKey||""}:${r.code}`]).length} total={classRows.length} gradeAverage={avg} attendanceAverage={attendanceAvg} cases={cases} studentsWithCases={studentsWithCases} openStudents={()=>selectView("all","all")} openGrades={()=>selectView("grades","all")} openAttendance={()=>selectView("attendance","all")} openCases={()=>selectView("attendance","cases")} openReady={()=>selectView("contacts","ready")} openMissing={()=>selectView("contacts","nophone")} openNotes={()=>selectView("notes","notes")} openPrepared={()=>selectView("contacts","prepared")} openLog={()=>selectView("log")} openWelcome={()=>selectView("welcome")}/>
+            <OperationsRoom Icon={Icon} busy={busy} phase={operationPhase} events={operationEvents} target={operationTarget} lastLoaded={lastLoaded} sound={sound} onSound={toggleSound} scope={cls==="all"?"جميع الفصول المسندة":cls} teacher={teacher} channels={subjects} activeChannel={active?.workspaceKey||""} switchLocked={busy||sending||logBusy||!!confirming||!!pendingShare} refreshLocked={busy||sending||!!confirming||!active} onChannel={key=>{const next=subjects.find(s=>s.workspaceKey===key);if(next)void switchSubject(next);}} onRefresh={()=>{setBusy(true);void initSession();}} classLabel={cls==="all"?`${classes.length} ${classes.length===1?"فصل":"فصول"}`:cls} selectedMetric={view==="all"&&filter==="all"?"students":view==="grades"&&filter==="all"?"grades":view==="attendance"&&filter==="all"?"attendance":view==="attendance"&&filter==="cases"?"cases":view==="notes"&&filter==="notes"?"notes":view==="contacts"&&filter==="ready"?"ready":view==="contacts"&&filter==="nophone"?"missing":view==="contacts"&&filter==="prepared"?"prepared":""} ready={phoneKnown?phoneReady:null} missing={phoneKnown?classRows.filter(r=>hasPhone[r.code]===false).length:null} notes={notesCount} notesStudents={classRows.filter(r=>totalNotes(r)>0).length} prepared={classRows.filter(r=>preparedContacts[`${active?.workspaceKey||""}:${r.code}`]).length} total={classRows.length} gradeAverage={avg} attendanceAverage={attendanceAvg} cases={cases} studentsWithCases={studentsWithCases} openStudents={()=>selectView("all","all")} openGrades={()=>selectView("grades","all")} openAttendance={()=>selectView("attendance","all")} openCases={()=>selectView("attendance","cases")} openReady={()=>selectView("contacts","ready")} openMissing={()=>selectView("contacts","nophone")} openNotes={()=>selectView("notes","notes")} openPrepared={()=>selectView("contacts","prepared")} openLog={()=>selectView("log")} openWelcome={()=>selectView("welcome")}/>
 
             <section className={`ws-directory ws-view-${view}`} aria-labelledby="ws-directory-title">
               <div className="ws-directory-bar">
                 <div className="ws-directory-head">
-                  <h2 id="ws-directory-title"><Icon name={currentView.icon} /> {currentView.label}</h2>
+                  <h2 id="ws-directory-title"><Icon name={view==="log"?"note":"users"} /> {view==="log"?"سجل التواصل":"قائمة الطلاب"}</h2>
                   <span className="ws-count" role="status"><b>{busy ? "—" : view==="log"?logEntries.length:shown.length}</b> {view==="log"?"سجل محمّل":"طالبًا"}</span>
                 </div>
                 <div className="ws-tools">
