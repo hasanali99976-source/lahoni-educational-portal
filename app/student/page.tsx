@@ -90,7 +90,7 @@ export default function StudentPage(){
     return rows.sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   },[matches]);
 
-  if(!matches.length){preload("/student-learning-background-v1.webp",{as:"image",fetchPriority:"high"});return <StudentEntry code={accessCode} loading={loading} message={message} onCodeChange={value=>setAccessCode(normalizeStudentCode(value))} onSubmit={submit}/>;}
+  if(!matches.length){preload("/student-cartoon-learning.webp",{as:"image",fetchPriority:"high"});return <StudentEntry code={accessCode} loading={loading} message={message} onCodeChange={value=>setAccessCode(normalizeStudentCode(value))} onSubmit={submit}/>;}
 
   if(subjectGate||!selectedKey)return <main className={`student-current-gate ${accessCode.startsWith("MT")?"middle-girls-theme":""}`} dir="rtl">
     <div className="student-scene" aria-hidden="true"/>
