@@ -354,3 +354,46 @@
 .bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view[aria-selected=true]:not(:disabled):hover{background:linear-gradient(120deg,var(--tab-deep),var(--tab-selected));color:#fff;border-color:#fff5c9;filter:brightness(1.07);box-shadow:0 0 0 2px #f5d682,inset 0 -3px #ffe5a0,0 3px 8px #103f6860;transform:translateY(-1px)}
 .bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view.primary-welcome[aria-selected=true]:not(:disabled):hover{color:#563608}
 @media(prefers-reduced-motion:reduce){.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view[aria-selected=true]:not(:disabled):hover{transform:none!important}}
+
+/* One static, optimized backdrop for the authenticated family contact center. */
+.bridge-page.bridge-desk-page{
+  --bridge-hub-photo:url("/images/bridge-communications-hub.webp");
+  background-color:#d7e9ed;
+  background-image:linear-gradient(90deg,rgba(12,57,77,.08),rgba(226,246,248,.21) 25%,rgba(226,246,248,.29) 50%,rgba(226,246,248,.21) 75%,rgba(12,57,77,.08)),var(--bridge-hub-photo);
+  background-position:center center;
+  background-repeat:no-repeat;
+  background-size:cover;
+  background-attachment:fixed;
+  padding-inline:clamp(12px,3.25vw,56px);
+  padding-block:12px;
+}
+.bridge-page.bridge-desk-page .bridge-desk-hero,.bridge-page.bridge-desk-page .bridge-workspace{
+  max-width:1680px;
+}
+.bridge-page.bridge-desk-page .bridge-desk-hero{
+  min-height:clamp(65px,6vw,90px);
+  background-color:#145779;
+  background-image:linear-gradient(90deg,rgba(10,44,76,.91),rgba(14,68,105,.76) 29%,rgba(11,94,111,.46) 51%,rgba(13,65,95,.74) 73%,rgba(9,43,72,.92)),var(--bridge-hub-photo);
+  background-position:center 48%;
+  background-size:cover;
+  background-repeat:no-repeat;
+  border:1px solid #89c8d0;
+  border-bottom:3px solid #dfb75e;
+  box-shadow:0 5px 15px #0e3b5670;
+}
+.bridge-page.bridge-desk-page .bridge-workspace{
+  background:transparent;
+}
+@media(max-width:760px){
+  .bridge-page.bridge-desk-page{
+    padding:7px;
+    background-attachment:scroll;
+    background-position:82% top;
+    background-size:auto 100svh;
+  }
+  .bridge-page.bridge-desk-page .bridge-desk-hero{
+    min-height:0;
+    background-position:76% 45%;
+    padding:8px;
+  }
+}
