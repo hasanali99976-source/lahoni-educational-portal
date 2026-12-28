@@ -259,6 +259,7 @@ export default function FamilyBridgePage() {
   const scopeEpoch = useRef(0);
   const logFlight = useRef(false);
   const sessionFlight = useRef<Promise<boolean>|null>(null);
+  const rosterFlight = useRef(false);
   const confirmFlight = useRef(false);
   useEffect(()=>{try{setSound(localStorage.getItem("lahooni:bridge:sound")!=="off")}catch{}},[]);
   function toggleSound(){setSound(current=>{const next=!current;try{localStorage.setItem("lahooni:bridge:sound",next?"on":"off")}catch{}return next;});}
@@ -382,12 +383,17 @@ export default function FamilyBridgePage() {
   }, [selected]);
 
   async function loadData(ws: Workspace) {
+    if (rosterFlight.current) return;
+    rosterFlight.current = true;
+    const epoch = scopeEpoch.current;
+    setLastLoaded(null);
     setOperationPhase("loading");setOperationTarget("");
     setBusy(true); setMessage(""); setSelected(null); setRows([]); setPlan(null); setDrafts({}); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setPage(1);
     try {
       const stage = ws.stage || (ws.workspaceKey.includes("--middle") ? "middle" : "secondary");
       const res = await fetch(`/api/teacher/certificates?subjectId=${encodeURIComponent(ws.subjectId)}&grade=${ws.grade || ""}&stage=${stage}&scope=communications`, { cache: "no-store" });
       const data = await res.json();
+      if (epoch !== scopeEpoch.current) return;
       if (!res.ok) throw new Error(data.message || "تعذر تحميل بيانات الطلاب");
       if (!Array.isArray(data.selectedClassNames)) throw new Error("تعذر التحقق من الفصول المختارة؛ حدّث الصفحة وحاول مجددًا.");
       const names: string[] = data.selectedClassNames.filter((name: unknown): name is string => typeof name === "string");
@@ -404,19 +410,19 @@ export default function FamilyBridgePage() {
       }
       setLastLoaded(Date.now());
       recordActivity(data.hasPhone && typeof data.hasPhone==="object"?"idle":"error","تم تحميل بيانات المدرسة",`${list.length} طالبًا · ${data.hasPhone?"حالة الأرقام متاحة":"تعذر التحقق من الأرقام"}`);
-    } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر التحميل"); recordActivity("error","تعذر تحميل البيانات","أعد التحديث عند توفر الاتصال"); }
-    finally { setBusy(false); }
+    } catch (e) { if (epoch === scopeEpoch.current) { setMessage(e instanceof Error ? e.message : "تعذر التحميل"); recordActivity("error","تعذر تحميل البيانات","أعد التحديث عند توفر الاتصال"); } }
+    finally { rosterFlight.current = false; if (epoch === scopeEpoch.current) setBusy(false); }
   }
 
-  async function initSession(): Promise<boolean> {
+  async function initSession(loadRequested = false): Promise<boolean> {
     if (sessionFlight.current) return sessionFlight.current;
-    const work = initSessionAttempt();
+    const work = initSessionAttempt(0, loadRequested);
     sessionFlight.current = work;
     try { return await work; }
     finally { if(sessionFlight.current === work) sessionFlight.current = null; }
   }
 
-  async function initSessionAttempt(attempt = 0): Promise<boolean> {
+  async function initSessionAttempt(attempt = 0, loadRequested = false): Promise<boolean> {
     try {
       const res = await fetch(`/api/teacher-session?t=${Date.now()}`, { cache: "no-store", credentials: "include" });
       const data = await res.json().catch(() => ({}));
@@ -425,7 +431,7 @@ export default function FamilyBridgePage() {
       // while keeping the checking state (or the open center) on screen.
       if (res.status === 401 || (res.ok && !data.authenticated)) { setNeedLogin(true); setBusy(false); return false; }
       if (!res.ok) {
-        if (attempt < 1 && res.status !== 429) { await new Promise((r) => setTimeout(r, 700)); return initSessionAttempt(attempt + 1); }
+        if (attempt < 1 && res.status !== 429) { await new Promise((r) => setTimeout(r, 700)); return initSessionAttempt(attempt + 1, loadRequested); }
         setMessage("تعذر التحقق من الجلسة مؤقتًا؛ حدّث الصفحة بعد قليل ولن تحتاج تسجيل الدخول من جديد.");
         setBusy(false); return false;
       }
@@ -435,10 +441,12 @@ export default function FamilyBridgePage() {
       setSubjects(list);
       const current = list.find((s) => s.workspaceKey === data.workspaceKey) || list[0] || null;
       setActive(current);
-      if (current) await loadData(current); else setBusy(false);
+      // Opening the bridge or signing in must not trigger a school report read.
+      // Only the explicit load/refresh button requests certificates.
+      if (current && loadRequested) await loadData(current); else setBusy(false);
       return true;
     } catch {
-      if (attempt < 1) { await new Promise((r) => setTimeout(r, 700)); return initSessionAttempt(attempt + 1); }
+      if (attempt < 1) { await new Promise((r) => setTimeout(r, 700)); return initSessionAttempt(attempt + 1, loadRequested); }
       setMessage("تعذر التحقق من الجلسة مؤقتًا؛ حدّث الصفحة بعد قليل ولن تحتاج تسجيل الدخول من جديد.");
       setBusy(false); return false;
     }
@@ -489,7 +497,7 @@ export default function FamilyBridgePage() {
       const response = await fetch("/api/teacher-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceKey: ws.workspaceKey }) });
       if (!response.ok) throw new Error("تعذر تبديل المادة. حاول مرة أخرى.");
       resetOperations();setActive(ws); setQ(""); setCls("all"); setFilter("all"); setView("all"); setMsgType({}); setPreparedContacts({});
-      await loadData(ws);
+      setRows([]); setPlan(null); setDrafts({}); setScopedClasses([]); setNeedsClassSelection(false); setHasPhone({}); setPhoneKnown(false); setBusy(false);
     } catch (e) { setMessage(e instanceof Error ? e.message : "تعذر تبديل المادة"); setBusy(false); }
   }
 
@@ -727,7 +735,7 @@ export default function FamilyBridgePage() {
         <nav className="bridge-topnav" aria-label="التنقل">
           <Link href="/teacher/dashboard" prefetch={false}><Icon name="book" />بوابة المعلم</Link>
           <Link href="/portal" prefetch={false}><Icon name="grid" />البوابات</Link>
-          {needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "خروج"}</button>}
+          {needLogin === false && <button className="bridge-logout" onClick={logout} disabled={logoutBusy||busy}><Icon name="logout" />{logoutBusy ? "جارٍ الخروج…" : "خروج"}</button>}
         </nav>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {needLogin!==false&&<img className="bridge-portal-logo" src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" />}
@@ -767,11 +775,15 @@ export default function FamilyBridgePage() {
             <small>هذا الدخول للمعلمين فقط. يستقبل ولي الأمر الرسائل عبر واتساب.</small>
           </form>
         </section>
+      ) : lastLoaded === null ? (
+        <section className="bridge-checking" aria-busy={busy} aria-label="تحميل بيانات مركز الاتصالات">
+          {busy ? <><span className="bridge-spinner" aria-hidden="true"/><strong>جارٍ تحميل بيانات المادة…</strong></> : <><strong>{active ? `${active.subjectName} · ${active.gradeLabel}` : "لا توجد مادة مسندة"}</strong><small>{active ? "تُحمّل قائمة الطلاب وبيانات المتابعة عند طلبها فقط." : "راجع إسناد المواد في بوابة المعلم."}</small>{active && <button type="button" className="bridge-login-submit" disabled={logoutBusy || busy} onClick={()=>void loadData(active)}>تحميل بيانات الطلاب</button>}</>}
+        </section>
       ) : (
         <>
           <section className="bridge-workspace" aria-busy={busy}>
             {pendingShare&&<div className="ops-pending-retry" role="alert"><span>توثيق مشاركة {pendingShare.name} لم يُحفظ بعد.</span><button type="button" disabled={sending||busy} onClick={retryShareDocumentation}>حفظ التوثيق دون إعادة الإرسال</button></div>}
-            <OperationsRoom Icon={Icon} busy={busy} phase={operationPhase} events={operationEvents} target={operationTarget} lastLoaded={lastLoaded} sound={sound} onSound={toggleSound} refreshLocked={busy||sending||!!confirming||!active} onRefresh={()=>{setBusy(true);void initSession();}} classLabel={cls==="all"?`${classes.length} ${classes.length===1?"فصل":"فصول"}`:cls} selectedMetric={view!=="all"?"":filter==="cases"?"cases":filter==="notes"?"notes":filter==="ready"?"ready":filter==="nophone"?"missing":filter==="prepared"?"prepared":filter==="all"&&sort==="low"?"grades":filter==="all"&&sort==="attendance"?"attendance":filter==="all"?"students":""} ready={phoneKnown?phoneReady:null} missing={phoneKnown?classRows.filter(r=>hasPhone[r.code]===false).length:null} notes={notesCount} notesStudents={classRows.filter(r=>totalNotes(r)>0).length} prepared={classRows.filter(r=>preparedContacts[`${active?.workspaceKey||""}:${r.code}`]).length} total={classRows.length} gradeAverage={avg} attendanceAverage={attendanceAvg} cases={cases} studentsWithCases={studentsWithCases} openStudents={()=>{setSort("priority");selectView("all","all")}} openGrades={()=>{setSort("low");selectView("all","all")}} openAttendance={()=>{setSort("attendance");selectView("all","all")}} openCases={()=>{setSort("cases");selectView("all","cases")}} openReady={()=>selectView("all","ready")} openMissing={()=>selectView("all","nophone")} openNotes={()=>selectView("all","notes")} openPrepared={()=>selectView("all","prepared")}/>
+            <OperationsRoom Icon={Icon} busy={busy} phase={operationPhase} events={operationEvents} target={operationTarget} lastLoaded={lastLoaded} sound={sound} onSound={toggleSound} refreshLocked={busy||sending||logBusy||!!confirming||!!pendingShare||!active} onRefresh={()=>{setBusy(true);void initSession(true);}} classLabel={cls==="all"?`${classes.length} ${classes.length===1?"فصل":"فصول"}`:cls} selectedMetric={view!=="all"?"":filter==="cases"?"cases":filter==="notes"?"notes":filter==="ready"?"ready":filter==="nophone"?"missing":filter==="prepared"?"prepared":filter==="all"&&sort==="low"?"grades":filter==="all"&&sort==="attendance"?"attendance":filter==="all"?"students":""} ready={phoneKnown?phoneReady:null} missing={phoneKnown?classRows.filter(r=>hasPhone[r.code]===false).length:null} notes={notesCount} notesStudents={classRows.filter(r=>totalNotes(r)>0).length} prepared={classRows.filter(r=>preparedContacts[`${active?.workspaceKey||""}:${r.code}`]).length} total={classRows.length} gradeAverage={avg} attendanceAverage={attendanceAvg} cases={cases} studentsWithCases={studentsWithCases} openStudents={()=>{setSort("priority");selectView("all","all")}} openGrades={()=>{setSort("low");selectView("all","all")}} openAttendance={()=>{setSort("attendance");selectView("all","all")}} openCases={()=>{setSort("cases");selectView("all","cases")}} openReady={()=>selectView("all","ready")} openMissing={()=>selectView("all","nophone")} openNotes={()=>selectView("all","notes")} openPrepared={()=>selectView("all","prepared")}/>
 
             <section className={`ws-directory ws-view-${view}`} aria-labelledby="ws-directory-title">
               <div className="ws-directory-bar">
