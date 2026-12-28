@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 import { calculateGradePlanResult, normalizeGradePlan, type GradePlan, type GradeValueMap } from "../../lib/grade-plan";
 import "./student-design-c.css";
 import "./student-dashboard-current.css";
+import "./student-learning-cartoon.css";
 import "./student-certificate-current.css";
 import { printStudentCertificates, downloadStudentCertificates } from "./student-certificate-print";
 import StudentEntry from "./student-entry-current";
@@ -52,6 +53,16 @@ function feedDate(value:string){if(!value)return"بدون تاريخ";const date
 export default function StudentPage(){
   const [accessCode,setAccessCode]=useState("");const [message,setMessage]=useState("");const [loading,setLoading]=useState(false);
   const [matches,setMatches]=useState<Match[]>([]);const [selectedKey,setSelectedKey]=useState("");const [subjectGate,setSubjectGate]=useState(false);const [view,setView]=useState<StudentView>("home");const [certificateSections,setCertificateSections]=useState<string[]>([]);const [certificateAction,setCertificateAction]=useState<"print"|"pdf"|null>(null);const [certificateError,setCertificateError]=useState("");const automaticLoginStarted=useRef(false);const stageRef=useRef<HTMLElement>(null);
+  const pendingGradeUnit=useRef<string|null>(null);
+  useEffect(()=>{
+    if(view!=="grades"||pendingGradeUnit.current===null)return;
+    const unitId=pendingGradeUnit.current;pendingGradeUnit.current=null;
+    const frame=requestAnimationFrame(()=>{
+      const target=Array.from(stageRef.current?.querySelectorAll<HTMLElement>("[data-student-grade-unit]")||[]).find(el=>el.dataset.studentGradeUnit===unitId);
+      if(target){target.scrollIntoView({block:"start",behavior:"auto"});target.focus({preventScroll:true});}
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[view]);
   const sessionEpoch=useRef(0);const subjectBusy=useRef(false);const notesBusy=useRef(false);const [subjectLoading,setSubjectLoading]=useState("");const [notesLoading,setNotesLoading]=useState(false);const [notesError,setNotesError]=useState("");
 
   async function hydrate(match:Match,force=false){const key=profileKey(match);const cached=profileCache.get(key);if(!force&&cached&&cached.expiresAt>Date.now())return cached.match;const pending=profileInflight.get(key);if(pending)return pending;const request=(async()=>{const response=await fetch("/api/student/profile",{headers:{Authorization:`Bearer ${match.accessToken}`},cache:"no-store"});const payload=await response.json().catch(()=>({}));if(!response.ok||!payload.data)throw new Error(payload.message||"تعذر تحميل تفاصيل المادة الآن.");const next={...match,data:payload.data as StudentRecord};if(profileCache.size>=60)profileCache.delete(profileCache.keys().next().value!);profileCache.set(key,{expiresAt:Date.now()+PROFILE_CACHE_TTL_MS,match:next});return next;})();profileInflight.set(key,request);try{return await request;}finally{profileInflight.delete(key);}}
@@ -132,6 +143,7 @@ export default function StudentPage(){
   const weakSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>a.percentage-b.percentage)[0];
   const strongSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>b.percentage-a.percentage)[0];
   const go=(key:StudentView)=>{setView(key);if(key==="notes")void hydrateNotes();requestAnimationFrame(()=>stageRef.current?.querySelectorAll(".dc-home,.ob-page").forEach(el=>{el.scrollTop=0}));};
+  const openGradeUnit=(id:string)=>{pendingGradeUnit.current=id;go("grades");};
   async function runCertificateAction(action:"print"|"pdf"){
     if(certificateAction||!certificateSections.length)return;
     setCertificateAction(action);setCertificateError("");
@@ -141,7 +153,7 @@ export default function StudentPage(){
   }
   return <main className="dc-shell" data-view={view} dir="rtl">
     <div className="dc-scene" aria-hidden="true"/>
-    <aside className="dc-sidebar">
+    <header className="dc-sidebar">
       <div className="dc-brand">
         <span className="dc-logos"><img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب"/><img src="/icons/bait-almawhiba-192.png" alt="شعار المنصة"/></span>
         <span className="dc-brand-text"><strong>منصة بيت الموهبة والإبداع</strong><small>بوابة الطالب الأكاديمية</small></span>
@@ -151,13 +163,7 @@ export default function StudentPage(){
         <button className="dc-tab tab-subjects plain" onClick={()=>setSubjectGate(true)}><i>📚</i><span>المواد</span></button>
         <button className="dc-tab tab-logout plain" onClick={logout}><i>↪</i><span>خروج</span></button>
       </nav>
-      <div className="dc-help">
-        <span className="dc-help-icon">🎓</span>
-        <strong>احتفل بإنجازك</strong>
-        <small>اطّلع على شهاداتك التعليمية</small>
-        <button onClick={()=>go("certificate")}>شهادتي ‹</button>
-      </div>
-    </aside>
+    </header>
     <div className="dc-main">
       <header className="dc-top">
         <div className="dc-welcome"><h1>مرحبًا، {firstName} 👋</h1><small>📅 {compactDate()} • {selectedMetric.match.subjectLabel} • المعلم: {selectedMetric.match.teacherName}</small></div>
@@ -177,15 +183,15 @@ export default function StudentPage(){
 
         <section className="dc-kpi-grid" aria-label="مؤشرات تقدمي">
           <button className="dc-metric-card metric-grade" onClick={()=>go("grades")}>
-            <div className="dc-metric-top"><i aria-hidden="true">★</i><span>التحصيل العلمي</span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b></div>
+            <div className="dc-metric-top"><i aria-hidden="true">⭐</i><span>التحصيل العلمي</span><b dir="ltr">{selectedMetric.hasData?pct(selectedMetric.percentage):"—"}</b></div>
             <small>{selectedMetric.hasData?`${gradeWord(selectedMetric.percentage)} · ${ar(selectedMetric.earned)} من ${ar(selectedMetric.maximum)}`:"بانتظار رصد الدرجات"}</small>
           </button>
           <button className="dc-metric-card metric-discipline" onClick={()=>go("discipline")}>
-            <div className="dc-metric-top"><i aria-hidden="true">✓</i><span>الحضور والانضباط</span><b dir="ltr">{typeof attendance?.disciplineRate==="number"?pct(attendance.disciplineRate):"—"}</b></div>
+            <div className="dc-metric-top"><i aria-hidden="true">🏆</i><span>الحضور والانضباط</span><b dir="ltr">{typeof attendance?.disciplineRate==="number"?pct(attendance.disciplineRate):"—"}</b></div>
             <small>{attendance?`حضور ${ar(Number(attendance.present||0))} · غياب ${ar(Number(attendance.absent||0))} · تأخر ${ar(Number(attendance.late||0))}`:"لا يوجد سجل حضور بعد"}</small>
           </button>
           <button className="dc-metric-card metric-notes" onClick={()=>go("notes")}>
-            <div className="dc-metric-top"><i aria-hidden="true">✎</i><span>ملاحظاتي</span><b dir="ltr">{ar(feed.length)}</b></div>
+            <div className="dc-metric-top"><i aria-hidden="true">💬</i><span>ملاحظاتي</span><b dir="ltr">{ar(feed.length)}</b></div>
             <small>{feed[0]?feed[0].title:"لا توجد ملاحظات مسجلة"}</small>
           </button>
         </section>
@@ -193,10 +199,10 @@ export default function StudentPage(){
         <section className="dc-card dc-units-card">
           <header><div><h3>وحدات {selectedMetric.match.subjectLabel}</h3><small>درجاتك وتقدمك في كل وحدة</small></div><button onClick={()=>go("grades")}>كل التفاصيل <span aria-hidden="true">←</span></button></header>
           {sections.length?<div className="dc-unit-list">
-            {sections.map((section:any,index:number)=><article key={section.id} className={`dc-unit-tile tone-${index%5}`}>
+            {sections.map((section:any,index:number)=><button type="button" key={section.id} className={`dc-unit-tile tone-${index%5}`} onClick={()=>openGradeUnit(String(section.id))} title="عرض تفاصيل الوحدة">
               <div className="dc-unit-top"><i aria-hidden="true">{["📖","📘","🌟","🗺️","🎓"][index%5]}</i><div className="dc-unit-label"><strong>{section.label}</strong><small>{section.recordedMaximum>0?`${ar(section.earned)} من ${ar(section.maximum)}`:"بانتظار الرصد"}</small></div><em dir="ltr">{section.recordedMaximum>0?pct(section.percentage||0):"—"}</em></div>
               <u aria-hidden="true"><b style={{width:`${section.recordedMaximum>0?Math.min(100,Math.max(0,Number(section.percentage)||0)):0}%`}}/></u>
-            </article>)}
+            </button>)}
           </div>:<p className="dc-unit-empty">لم تعتمد خطة تحصيل لهذه المادة حتى الآن.</p>}
         </section>
         {(strongSection||weakSection)&&<section className="dc-coach" aria-label="خطوات تقدمي">
@@ -208,7 +214,7 @@ export default function StudentPage(){
       {view==="grades"&&<div className="ob-page ob-grades">
         <header className="ob-page-head"><div><small>تحصيلي • درجاتي وتقريري</small><h1>{selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</h1></div><div className="ob-orb"><b dir="ltr">{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)} • {pct(selectedMetric.percentage)}</span></div></header>
         {!plan?<div className="ob-empty">لم يعتمد المعلم خطة تحصيل لهذه المادة حتى الآن.</div>:
-        <div className="ob-grade-grid">{sections.map((section:any,index:number)=><article key={section.id} className={`ob-tile tone-${index%5}`}>
+        <div className="ob-grade-grid">{sections.map((section:any,index:number)=><article key={section.id} className={`ob-tile tone-${index%5}`} data-student-grade-unit={String(section.id)} tabIndex={-1}>
           <header><div><small>محور التحصيل {ar(index+1)}</small><h2>{section.label}</h2></div><em dir="ltr">{ar(section.earned)}/{ar(section.maximum)} • {pct(section.percentage)}</em></header>
           <u className="ob-meter"><b style={{width:`${Math.min(100,section.percentage)}%`}}/></u>
           <div className="ob-items">{section.items.map((item:any)=><div key={item.key} className={item.recorded?"recorded":"pending"}>
