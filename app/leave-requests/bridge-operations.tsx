@@ -44,27 +44,60 @@ const statusLabels:Record<ContactStatus,string>={prepared:"بانتظار تأك
 const templateLabels:Record<string,string>={welcome:"ترحيب",summary:"متابعة شاملة",grades:"الدرجات",brief:"ملخص",note:"ملاحظة",allNotes:"الملاحظات",cases:"الغياب والحالات"};
 const reasonLabels:Record<string,string>={no_whatsapp:"الرقم غير متاح في واتساب بحسب تحقق المعلم",not_sent:"لم تُرسل الرسالة",other:"تعذر التواصل"};
 
-export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,onSound,ready,missing,notes,prepared,total,openReady,openMissing,openNotes,openPrepared,openLog,openWelcome}:{Icon:Glyph;busy:boolean;phase:ContactPhase;events:ContactEvent[];target:string;lastLoaded:number|null;sound:boolean;onSound:()=>void;ready:number|null;missing:number|null;notes:number;prepared:number;total:number;openReady:()=>void;openMissing:()=>void;openNotes:()=>void;openPrepared:()=>void;openLog:()=>void;openWelcome:()=>void}) {
+type CompactMetric={id:string;label:string;value:string;detail?:string;icon:string;tone:string;disabled?:boolean;onClick:()=>void;percent?:number};
+type OperationsRoomProps={
+  Icon:Glyph;busy:boolean;phase:ContactPhase;events:ContactEvent[];target:string;lastLoaded:number|null;
+  sound:boolean;onSound:()=>void;scope:string;classLabel:string;selectedMetric:string;
+  ready:number|null;missing:number|null;notes:number;notesStudents:number;prepared:number;total:number;
+  gradeAverage:number;attendanceAverage:number;cases:number;studentsWithCases:number;
+  openStudents:()=>void;openGrades:()=>void;openAttendance:()=>void;openCases:()=>void;
+  openReady:()=>void;openMissing:()=>void;openNotes:()=>void;openPrepared:()=>void;openLog:()=>void;openWelcome:()=>void;
+};
+export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,onSound,scope,classLabel,selectedMetric,ready,missing,notes,notesStudents,prepared,total,gradeAverage,attendanceAverage,cases,studentsWithCases,openStudents,openGrades,openAttendance,openCases,openReady,openMissing,openNotes,openPrepared,openLog,openWelcome}:OperationsRoomProps) {
   const state=busy?"loading":phase;
+  const [showActivity,setShowActivity]=useState(false);
   const active=state==="preparing"||state==="loading";
-  return <section className="ws-ops-room" data-phase={state} aria-label="غرفة عمليات التواصل الأسري">
-    <header className="ops-header"><div className="ops-heading"><span className="ops-emblem"><Icon name="headset"/><i/></span><div><h2>غرفة عمليات التواصل الأسري</h2><p>متابعة البيانات · تجهيز المحادثات · توثيق التواصل</p></div></div><div className="ops-header-actions"><button type="button" className="ops-sound" aria-pressed={sound} onClick={onSound}><Icon name={sound?"volume":"mute"}/>{sound?"الصوت مفعّل":"الصوت مكتوم"}</button><button type="button" className="ops-log-link" onClick={openLog} disabled={busy}><Icon name="note"/> توثيق التواصل <Icon name="chevron"/></button></div></header>
-    <div className="ops-grid">
-      <section className="ops-terminal"><div className="ops-zone-title"><Icon name="headset"/> محطة الاتصال <span className="ops-live"><i/>{active?"قيد المعالجة":state==="error"?"تنبيه":"جاهز للعمل"}</span></div>
-        <div className="ops-terminal-main">
-          <div className="ops-radar" aria-hidden="true"><i className="ops-orbit orbit1"/><i className="ops-orbit orbit2"/><i className="ops-orbit orbit3"/><i className="ops-sweep"/><span className="ops-radar-core"><Icon name="headset"/></span><i className="ops-radar-dot"/></div>
-          <div className="ops-terminal-text" aria-live="polite"><b>{phaseLabels[state]}</b><span>{target && state!=="loading"?target:lastLoaded?`آخر تحميل للبيانات: ${clock(lastLoaded)}`:"بانتظار تحميل البيانات"}</span><div className={"ops-wave"+(active?" moving":"")} aria-hidden="true">{[13,26,34,18,29,42,20,32,12,24,16].map((h,i)=><i key={i} style={{height:h,animationDelay:`${i*80}ms`}}/>)}</div></div>
-        </div>
-        <div className="ops-flow"><div className={!busy&&lastLoaded?"done":busy?"working":""}><Icon name="users"/><span>بيانات المدرسة</span></div><i/><div className={state==="preparing"?"working":state==="ready"||state==="confirmed"?"done":""}><Icon name="chat"/><span>تجهيز الرسالة</span></div><i/><div className={state==="confirmed"?"done":state==="ready"?"working":""}><Icon name="check"/><span>تأكيد المعلم</span></div></div>
-      </section>
-      <section className="ops-queue"><div className="ops-zone-title"><Icon name="grid"/> مؤشرات الاتصال <span>{busy?"—":total} طالبًا</span></div>
-        <div className="ops-metrics"><button className="ops-metric emerald" onClick={openReady} disabled={busy||ready===null}><Icon name="phone"/><strong>{ready===null||busy?"—":ready}</strong><span>أرقام متوفرة</span></button><button className="ops-metric amber" onClick={openMissing} disabled={busy||missing===null}><Icon name="alert"/><strong>{missing===null||busy?"—":missing}</strong><span>دون رقم</span></button><button className="ops-metric purple" onClick={openNotes} disabled={busy}><Icon name="note"/><strong>{busy?"—":notes}</strong><span>طلاب لديهم ملاحظات</span></button><button className="ops-metric blue" onClick={openPrepared} disabled={busy}><Icon name="chat"/><strong>{busy?"—":prepared}</strong><span>جهزت محادثاتهم هذه الجلسة</span></button></div>
-        <div className="ops-quality"><span>توفر الأرقام</span><div><i style={{width:ready!==null&&total?Math.min(100,ready/total*100)+"%":"0%"}}/></div><b dir="ltr">{!busy&&ready!==null&&total?Math.round(ready/total*100)+"%":"—"}</b></div>
-      </section>
-      <section className="ops-activity"><div className="ops-zone-title"><Icon name="clock"/> نشاط الجلسة <span>آخر العمليات</span></div><div className="ops-event-list" aria-live="polite">{events.length?events.slice(0,4).map(e=><article className={"ops-event "+e.phase} key={e.id}><i/><div><strong>{e.title}</strong><small>{e.subtitle}</small></div><time dir="ltr">{clock(e.time)}</time></article>):<div className="ops-no-event"><Icon name="clock"/> لم تُسجل عمليات في هذه الجلسة.</div>}</div><button type="button" className="ops-welcome" onClick={openWelcome} disabled={busy}><Icon name="chat"/> إرسال الترحيب وبطاقة الدخول <Icon name="chevron"/></button></section>
+  const number=(n:number|null)=>busy||n===null?"—":String(n);
+  const pct=(n:number)=>busy||!total?"—":Math.round(n)+"%";
+  const unknown=ready!==null&&missing!==null?Math.max(0,total-ready-missing):0;
+  const metrics:CompactMetric[]=[
+    {id:"students",label:"الطلاب",value:number(total),detail:classLabel,icon:"users",tone:"blue",onClick:openStudents},
+    {id:"grades",label:"متوسط التحصيل",value:pct(gradeAverage),icon:"chart",tone:"purple",onClick:openGrades,percent:busy||!total?undefined:gradeAverage},
+    {id:"attendance",label:"متوسط الحضور",value:pct(attendanceAverage),icon:"check",tone:"cyan",onClick:openAttendance,percent:busy||!total?undefined:attendanceAverage},
+    {id:"cases",label:"طلاب لديهم حالات",value:number(studentsWithCases),detail:busy?"—":cases+" حالة",icon:"alert",tone:"rose",onClick:openCases},
+    {id:"notes",label:"ملاحظات وإحالات",value:number(notes),detail:busy?"—":notesStudents+" طالبًا",icon:"note",tone:"amber",onClick:openNotes},
+    {id:"ready",label:"أرقام متوفرة",value:number(ready),detail:busy||ready===null?"غير متحققة":"من "+total,icon:"phone",tone:"emerald",onClick:openReady,disabled:ready===null},
+    {id:"missing",label:"بدون رقم",value:number(missing),detail:busy||missing===null?"غير متحققة":unknown?unknown+" غير متحقق":"",icon:"alert",tone:"orange",onClick:openMissing,disabled:missing===null},
+    {id:"prepared",label:"محادثات جُهزت",value:number(prepared),detail:"هذه الجلسة",icon:"chat",tone:"sky",onClick:openPrepared},
+  ];
+  return <section className="ws-ops-room ops-compact" data-phase={state} aria-label="مركز الاتصالات ومؤشرات التحصيل والمتابعة">
+    <header className="ops-compact-head">
+      <div className="ops-compact-identity">
+        <span className="ops-radar ops-mini-radar" aria-hidden="true"><i className="ops-orbit orbit1"/><i className="ops-sweep"/><span className="ops-radar-core"><Icon name="headset"/></span></span>
+        <div><h2>مركز الاتصالات الأسرية</h2><p>{scope}</p></div>
+      </div>
+      <div className="ops-compact-state" aria-live="polite"><span className="ops-live"><i/></span><div><strong>{phaseLabels[state]}</strong><small>{target&&state!=="loading"?target:lastLoaded?`آخر تحميل: ${clock(lastLoaded)}`:"بانتظار البيانات"}</small></div>{active&&<span className="ops-wave moving" aria-hidden="true">{[11,20,14,22,10].map((height,i)=><i key={i} style={{height,animationDelay:`${i*75}ms`}}/>)}</span>}</div>
+      <div className="ops-compact-actions">
+        <button type="button" className="ops-compact-action ops-audio" title={sound?"كتم صوت الاتصال":"تشغيل صوت الاتصال"} aria-label={sound?"كتم صوت الاتصال":"تشغيل صوت الاتصال"} aria-pressed={sound} onClick={onSound}><Icon name={sound?"volume":"mute"}/></button>
+        <button type="button" className="ops-compact-action" aria-expanded={showActivity} aria-controls="ops-compact-history" onClick={()=>setShowActivity(v=>!v)}><Icon name="clock"/><span>النشاط</span><span className="ops-chevron" aria-hidden="true">{showActivity?"−":"+"}</span></button>
+        <button type="button" className="ops-compact-action ops-welcome-action" onClick={openWelcome} disabled={busy}><Icon name="chat"/><span>الترحيب</span></button>
+        <button type="button" className="ops-compact-action ops-log-action" onClick={openLog} disabled={busy}><Icon name="note"/><span>التوثيق</span></button>
+      </div>
+    </header>
+    <div className="ops-compact-metrics" aria-label="مؤشرات الفصل المختار والاتصال">
+      {metrics.map(m=><button type="button" key={m.id} className={`ops-compact-metric metric-${m.tone}`} disabled={busy||m.disabled} aria-pressed={selectedMetric===m.id} onClick={m.onClick}>
+        <span className="ops-compact-label"><Icon name={m.icon}/>{m.label}</span>
+        <span className="ops-compact-value"><strong>{m.value}</strong>{m.detail&&<small>{m.detail}</small>}</span>
+        {m.percent!==undefined&&<span className="ops-compact-track" aria-hidden="true"><i style={{width:Math.max(0,Math.min(100,m.percent))+"%"}}/></span>}
+      </button>)}
+    </div>
+    <div id="ops-compact-history" className="ops-compact-history" hidden={!showActivity}>
+      <div className="ops-compact-history-title"><Icon name="clock"/><b>آخر نشاط الجلسة</b><span>نشاط محلي للعملية الحالية</span></div>
+      <div className="ops-compact-events">{events.length?events.slice(0,6).map(e=><article className={"ops-event "+e.phase} key={e.id}><i/><div><strong>{e.title}</strong><small>{e.subtitle}</small></div><time dir="ltr">{clock(e.time)}</time></article>):<div className="ops-no-event">لم تُسجل عمليات في هذه الجلسة.</div>}</div>
     </div>
   </section>;
 }
+
 export function ConfirmationControls({entry,Icon,onConfirm,confirming}:{entry:ContactEntry;Icon:Glyph;onConfirm:Confirm;confirming:boolean}) {
   return <div className={"ops-confirm "+entry.status}><div><span className="ops-status-mark"><Icon name={entry.status==="failed"?"alert":entry.status==="prepared"?"clock":"check"}/></span><div><strong>{statusLabels[entry.status]}</strong><small>{entry.status==="prepared"?"أرسل الرسالة في واتساب أولًا، ثم عد لتوثيق النتيجة.":entry.status==="failed"?reasonLabels[entry.failureReason||"other"]:"تم التوثيق بإقرار المعلم، وليس تحققًا آليًا من واتساب."}</small></div></div>
     {(entry.status==="prepared"||entry.status==="sent")&&<div className="ops-confirm-buttons">{entry.status==="prepared"&&<button className="ops-confirm-send" disabled={confirming} onClick={()=>onConfirm(entry,"sent")}><Icon name="check"/> أؤكد الإرسال</button>}<button className="ops-confirm-deliver" disabled={confirming} onClick={()=>onConfirm(entry,"delivered")}><Icon name="check"/> أؤكد الوصول</button>{entry.status==="prepared"&&<><button className="ops-confirm-fail" disabled={confirming} onClick={()=>onConfirm(entry,"failed","no_whatsapp")}>الرقم بدون واتساب</button><button className="ops-confirm-fail" disabled={confirming} onClick={()=>onConfirm(entry,"failed","not_sent")} title="حذف محاولة التجهيز غير المرسلة">لم أرسل · حذف</button></>}</div>}
