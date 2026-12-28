@@ -258,6 +258,7 @@ export default function FamilyBridgePage() {
   const activitySeq = useRef(0);
   const scopeEpoch = useRef(0);
   const logFlight = useRef(false);
+  const sessionFlight = useRef<Promise<boolean>|null>(null);
   const confirmFlight = useRef(false);
   useEffect(()=>{try{setSound(localStorage.getItem("lahooni:bridge:sound")!=="off")}catch{}},[]);
   function toggleSound(){setSound(current=>{const next=!current;try{localStorage.setItem("lahooni:bridge:sound",next?"on":"off")}catch{}return next;});}
@@ -407,7 +408,15 @@ export default function FamilyBridgePage() {
     finally { setBusy(false); }
   }
 
-  async function initSession(attempt = 0): Promise<boolean> {
+  async function initSession(): Promise<boolean> {
+    if (sessionFlight.current) return sessionFlight.current;
+    const work = initSessionAttempt();
+    sessionFlight.current = work;
+    try { return await work; }
+    finally { if(sessionFlight.current === work) sessionFlight.current = null; }
+  }
+
+  async function initSessionAttempt(attempt = 0): Promise<boolean> {
     try {
       const res = await fetch(`/api/teacher-session?t=${Date.now()}`, { cache: "no-store", credentials: "include" });
       const data = await res.json().catch(() => ({}));
@@ -416,7 +425,7 @@ export default function FamilyBridgePage() {
       // while keeping the checking state (or the open center) on screen.
       if (res.status === 401 || (res.ok && !data.authenticated)) { setNeedLogin(true); setBusy(false); return false; }
       if (!res.ok) {
-        if (attempt < 5) { await new Promise((r) => setTimeout(r, 700 * (attempt + 1))); return initSession(attempt + 1); }
+        if (attempt < 1 && res.status !== 429) { await new Promise((r) => setTimeout(r, 700)); return initSessionAttempt(attempt + 1); }
         setMessage("تعذر التحقق من الجلسة مؤقتًا؛ حدّث الصفحة بعد قليل ولن تحتاج تسجيل الدخول من جديد.");
         setBusy(false); return false;
       }
@@ -429,7 +438,7 @@ export default function FamilyBridgePage() {
       if (current) await loadData(current); else setBusy(false);
       return true;
     } catch {
-      if (attempt < 5) { await new Promise((r) => setTimeout(r, 700 * (attempt + 1))); return initSession(attempt + 1); }
+      if (attempt < 1) { await new Promise((r) => setTimeout(r, 700)); return initSessionAttempt(attempt + 1); }
       setMessage("تعذر التحقق من الجلسة مؤقتًا؛ حدّث الصفحة بعد قليل ولن تحتاج تسجيل الدخول من جديد.");
       setBusy(false); return false;
     }

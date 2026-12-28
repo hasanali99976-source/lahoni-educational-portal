@@ -323,7 +323,7 @@ export async function POST(request: Request) {
 
     if (subjectLinks.length) await applySubjectLinks(subjectLinks);
 
-    if (changes.size || subjectLinks.length) expireCentralRoster();
+    if (changes.size || subjectLinks.length) await expireCentralRoster();
     const nextCursor = cursor + selectedSources.length;
     const complete = nextCursor >= legacySources.length;
     return NextResponse.json({

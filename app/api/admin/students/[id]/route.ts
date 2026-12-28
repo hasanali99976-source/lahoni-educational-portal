@@ -4,7 +4,7 @@ import { adminDb } from "../../../../../lib/server/firebase-admin";
 import { requireSession } from "../../../../../lib/server/portal-auth";
 import { SCHOOL_CLASSES_COLLECTION, SCHOOL_STUDENTS_COLLECTION, canonicalClassName, classId, gradeNumber, schoolStage, sectionNumber } from "../../../../../lib/school-roster";
 
-function refreshOfficialRoster(){expireCentralRoster();}
+async function refreshOfficialRoster(){await expireCentralRoster();}
 
 function normalizedCode(value: unknown){return String(value||"").trim().toUpperCase();}
 
@@ -43,7 +43,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     // Membership comes from the central roster; do not scan or rewrite historical
     // teacher records during a transfer. Their grades/attendance remain intact.
     const detachedTeacherCopies=0;
-    refreshOfficialRoster();
+    await refreshOfficialRoster();
     return NextResponse.json({ ok: true, moved, className, detachedTeacherCopies });
   } catch (error) { console.error("update student failed", error); return NextResponse.json({ ok: false, message: "تعذر حفظ تعديل الطالب" }, { status: 500 }); }
 }
@@ -60,7 +60,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
     // Firestore queries. The official roster archive above remains authoritative and no
     // teacher/student history is deleted or rewritten.
     const archivedTeacherCopies = 0;
-    refreshOfficialRoster();
+    await refreshOfficialRoster();
     return NextResponse.json({ ok: true, archivedTeacherCopies });
   } catch(error){console.error("archive student failed",error);return NextResponse.json({ok:false,message:"تعذر حذف الطالب"},{status:500});}
 }
@@ -83,7 +83,7 @@ export async function POST(request: Request, context: {params: Promise<{id:strin
     if((stage==="secondary"?"TH":"MT")!==code.slice(0,2))return NextResponse.json({ok:false,message:"تعارض في المرحلة؛ لم تُجرَ أي تغييرات"},{status:409});
     if(data.active!==false)return NextResponse.json({ok:true,alreadyActive:true,name,code,className:data.className});
     await ref.set({active:true,rosterActive:true,archivedAt:null,updatedAt:new Date().toISOString()},{merge:true});
-    refreshOfficialRoster();
+    await refreshOfficialRoster();
     return NextResponse.json({ok:true,restored:true,name,code,className:data.className});
   }catch(error){console.error("restore archived student failed",error);return NextResponse.json({ok:false,message:"تعذرت استعادة الطالب"},{status:500})}
 }

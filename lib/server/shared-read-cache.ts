@@ -4,6 +4,7 @@ import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { adminDb } from "./firebase-admin";
 import { guardQuery } from "./drain-guard";
+import { readRuntimeRoster, expireRuntimeRoster } from "./roster-runtime-cache";
 import { SCHOOL_STUDENTS_COLLECTION, SCHOOL_CLASSES_COLLECTION } from "../school-roster";
 
 export type CachedDocument = { id: string; data: Record<string, unknown> };
@@ -52,19 +53,22 @@ export function readSubjectTimetableHistory(teacherId: string, subjectId: string
 
 // One server-only cache shared by every roster consumer, including legacy records.
 // Admin roster mutations call expireCentralRoster() for immediate invalidation.
-const readRosterCollection = unstable_cache(async (name: string) => {
+async function loadRosterCollection(name: string, generationKey = "next-cache") {
   if (name !== SCHOOL_STUDENTS_COLLECTION && name !== SCHOOL_CLASSES_COLLECTION) throw new Error("unsupported roster collection");
-  const snapshot = await guardQuery("central-roster", JSON.stringify(["school-roster", name]), () => adminDb().collection(name).get());
+  const snapshot = await guardQuery("central-roster", JSON.stringify(["school-roster", name, generationKey]), () => adminDb().collection(name).get());
   return documents(snapshot);
-}, ["portal-central-roster-shared-v1"], { revalidate: 3600, tags: ["teacher-central-roster", "admin-school-roster", "student-central-roster"] });
+}
+const readRosterCollection = unstable_cache(loadRosterCollection, ["portal-central-roster-shared-v1"], { revalidate: 3600, tags: ["teacher-central-roster", "admin-school-roster", "student-central-roster"] });
 
 export function readCentralRosterDocuments(kind: "students" | "classes") {
-  return readRosterCollection(kind === "students" ? SCHOOL_STUDENTS_COLLECTION : SCHOOL_CLASSES_COLLECTION);
+  const name = kind === "students" ? SCHOOL_STUDENTS_COLLECTION : SCHOOL_CLASSES_COLLECTION;
+  return readRuntimeRoster(kind, generationKey => loadRosterCollection(name, generationKey), () => readRosterCollection(name));
 }
 
 /** Every central student/class edit refreshes all portal views without polling. */
-export function expireCentralRoster() {
+export async function expireCentralRoster() {
   for (const tag of ["teacher-central-roster", "admin-school-roster", "student-central-roster"]) expireReadTag(tag);
+  await expireRuntimeRoster();
 }
 export function expireTeacherDirectory(teacherId: string) {
   for (const tag of ["teacher-directory", "teacher-class-scopes", "subject-class-owners", `portal-session-user:${teacherId}`]) expireReadTag(tag);

@@ -39,7 +39,7 @@ export async function POST(request:Request){
    return {changed:false,updated:candidates.length,counts:guardianPhoneCounts(matches)};
   });
   if(result.changed)return response({ok:false,message:"تغيرت البيانات منذ المعاينة؛ لم يُحفظ أي رقم. أعد المعاينة."},409);
-  if(result.updated)expireCentralRoster();
+  if(result.updated)await expireCentralRoster();
   return response({ok:true,...result});
  }catch(error){
   // Do not log student names, file contents or contact numbers.

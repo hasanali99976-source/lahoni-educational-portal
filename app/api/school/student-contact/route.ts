@@ -22,7 +22,7 @@ export async function PATCH(request:Request){
   const snap=await ref.get();
   if(!snap.exists||snap.data()?.active===false)return NextResponse.json({ok:false,message:"الطالب غير موجود"},{status:404});
   await ref.update({...changes,parentPhone:changes.guardianPhone,guardianPhone2:changes.parentPhone2,parentName:changes.guardianName,updatedAt:new Date().toISOString()});
-  expireCentralRoster();
+  await expireCentralRoster();
   return NextResponse.json({ok:true,changes},{headers:{"Cache-Control":"private, no-store"}});
  }catch{return NextResponse.json({ok:false,message:"تعذر حفظ بيانات التواصل"},{status:500})}
 }

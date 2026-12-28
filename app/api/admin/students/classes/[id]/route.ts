@@ -53,7 +53,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       await database.collection(SCHOOL_CLASSES_COLLECTION).doc(previous.id).delete();
     }
 
-    expireCentralRoster();
+    await expireCentralRoster();
     return NextResponse.json({
       ok: true,
       previousClass: previous,
@@ -93,7 +93,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     });
     await adminDb().collection(SCHOOL_CLASSES_COLLECTION).doc(previous.id).delete();
 
-    expireCentralRoster();
+    await expireCentralRoster();
     return NextResponse.json({
       ok: true,
       archivedStudents: force ? studentCount : 0,

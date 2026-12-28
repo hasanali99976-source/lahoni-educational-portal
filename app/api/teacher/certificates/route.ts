@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { NextResponse } from "next/server";
 import { adminDb } from "../../../../lib/server/firebase-admin";
+import { guardQuery } from "../../../../lib/server/drain-guard";
 import { requireSession } from "../../../../lib/server/portal-auth";
 import { readActiveGradePlanForSubject } from "../../../../lib/server/grade-plan-store";
 import { calculateGradePlanResult, type GradeStudentLike } from "../../../../lib/grade-plan";
@@ -15,7 +16,7 @@ import { referralActive } from "../../../../lib/referral-cleanup";
 type CommunicationsScope = { stage: SchoolStage; selectedClassIds: string[] };
 const clean=(v:unknown)=>String(v??"").trim(); const STATUS=["present","absent","late","excused","escaped"] as const; type Status=typeof STATUS[number];
 function status(v:unknown):Status{return STATUS.includes(v as Status)?v as Status:"present"}
-async function buildCertificates(session:NonNullable<Awaited<ReturnType<typeof requireSession>>>,subjectId:string,requestedGrade:number,scope?:CommunicationsScope){const root=`portalV2Data/${session.userId}/subjects/${subjectId}`;const[gradeSnap,attendanceSnap,referralSnap,planState,officialSnap]=await Promise.all([adminDb().collection(`${root}/students`).get(),readDisciplineAttendance(session.userId,subjectId),adminDb().collection(`${root}/counselorReferrals`).get(),readActiveGradePlanForSubject(session.userId,subjectId),readCentralRosterDocuments("students")]);const assignments=normalizeAssignments(session.user!.assignments,session.user!.subjectIds).filter(a=>a.subjectId===subjectId);const allowedGrades=new Set(assignments.map(a=>gradeNumber(a.grade)).filter(Boolean));const allowedClasses=new Set(assignments.flatMap(a=>{const g=gradeNumber(a.grade),section=String(a.section||"").replace(/[^0-9]/g,"");return g&&section?[canonicalClassName(g,section)]:[]}));
+async function buildCertificates(session:NonNullable<Awaited<ReturnType<typeof requireSession>>>,subjectId:string,requestedGrade:number,scope?:CommunicationsScope){const root=`portalV2Data/${session.userId}/subjects/${subjectId}`;const[gradeSnap,attendanceSnap,referralSnap,planState,officialSnap]=await Promise.all([guardQuery("certificate-subject-students",JSON.stringify(["certificate-students",session.userId,subjectId]),()=>adminDb().collection(`${root}/students`).get()),readDisciplineAttendance(session.userId,subjectId),guardQuery("certificate-referrals",JSON.stringify(["certificate-referrals",session.userId,subjectId]),()=>adminDb().collection(`${root}/counselorReferrals`).get()),readActiveGradePlanForSubject(session.userId,subjectId),readCentralRosterDocuments("students")]);const assignments=normalizeAssignments(session.user!.assignments,session.user!.subjectIds).filter(a=>a.subjectId===subjectId);const allowedGrades=new Set(assignments.map(a=>gradeNumber(a.grade)).filter(Boolean));const allowedClasses=new Set(assignments.flatMap(a=>{const g=gradeNumber(a.grade),section=String(a.section||"").replace(/[^0-9]/g,"");return g&&section?[canonicalClassName(g,section)]:[]}));
 const official=new Map<string,{name:string;className:string}>();
 const scopedIds = scope ? new Set(scope.selectedClassIds) : null;
 const hasPhone: Record<string, boolean> = {};
