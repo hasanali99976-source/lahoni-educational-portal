@@ -53,9 +53,9 @@ type OperationsRoomProps={
   ready:number|null;missing:number|null;notes:number;notesStudents:number;prepared:number;total:number;
   gradeAverage:number;attendanceAverage:number;cases:number;studentsWithCases:number;
   openStudents:()=>void;openGrades:()=>void;openAttendance:()=>void;openCases:()=>void;
-  openReady:()=>void;openMissing:()=>void;openNotes:()=>void;openPrepared:()=>void;openLog:()=>void;openWelcome:()=>void;
+  openReady:()=>void;openMissing:()=>void;openNotes:()=>void;openPrepared:()=>void;
 };
-export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,onSound,scope,classLabel,selectedMetric,teacher,channels,activeChannel,switchLocked,refreshLocked,onChannel,onRefresh,ready,missing,notes,notesStudents,prepared,total,gradeAverage,attendanceAverage,cases,studentsWithCases,openStudents,openGrades,openAttendance,openCases,openReady,openMissing,openNotes,openPrepared,openLog,openWelcome}:OperationsRoomProps) {
+export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,onSound,scope,classLabel,selectedMetric,teacher,channels,activeChannel,switchLocked,refreshLocked,onChannel,onRefresh,ready,missing,notes,notesStudents,prepared,total,gradeAverage,attendanceAverage,cases,studentsWithCases,openStudents,openGrades,openAttendance,openCases,openReady,openMissing,openNotes,openPrepared}:OperationsRoomProps) {
   const state=busy?"loading":phase;
   const [showActivity,setShowActivity]=useState(false);
   const active=state==="preparing"||state==="loading";
@@ -100,9 +100,7 @@ export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,o
         <button type="button" className="ops-compact-action ops-refresh-action" title="تحديث البيانات" aria-label={busy?"جارٍ تحديث البيانات":"تحديث البيانات"} disabled={refreshLocked} onClick={onRefresh}><Icon name="refresh"/><span>تحديث</span></button>
         <button type="button" className="ops-compact-action ops-audio" title={sound?"كتم صوت الاتصال":"تشغيل صوت الاتصال"} aria-label={sound?"كتم صوت الاتصال":"تشغيل صوت الاتصال"} aria-pressed={sound} onClick={onSound}><Icon name={sound?"volume":"mute"}/></button>
         <button type="button" className="ops-compact-action" aria-expanded={showActivity} aria-controls="ops-compact-history" onClick={()=>setShowActivity(v=>!v)}><Icon name="clock"/><span>النشاط</span><span className="ops-chevron" aria-hidden="true">{showActivity?"−":"+"}</span></button>
-        <button type="button" className="ops-compact-action ops-welcome-action" onClick={openWelcome} disabled={busy}><Icon name="chat"/><span>الترحيب</span></button>
-        <button type="button" className="ops-compact-action ops-log-action" onClick={openLog} disabled={busy}><Icon name="note"/><span>التوثيق</span></button>
-      </div>
+        </div>
     </header>
     <div className="ops-compact-metrics" aria-label="مؤشرات الفصل المختار والاتصال">
       {metrics.map(m=><button type="button" key={m.id} className={`ops-compact-metric metric-${m.tone}`} disabled={busy||m.disabled} aria-pressed={selectedMetric===m.id} onClick={m.onClick}>
