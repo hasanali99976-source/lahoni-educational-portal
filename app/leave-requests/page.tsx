@@ -458,14 +458,18 @@ export default function FamilyBridgePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function submitLogin(e: FormEvent) {
+  async function submitLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (loginBusy) return;
-    const name = loginName.trim();
+    // Read the submitted fields directly so browser password managers are supported.
+    const fields = new FormData(e.currentTarget);
+    const name = String(fields.get("username") ?? "").trim();
+    const password = String(fields.get("password") ?? "");
+    if (!name || !password) { setLoginError("أدخل اسم المعلم والرقم السري"); return; }
     if (name.includes("صادق") && name.includes("الخلف")) { setLoginError("مركز الاتصالات لمعلمي المواد؛ معلم الغياب يدخل بوابة الغياب"); return; }
     setLoginError(""); setLoginBusy(true);
     try {
-      const res = await fetch("/api/teacher-login", { method: "POST", credentials: "include", cache: "no-store", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ name, password: loginPassword }) });
+      const res = await fetch("/api/teacher-login", { method: "POST", credentials: "include", cache: "no-store", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ name, password }) });
       const data = await res.json().catch(() => null);
       if (!res.ok) { setLoginError(data?.message || "اسم المعلم أو الرقم السري غير صحيح"); return; }
       if (data?.isAbsenceOfficer) { setLoginError("مركز الاتصالات لمعلمي المواد؛ معلم الغياب يدخل بوابة الغياب"); return; }
@@ -760,6 +764,7 @@ export default function FamilyBridgePage() {
             </div>
           </div>
           <form className="bridge-login" onSubmit={submitLogin}>
+            <div className="bridge-login-panel">
             <div className="bridge-login-heading">
               <div className="bridge-login-station">
                 <div className="bridge-login-signal" aria-hidden="true">
@@ -776,11 +781,12 @@ export default function FamilyBridgePage() {
               <h2>تسجيل دخول المعلم</h2>
             </div>
             <p>سجّل الدخول ببيانات حسابك في بوابة المعلم للوصول إلى مركز الاتصالات.</p>
-            <label>اسم المعلم<input value={loginName} onChange={(e) => { setLoginName(e.target.value); setLoginError(""); }} autoComplete="username" autoFocus required placeholder="اكتب اسم المعلم" /></label>
-            <label>الرقم السري<span className="bridge-password"><input type={showPassword ? "text" : "password"} value={loginPassword} onChange={(e) => { setLoginPassword(e.target.value); setLoginError(""); }} autoComplete="current-password" required placeholder="اكتب الرقم السري" /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "إخفاء" : "إظهار"}</button></span></label>
+            <label>اسم المعلم<input name="username" value={loginName} onChange={(e) => { setLoginName(e.target.value); setLoginError(""); }} autoComplete="username" autoFocus required placeholder="اكتب اسم المعلم" /></label>
+            <label>الرقم السري<span className="bridge-password"><input name="password" type={showPassword ? "text" : "password"} value={loginPassword} onChange={(e) => { setLoginPassword(e.target.value); setLoginError(""); }} autoComplete="current-password" required placeholder="اكتب الرقم السري" /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "إخفاء" : "إظهار"}</button></span></label>
             {loginError && <p className="bridge-login-error" role="alert">{loginError}</p>}
-            <button className="bridge-login-submit" disabled={loginBusy || !loginName.trim() || !loginPassword}>{loginBusy ? "جارٍ فتح مركز الاتصالات…" : "دخول مركز الاتصالات"}</button>
+            <button className="bridge-login-submit" disabled={loginBusy}>{loginBusy ? "جارٍ فتح مركز الاتصالات…" : "دخول مركز الاتصالات"}</button>
             <small>هذا الدخول للمعلمين فقط. يستقبل ولي الأمر الرسائل عبر واتساب.</small>
+            </div>
           </form>
         </section>
       ) : lastLoaded === null ? (
