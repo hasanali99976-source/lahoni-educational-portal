@@ -3,10 +3,11 @@
 import {useState,type FormEvent,type ReactNode} from "react";
 import "./student-entry-current.css";
 
-type IconName="student"|"user"|"key"|"arrow"|"chart"|"check"|"note"|"award";
+type IconName="student"|"user"|"key"|"arrow"|"chart"|"check"|"note"|"award"|"home";
 function EntryIcon({name}:{name:IconName}){
  const paths:Record<IconName,ReactNode>={
 
+  home:<><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></>,
   student:<><path d="m2 9 10-5 10 5-10 5-10-5ZM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></>,
   user:<><circle cx="12" cy="8" r="3.2"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></>,
   key:<><rect x="4" y="9" width="16" height="12" rx="2.5"/><path d="M8 9V7a4 4 0 1 1 8 0v2M12 14v3"/></>,
@@ -19,16 +20,16 @@ function EntryIcon({name}:{name:IconName}){
  return <svg className="gateway-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 const paths = [
- {id:"grades",label:"التحصيل",name:"التحصيل والدرجات",description:"تعرّف على درجات الوحدات، ونسب التحصيل، وتفاصيل عناصر التقييم.",tone:"teal"},
- {id:"attendance",label:"الانضباط",name:"الحضور والانضباط",description:"راجع سجل حضورك وغيابك وتأخرك، ومؤشر الانضباط الدراسي.",tone:"gold"},
- {id:"notes",label:"المتابعة",name:"الملاحظات والتقارير",description:"اطّلع على ملاحظات معلميك وتوجيهاتهم ومتابعتك الأكاديمية.",tone:"blue"},
- {id:"certificates",label:"الإنجازات",name:"الشهادات والإنجازات",description:"استعرض شهادات التحصيل والإنجازات المتاحة لك بعد تسجيل الدخول.",tone:"violet"}
+ {id:"grades",label:"التحصيل",name:"التحصيل والدرجات",description:"درجات الوحدات وتفاصيل الرصد",tone:"teal"},
+ {id:"attendance",label:"الانضباط",name:"الحضور والانضباط",description:"سجل الحضور والغياب والتأخر",tone:"gold"},
+ {id:"notes",label:"المتابعة",name:"الملاحظات والتقارير",description:"ملاحظات المعلمين والتوجيهات",tone:"blue"},
+ {id:"certificates",label:"الإنجازات",name:"الشهادات والإنجازات",description:"الشهادات والإنجازات الدراسية",tone:"violet"}
 ] as const;
 
 export default function StudentEntry({code,loading,message,onCodeChange,onSubmit}:{code:string;loading:boolean;message:string;onCodeChange:(value:string)=>void;onSubmit:(event:FormEvent)=>void}){
- const [selectedPath,setSelectedPath]=useState<(typeof paths)[number]["id"]>("grades");
- const activePath=paths.find(path=>path.id===selectedPath)||paths[0];
- return <main className="gateway-entry" dir="rtl" data-path={activePath.tone}>
+ const [selectedPath,setSelectedPath]=useState<(typeof paths)[number]["id"]|null>(null);
+ const activePath=paths.find(path=>path.id===selectedPath);
+ return <main className="gateway-entry" dir="rtl" data-path={activePath?.tone||"gold"}>
    <header className="gateway-brand">
      <div className="gateway-logo-pair">
        <span className="gateway-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span>
@@ -39,30 +40,27 @@ export default function StudentEntry({code,loading,message,onCodeChange,onSubmit
    <div className="gateway-stage">
      <section className="gateway-welcome" aria-labelledby="student-entry-title">
        <h1 id="student-entry-title">بوابة الطالب <em>وولي الأمر</em></h1>
-       <p>رحلتك نحو المعرفة والإنجاز تبدأ هنا.</p>
      </section>
      <section className="gateway-access" data-code-state={loading?"checking":message?"error":code.trim()?"entered":"idle"} aria-labelledby="student-login-title">
        <header className="gateway-access-head">
          <span className="gateway-avatar" aria-hidden="true"/>
-         <div><h2 id="student-login-title">ابدأ رحلتك</h2><p>تسجيل الدخول بكود الطالب</p></div>
+         <div><h2 id="student-login-title">تسجيل الدخول</h2></div>
        </header>
        <form className="gateway-form" onSubmit={onSubmit}>
-         <label htmlFor="student-access-code">كود الطالب</label>
+         <div className="gateway-form-caption"><label htmlFor="student-access-code">كود الطالب</label><small className="gateway-help" id="student-entry-help">الكود المعتمد من المدرسة</small></div>
          <div className="gateway-field"><span className="gateway-key"><EntryIcon name="key"/></span><input id="student-access-code" name="accessCode" value={code} onChange={e=>onCodeChange(e.target.value)} placeholder="TH1001" autoCapitalize="characters" autoComplete="off" inputMode="text" enterKeyHint="go" spellCheck={false} dir="ltr" disabled={loading} aria-invalid={!!message} aria-describedby={message?"student-entry-error":"student-entry-help"}/></div>
-         <small className="gateway-help" id="student-entry-help">استخدم الكود المعتمد من إدارة المدرسة.</small>
          {message&&<p id="student-entry-error" className="gateway-error" role="alert">{message}</p>}
-         <button type="submit" className="gateway-submit" disabled={loading} aria-busy={loading}>{loading?<span className="gateway-spinner" aria-hidden="true"/>:null}<span>{loading?"جارٍ التحقق…":"دخول بوابة الطالب"}</span>{!loading&&<span className="gateway-submit-arrow"><EntryIcon name="arrow"/></span>}</button>
+         <button type="submit" className="gateway-submit" disabled={loading} aria-busy={loading}>{loading?<span className="gateway-spinner" aria-hidden="true"/>:null}<span>{loading?"جارٍ التحقق…":"دخول البوابة"}</span>{!loading&&<span className="gateway-submit-arrow"><EntryIcon name="arrow"/></span>}</button>
        </form>
-       <aside className="gateway-support"><EntryIcon name="note"/><p><b>ليس لديك كود الدخول؟</b><span>يرجى التواصل مع إدارة المدرسة.</span></p></aside>
+       <aside className="gateway-support"><EntryIcon name="note"/><p><b>ليس لديك كود؟</b><span>تواصل مع إدارة المدرسة.</span></p></aside>
      </section>
    </div>
-   <section className="gateway-discovery" aria-label="استكشف خدمات البوابة">
-     <div className="gateway-paths" role="group" aria-label="اختر قسمًا لاستكشافه">
-       {paths.map(path=><button type="button" key={path.id} className={"gateway-path path-"+path.tone} aria-pressed={activePath.id===path.id} onClick={()=>setSelectedPath(path.id)}><span className="gateway-path-art" aria-hidden="true"/><b>{path.label}</b></button>)}
+   <nav className="gateway-discovery gateway-discovery-compact" aria-label="أقسام البوابة">
+     {activePath&&<div className="gateway-path-hint" role="status"><b>{activePath.name}</b><span>{activePath.description} بعد الدخول</span></div>}
+     <div className="gateway-paths">
+       <a className="gateway-path path-home" href="/" aria-label="الرئيسية — منصة بيت الموهبة والإبداع"><span className="gateway-path-art gateway-home-art"><EntryIcon name="home"/></span><b>الرئيسية</b></a>
+       {paths.map(path=><button type="button" key={path.id} className={"gateway-path path-"+path.tone} aria-pressed={activePath?.id===path.id} onClick={()=>setSelectedPath(current=>current===path.id?null:path.id)}><span className="gateway-path-art" aria-hidden="true"/><b>{path.label}</b></button>)}
      </div>
-     <div className={"gateway-path-info info-"+activePath.tone} aria-live="polite">
-       <small>استكشف البوابة</small><h3>{activePath.name}</h3><p>{activePath.description}</p>
-     </div>
-   </section>
+   </nav>
  </main>
 }
