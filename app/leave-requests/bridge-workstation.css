@@ -397,3 +397,81 @@
     padding:8px;
   }
 }
+
+/* Let the office photograph show through the console without fading text or borders.
+   Only background paint changes; no opacity on content containers and no blur/filter pass. */
+.bridge-page.bridge-desk-page .bridge-workspace .ws-ops-room.ops-compact{
+  background:linear-gradient(118deg,rgba(24,92,146,.84),rgba(22,125,145,.82) 56%,rgba(21,159,154,.84));
+}
+.bridge-desk-page .ops-compact .ops-compact-metric,
+.bridge-desk-page .ops-compact .ops-compact-metric[aria-pressed=true]{
+  background:linear-gradient(140deg,color-mix(in srgb,var(--metric-bg) 89%,transparent),color-mix(in srgb,var(--metric-end) 89%,transparent));
+}
+.bridge-desk-page .ops-compact .ops-operator{background:#164b716d}
+.bridge-desk-page .ops-compact .ops-channel-button{background:#e5f3ffe0}
+.bridge-desk-page .ops-compact .ops-channel-button[aria-pressed=true]{background:linear-gradient(135deg,#d7fff0e6,#8ce8d8e6)}
+.bridge-desk-page .ops-compact .ops-station-signal{background:linear-gradient(125deg,#ddfff0e3,#b4ebd5e3)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-content-panel,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-list,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head{
+  background:transparent;
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-head{
+  background:linear-gradient(110deg,rgba(32,90,138,.86),rgba(23,137,147,.84));
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view:not(:disabled):not([aria-selected=true]):hover{
+  background:color-mix(in srgb,var(--tab-bg) 85%,transparent);
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view[aria-selected=true],
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view[aria-selected=true]:not(:disabled):hover{
+  background:linear-gradient(120deg,color-mix(in srgb,var(--tab-deep) 92%,transparent),color-mix(in srgb,var(--tab-selected) 92%,transparent));
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-tools{
+  background:linear-gradient(105deg,#e9f5fbd3,#d9edf0d3);
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-search,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-select select{
+  background:#ffffffe8;
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-tools{background:#e8f3f7d4}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-student{background:linear-gradient(120deg,#235b96ed,#287eafed)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-grade{background:linear-gradient(120deg,#6743a5ed,#835ac0ed)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-attendance{background:linear-gradient(120deg,#08758ded,#1795abed)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-notes,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-welcomeCode{background:linear-gradient(120deg,#ffe09bdf,#ecc069e0)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-contact{background:linear-gradient(120deg,#087854ed,#159e70ed)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:nth-child(even){
+  background:transparent;
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:hover,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:focus-within,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card.sel{
+  background:#d5f4f124;
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-identity{
+  background:linear-gradient(125deg,#dcecf9d6,#cbdff2d6);
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-module,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card[data-contact=missing] .ws-queue-contact,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card[data-contact=unknown] .ws-queue-contact{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--cell-start) 82%,transparent),color-mix(in srgb,var(--cell-end) 84%,transparent));
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:nth-child(even) .ws-queue-module,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:nth-child(even) .ws-queue-contact{
+  background:linear-gradient(140deg,color-mix(in srgb,var(--cell-start) 87%,transparent),color-mix(in srgb,var(--cell-start) 82%,transparent));
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-module:hover,
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact:hover{
+  background:linear-gradient(130deg,color-mix(in srgb,var(--cell-end) 92%,transparent),color-mix(in srgb,var(--cell-start) 90%,transparent));
+}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-entry{background:#fff6e3e8}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-entry.referral{background:#ffe7ede8}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.ok{background:#b1e7cae8}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.no{background:#f7bccbe8}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.unknown{background:#ffdf9ee8}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-pagination{background:#e4f0f5d6}
