@@ -1,0 +1,205 @@
+/* Authenticated bridge: a light operator console and a single contact queue.
+   All feedback is derived from the existing session/data; no polling or new reads. */
+.bridge-page.bridge-desk-page{--desk-ink:#173a50;--desk-muted:#536e80;--desk-teal:#087f83;--desk-line:#d0e2e8;background:linear-gradient(145deg,#eff7fb,#dfefef 72%,#e5f3f7)}
+.bridge-page.bridge-desk-page .bridge-desk-hero{background:linear-gradient(105deg,#0c3c60,#117a84);border-color:#52adb4;border-bottom:2px solid #e3bb64;box-shadow:0 4px 10px #153e5020}
+.bridge-page.bridge-desk-page .bridge-workspace{background:transparent;border:0;padding:8px;box-shadow:none;gap:10px;color:var(--desk-ink)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-ops-room.ops-compact{background:#f8fcfd;color:var(--desk-ink);border:1px solid #bfd9e1;border-top:3px solid #13a9a6;border-radius:13px;padding:10px;box-shadow:0 5px 14px #14475b0d;overflow:visible}
+.bridge-desk-page .ops-compact .ops-workstation{display:grid;grid-template-columns:minmax(155px,.88fr) minmax(250px,1.68fr) minmax(200px,1.1fr) auto;align-items:center;gap:12px;margin:0 0 9px;padding:0 0 9px;border-bottom:1px solid #d3e5e9}
+.bridge-desk-page .ops-compact .ops-operator{background:transparent;box-shadow:none;border:0;border-radius:0;padding:2px 8px 2px 0;border-inline-end:1px solid #d4e4ea;gap:9px}
+.bridge-desk-page .ops-compact .ops-operator-avatar{width:42px;height:42px;background:linear-gradient(145deg,#087d91,#12aa98);border:0;border-radius:11px;box-shadow:0 3px 7px #168a9128;color:#fff}
+.bridge-desk-page .ops-compact .ops-operator-avatar>.bridge-icon{width:25px;height:25px}
+.bridge-desk-page .ops-compact .ops-operator-name>small{color:#577d89;font-size:10px}
+.bridge-desk-page .ops-compact .ops-operator-name>strong{color:#133f5c;font-size:clamp(14px,1.15vw,18px);font-weight:900}
+.bridge-desk-page .ops-compact .ops-channel-workspace{gap:4px}
+.bridge-desk-page .ops-compact .ops-channel-caption{color:#356678;font-size:10px}
+.bridge-desk-page .ops-compact .ops-channel-caption>span>.bridge-icon{color:#168d93}
+.bridge-desk-page .ops-compact .ops-channel-caption>small{color:#607b88}
+.bridge-desk-page .ops-compact .ops-channel-tabs{gap:5px}
+.bridge-desk-page .ops-compact .ops-channel-button{background:#eaf3f7;color:#345b72;border:1px solid #c5dce6;box-shadow:none;border-radius:8px;min-height:40px;padding:6px 8px;justify-content:flex-start;transition:background .15s,box-shadow .15s}
+.bridge-desk-page .ops-compact .ops-channel-button[aria-pressed=true]{background:linear-gradient(120deg,#e1f8f4,#e9fbf7);color:#08666b;border-color:#65c5b7;box-shadow:inset 0 -2px #19a99e}
+.bridge-desk-page .ops-compact .ops-channel-button:not(:disabled):hover{filter:none;background:#d9f2f3;transform:none}
+.bridge-desk-page .ops-compact .ops-channel-label>small,.bridge-desk-page .ops-compact .ops-channel-button[aria-pressed=true] .ops-channel-label>small{color:#567687;font-size:10px}
+.bridge-desk-page .ops-compact .ops-channel-dot{background:#a7bdc9;border:0}
+.bridge-desk-page .ops-compact .ops-channel-button[aria-pressed=true] .ops-channel-dot{background:#19ad91;box-shadow:0 0 0 3px #18ae9126}
+.bridge-desk-page .ops-compact .ops-channel-check{background:#c6f1e6;color:#158b78}
+.bridge-desk-page .ops-compact .ops-channel-select{background:#fff;color:#174b62;border:1px solid #a4ced5;min-height:39px}
+.bridge-desk-page .ops-compact .ops-no-channel{color:#527386;border-color:#a8c9d3}
+.bridge-desk-page .ops-compact .ops-station-signal{display:flex;align-items:center;gap:8px;min-width:0;width:100%;background:#e9f7f5;border:1px solid #bce1d7;border-radius:9px;color:#176c64;padding:7px 8px;min-height:49px;align-self:center}
+.bridge-desk-page .ops-compact .ops-station-signal>div{display:grid;flex:1;gap:2px;min-width:0}
+.bridge-desk-page .ops-compact .ops-station-signal strong{color:#0e7165;font-size:12px;line-height:1.25;white-space:normal}
+.bridge-desk-page .ops-compact .ops-station-signal small{color:#507a78;font-size:10px}
+.bridge-desk-page .ops-signal-glyph{position:relative;display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;background:#d0f0e8;border-radius:50%;color:#087b72}
+.bridge-desk-page .ops-signal-glyph>.bridge-icon{width:19px;height:19px}
+.bridge-desk-page .ops-signal-glyph>i{position:absolute;inset-inline-end:-1px;bottom:0;width:9px;height:9px;border:2px solid #e9f7f5;border-radius:50%;background:#15a979;box-shadow:0 0 0 2px #2cba8d26}
+.bridge-desk-page .ops-mini-wave{display:flex;align-items:center;justify-content:flex-end;gap:2px;height:30px;flex:0 0 auto;padding:0 2px;opacity:.82}
+.bridge-desk-page .ops-mini-wave>i{display:block;width:3px;max-height:23px;background:#25afa4;border-radius:4px;transform:scaleY(.65);transform-origin:center}
+.bridge-desk-page .ops-mini-wave.moving>i{animation:workstation-signal .68s ease-in-out infinite alternate}
+.bridge-desk-page .ops-compact[data-phase=idle] .ops-mini-wave>i,.bridge-desk-page .ops-compact[data-phase=ready] .ops-mini-wave>i,.bridge-desk-page .ops-compact[data-phase=confirmed] .ops-mini-wave>i{animation:workstation-signal .75s ease-in-out 2 alternate}
+.bridge-desk-page .ops-compact[data-phase=loading] .ops-station-signal,.bridge-desk-page .ops-compact[data-phase=preparing] .ops-station-signal{background:#e5f3ff;border-color:#a9d6f0}
+.bridge-desk-page .ops-compact[data-phase=loading] .ops-station-signal strong,.bridge-desk-page .ops-compact[data-phase=preparing] .ops-station-signal strong{color:#205d9a}
+.bridge-desk-page .ops-compact[data-phase=error] .ops-station-signal{background:#fff1f3;border-color:#e5bbc5}
+.bridge-desk-page .ops-compact[data-phase=error] .ops-station-signal strong{color:#aa3049}
+.bridge-desk-page .ops-compact[data-phase=error] .ops-signal-glyph{background:#fadddf;color:#b43b53}
+.bridge-desk-page .ops-compact[data-phase=error] .ops-mini-wave,.bridge-desk-page .ops-compact[data-phase=error] .ops-signal-glyph>i{display:none}
+@keyframes workstation-signal{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.bridge-desk-page .ops-compact .ops-workstation .ops-compact-actions{gap:5px}
+.bridge-desk-page .ops-compact .ops-workstation .ops-compact-action{background:#fff;color:#315a70;border:1px solid #c2dae4;border-radius:7px;box-shadow:0 1px 2px #17475b09;min-height:36px;font-size:11px}
+.bridge-desk-page .ops-compact .ops-workstation .ops-compact-action:hover{background:#e3f5f5;color:#087479;border-color:#84c6c7}
+.bridge-desk-page .ops-compact .ops-workstation .ops-compact-action>.bridge-icon{color:#258c9c}
+.bridge-desk-page .ops-compact .ops-workstation .ops-audio[aria-pressed=true]{background:#dff7ec;color:#117453;border-color:#a0dac2}
+.bridge-desk-page .ops-compact .ops-workstation .ops-audio[aria-pressed=false]{background:#f0f5f7;color:#607988}
+.bridge-desk-page .ops-compact .ops-compact-metrics{gap:7px}
+.bridge-desk-page .ops-compact .ops-compact-metric{--m-fg:#176d9e;--m-tint:#e5f2fc;--m-accent:#3e92c5;--m-line:#c6dce9;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;isolation:isolate;min-height:75px;padding:8px 8px 7px;border:1px solid var(--m-line);border-top:3px solid var(--m-accent);border-radius:9px;background:linear-gradient(145deg,#fff 56%,var(--m-tint));color:var(--desk-ink);box-shadow:0 2px 5px #0f38530a;text-align:start;transition:box-shadow .16s,border-color .16s,transform .16s}
+.bridge-desk-page .ops-compact .ops-compact-metric:after{display:none}
+.bridge-desk-page .ops-compact .ops-compact-metric.metric-blue{--m-fg:#216cae;--m-tint:#edf6ff;--m-accent:#398fd2;--m-line:#bfd8ed}
+.bridge-desk-page .ops-compact .ops-compact-metric.metric-purple{--m-fg:#7445b3;--m-tint:#f3ecff;--m-accent:#9b6be4;--m-line:#dcd0ef}
+.bridge-desk-page .ops-compact .ops-compact-metric.metric-cyan{--m-fg:#087b91;--m-tint:#e5f8fa;--m-accent:#18aec3;--m-line:#b9e3e9}
+.bridge-desk-page .ops-compact .ops-compact-metric.metric-rose{--m-fg:#b73455;--m-tint:#fff1f4;--m-accent:#e05b7b;--m-line:#efcad5}
+.bridge-desk-page .ops-compact .ops-compact-metric.metric-amber{--m-fg:#9b6214;--m-tint:#fff6e2;--m-accent:#e5ad43;--m-line:#ebd9af}
+.bridge-desk-page .ops-compact .ops-compact-metric.metric-emerald{--m-fg:#15805a;--m-tint:#e4f8ed;--m-accent:#22b67b;--m-line:#bce4d0}
+.bridge-desk-page .ops-compact .ops-compact-metric.metric-orange{--m-fg:#ae5b23;--m-tint:#fff0e4;--m-accent:#e99955;--m-line:#f0d4bd}
+.bridge-desk-page .ops-compact .ops-compact-metric.metric-sky{--m-fg:#217699;--m-tint:#e7f5fc;--m-accent:#49a8cf;--m-line:#c3dfea}
+.bridge-desk-page .ops-compact .ops-compact-metric[aria-pressed=true]{outline:none;border-color:var(--m-accent);box-shadow:0 0 0 2px var(--m-accent),0 3px 10px #26475e13;background:var(--m-tint)}
+.bridge-desk-page .ops-compact .ops-compact-metric:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 5px 11px #22516920;border-color:var(--m-accent)}
+.bridge-desk-page .ops-compact .ops-compact-metric:focus-visible{outline:2px solid #179fce;outline-offset:2px}
+.bridge-desk-page .ops-compact .ops-compact-label{display:flex;align-items:center;gap:5px;color:#30536a;font-size:clamp(10px,.83vw,13px);font-weight:850;line-height:1.3}
+.bridge-desk-page .ops-metric-icon{width:25px;height:25px;border-radius:7px;background:var(--m-tint);display:grid;place-items:center;flex:none;color:var(--m-fg);border:1px solid var(--m-line)}
+.bridge-desk-page .ops-compact .ops-compact-label .bridge-icon{color:var(--m-fg);width:15px;height:15px}
+.bridge-desk-page .ops-compact .ops-compact-value{justify-content:space-between;gap:5px;align-items:baseline;margin-top:auto}
+.bridge-desk-page .ops-compact .ops-compact-value>strong{color:var(--m-fg);font-size:clamp(22px,1.8vw,30px);font-weight:900;line-height:1.15}
+.bridge-desk-page .ops-compact .ops-compact-value>small{color:#526f80;font-size:10px;text-align:end}
+.bridge-desk-page .ops-compact .ops-compact-track{height:5px;margin:0;background:var(--m-line);border-radius:6px}
+.bridge-desk-page .ops-compact .ops-compact-track>i{background:var(--m-accent)}
+.bridge-desk-page .ops-compact .ops-compact-history{background:#f1f8fb;border-color:#cbdfe7;color:#214b63}
+.bridge-desk-page .ops-compact .ops-compact-history-title,.bridge-desk-page .ops-compact .ops-compact-history-title b{color:#27566a}
+.bridge-desk-page .ops-compact .ops-compact-history-title>span{color:#587584}
+.bridge-desk-page .ops-compact .ops-compact-events .ops-event{background:white;border-color:#cbdfe7;color:#214b63}
+.bridge-desk-page .ops-compact .ops-event strong{color:#214b63}
+.bridge-desk-page .ops-compact .ops-event small,.bridge-desk-page .ops-compact .ops-event time,.bridge-desk-page .ops-compact .ops-no-event{color:#5c7587}
+/* Two clear horizontal levels: destination tabs, then common list controls. */
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory{background:#fff;border:1px solid #c0dae3;border-radius:12px;box-shadow:0 5px 12px #173b4f0a;padding:0 0 5px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar{display:grid;grid-template-columns:1fr;align-items:stretch;gap:0;padding:0;background:#fff;color:var(--desk-ink);border:0;border-bottom:1px solid #d5e4ea}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;width:100%;padding:7px 11px;border-bottom:1px solid #dce9ee;background:#fff}
+.bridge-desk-page .ws-queue-heading{display:flex;align-items:center;gap:8px;min-width:0}
+.bridge-desk-page .ws-queue-heading-marker{display:grid;place-items:center;width:35px;height:35px;background:#e2f6f3;border:1px solid #b5e3dc;color:#0d8484;border-radius:9px;flex:none}
+.bridge-desk-page .ws-queue-heading-marker .bridge-icon{width:22px;height:22px}
+.bridge-desk-page .ws-queue-heading>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-head h2{color:#1a4862;font-size:15px;font-weight:900;line-height:1.3;white-space:normal}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-head .ws-count{background:#eaf4f8;color:#34677d;border:1px solid #caddE6;padding:4px 8px;font-size:11px;line-height:1.3}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-head .ws-count b{color:#165b7b;font-size:12px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-views{display:flex;align-items:center;gap:3px;background:#edf5f8;border:1px solid #d2e5ec;border-radius:9px;padding:3px;flex:0 1 auto}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view{background:transparent;border:1px solid transparent;box-shadow:none;color:#345e75;border-radius:6px;min-height:35px;font-size:12px;min-width:125px;white-space:nowrap;padding:5px 10px;gap:6px;transition:background .16s,color .16s,box-shadow .16s}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view>.bridge-icon{color:#478da9;width:16px;height:16px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view.primary-welcome>.bridge-icon{color:#aa741a}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view.primary-log>.bridge-icon{color:#5578b2}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view[aria-pressed=true]{background:linear-gradient(120deg,#147da1,#0b9289);color:white;border-color:#137b91;box-shadow:0 2px 5px #184d6825,inset 0 -2px #b6e8db}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view[aria-pressed=true]>.bridge-icon{color:#fff}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view:not(:disabled):not([aria-pressed=true]):hover{background:white;color:#086f84;border-color:#bbdfe7;transform:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-tools{display:grid;align-items:end;grid-template-columns:minmax(170px,1.65fr) minmax(100px,.9fr) minmax(125px,1fr) minmax(120px,1fr) auto;gap:7px;padding:7px 11px;width:100%;min-width:0;background:#f4f9fb}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory.ws-view-log .ws-tools{grid-template-columns:minmax(160px,1.5fr) minmax(110px,.8fr) auto}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-select>span{display:block;text-align:start;color:#577586;font-size:10px;font-weight:800;padding-inline-start:3px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-search,.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-select select{height:34px;min-height:34px;background:#fff;border:1px solid #c8dfe8;border-radius:7px;color:#214b62;font:inherit;font-size:12px;font-weight:750;min-width:0}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-search .bridge-icon{width:17px;height:17px;color:#4792a4}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-search:focus-within,.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar select:focus-visible{border-color:#239cad;outline:2px solid #bee5e8;outline-offset:0}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-reset{min-height:34px;background:#e8f3f6;color:#246178;border:1px solid #c6dce5;gap:5px;border-radius:7px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-reset .bridge-icon{width:13px;height:13px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-reset:disabled{opacity:.5}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-tools{background:#fff;border-bottom:0;padding:4px 11px;min-height:26px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-tools .ws-status-key{color:#567385;font-size:10px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-tools .ws-page-quick button{min-height:25px;color:#22667d;background:#edf6f8;border:1px solid #c5dfe6}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-tools .ws-page-quick button:disabled{opacity:.5}
+/* Shared column grid; students are rows, not cards inside cards. */
+.bridge-page.bridge-desk-page .bridge-workspace :is(.ws-list-head,.ws-queue-card).ws-queue-all{--list-cols:minmax(168px,1.18fr) minmax(112px,.72fr) minmax(202px,1.40fr) minmax(166px,1.30fr) minmax(176px,1fr);grid-template-columns:var(--list-cols)}
+.bridge-page.bridge-desk-page .bridge-workspace :is(.ws-list-head,.ws-queue-card).ws-queue-welcome{--list-cols:minmax(180px,1.2fr) minmax(165px,1.2fr) minmax(188px,1fr);grid-template-columns:var(--list-cols)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head{display:grid;gap:0;margin:0 9px;padding:0;background:#eaf3f7;border:1px solid #c9dfe8;border-radius:8px 8px 0 0;box-shadow:none;overflow:hidden}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head>div{--head-color:#315c76;display:flex;align-items:center;justify-content:center;gap:5px;min-height:35px;padding:5px 8px;background:transparent;border:0;border-inline-end:1px solid #d6e7ed;border-top:3px solid var(--head-accent,#4b98c2);border-radius:0;color:var(--head-color);font-size:12px;font-weight:900;text-align:center}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-student{--head-color:#235c85;--head-accent:#4b9bd4;justify-content:flex-start}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-grade{--head-color:#7546a6;--head-accent:#a07bd2}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-attendance{--head-color:#087c90;--head-accent:#23b2c7}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-notes,.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-welcomeCode{--head-color:#91601b;--head-accent:#e2af57}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head .ws-list-head-contact{--head-color:#087454;--head-accent:#38b887;border-inline-end:0}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-list{display:flex;flex-direction:column;gap:0;margin:0 9px;padding:0;border:1px solid #c9dfe8;border-top:0;border-radius:0 0 8px 8px;overflow:hidden;background:#fff;list-style:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card{display:grid;position:relative;gap:0;padding:0;border:0;border-bottom:1px solid #dce9ef;min-height:90px;align-items:stretch;border-radius:0;background:#fff;box-shadow:none;transform:none;transition:background .16s,box-shadow .16s}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:last-child{border-bottom:0}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:nth-child(even){background:#f5f9fb}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:hover,.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:focus-within,.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card.sel{background:#effaf9;box-shadow:inset 3px 0 #55b8bc;transform:none;border-color:#c3e3e1}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-identity{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;padding:8px 9px;background:transparent;border:0;border-inline-end:1px solid #e1ebef;border-radius:0;min-width:0;box-shadow:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-student-seq{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border:1px solid #c3dce9;border-radius:6px;background:#eaf5fa;color:#286c94;font-size:11px;font-weight:900}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-student-button{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;color:#204b65;min-width:0;padding:5px 0;flex:1;min-height:35px;text-align:start}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-name{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-name>b{color:#173f5c;font-size:14px;font-weight:900;line-height:1.45;overflow-wrap:anywhere}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-name>small{color:#60788b;font-size:11px;font-weight:700}
+.bridge-desk-page .ws-open-profile{display:grid;place-items:center;flex:none;width:21px;height:25px;border-radius:5px;color:#438da4;transition:background .15s}
+.bridge-desk-page .ws-open-profile>.bridge-icon{width:15px;height:15px}
+.bridge-desk-page .ws-student-button:hover .ws-open-profile{background:#d6efed;color:#087a78}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-module,.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;background:transparent;border:0;border-inline-end:1px solid #e1ebef;padding:7px 9px;border-radius:0;box-shadow:none;transition:background .16s}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-module:hover{background:color-mix(in srgb,var(--surface,#eaf7fb) 42%,transparent);box-shadow:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact{border-inline-end:0;background:#f2faf6}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card[data-contact=missing] .ws-queue-contact{background:#fff8f8}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card[data-contact=unknown] .ws-queue-contact{background:#fffbf2}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact:hover{background:var(--surface);box-shadow:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-grade-main{display:flex;align-items:center;flex-direction:row;justify-content:space-between;gap:6px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-grade-main .ws-pct{font-size:20px;line-height:1.2;font-weight:900;padding:0;background:none;border:0;box-shadow:none;flex:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-grade-main .ws-bar{height:6px;max-width:none;min-width:0;flex:1;background:#e4e1eb}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-grade-sub{color:#5c7183;font-size:10px;line-height:1.3;justify-content:space-between;gap:4px;flex-wrap:wrap;text-align:start}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-grade-sub bdi{color:#35556e;font-weight:800}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-all-detail{background:transparent;border:0;min-height:22px;margin:0;padding:1px 0;justify-content:flex-start;text-align:start;font-size:10.5px;font-weight:850}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-all-detail.grade-detail{color:#7850aa}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-all-detail.attendance-detail{color:#0d8192}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-all-detail:hover{background:transparent;text-decoration:underline}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-all-detail>.bridge-icon:last-child{margin-inline-start:0}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-attendance-cell{gap:4px;align-content:center}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-attendance-top strong{font-size:18px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-attendance-top small{font-size:10px;color:#5e7788}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-attendance-cell .ws-bar{height:6px;background:#d7e9eb}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-cases{gap:3px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-cases i{min-height:24px;font-size:10px;gap:3px;line-height:1.2;padding:3px 4px;border-radius:5px;background:#f1f5f7;color:#607b88;border:1px solid #dbe6ea}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-cases i b{font-size:12px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-cases .case-absent.has-case,.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-cases .case-escaped.has-case{background:#ffe8ed;color:#b53156;border-color:#f1c6d1}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-cases .case-late.has-case{background:#fff2d5;color:#976016;border-color:#f0dcae}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-cases .case-excused.has-case{background:#f1e8fc;color:#7446a6;border-color:#decdf1}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-compact{gap:3px;justify-content:center}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-entry{background:#fff9ee;border:0;border-inline-start:3px solid #e3ac53;border-radius:4px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-entry.referral{background:#fff1f4;border-inline-start-color:#dd6683}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-entry.alert{background:#fff8e5;border-inline-start-color:#dcb23e}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-item{padding:4px 6px;gap:2px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;justify-content:space-between;font-size:10px;line-height:1.4;color:#96601d}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-meta>b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-meta>time{font-size:9.5px;color:#678292}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-content{font-size:11px;line-height:1.45;-webkit-line-clamp:1;color:#416076}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-status{font-size:9.5px;line-height:1.2}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-open{background:transparent;border:0;min-height:21px;padding:1px 2px;justify-content:flex-start;color:#94621f;font-size:10.5px!important}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-open:hover{background:transparent;text-decoration:underline}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-none{color:#718a98;padding:4px 0;text-align:start}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone-cell{justify-items:start;gap:2px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;width:auto;min-height:21px;background:transparent;border:0;padding:0 1px;color:#16784e;font-size:11px;font-weight:900;text-align:start}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.no{background:transparent;color:#b13e54}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.unknown{background:transparent;color:#986716}
+.bridge-desk-page .ws-contact-signal{display:flex;align-items:flex-end;gap:2px;height:13px;flex:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-contact-signal>i{display:block;position:static;width:3px;border:0;border-radius:2px;height:5px;background:currentColor;box-shadow:none;opacity:.75}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-contact-signal>i:nth-child(2){height:8px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-contact-signal>i:nth-child(3){height:12px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.no .ws-contact-signal>i:not(:first-child),.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.unknown .ws-contact-signal>i:not(:first-child){opacity:.18}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:hover .ws-phone.ok .ws-contact-signal>i{animation:workstation-signal .65s ease-in-out 2 alternate;transform-origin:bottom}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:hover .ws-phone.ok .ws-contact-signal>i:nth-child(2){animation-delay:90ms}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card:hover .ws-phone.ok .ws-contact-signal>i:nth-child(3){animation-delay:180ms}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone-cell>small{font-size:10px;color:#8b5960;text-align:start}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-row-actions{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.86fr);gap:5px;width:100%;max-width:none;flex:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-row-actions>button{min-height:32px;padding:5px 6px;border-radius:6px;font-size:11px!important;font-weight:900;white-space:nowrap;gap:4px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-row-actions>button>.bridge-icon{width:14px;height:14px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-wa-btn:not(:disabled){background:linear-gradient(120deg,#119b69,#087c57);border:1px solid #159064;box-shadow:0 2px 4px #17815320}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-wa-btn:disabled{background:#eff3f4;color:#80929a;border:1px solid #d9e2e5;box-shadow:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-wa-btn:not(:disabled):hover{background:#0aad75;transform:translateY(-1px)}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-row-actions>.ws-welcome-row-btn{background:#fff7e2;color:#95621d;border:1px solid #e7d3a5;box-shadow:none}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-row-actions>.ws-welcome-row-btn:hover{background:#fff0c9}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card.ws-queue-welcome .ws-row-actions{grid-template-columns:1fr}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-local-prepared{background:#fff4d8;color:#95621e;border:1px solid #eed4a0;padding:3px 4px;font-size:9.5px}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-student-code bdi{background:#fff4dc;color:#856221;border-color:#e9d5a5}
+.bridge-page.bridge-desk-page .bridge-workspace .ws-pagination{color:#587383;padding:7px 11px 2px;background:#fff}
+@media(max-width:1200px){.bridge-desk-page .ops-compact .ops-workstation{grid-template-columns:minmax(155px,.8fr) minmax(0,1.55fr);gap:8px}.bridge-desk-page .ops-compact .ops-workstation .ops-compact-actions{grid-column:auto;justify-content:flex-end}.bridge-desk-page .ops-compact .ops-workstation .ops-compact-action{flex:0 1 auto}.bridge-desk-page .ops-compact .ops-compact-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.bridge-desk-page .ops-compact .ops-compact-metric{min-height:65px}}
+@media(min-width:1081px){.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-identity,.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact,.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-q-welcomeCode{grid-column:auto}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-module-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0!important;border:0;min-height:0}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact .ws-phone-cell{max-width:none}}
+@media(max-width:1080px){.bridge-page.bridge-desk-page .bridge-workspace .ws-list-head{display:none}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-list{margin:0 7px;gap:7px;border:0;background:transparent;overflow:visible}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card{border:1px solid #cadfe8;border-radius:8px;padding:5px;gap:0;min-height:0}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card.ws-queue-all{grid-template-columns:repeat(3,minmax(0,1fr))}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card.ws-queue-welcome{grid-template-columns:1fr 1fr}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-identity{grid-column:1/-1;border-inline-end:0;border-bottom:1px solid #e2eef1;padding:5px 6px}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-module{padding:7px 6px}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-module-title{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;min-height:0;padding:0 0 3px!important;border:0;font-size:10px;text-align:start;justify-content:flex-start}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;grid-column:1/-1;border:0;border-top:1px solid #dceae8;padding:5px 6px;gap:6px}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact>.ws-queue-module-title{display:none}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact .ws-row-actions{flex:1;max-width:300px;min-width:160px}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact .ws-phone-cell{max-width:none}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card.ws-queue-welcome .ws-q-welcomeCode{grid-column:1/-1}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact .ws-local-prepared{flex:0 1 auto}}
+@media(max-width:760px){.bridge-desk-page .ops-compact .ops-workstation{grid-template-columns:minmax(110px,.76fr) minmax(0,1.24fr);gap:7px}.bridge-desk-page .ops-compact .ops-station-signal{grid-column:1/-1}.bridge-desk-page .ops-compact .ops-workstation .ops-compact-actions{grid-column:1/-1;justify-content:stretch}.bridge-desk-page .ops-compact .ops-workstation .ops-compact-action{flex:1}.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-head{flex-wrap:wrap;gap:6px;padding:6px 7px}.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-views{flex:1 1 100%;justify-content:space-between}.bridge-page.bridge-desk-page .bridge-workspace .ws-primary-view{flex:1;min-width:0;white-space:normal;min-height:36px;padding:5px 4px;font-size:11px}.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-tools,.bridge-page.bridge-desk-page .bridge-workspace .ws-directory.ws-view-log .ws-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px 7px}.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-search{grid-column:1/-1}.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-bar .ws-reset{grid-column:auto}.bridge-page.bridge-desk-page .bridge-workspace .ws-list-tools{padding:4px 7px}}
+@media(max-width:570px){.bridge-page.bridge-desk-page .bridge-workspace{padding:5px;gap:7px}.bridge-page.bridge-desk-page .bridge-workspace .ws-ops-room.ops-compact{padding:7px}.bridge-desk-page .ops-compact .ops-operator{gap:5px;padding:2px 5px 2px 0}.bridge-desk-page .ops-compact .ops-operator-avatar{width:34px;height:34px}.bridge-desk-page .ops-compact .ops-operator-avatar>.bridge-icon{width:21px;height:21px}.bridge-desk-page .ops-compact .ops-operator-name>strong{font-size:13px}.bridge-desk-page .ops-compact .ops-compact-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.bridge-desk-page .ops-compact .ops-compact-metric{padding:5px 4px;min-height:66px;gap:3px;border-radius:7px}.bridge-desk-page .ops-compact .ops-compact-label{font-size:9px;align-items:flex-start;gap:3px}.bridge-desk-page .ops-metric-icon{width:18px;height:18px;border-radius:4px}.bridge-desk-page .ops-compact .ops-compact-label .bridge-icon{width:12px;height:12px}.bridge-desk-page .ops-compact .ops-compact-value{flex-wrap:wrap;gap:2px}.bridge-desk-page .ops-compact .ops-compact-value>strong{font-size:20px}.bridge-desk-page .ops-compact .ops-compact-value>small{font-size:9px}.bridge-desk-page .ops-compact .ops-compact-track{height:3px}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card.ws-queue-all{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-q-attendance{border-inline-end:0}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-q-notes{grid-column:1/-1;border-top:1px solid #e2eef1;border-inline-end:0}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-note-content{-webkit-line-clamp:2}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-cases{grid-template-columns:repeat(2,minmax(0,1fr))}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact{flex-direction:column;align-items:stretch}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact .ws-row-actions{max-width:none;min-width:0;flex:none}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-row-actions>button{min-height:36px}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-heading-marker{width:29px;height:29px}.bridge-page.bridge-desk-page .bridge-workspace .ws-directory-head h2{font-size:13px}.bridge-page.bridge-desk-page .bridge-workspace .ws-list-tools .ws-status-key{font-size:9px}}
+@media(max-width:360px){.bridge-desk-page .ops-compact .ops-compact-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card.ws-queue-all{grid-template-columns:1fr}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-module{border-inline-end:0;border-bottom:1px solid #e1ebef}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-q-notes{border-top:0}.bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-queue-contact{border-top:0}}
+@media(prefers-reduced-motion:reduce){.bridge-desk-page .ops-mini-wave>i,.bridge-desk-page .ws-contact-signal>i{animation:none!important}.bridge-desk-page .ops-compact .ops-compact-metric,.bridge-desk-page .ws-open-profile,.bridge-desk-page .ws-primary-view{transition:none!important;transform:none!important}}
