@@ -171,3 +171,89 @@ html:has(.gateway-entry),body:has(.gateway-entry){margin:0;width:100%;min-height
    .gateway-entry .gateway-path-hint b,.gateway-entry .gateway-path-hint span { font-size:11px; }
  }
 }
+
+
+/* Student-only landing home, with an integrated identity strip and a full-width
+   access card. The public platform is deliberately not linked from this view. */
+@media screen {
+ .gateway-entry { grid-template-rows:minmax(0,1fr) auto; --access-column:clamp(410px,31.5vw,530px); }
+ .gateway-entry .gateway-stage { grid-template-columns:minmax(0,1fr) minmax(0,var(--access-column)); }
+ .gateway-entry .gateway-welcome { padding-top:clamp(30px,8vh,88px); }
+ .gateway-entry .gateway-access {
+   gap:13px;padding:clamp(16px,1.7vw,23px);
+   background:linear-gradient(155deg,#132447f7 0%,#1e3567ed 55%,#1b4e63eb);
+   border:1px solid #b8d7f8a6;border-bottom:4px solid #77e0c9;
+   border-top:2px solid #ffe0a0;border-radius:25px;
+   box-shadow:0 17px 43px #080e2e9e,0 0 0 4px #deeaff16,inset 0 1px 0 #eeeaff42;
+ }
+ .gateway-entry .gateway-access::before { border-radius:29px;inset:-5px; }
+ .gateway-entry .gateway-access .gateway-card-brand {
+   display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-content:stretch;gap:9px;min-width:0;
+   width:100%;max-width:none;margin:0;padding:10px 9px;
+   border:1px solid #e4fcfb;border-bottom:3px solid #d7b56a;border-radius:14px;
+   background:linear-gradient(135deg,#eefdfbec,#dceafaee 62%,#f8e6b9e8);
+   box-shadow:0 5px 11px #091c483e;
+ }
+ .gateway-entry .gateway-card-brand .gateway-logo {
+   width:clamp(43px,4.2vw,60px);height:clamp(43px,4.2vw,60px);border:1px solid #a8d5df;border-radius:11px;box-shadow:0 2px 0 #aacbde;
+ }
+ .gateway-entry .gateway-card-brand .gateway-brand-copy { text-align:center;display:grid;gap:2px;min-width:0; }
+ .gateway-entry .gateway-card-brand .gateway-brand-copy strong { font-size:clamp(13px,1.06vw,17px);color:#203e6d;font-weight:950; }
+ .gateway-entry .gateway-card-brand .gateway-brand-copy span { font-size:clamp(11px,.93vw,14px);color:#116d75;font-weight:850; }
+ .gateway-entry .gateway-card-brand .gateway-brand-copy small { font-size:clamp(10px,.73vw,12px);color:#416884;font-weight:700; }
+ .gateway-entry .gateway-access-head {
+   display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:1px 1px 10px;
+   border-bottom:1px solid #bcdaef45;
+ }
+ .gateway-entry .gateway-access-head>div { text-align:start;padding:0; }
+ .gateway-entry .gateway-access-head h2 { font-size:clamp(25px,2.35vw,36px);color:#fff; }
+ .gateway-entry .gateway-avatar { width:clamp(50px,4.6vw,65px);height:clamp(50px,4.6vw,65px);border-color:#ffedbe; }
+ .gateway-entry .gateway-form { grid-template-columns:minmax(0,1fr);gap:10px; }
+ .gateway-entry .gateway-form-caption { grid-column:1/-1; }
+ .gateway-entry .gateway-field { width:100%;min-height:57px; }
+ .gateway-entry .gateway-field input { padding-inline-end:30px; }
+ .gateway-entry .gateway-submit {
+   width:100%;min-height:55px;padding:9px 45px;margin:0;
+   background:linear-gradient(112deg,#fff0b9,#ffd276 55%,#ffc062);
+   font-size:16px;
+ }
+ .gateway-entry .gateway-submit-arrow { width:33px;height:34px;inset-inline-end:7px; }
+ .gateway-entry .gateway-submit-arrow .gateway-icon { width:20px;height:20px; }
+ .gateway-entry .gateway-error { grid-row:auto;grid-column:1/-1; }
+ .gateway-entry .gateway-support { padding-top:9px; }
+ .gateway-entry .gateway-discovery-compact .path-home { border-color:transparent;background:transparent;border-bottom-color:transparent; }
+ .gateway-entry .gateway-discovery-compact .path-home[aria-pressed=true] {
+   border-color:#ffdc82;background:linear-gradient(145deg,#fee6a626,#ffce7721);border-bottom-color:#e7bf6b;
+ }
+ .gateway-entry .gateway-discovery-compact .path-home[aria-pressed=false] b { color:#e3ebf6; }
+ @media(min-width:761px) and (max-width:1150px) {
+   .gateway-entry { --access-column:clamp(320px,39vw,390px); }
+   .gateway-entry .gateway-access .gateway-card-brand { gap:5px;padding:8px 7px; }
+   .gateway-entry .gateway-card-brand .gateway-logo { width:40px;height:40px; }
+ }
+ @media(min-width:761px) and (max-height:740px) {
+   .gateway-entry .gateway-welcome { padding-top:clamp(18px,6vh,45px); }
+   .gateway-entry .gateway-access { padding:12px;gap:9px; }
+   .gateway-entry .gateway-access .gateway-card-brand { padding:7px; }
+   .gateway-entry .gateway-card-brand .gateway-logo { width:41px;height:41px; }
+   .gateway-entry .gateway-access-head { padding-bottom:6px; }
+   .gateway-entry .gateway-access-head h2 { font-size:27px; }
+   .gateway-entry .gateway-avatar { width:43px;height:43px; }
+   .gateway-entry .gateway-form { gap:7px; }
+   .gateway-entry .gateway-field,.gateway-entry .gateway-submit { min-height:48px; }
+ }
+ @media(max-width:760px) {
+   .gateway-entry { padding:10px 12px 14px;gap:10px; }
+   .gateway-entry .gateway-stage { display:flex;flex-direction:column; }
+   .gateway-entry .gateway-welcome { padding-top:10px;min-height:132px; }
+   .gateway-entry .gateway-access { padding:13px;gap:9px; }
+   .gateway-entry .gateway-access .gateway-card-brand { padding:8px 6px;gap:5px;border-radius:12px; }
+   .gateway-entry .gateway-card-brand .gateway-logo { width:37px;height:37px; }
+   .gateway-entry .gateway-card-brand .gateway-brand-copy strong { font-size:12px; }
+   .gateway-entry .gateway-card-brand .gateway-brand-copy span { font-size:11px; }
+   .gateway-entry .gateway-card-brand .gateway-brand-copy small { font-size:10px; }
+   .gateway-entry .gateway-access-head h2 { font-size:25px; }
+   .gateway-entry .gateway-avatar { width:44px;height:44px; }
+   .gateway-entry .gateway-field,.gateway-entry .gateway-submit { min-height:50px; }
+ }
+}

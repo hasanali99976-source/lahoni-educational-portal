@@ -30,22 +30,20 @@ export default function StudentEntry({code,loading,message,onCodeChange,onSubmit
  const [selectedPath,setSelectedPath]=useState<(typeof paths)[number]["id"]|null>(null);
  const activePath=paths.find(path=>path.id===selectedPath);
  return <main className="gateway-entry" dir="rtl" data-path={activePath?.tone||"gold"}>
-   <header className="gateway-brand">
-     <div className="gateway-logo-pair">
-       <span className="gateway-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span>
-       <span className="gateway-logo"><img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/></span>
-     </div>
-     <div className="gateway-brand-copy"><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع</span><small>بوابة أستاذ لحوني التعليمية</small></div>
-   </header>
    <div className="gateway-stage">
      <section className="gateway-welcome" aria-labelledby="student-entry-title">
        <h1 id="student-entry-title">بوابة الطالب <em>وولي الأمر</em></h1>
      </section>
      <section className="gateway-access" data-code-state={loading?"checking":message?"error":code.trim()?"entered":"idle"} aria-labelledby="student-login-title">
-       <header className="gateway-access-head">
-         <span className="gateway-avatar" aria-hidden="true"/>
-         <div><h2 id="student-login-title">تسجيل الدخول</h2></div>
+       <header className="gateway-brand gateway-card-brand">
+         <span className="gateway-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span>
+         <div className="gateway-brand-copy"><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع</span><small>بوابة أستاذ لحوني التعليمية</small></div>
+         <span className="gateway-logo"><img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/></span>
        </header>
+       <div className="gateway-access-head">
+         <div><h2 id="student-login-title">تسجيل الدخول</h2></div>
+         <span className="gateway-avatar" aria-hidden="true"/>
+       </div>
        <form className="gateway-form" onSubmit={onSubmit}>
          <div className="gateway-form-caption"><label htmlFor="student-access-code">كود الطالب</label><small className="gateway-help" id="student-entry-help">الكود المعتمد من المدرسة</small></div>
          <div className="gateway-field"><span className="gateway-key"><EntryIcon name="key"/></span><input id="student-access-code" name="accessCode" value={code} onChange={e=>onCodeChange(e.target.value)} placeholder="TH1001" autoCapitalize="characters" autoComplete="off" inputMode="text" enterKeyHint="go" spellCheck={false} dir="ltr" disabled={loading} aria-invalid={!!message} aria-describedby={message?"student-entry-error":"student-entry-help"}/></div>
@@ -58,7 +56,7 @@ export default function StudentEntry({code,loading,message,onCodeChange,onSubmit
    <nav className="gateway-discovery gateway-discovery-compact" aria-label="أقسام البوابة">
      {activePath&&<div className="gateway-path-hint" role="status"><b>{activePath.name}</b><span>{activePath.description} بعد الدخول</span></div>}
      <div className="gateway-paths">
-       <a className="gateway-path path-home" href="/" aria-label="الرئيسية — منصة بيت الموهبة والإبداع"><span className="gateway-path-art gateway-home-art"><EntryIcon name="home"/></span><b>الرئيسية</b></a>
+       <button type="button" className="gateway-path path-home" aria-label="الرئيسية — بوابة الطالب" aria-pressed={!activePath} onClick={()=>setSelectedPath(null)}><span className="gateway-path-art gateway-home-art"><EntryIcon name="home"/></span><b>الرئيسية</b></button>
        {paths.map(path=><button type="button" key={path.id} className={"gateway-path path-"+path.tone} aria-pressed={activePath?.id===path.id} onClick={()=>setSelectedPath(current=>current===path.id?null:path.id)}><span className="gateway-path-art" aria-hidden="true"/><b>{path.label}</b></button>)}
      </div>
    </nav>
