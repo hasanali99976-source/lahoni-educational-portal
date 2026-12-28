@@ -47,15 +47,14 @@ const reasonLabels:Record<string,string>={no_whatsapp:"الرقم غير متا�
 type CompactMetric={id:string;label:string;value:string;detail?:string;icon:string;tone:string;disabled?:boolean;onClick:()=>void;percent?:number};
 type OperationsRoomProps={
   Icon:Glyph;busy:boolean;phase:ContactPhase;events:ContactEvent[];target:string;lastLoaded:number|null;
-  sound:boolean;onSound:()=>void;scope:string;classLabel:string;selectedMetric:string;
-  teacher:string;channels:Array<{workspaceKey:string;subjectName:string;gradeLabel:string}>;
-  activeChannel:string;switchLocked:boolean;refreshLocked:boolean;onChannel:(key:string)=>void;onRefresh:()=>void;
+  sound:boolean;onSound:()=>void;classLabel:string;selectedMetric:string;
+  refreshLocked:boolean;onRefresh:()=>void;
   ready:number|null;missing:number|null;notes:number;notesStudents:number;prepared:number;total:number;
   gradeAverage:number;attendanceAverage:number;cases:number;studentsWithCases:number;
   openStudents:()=>void;openGrades:()=>void;openAttendance:()=>void;openCases:()=>void;
   openReady:()=>void;openMissing:()=>void;openNotes:()=>void;openPrepared:()=>void;
 };
-export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,onSound,scope,classLabel,selectedMetric,teacher,channels,activeChannel,switchLocked,refreshLocked,onChannel,onRefresh,ready,missing,notes,notesStudents,prepared,total,gradeAverage,attendanceAverage,cases,studentsWithCases,openStudents,openGrades,openAttendance,openCases,openReady,openMissing,openNotes,openPrepared}:OperationsRoomProps) {
+export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,onSound,classLabel,selectedMetric,refreshLocked,onRefresh,ready,missing,notes,notesStudents,prepared,total,gradeAverage,attendanceAverage,cases,studentsWithCases,openStudents,openGrades,openAttendance,openCases,openReady,openMissing,openNotes,openPrepared}:OperationsRoomProps) {
   const state=busy?"loading":phase;
   const [showActivity,setShowActivity]=useState(false);
   const active=state==="preparing"||state==="loading";
@@ -74,25 +73,7 @@ export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,o
     {id:"prepared",label:"محادثات جُهزت",value:number(prepared),detail:"هذه الجلسة",icon:"chat",tone:"sky",onClick:openPrepared},
   ];
   return <section className="ws-ops-room ops-compact" data-phase={state} aria-label="مركز الاتصالات ومؤشرات التحصيل والمتابعة">
-    <header className="ops-compact-head ops-workstation">
-      <div className="ops-operator">
-        <span className="ops-operator-avatar" aria-hidden="true"><Icon name="headset"/></span>
-        <div className="ops-operator-name"><small>المعلم المسؤول</small><strong>{teacher||"—"}</strong></div>
-      </div>
-      <div className="ops-channel-workspace">
-        <div className="ops-channel-caption"><span><Icon name="book"/> قنوات المواد</span><small>{scope}</small></div>
-        {channels.length>0 ? <>
-          <div className={`ops-channel-tabs${channels.length>3?" is-many":""}`} role="group" aria-label="المواد المسندة">
-            {channels.map(channel=><button type="button" key={channel.workspaceKey} className="ops-channel-button" aria-pressed={activeChannel===channel.workspaceKey} disabled={switchLocked} onClick={()=>onChannel(channel.workspaceKey)}>
-              <span className="ops-channel-dot" aria-hidden="true"/><span className="ops-channel-label"><b>{channel.subjectName}</b><small>{channel.gradeLabel}</small></span>{activeChannel===channel.workspaceKey&&<span className="ops-channel-check"><Icon name="check"/></span>}
-            </button>)}
-          </div>
-          <select className={`ops-channel-select${channels.length>3?" is-many":""}`} aria-label="اختيار المادة المسندة" value={activeChannel} disabled={switchLocked} onChange={e=>onChannel(e.target.value)}>
-            {!channels.some(c=>c.workspaceKey===activeChannel)&&<option value="">اختر المادة</option>}
-            {channels.map(channel=><option key={channel.workspaceKey} value={channel.workspaceKey}>{channel.subjectName} · {channel.gradeLabel}</option>)}
-          </select>
-        </>:<span className="ops-no-channel">{busy?"جارٍ تحميل المواد…":"لا توجد مواد مسندة"}</span>}
-      </div>
+    <header className="ops-compact-head ops-workstation ops-control-strip">
       <div className="ops-compact-state ops-station-signal" aria-live="polite">
         <span className="ops-signal-glyph" aria-hidden="true"><Icon name={state==="error"?"alert":state==="confirmed"?"check":"headset"}/><i/></span>
         <div className="ops-signal-copy"><strong>{phaseLabels[state]}</strong><small>{target&&state!=="loading"?target:lastLoaded?`آخر تحديث: ${clock(lastLoaded)}`:"بانتظار البيانات"}</small><div className="ops-stage-rail" aria-label="مرحلة عملية التواصل">{["تجهيز","مراجعة","تأكيد"].map((label,i)=><span key={label} aria-current={operationStep===i?"step":undefined}><i/>{label}</span>)}</div></div><span className={`ops-mini-wave${active?" moving":""}`} aria-hidden="true">{[8,17,11,24,13,19,7].map((height,i)=><i key={i} style={{height,animationDelay:`${i*60}ms`}}/>)}</span>

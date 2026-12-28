@@ -704,6 +704,26 @@ export default function FamilyBridgePage() {
             <span>{needLogin === true ? "مدارس التهذيب · منصة بيت الموهبة والإبداع" : "مدارس التهذيب · جسر الأسرة والمعلم"}</span>
           </div>
         </div>
+        {needLogin===false&&<>
+          <div className="bridge-header-teacher">
+            <span className="bridge-header-avatar" aria-hidden="true"><Icon name="users"/></span>
+            <div><small>المعلم المسؤول</small><strong>{teacher||"—"}</strong></div>
+          </div>
+          <div className="bridge-header-channels">
+            <span className="bridge-header-channel-caption"><Icon name="book"/> المواد المسندة</span>
+            {subjects.length>0?<div className="bridge-header-channel-control">
+              <div className={`bridge-header-channel-tabs${subjects.length>3?" is-many":""}`} role="group" aria-label="المواد المسندة للمعلم">
+                {subjects.map(channel=><button type="button" key={channel.workspaceKey} className="bridge-header-channel" aria-pressed={active?.workspaceKey===channel.workspaceKey} disabled={busy||sending||logBusy||!!confirming||!!pendingShare||logoutBusy} onClick={()=>void switchSubject(channel)}>
+                  <span><b>{channel.subjectName}</b><small>{channel.gradeLabel}</small></span>{active?.workspaceKey===channel.workspaceKey&&<Icon name="check"/>}
+                </button>)}
+              </div>
+              <select className={`bridge-header-channel-select${subjects.length>3?" is-many":""}`} aria-label="اختيار المادة المسندة" value={active?.workspaceKey||""} disabled={busy||sending||logBusy||!!confirming||!!pendingShare||logoutBusy} onChange={e=>{const next=subjects.find(s=>s.workspaceKey===e.target.value);if(next)void switchSubject(next);}}>
+                {!subjects.some(s=>s.workspaceKey===active?.workspaceKey)&&<option value="">اختر المادة</option>}
+                {subjects.map(channel=><option key={channel.workspaceKey} value={channel.workspaceKey}>{channel.subjectName} · {channel.gradeLabel}</option>)}
+              </select>
+            </div>:<span className="bridge-header-no-channel">{busy?"جارٍ تحميل المواد…":"لا توجد مواد مسندة"}</span>}
+          </div>
+        </>}
         <nav className="bridge-topnav" aria-label="التنقل">
           <Link href="/teacher/dashboard" prefetch={false}><Icon name="book" />بوابة المعلم</Link>
           <Link href="/portal" prefetch={false}><Icon name="grid" />البوابات</Link>
@@ -751,7 +771,7 @@ export default function FamilyBridgePage() {
         <>
           <section className="bridge-workspace" aria-busy={busy}>
             {pendingShare&&<div className="ops-pending-retry" role="alert"><span>توثيق مشاركة {pendingShare.name} لم يُحفظ بعد.</span><button type="button" disabled={sending||busy} onClick={retryShareDocumentation}>حفظ التوثيق دون إعادة الإرسال</button></div>}
-            <OperationsRoom Icon={Icon} busy={busy} phase={operationPhase} events={operationEvents} target={operationTarget} lastLoaded={lastLoaded} sound={sound} onSound={toggleSound} scope={cls==="all"?"جميع الفصول المسندة":cls} teacher={teacher} channels={subjects} activeChannel={active?.workspaceKey||""} switchLocked={busy||sending||logBusy||!!confirming||!!pendingShare} refreshLocked={busy||sending||!!confirming||!active} onChannel={key=>{const next=subjects.find(s=>s.workspaceKey===key);if(next)void switchSubject(next);}} onRefresh={()=>{setBusy(true);void initSession();}} classLabel={cls==="all"?`${classes.length} ${classes.length===1?"فصل":"فصول"}`:cls} selectedMetric={view!=="all"?"":filter==="cases"?"cases":filter==="notes"?"notes":filter==="ready"?"ready":filter==="nophone"?"missing":filter==="prepared"?"prepared":filter==="all"&&sort==="low"?"grades":filter==="all"&&sort==="attendance"?"attendance":filter==="all"?"students":""} ready={phoneKnown?phoneReady:null} missing={phoneKnown?classRows.filter(r=>hasPhone[r.code]===false).length:null} notes={notesCount} notesStudents={classRows.filter(r=>totalNotes(r)>0).length} prepared={classRows.filter(r=>preparedContacts[`${active?.workspaceKey||""}:${r.code}`]).length} total={classRows.length} gradeAverage={avg} attendanceAverage={attendanceAvg} cases={cases} studentsWithCases={studentsWithCases} openStudents={()=>{setSort("priority");selectView("all","all")}} openGrades={()=>{setSort("low");selectView("all","all")}} openAttendance={()=>{setSort("attendance");selectView("all","all")}} openCases={()=>{setSort("cases");selectView("all","cases")}} openReady={()=>selectView("all","ready")} openMissing={()=>selectView("all","nophone")} openNotes={()=>selectView("all","notes")} openPrepared={()=>selectView("all","prepared")}/>
+            <OperationsRoom Icon={Icon} busy={busy} phase={operationPhase} events={operationEvents} target={operationTarget} lastLoaded={lastLoaded} sound={sound} onSound={toggleSound} refreshLocked={busy||sending||!!confirming||!active} onRefresh={()=>{setBusy(true);void initSession();}} classLabel={cls==="all"?`${classes.length} ${classes.length===1?"فصل":"فصول"}`:cls} selectedMetric={view!=="all"?"":filter==="cases"?"cases":filter==="notes"?"notes":filter==="ready"?"ready":filter==="nophone"?"missing":filter==="prepared"?"prepared":filter==="all"&&sort==="low"?"grades":filter==="all"&&sort==="attendance"?"attendance":filter==="all"?"students":""} ready={phoneKnown?phoneReady:null} missing={phoneKnown?classRows.filter(r=>hasPhone[r.code]===false).length:null} notes={notesCount} notesStudents={classRows.filter(r=>totalNotes(r)>0).length} prepared={classRows.filter(r=>preparedContacts[`${active?.workspaceKey||""}:${r.code}`]).length} total={classRows.length} gradeAverage={avg} attendanceAverage={attendanceAvg} cases={cases} studentsWithCases={studentsWithCases} openStudents={()=>{setSort("priority");selectView("all","all")}} openGrades={()=>{setSort("low");selectView("all","all")}} openAttendance={()=>{setSort("attendance");selectView("all","all")}} openCases={()=>{setSort("cases");selectView("all","cases")}} openReady={()=>selectView("all","ready")} openMissing={()=>selectView("all","nophone")} openNotes={()=>selectView("all","notes")} openPrepared={()=>selectView("all","prepared")}/>
 
             <section className={`ws-directory ws-view-${view}`} aria-labelledby="ws-directory-title">
               <div className="ws-directory-bar">

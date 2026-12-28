@@ -475,3 +475,195 @@
 .bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.no{background:#f7bccbe8}
 .bridge-page.bridge-desk-page .bridge-workspace .ws-queue-card .ws-phone.unknown{background:#ffdf9ee8}
 .bridge-page.bridge-desk-page .bridge-workspace .ws-pagination{background:#e4f0f5d6}
+
+/* One branded identity header: logos, portal, operator and assigned subject selector. */
+.bridge-page.bridge-desk-page .bridge-desk-hero{
+  display:grid;
+  grid-template-columns:minmax(220px,1fr) minmax(125px,.62fr) minmax(240px,1.48fr) auto;
+  grid-template-areas:"brand teacher channels nav";
+  align-items:center;
+  gap:10px;
+  min-height:74px;
+  padding:8px 12px;
+  background-image:linear-gradient(90deg,rgba(10,44,76,.93),rgba(15,79,112,.87) 28%,rgba(11,94,111,.77) 53%,rgba(13,65,95,.86) 76%,rgba(9,43,72,.94)),var(--bridge-hub-photo);
+}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-brand{
+  grid-area:brand;
+  min-width:0;
+  gap:7px;
+}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-brand>img{width:40px;height:40px}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title{min-width:0;border-inline-start:0;padding-inline-start:0}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title h1{font-size:clamp(15px,1.33vw,22px);line-height:1.25;white-space:normal}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title>span{color:#d7eff4;font-size:10px;line-height:1.4}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-topnav{
+  grid-area:nav;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:4px;
+  min-width:0;
+  flex-wrap:wrap;
+}
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-topnav>a,
+.bridge-page.bridge-desk-page .bridge-desk-hero .bridge-topnav>button{
+  min-height:34px;
+  padding:5px 7px;
+  white-space:nowrap;
+  font-size:11px;
+}
+.bridge-page.bridge-desk-page .bridge-header-teacher{
+  grid-area:teacher;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-inline-start:1px solid #c2e5eb6e;
+  min-width:0;
+  padding-inline-start:9px;
+}
+.bridge-header-avatar{
+  display:grid;
+  place-items:center;
+  width:37px;
+  height:37px;
+  flex:0 0 37px;
+  border:1px solid #b5e7dc;
+  background:linear-gradient(145deg,#d4fff1,#7edecf);
+  color:#0e6c75;
+  border-radius:10px;
+  box-shadow:0 2px 7px #10354c35;
+}
+.bridge-header-avatar>.bridge-icon{width:23px;height:23px}
+.bridge-header-teacher>div{display:grid;gap:2px;min-width:0}
+.bridge-header-teacher small{font-size:10px;font-weight:800;line-height:1.25;color:#aedee5}
+.bridge-header-teacher strong{font-size:clamp(13px,1.08vw,17px);font-weight:900;color:#fff;line-height:1.4;overflow-wrap:anywhere}
+.bridge-page.bridge-desk-page .bridge-header-channels{
+  grid-area:channels;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:4px;
+  padding-inline-start:9px;
+  border-inline-start:1px solid #c2e5eb6e;
+  min-width:0;
+}
+.bridge-header-channel-caption{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:850;color:#cdebf0;line-height:1.2}
+.bridge-header-channel-caption>.bridge-icon{width:13px;height:13px;color:#a6e7e4}
+.bridge-header-channel-control{min-width:0;width:100%}
+.bridge-header-channel-tabs{display:flex;gap:4px;min-width:0}
+.bridge-page.bridge-desk-page .bridge-header-channel{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  flex:1 1 0;
+  min-width:0;
+  min-height:40px;
+  padding:4px 7px;
+  border:1px solid #aed0e5;
+  border-radius:7px;
+  background:linear-gradient(130deg,#e5f3ffe8,#d9edf9df);
+  box-shadow:0 1px 3px #102b4e24;
+  color:#245876;
+  text-align:start;
+  transition:background .16s,border-color .16s,box-shadow .16s,transform .16s;
+}
+.bridge-page.bridge-desk-page .bridge-header-channel>span{display:grid;gap:2px;min-width:0}
+.bridge-page.bridge-desk-page .bridge-header-channel b{font-size:12px;font-weight:900;line-height:1.25;color:inherit;overflow-wrap:anywhere}
+.bridge-page.bridge-desk-page .bridge-header-channel small{font-size:10px;font-weight:750;line-height:1.25;color:#466e83;overflow-wrap:anywhere}
+.bridge-page.bridge-desk-page .bridge-header-channel[aria-pressed=true]{
+  color:#075d62;
+  border-color:#d4fff1;
+  background:linear-gradient(135deg,#d4fff0f2,#91e8d8ef);
+  box-shadow:inset 0 -3px #16a696,0 0 0 1px #9ef2dc;
+}
+.bridge-page.bridge-desk-page .bridge-header-channel[aria-pressed=true] small{color:#36766e}
+.bridge-page.bridge-desk-page .bridge-header-channel>.bridge-icon{width:17px;height:17px;color:#087f71;flex:none}
+.bridge-page.bridge-desk-page .bridge-header-channel:not(:disabled):hover{background:#e9fffa;border-color:#fff;box-shadow:0 3px 7px #12425845;transform:translateY(-1px)}
+.bridge-page.bridge-desk-page .bridge-header-channel[aria-pressed=true]:not(:disabled):hover{background:#ceffed;box-shadow:inset 0 -3px #16a696,0 0 0 1px #9ef2dc}
+.bridge-page.bridge-desk-page .bridge-header-channel:not(:disabled):active{transform:scale(.98)}
+.bridge-page.bridge-desk-page .bridge-header-channel:focus-visible{outline:2px solid #ffdd85;outline-offset:2px}
+.bridge-header-channel-select{display:none;min-height:40px;width:100%;min-width:0;padding:6px 8px;border:1px solid #a6dfd8;border-radius:7px;background:#def8f2;color:#105f69;font-size:12px;font-weight:850}
+.bridge-header-channel-tabs.is-many{display:none}
+.bridge-header-channel-select.is-many{display:block}
+.bridge-header-no-channel{display:block;color:#def8fb;font-size:12px;border:1px dashed #a1d9e3;border-radius:7px;padding:6px}
+ /* Operations strip now contains only the session signal and action buttons. */
+.bridge-desk-page .ops-compact .ops-workstation.ops-control-strip{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:7px;
+  min-width:0;
+  padding:0 0 6px;
+  margin:0 0 7px;
+}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-station-signal{
+  flex:1 1 410px;
+  width:auto;
+  max-width:none;
+  min-height:37px;
+  padding:4px 8px;
+  gap:8px;
+}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-signal-glyph{width:27px;height:27px;flex-basis:27px}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-signal-glyph>.bridge-icon{width:17px;height:17px}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-signal-copy{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  flex:1;
+  min-width:0;
+}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-signal-copy strong{flex:none;max-width:45%;line-height:1.3}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-signal-copy>small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-stage-rail{margin:0;margin-inline-start:auto;flex:none;gap:5px}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-mini-wave{height:24px}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-mini-wave>i{max-height:20px}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-compact-actions{display:flex;flex:0 0 auto;justify-content:flex-end;align-self:center;gap:5px}
+.bridge-desk-page .ops-compact .ops-control-strip .ops-compact-action{min-height:34px}
+@media(max-width:1190px){
+  .bridge-page.bridge-desk-page .bridge-desk-hero{
+    grid-template-columns:minmax(160px,.7fr) minmax(0,1.3fr);
+    grid-template-areas:"brand nav" "teacher channels";
+    gap:8px 10px;
+    min-height:0;
+  }
+  .bridge-page.bridge-desk-page .bridge-header-teacher{border-inline-start:0;padding-inline-start:0}
+  .bridge-page.bridge-desk-page .bridge-header-channels{border-inline-start:1px solid #c2e5eb6e}
+}
+@media(max-width:760px){
+  .bridge-page.bridge-desk-page .bridge-desk-hero{
+    grid-template-columns:minmax(110px,.84fr) minmax(0,1.16fr);
+    grid-template-areas:"brand brand" "teacher channels" "nav nav";
+    padding:8px;
+    gap:8px 6px;
+  }
+  .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-brand>img{width:36px;height:36px}
+  .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title h1{font-size:17px}
+  .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-title>span{font-size:10px}
+  .bridge-page.bridge-desk-page .bridge-header-avatar{width:30px;height:30px;flex-basis:30px;border-radius:8px}
+  .bridge-page.bridge-desk-page .bridge-header-avatar>.bridge-icon{width:19px;height:19px}
+  .bridge-page.bridge-desk-page .bridge-header-teacher{gap:6px}
+  .bridge-page.bridge-desk-page .bridge-header-teacher small{font-size:9px}
+  .bridge-page.bridge-desk-page .bridge-header-teacher strong{font-size:13px}
+  .bridge-page.bridge-desk-page .bridge-header-channels{padding-inline-start:6px;gap:3px}
+  .bridge-header-channel-tabs{display:none}
+  .bridge-header-channel-select{display:block;min-height:34px;font-size:11px;padding:5px}
+  .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-topnav{justify-content:stretch}
+  .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-topnav>a,
+  .bridge-page.bridge-desk-page .bridge-desk-hero .bridge-topnav>button{flex:1;min-height:30px;padding:5px;font-size:10px}
+  .bridge-desk-page .ops-compact .ops-workstation.ops-control-strip{gap:5px;margin-bottom:6px}
+  .bridge-desk-page .ops-compact .ops-control-strip .ops-station-signal{flex:1 1 100%;padding:5px 6px;gap:6px}
+  .bridge-desk-page .ops-compact .ops-control-strip .ops-signal-copy{display:grid;gap:2px}
+  .bridge-desk-page .ops-compact .ops-control-strip .ops-signal-copy strong{max-width:none}
+  .bridge-desk-page .ops-compact .ops-control-strip .ops-stage-rail{margin-inline-start:0}
+  .bridge-desk-page .ops-compact .ops-control-strip .ops-compact-actions{flex:1 1 100%;justify-content:stretch;gap:4px}
+  .bridge-desk-page .ops-compact .ops-control-strip .ops-compact-action{flex:1 1 auto;min-height:32px}
+  .bridge-desk-page .ops-compact .ops-control-strip .ops-audio{flex:0 0 35px}
+}
+@media(max-width:345px){
+  .bridge-page.bridge-desk-page .bridge-desk-hero{grid-template-columns:1fr;grid-template-areas:"brand" "teacher" "channels" "nav"}
+  .bridge-page.bridge-desk-page .bridge-header-channels{border-inline-start:0;padding-inline-start:0}
+}
+@media(prefers-reduced-motion:reduce){.bridge-page.bridge-desk-page .bridge-header-channel{transition:none!important;transform:none!important}}
