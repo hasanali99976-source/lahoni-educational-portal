@@ -8,6 +8,7 @@ import "./student-dashboard-current.css";
 import "./student-learning-cartoon.css";
 import "./student-adventure-world.css";
 import "./student-certificate-current.css";
+import "./student-adventure-details.css";
 import { printStudentCertificates, downloadStudentCertificates } from "./student-certificate-print";
 import StudentEntry from "./student-entry-current";
 
@@ -56,6 +57,8 @@ export default function StudentPage(){
   const [matches,setMatches]=useState<Match[]>([]);const [selectedKey,setSelectedKey]=useState("");const [subjectGate,setSubjectGate]=useState(false);const [view,setView]=useState<StudentView>("home");const [certificateSections,setCertificateSections]=useState<string[]>([]);const [certificateAction,setCertificateAction]=useState<"print"|"pdf"|null>(null);const [certificateError,setCertificateError]=useState("");const automaticLoginStarted=useRef(false);const stageRef=useRef<HTMLElement>(null);
   const pendingGradeUnit=useRef<string|null>(null);
   const [motionEnabled,setMotionEnabled]=useState(true);
+  const [attendanceFilter,setAttendanceFilter]=useState<"all"|AttendanceEvent["status"]>("all");
+  const [feedFilter,setFeedFilter]=useState<"all"|FeedItem["kind"]>("all");
   useEffect(()=>{
     if(view!=="grades"||pendingGradeUnit.current===null)return;
     const unitId=pendingGradeUnit.current;pendingGradeUnit.current=null;
@@ -73,7 +76,7 @@ export default function StudentPage(){
   function speakWelcome(name:string){try{if(!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(`مرحبًا ${name}. أهلًا بك في منصة بيت الموهبة والإبداع. نتمنى لك يومًا دراسيًا مميزًا.`);utterance.lang="ar-SA";utterance.rate=.94;utterance.pitch=1;window.speechSynthesis.speak(utterance);}catch{}}
   async function lookup(value:string,allowVoice=true){const code=normalizeStudentCode(value);setMessage("");if(!CODE_PATTERN.test(code))return setMessage("أدخل كود الطالب الصحيح: TH للثانوي أو MT للمتوسط.");setLoading(true);try{const response=await fetch("/api/student/lookup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accessCode:code}),cache:"default"});const payload=await response.json().catch(()=>({}));if(!response.ok){setMessage(payload.message||"تعذر الدخول بكود الطالب.");return;}const raw=Array.isArray(payload.matches)?payload.matches as Match[]:[];if(!raw.length)return setMessage("لا توجد مواد مرتبطة بهذا الطالب حتى الآن.");setAccessCode(code);sessionEpoch.current++;const cachedRaw=raw;setMatches(cachedRaw);setSelectedKey("");setView("home");setSubjectGate(true);setLoading(false);const knownName=cachedRaw[0]?.data?.name||"طالبنا";if(allowVoice)window.setTimeout(()=>speakWelcome(knownName),120);/* The lookup already returns grade summaries for the subject chooser. Details load on selection. */}catch{setMessage("تعذر الاتصال بالبوابة الآن.");}finally{setLoading(false);}}
   function submit(event:FormEvent){event.preventDefault();void lookup(accessCode,true);}
-  async function chooseSubject(key:string){if(subjectBusy.current)return;const match=matches.find(item=>item.subjectKey===key);if(!match)return;subjectBusy.current=true;const epoch=sessionEpoch.current;setMessage("");setSubjectLoading(key);try{const next=await hydrate(match);if(epoch!==sessionEpoch.current)return;setMatches(current=>current.map(item=>profileKey(item)===profileKey(match)?next:item));setSelectedKey(key);setCertificateSections([]);setSubjectGate(false);setView("home");window.scrollTo({top:0,behavior:"auto"});}catch(error){if(epoch===sessionEpoch.current)setMessage(error instanceof Error?error.message:"تعذر تحميل المادة.");}finally{if(epoch===sessionEpoch.current){subjectBusy.current=false;setSubjectLoading("");}}}
+  async function chooseSubject(key:string){if(subjectBusy.current)return;const match=matches.find(item=>item.subjectKey===key);if(!match)return;subjectBusy.current=true;const epoch=sessionEpoch.current;setMessage("");setSubjectLoading(key);try{const next=await hydrate(match);if(epoch!==sessionEpoch.current)return;setMatches(current=>current.map(item=>profileKey(item)===profileKey(match)?next:item));setSelectedKey(key);setCertificateSections([]);setAttendanceFilter("all");setFeedFilter("all");setSubjectGate(false);setView("home");window.scrollTo({top:0,behavior:"auto"});}catch(error){if(epoch===sessionEpoch.current)setMessage(error instanceof Error?error.message:"تعذر تحميل المادة.");}finally{if(epoch===sessionEpoch.current){subjectBusy.current=false;setSubjectLoading("");}}}
   function logout(){sessionEpoch.current++;subjectBusy.current=false;notesBusy.current=false;setSubjectLoading("");setNotesLoading(false);setNotesError("");profileCache.clear();try{window.speechSynthesis?.cancel();}catch{}setMatches([]);setSelectedKey("");setSubjectGate(false);setView("home");setAccessCode("");setMessage("");}
 
   useEffect(()=>{const query=new URLSearchParams(window.location.search);const code=normalizeStudentCode(query.get("code")||"");if(code)setAccessCode(code);if(query.size)window.history.replaceState({},"","/student");if(CODE_PATTERN.test(code)&&!automaticLoginStarted.current){automaticLoginStarted.current=true;void lookup(code,false);}},[]);
@@ -140,6 +143,10 @@ export default function StudentPage(){
   const nav:Array<{key:StudentView;label:string;hint:string;icon:string;count?:number}>=[{key:"home",label:"الرئيسية",hint:"موجز تقدمي",icon:"🏠"},{key:"grades",label:"تحصيلي",hint:"درجاتي وتقريري",icon:"📘"},{key:"discipline",label:"انضباطي",hint:"حضوري وغيابي",icon:"🏆"},{key:"notes",label:"ملاحظاتي",hint:"المعلم والمرشد",icon:"💬",count:feed.length},{key:"certificate",label:"شهادتي",hint:"اطبع إنجازي",icon:"🎓"}];
   const bestSubject=[...metrics].filter(m=>m.hasData).sort((a,b)=>b.percentage-a.percentage)[0];
   const attendance=selectedMetric.match.data.attendanceSummary;
+  const attendanceEvents=attendance?.events||[];
+  const visibleAttendanceEvents=attendanceFilter==="all"?attendanceEvents:attendanceEvents.filter(event=>event.status===attendanceFilter);
+  const visibleFeed=feedFilter==="all"?feed:feed.filter(item=>item.kind===feedFilter);
+  const certificateAllSelected=sections.length>0&&sections.every((section:any)=>certificateSections.includes(section.id));
 
   const firstName=studentName.split(" ")[0];
   const weakSection=[...sections].filter((x:any)=>x.recordedMaximum>0).sort((a:any,b:any)=>a.percentage-b.percentage)[0];
@@ -205,7 +212,7 @@ export default function StudentPage(){
           <header><div><h3>محطات {selectedMetric.match.subjectLabel}</h3><small>اختر الوحدة لاستكشاف درجاتك</small></div><button onClick={()=>go("grades")}>كل التفاصيل <span aria-hidden="true">←</span></button></header>
           {sections.length?<div className="dc-unit-list">
             {sections.map((section:any,index:number)=><button type="button" key={section.id} className={`dc-unit-tile tone-${index%5}`} onClick={()=>openGradeUnit(String(section.id))} title="عرض تفاصيل الوحدة">
-              <div className="dc-unit-top"><i aria-hidden="true">{["📖","🏛️","🌟","🗺️","🎓"][index%5]}</i><div className="dc-unit-label"><strong>{section.label}</strong><small>{section.recordedMaximum>0?`${ar(section.earned)} من ${ar(section.maximum)}`:"بانتظار الرصد"}</small></div><em dir="ltr">{section.recordedMaximum>0?pct(section.percentage||0):"—"}</em></div>
+              <div className="dc-unit-top"><i className={`adventure-station-art station-${index%5}`} aria-hidden="true"/><em dir="ltr">{section.recordedMaximum>0?pct(section.percentage||0):"—"}</em></div><div className="dc-unit-label"><strong>{section.label}</strong><small>{section.recordedMaximum>0?`${ar(section.earned)} من ${ar(section.maximum)}`:"بانتظار الرصد"}</small></div>
               <u aria-hidden="true"><b style={{width:`${section.recordedMaximum>0?Math.min(100,Math.max(0,Number(section.percentage)||0)):0}%`}}/></u><span className="dc-unit-action">استكشف الوحدة <span aria-hidden="true">←</span></span>
             </button>)}
           </div>:<p className="dc-unit-empty">لم تعتمد خطة تحصيل لهذه المادة حتى الآن.</p>}
@@ -216,66 +223,71 @@ export default function StudentPage(){
         </section>}
       </div>}
 
-      {view==="grades"&&<div className="ob-page ob-grades">
-        <header className="ob-page-head"><div><small>تحصيلي • درجاتي وتقريري</small><h1>{selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</h1></div><div className="ob-orb"><b dir="ltr">{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)} • {pct(selectedMetric.percentage)}</span></div></header>
-        {!plan?<div className="ob-empty">لم يعتمد المعلم خطة تحصيل لهذه المادة حتى الآن.</div>:
-        <div className="ob-grade-grid">{sections.map((section:any,index:number)=><article key={section.id} className={`ob-tile tone-${index%5}`} data-student-grade-unit={String(section.id)} tabIndex={-1}>
-          <header><div><small>محور التحصيل {ar(index+1)}</small><h2>{section.label}</h2></div><em dir="ltr">{ar(section.earned)}/{ar(section.maximum)} • {pct(section.percentage)}</em></header>
-          <u className="ob-meter"><b style={{width:`${Math.min(100,section.percentage)}%`}}/></u>
+      {view==="grades"&&<div className="ob-page ob-grades adventure-detail-page">
+        <header className="ob-page-head adventure-detail-head"><div className="adventure-detail-title"><i className="adventure-detail-art art-grades" aria-hidden="true"/><div><small>تحصيلي</small><h1>{selectedMetric.match.subjectLabel} مع المعلم {selectedMetric.match.teacherName}</h1></div></div><div className="ob-orb adventure-detail-score"><b dir="ltr">{selectedMetric.hasData?ar(selectedMetric.earned):"—"}</b><span>من {ar(selectedMetric.maximum)} • {selectedMetric.hasData?pct(selectedMetric.percentage):"بانتظار الرصد"}</span></div></header>
+        {!plan?<div className="ob-empty adventure-empty">لم يعتمد المعلم خطة تحصيل لهذه المادة حتى الآن.</div>:<>
+        <div className="ob-grade-grid adventure-grade-grid">{sections.map((section:any,index:number)=><article key={section.id} className={`ob-tile adventure-grade-card tone-${index%5}`} data-student-grade-unit={String(section.id)} tabIndex={-1}>
+          <header>
+            <div className="adventure-grade-top"><i className={`adventure-station-art station-${index%5}`} aria-hidden="true"/><div><small>نسبة التحصيل</small><strong dir="ltr">{section.recordedMaximum>0?pct(section.percentage):"—"}</strong></div><em dir="ltr">{ar(section.earned)} / {ar(section.maximum)}</em></div>
+            <h2>{section.label}</h2>
+            <u className="ob-meter"><b style={{width:`${Math.min(100,Math.max(0,Number(section.percentage)||0))}%`}}/></u>
+          </header>
           <div className="ob-items">{section.items.map((item:any)=><div key={item.key} className={item.recorded?"recorded":"pending"}>
-            <span><i>{item.recorded?"✓":"•"}</i><b>{item.item.label}</b><small>{item.recorded?"تم الرصد":"بانتظار الرصد"}</small></span>
+            <span className="adventure-grade-item-label"><i aria-hidden="true">{item.recorded?"✓":"•"}</i><span className="adventure-grade-item-name"><b>{item.item.label}</b><small>{item.recorded?"تم الرصد":"بانتظار الرصد"}</small></span></span>
             <strong dir="ltr">{item.recorded?ar(item.value):"—"} <em>/ {ar(item.maximum)}</em></strong>
-            <u><b style={{width:`${item.maximum?Math.min(100,item.counted/item.maximum*100):0}%`}}/></u>
+            <u><b style={{width:`${item.maximum?Math.min(100,Math.max(0,item.counted/item.maximum*100)):0}%`}}/></u>
           </div>)}</div>
-        </article>)}{dimensions.length>0&&<section className="ob-tile ob-dimensions"><header><h2>📊 مؤشرات عناصر التقييم</h2></header><div>{dimensions.map((d:any)=><article key={d.key}><span>{d.label}</span><b dir="ltr">{pct(d.percentage)}</b><u><b style={{width:`${Math.min(100,d.percentage)}%`}}/></u><small>{ar(d.earned)} من {ar(d.maximum)}</small></article>)}</div></section>}</div>}
+        </article>)}</div>
+        {dimensions.length>0&&<section className="ob-tile ob-dimensions adventure-dimensions"><header><h2>📊 مؤشرات عناصر التقييم</h2></header><div>{dimensions.map((d:any)=><article key={d.key}><span>{d.label}</span><b dir="ltr">{pct(d.percentage)}</b><u><b style={{width:`${Math.min(100,Math.max(0,Number(d.percentage)||0))}%`}}/></u><small>{ar(d.earned)} من {ar(d.maximum)}</small></article>)}</div></section>}
+        </>}
         {selectedMetric.deducted>0&&<aside className="ob-alert">خصم معتمد: تم تطبيق خصم قدره {ar(selectedMetric.deducted)} درجة على النتيجة الحالية.</aside>}
-              </div>}
+      </div>}
 
-      {view==="discipline"&&<div className="ob-page">
-        <header className="ob-page-head"><div><small>انضباطي • حضوري وغيابي</small><h1>سجل الحضور والانضباط</h1></div><div className="ob-orb"><b dir="ltr">{typeof attendance?.disciplineRate==="number"?pct(attendance.disciplineRate):"—"}</b><span>مؤشر الانضباط</span></div></header>
-        <section className="ob-stat-row">
-          <article className="teal"><i>✓</i><span>حضور</span><b>{ar(Number(attendance?.present||0))}</b></article>
-          <article className="red"><i>×</i><span>غياب</span><b>{ar(Number(attendance?.absent||0))}</b></article>
-          <article className="gold"><i>↗</i><span>تأخر</span><b>{ar(Number(attendance?.late||0))}</b></article>
-          <article className="violet"><i>↪</i><span>استئذان</span><b>{ar(Number(attendance?.excused||0))}</b></article>
-          <article className="pink"><i>!</i><span>هروب</span><b>{ar(Number(attendance?.escaped||0))}</b></article>
+      {view==="discipline"&&<div className="ob-page adventure-detail-page adventure-discipline">
+        <header className="ob-page-head adventure-detail-head"><div className="adventure-detail-title"><i className="adventure-detail-art art-discipline" aria-hidden="true"/><div><small>انضباطي</small><h1>سجل الحضور والانضباط</h1></div></div><div className="ob-orb adventure-detail-score"><b dir="ltr">{typeof attendance?.disciplineRate==="number"?pct(attendance.disciplineRate):"—"}</b><span>مؤشر الانضباط</span></div></header>
+        <section className="ob-stat-row adventure-stat-grid" aria-label="مؤشرات الحضور والانضباط">
+          <article className="adventure-stat stat-teal"><i className="adventure-status-art status-art-present" aria-hidden="true"/><span>حضور</span><b>{ar(Number(attendance?.present||0))}</b></article>
+          {([{status:"absent",label:"غياب",tone:"red"},{status:"late",label:"تأخر",tone:"gold"},{status:"excused",label:"استئذان",tone:"violet"},{status:"escaped",label:"هروب",tone:"pink"}] as const).map(item=><button type="button" key={item.status} className={`adventure-stat stat-${item.tone} ${attendanceFilter===item.status?"selected":""}`} aria-pressed={attendanceFilter===item.status} onClick={()=>setAttendanceFilter(current=>current===item.status?"all":item.status)}><i className={`adventure-status-art status-art-${item.status}`} aria-hidden="true"/><span>{item.label}</span><b>{ar(Number(attendance?.[item.status]||0))}</b></button>)}
         </section>
-        <section className="ob-tile ob-events">
-          <header><h2>🗓️ سجل الحالات</h2><span>إجمالي الحصص: {ar(Number(attendance?.total||0))} • آخر تحديث: {attendance?.latestDate||"لا يوجد سجل بعد"}</span></header>
-          <div className="ob-table">
-            <div className="head"><span className="cell-day">اليوم</span><span className="cell-date">التاريخ</span><span className="cell-period">الحصة</span><span className="cell-status">الحالة</span></div>
-            {(attendance?.events||[]).length?(attendance?.events||[]).map((event,index)=>{const labels:Record<AttendanceEvent["status"],string>={absent:"غياب",late:"تأخر",excused:"استئذان",escaped:"هروب"};const d=new Date(`${event.date}T12:00:00`);const day=Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("ar-SA-u-nu-latn",{weekday:"long",timeZone:"Asia/Riyadh"}).format(d);return <div key={`${event.date}-${index}`}><span className="cell-day">{day}</span><span className="cell-date" dir="ltr">{event.date}</span><span className="cell-period">{event.period?`الحصة ${ar(event.period)}`:"—"}</span><span className={`cell-status status-${event.status}`}>{labels[event.status]}</span></div>}):<p className="ob-empty">لا توجد حالات غياب أو تأخر أو استئذان أو هروب مسجلة.</p>}
+        <section className="ob-tile ob-events adventure-record-panel">
+          <header className="adventure-panel-head"><div><h2>سجل الحالات</h2><small>إجمالي الحصص: {ar(Number(attendance?.total||0))} • آخر تحديث: {attendance?.latestDate||"لا يوجد سجل بعد"}</small></div><div className="adventure-panel-actions"><span>{ar(visibleAttendanceEvents.length)} حالة</span><button type="button" aria-pressed={attendanceFilter==="all"} onClick={()=>setAttendanceFilter("all")}>عرض الكل</button></div></header>
+          <div className="ob-table adventure-event-list" role="table" aria-label="سجل حالات الانضباط">
+            <div className="head" role="row"><span role="columnheader" className="cell-day">اليوم</span><span role="columnheader" className="cell-date">التاريخ</span><span role="columnheader" className="cell-period">الحصة</span><span role="columnheader" className="cell-status">الحالة</span></div>
+            {visibleAttendanceEvents.map((event,index)=>{const labels:Record<AttendanceEvent["status"],string>={absent:"غياب",late:"تأخر",excused:"استئذان",escaped:"هروب"};const d=new Date(`${event.date}T12:00:00`);const day=Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("ar-SA-u-nu-latn",{weekday:"long",timeZone:"Asia/Riyadh"}).format(d);return <div key={`${event.date}-${event.status}-${index}`} className={`adventure-event event-${event.status}`} role="row"><span role="cell" className="cell-day">{day}</span><span role="cell" className="cell-date" dir="ltr">{event.date}</span><span role="cell" className="cell-period">{event.period?`الحصة ${ar(event.period)}`:"—"}</span><span role="cell" className={`cell-status status-${event.status}`}><i className={`adventure-status-art status-art-${event.status}`} aria-hidden="true"/>{labels[event.status]}</span></div>})}
           </div>
+          {!visibleAttendanceEvents.length&&<p className="ob-empty adventure-empty">{attendanceFilter==="all"?"لا توجد حالات غياب أو تأخر أو استئذان أو هروب مسجلة.":"لا توجد حالات من النوع المحدد."}</p>}
         </section>
       </div>}
 
-      {view==="notes"&&<div className="ob-page">
-         {notesLoading&&<p role="status">جارٍ تحديث ملاحظات جميع المواد…</p>}{notesError&&<p role="alert">{notesError}</p>}
-        <header className="ob-page-head"><div><small>ملاحظاتي • المعلم والمرشد</small><h1>مركز المتابعة الخاص بك</h1></div><div className="ob-orb"><b>{ar(feed.length)}</b><span>إجمالي السجل</span></div></header>
-        <section className="ob-stat-row three">
-          <article className="violet"><i>◆</i><span>إحالات المرشد</span><b>{ar(feed.filter(i=>i.kind==="referral").length)}</b></article>
-          <article className="teal"><i>✎</i><span>ملاحظات المعلمين</span><b>{ar(feed.filter(i=>i.kind==="note").length)}</b></article>
-          <article className="gold"><i>!</i><span>تنبيهات المتابعة</span><b>{ar(feed.filter(i=>i.kind==="alert").length)}</b></article>
+      {view==="notes"&&<div className="ob-page adventure-detail-page adventure-notes">
+         {notesLoading&&<p className="adventure-loading" role="status">جارٍ تحديث ملاحظات جميع المواد…</p>}{notesError&&<p className="ob-alert" role="alert">{notesError}</p>}
+        <header className="ob-page-head adventure-detail-head"><div className="adventure-detail-title"><i className="adventure-detail-art art-notes" aria-hidden="true"/><div><small>ملاحظاتي • المعلم والمرشد</small><h1>مركز المتابعة الخاص بك</h1></div></div><div className="ob-orb adventure-detail-score"><b>{ar(feed.length)}</b><span>إجمالي السجل</span></div></header>
+        <section className="ob-stat-row three adventure-stat-grid" aria-label="تصفية الملاحظات">
+          {([{kind:"referral",label:"إحالات المرشد",tone:"violet",icon:"excused"},{kind:"note",label:"ملاحظات المعلمين",tone:"teal",icon:"note"},{kind:"alert",label:"تنبيهات المتابعة",tone:"gold",icon:"warning"}] as const).map(item=><button type="button" key={item.kind} className={`adventure-stat stat-${item.tone} ${feedFilter===item.kind?"selected":""}`} aria-pressed={feedFilter===item.kind} onClick={()=>setFeedFilter(current=>current===item.kind?"all":item.kind)}><i className={`adventure-status-art status-art-${item.icon}`} aria-hidden="true"/><span>{item.label}</span><b>{ar(feed.filter(entry=>entry.kind===item.kind).length)}</b></button>)}
         </section>
-        {feed.length?<div className="ob-feed">{feed.map(item=><article key={item.id} className={`ob-tile ${item.tone}`}>
-          <i>{item.kind==="referral"?"◆":item.kind==="note"?"✎":"!"}</i>
-          <div><header><span>{item.subject}</span><small>{feedDate(item.createdAt)}</small></header><h2>{item.title}</h2><p>{item.text}</p><footer><b>{item.kind==="referral"?"المرشد الطلابي":item.kind==="note"?"ملاحظة تعليمية":"تنبيه متابعة"}</b><span>{item.meta}</span></footer></div>
-        </article>)}</div>:<div className="ob-empty">لا توجد ملاحظات أو تنبيهات أو إحالات مسجلة حاليًا.</div>}
+        <section className="adventure-record-panel adventure-feed-panel">
+          <header className="adventure-panel-head"><div><h2>سجل المتابعة</h2></div><div className="adventure-panel-actions"><span>{ar(visibleFeed.length)} سجل</span><button type="button" aria-pressed={feedFilter==="all"} onClick={()=>setFeedFilter("all")}>عرض الكل</button></div></header>
+          {visibleFeed.length?<div className="ob-feed adventure-feed-grid">{visibleFeed.map(item=><article key={item.id} className={`ob-tile adventure-feed-card ${item.tone}`}>
+            <header className="adventure-feed-top"><i className={`adventure-status-art status-art-${item.kind==="referral"?"excused":item.kind==="note"?"note":"warning"}`} aria-hidden="true"/><div><span>{item.kind==="referral"?"المرشد الطلابي":item.kind==="note"?"ملاحظة تعليمية":"تنبيه متابعة"}</span><strong>{item.subject}</strong></div><small>{feedDate(item.createdAt)}</small></header>
+            <div className="adventure-feed-message"><h2>{item.title}</h2><p>{item.text}</p></div><footer><span>{item.meta}</span></footer>
+          </article>)}</div>:<div className="ob-empty adventure-empty">{feedFilter==="all"?"لا توجد ملاحظات أو تنبيهات أو إحالات مسجلة حاليًا.":"لا توجد سجلات من النوع المحدد."}</div>}
+        </section>
       </div>}
 
-      {view==="certificate"&&<div className="ob-page student-certificate-view">
-        <header className="ob-page-head"><div><small>شهادتي</small><h1>شهادة {selectedMetric.match.subjectLabel}</h1></div>
+      {view==="certificate"&&<div className="ob-page student-certificate-view adventure-detail-page adventure-certificate">
+        <header className="ob-page-head adventure-detail-head"><div className="adventure-detail-title"><i className="adventure-detail-art art-certificate" aria-hidden="true"/><div><small>شهادتي</small><h1>شهادة {selectedMetric.match.subjectLabel}</h1></div></div>
           <div className="student-cert-actions">
             <button className="ob-print" onClick={()=>void runCertificateAction("print")} disabled={!certificateSections.length||!!certificateAction} aria-busy={certificateAction==="print"}>{certificateAction==="print"?"جارٍ تجهيز الطباعة…":"طباعة الشهادة"}</button>
             <button className="student-cert-pdf-button" onClick={()=>void runCertificateAction("pdf")} disabled={!certificateSections.length||!!certificateAction} aria-busy={certificateAction==="pdf"}>{certificateAction==="pdf"?"جارٍ تجهيز PDF…":"تحميل PDF"}</button>
           </div>
         </header>
         {certificateError&&<p className="ob-alert" role="alert">{certificateError}</p>}
-        <div className="ob-cert-picks">{sections.map((section:any,index:number)=><label key={section.id} className={certificateSections.includes(section.id)?"chosen":""}>
-          <span>{["📘","🏛️","🌟","🗺️","🎓","📚"][index%6]}</span>
-          <span><small>الوحدة {ar(index+1)}</small><strong>{section.label}</strong></span>
+        <section className="adventure-cert-controls"><header className="adventure-panel-head"><div><h2>اختر الوحدات للشهادة</h2></div><div className="adventure-panel-actions"><span>{ar(certificateSections.length)} مختارة</span><button type="button" disabled={!sections.length} onClick={()=>setCertificateSections(certificateAllSelected?[]:sections.map((section:any)=>section.id))}>{certificateAllSelected?"إلغاء التحديد":"تحديد الكل"}</button></div></header><div className="ob-cert-picks adventure-cert-picks">{sections.map((section:any,index:number)=><label key={section.id} className={`tone-${index%5} ${certificateSections.includes(section.id)?"chosen":""}`}>
+          <i className={`adventure-station-art station-${index%5}`} aria-hidden="true"/>
+          <span><strong>{section.label}</strong></span>
           <input type="checkbox" aria-label={`اختيار ${section.label}`} checked={certificateSections.includes(section.id)} onChange={e=>setCertificateSections(current=>e.target.checked?[...current,section.id]:current.filter(id=>id!==section.id))}/>
-        </label>)}</div>
+        </label>)}</div></section>
+        {certificateSections.length>0&&<header className="adventure-cert-preview-heading"><i className="adventure-detail-art art-certificate" aria-hidden="true"/><div><h2>معاينة الشهادات</h2><small>كل شهادة في صفحة A4 مستقلة</small></div><span>{ar(certificateSections.length)} شهادة</span></header>}
         <div className="student-cert-print">{sections.filter((section:any)=>certificateSections.includes(section.id)).map((section:any)=><article className="student-cert-sheet" key={section.id} data-dense={section.items.length>12?"true":"false"} dir="rtl">
           <header className="student-cert-header">
             <img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب"/>
