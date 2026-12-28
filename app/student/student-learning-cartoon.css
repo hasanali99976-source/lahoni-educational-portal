@@ -440,3 +440,123 @@
  }
  @media(prefers-reduced-motion:reduce) { .student-entry-page .student-entry-cartoon { animation:none!important; } }
 }
+
+
+/* Shared panoramic campus and a single integrated, illustrated login console.
+   The access-code form retains its existing behavior. */
+@media screen {
+ .student-entry-page .student-entry-shell {
+   background:#284f90 url('/student-adventure-campus.webp') center center/cover no-repeat;
+ }
+ .student-entry-page .student-entry-visual {
+   background:transparent;
+   border-inline-end:1px solid #bae8f45c;
+ }
+ .student-entry-page .student-entry-visual::before {
+   background:linear-gradient(145deg,#1a3478d6 0%,#2456a594 45%,#0a707e82 100%);
+ }
+ .student-entry-page .student-entry-visual::after {
+   background:radial-gradient(ellipse at 50% 48%,#d8f1ff25 0%,transparent 55%),linear-gradient(0deg,#142e65c7 0%,transparent 35%);
+ }
+ .student-entry-page .student-entry-login {
+   background:radial-gradient(ellipse at 50% 65%,#0ca9aa42,transparent 66%),linear-gradient(135deg,#193c7bd9 1%,#3466ad8f 48%,#096169a8 100%);
+   position:relative; overflow:hidden; isolation:isolate;
+   padding:clamp(24px,4vh,46px) clamp(20px,4.1vw,64px);
+ }
+ .student-entry-page .student-entry-login::before {
+   inset:5.5% 7% 3.5%; width:auto;height:auto; opacity:1; mask-image:none;
+   background:radial-gradient(ellipse at 50% 58%,#91d8f33b,transparent 66%);
+   border:1px solid #dbefff42;
+   border-radius:49% 49% 24px 24px / 29% 29% 24px 24px;
+   box-shadow:0 0 0 12px #cee9ff0d,inset 0 0 36px #b2f0ff13;
+   z-index:-1; pointer-events:none;
+ }
+ .student-entry-page .student-entry-login::after {
+   inset:auto auto 2% -25%; width:145%; height:60px; transform:rotate(-17deg);
+   border:1px solid #f6d98f48; background:linear-gradient(90deg,transparent,#c4efff21,#fff3b224,transparent);
+   box-shadow:0 14px 0 -13px #b5f2f654; animation:none;
+ }
+ .student-entry-page .student-entry-login .student-entry-login-content {
+   --login-edge:#bde8fa; width:min(100%,560px);max-width:none; gap:clamp(10px,1.7vh,17px);position:relative;
+   padding:clamp(17px,2.25vw,29px);
+   border:1px solid #d2f3ff9e;border-top:2px solid #ffe39c;border-bottom:4px solid #69c4d6;
+   border-radius:27px;
+   background:linear-gradient(148deg,#183975eb 0%,#235990df 51%,#146d81e8 100%);
+   box-shadow:0 18px 50px #0d27598a,0 0 0 5px #d2f3ff16,inset 0 1px 0 #ffffff3d;
+   backdrop-filter:blur(9px);
+ }
+ .student-entry-page .student-entry-login .student-entry-login-heading {
+   display:flex;align-items:center;justify-content:flex-start;gap:clamp(11px,1.15vw,17px);
+   margin:0;padding:0 0 13px;border-bottom:1px solid #c8edff42;
+ }
+ .student-entry-page .student-entry-login .student-entry-login-symbol {
+   width:clamp(61px,5.5vw,83px);height:clamp(61px,5.5vw,83px);
+   background-color:#ffdf8f;background-image:url('/student-adventure-icons.webp'),linear-gradient(145deg,#fff4cf,#eebd58);
+   background-size:300% 200%,100% 100%;background-position:50% 100%,center;background-repeat:no-repeat;
+   border:1px solid #ffefbf;border-bottom:4px solid #c0934b;border-radius:21px;
+   box-shadow:0 6px 12px #0b235b64,0 0 0 4px #ffe0a020;
+ }
+ .student-entry-page .student-entry-login .student-entry-login-symbol .student-entry-icon { visibility:hidden; }
+ .student-entry-page .student-entry-login .student-entry-login-symbol::after { top:-3px;inset-inline-end:-3px;background:#86f2d0;border-color:#e6fff8;box-shadow:0 0 10px #86f2d0b8; }
+ .student-entry-page .student-entry-login .student-entry-login-heading h2 { font-size:clamp(29px,2.6vw,40px);line-height:1.2;color:#fff;text-shadow:0 2px 7px #0a214d6f; }
+ .student-entry-page .student-entry-login .student-entry-login-heading p { font-size:clamp(12px,1vw,15px);color:#d4f4fc;margin:5px 0 0; }
+ .student-entry-page .student-entry-login .student-entry-form {
+   padding:clamp(13px,1.6vw,21px); gap:11px; margin:0;
+   border:1px solid #c2e8ff69; border-bottom:2px solid #81e1df6b;border-radius:18px;
+   background:linear-gradient(140deg,#f2fbff25,#a8d9ee13);box-shadow:inset 0 1px 0 #ffffff23,0 5px 13px #112c5e36;
+ }
+ .student-entry-page .student-entry-login .student-entry-form::before { height:3px;background:linear-gradient(90deg,#72dfd7,#c1edff,#ffe49b);opacity:.85; }
+ .student-entry-page .student-entry-login .student-entry-form label { color:#f4fbff;font-size:15px; }
+ .student-entry-page .student-entry-login .student-entry-field {
+   min-height:clamp(53px,7vh,64px);padding:0 9px;
+   background:linear-gradient(140deg,#f8fdff,#e3f1ff);border:1px solid #d3eaff;
+   border-bottom:3px solid #a0cbe7;box-shadow:inset 0 2px 6px #1c548c13,0 3px 8px #102b5837;
+ }
+ .student-entry-page .student-entry-login .student-entry-field:focus-within { border-color:#ffe29b;box-shadow:0 0 0 3px #ffde9076; }
+ .student-entry-page .student-entry-login .student-entry-field:has(input[aria-invalid="true"]) { border-color:#e56c81; }
+ .student-entry-page .student-entry-login .student-entry-field>.student-entry-icon { background:linear-gradient(145deg,#c9f3eb,#a7e0d8);color:#09696b;border:1px solid #bdece5; }
+ .student-entry-page .student-entry-login .student-entry-field input { font-size:20px; }
+ .student-entry-page .student-entry-login .student-entry-code-help { color:#dceffd;font-size:12px;line-height:1.6; }
+ .student-entry-page .student-entry-login .student-entry-submit {
+   min-height:clamp(53px,7vh,62px);margin:4px 0 0;
+   background:linear-gradient(115deg,#ffeab0,#ffd16e 60%,#f4b94e);
+   border:1px solid #ffedba;border-bottom:4px solid #b77c24;border-radius:13px;
+   color:#463215;font-size:16px;font-weight:900;
+   box-shadow:0 5px 15px #0a28563f,0 0 13px #ffd67e25;
+ }
+ .student-entry-page .student-entry-login .student-entry-submit>.student-entry-icon {
+   color:#fff9e8;background:linear-gradient(145deg,#296b98,#174d71);border:1px solid #548eb7;box-shadow:0 2px 6px #79572355;
+ }
+ .student-entry-page .student-entry-login .student-entry-submit:hover:not(:disabled) {
+   background:linear-gradient(115deg,#fff2ce,#ffdc86,#fac261);transform:translateY(-2px);box-shadow:0 7px 17px #0c274e6b,0 0 17px #ffe09f58;
+ }
+ .student-entry-page .student-entry-login .student-entry-submit:active:not(:disabled) { transform:translateY(1px); }
+ .student-entry-page .student-entry-login .student-entry-spinner { border-color:#9a732349;border-top-color:#61440f; }
+ .student-entry-page .student-entry-login .student-entry-support {
+   background:#0d2d5663;border:1px solid #c5e9fa55;border-inline-start:3px solid #ffda82;border-radius:13px;
+   padding:10px 12px;gap:10px;box-shadow:inset 0 1px 0 #fff1;
+ }
+ .student-entry-page .student-entry-login .student-entry-support .student-entry-icon {
+   color:#654918;background:linear-gradient(145deg,#fff1ce,#ffd67a);border:1px solid #ffe8af;width:35px;height:35px;padding:8px;
+ }
+ .student-entry-page .student-entry-login .student-entry-support b { color:#ffe49d;font-size:13px; }
+ .student-entry-page .student-entry-login .student-entry-support span { color:#e2f1fa;font-size:12px; }
+ @media(min-width:761px) and (max-height:740px) {
+   .student-entry-page .student-entry-login { padding-block:17px; }
+   .student-entry-page .student-entry-login .student-entry-login-content { gap:10px;padding:17px; }
+   .student-entry-page .student-entry-login .student-entry-login-heading { padding-bottom:9px; }
+   .student-entry-page .student-entry-login .student-entry-login-symbol { width:58px;height:58px; }
+   .student-entry-page .student-entry-login .student-entry-form { padding:13px;gap:9px; }
+ }
+ @media(max-width:760px) {
+   .student-entry-page .student-entry-shell { background-position:44% center; }
+   .student-entry-page .student-entry-visual { border:0;border-bottom:2px solid #a8e8da; }
+   .student-entry-page .student-entry-login { padding:16px 14px max(21px,env(safe-area-inset-bottom)); }
+   .student-entry-page .student-entry-login::before { inset:3% 5% 3%; }
+   .student-entry-page .student-entry-login .student-entry-login-content { padding:14px;gap:10px;border-radius:19px; }
+   .student-entry-page .student-entry-login .student-entry-login-heading { gap:10px;padding-bottom:10px; }
+   .student-entry-page .student-entry-login .student-entry-login-symbol { width:50px;height:50px;border-radius:14px; }
+   .student-entry-page .student-entry-login .student-entry-login-heading h2 { font-size:27px; }
+   .student-entry-page .student-entry-login .student-entry-form { padding:13px;gap:9px; }
+ }
+}
