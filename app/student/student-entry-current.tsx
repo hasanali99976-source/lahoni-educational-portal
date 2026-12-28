@@ -3,11 +3,10 @@
 import {useState,type FormEvent,type ReactNode} from "react";
 import "./student-entry-current.css";
 
-type IconName="student"|"user"|"key"|"arrow"|"chart"|"check"|"note"|"award"|"home";
+type IconName="student"|"user"|"key"|"arrow"|"chart"|"check"|"note"|"award";
 function EntryIcon({name}:{name:IconName}){
  const paths:Record<IconName,ReactNode>={
 
-  home:<><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></>,
   student:<><path d="m2 9 10-5 10 5-10 5-10-5ZM6 11v5c3 3 9 3 12 0v-5M22 9v6"/></>,
   user:<><circle cx="12" cy="8" r="3.2"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></>,
   key:<><rect x="4" y="9" width="16" height="12" rx="2.5"/><path d="M8 9V7a4 4 0 1 1 8 0v2M12 14v3"/></>,
@@ -51,14 +50,13 @@ export default function StudentEntry({code,loading,message,onCodeChange,onSubmit
          <button type="submit" className="gateway-submit" disabled={loading} aria-busy={loading}>{loading?<span className="gateway-spinner" aria-hidden="true"/>:null}<span>{loading?"جارٍ التحقق…":"دخول البوابة"}</span>{!loading&&<span className="gateway-submit-arrow"><EntryIcon name="arrow"/></span>}</button>
        </form>
        <aside className="gateway-support"><EntryIcon name="note"/><p><b>ليس لديك كود؟</b><span>تواصل مع إدارة المدرسة.</span></p></aside>
+       <nav className="gateway-discovery" aria-label="استكشف أقسام بوابة الطالب">
+         <div className="gateway-paths">
+           {paths.map(path=><button type="button" key={path.id} className={"gateway-path path-"+path.tone} aria-pressed={activePath?.id===path.id} onClick={()=>setSelectedPath(current=>current===path.id?null:path.id)}><span className="gateway-path-art" aria-hidden="true"/><b>{path.label}</b></button>)}
+         </div>
+         {activePath&&<div className="gateway-path-hint" role="status">{activePath.description} بعد الدخول</div>}
+       </nav>
      </section>
    </div>
-   <nav className="gateway-discovery gateway-discovery-compact" aria-label="أقسام البوابة">
-     {activePath&&<div className="gateway-path-hint" role="status"><b>{activePath.name}</b><span>{activePath.description} بعد الدخول</span></div>}
-     <div className="gateway-paths">
-       <button type="button" className="gateway-path path-home" aria-label="الرئيسية — بوابة الطالب" aria-pressed={!activePath} onClick={()=>setSelectedPath(null)}><span className="gateway-path-art gateway-home-art"><EntryIcon name="home"/></span><b>الرئيسية</b></button>
-       {paths.map(path=><button type="button" key={path.id} className={"gateway-path path-"+path.tone} aria-pressed={activePath?.id===path.id} onClick={()=>setSelectedPath(current=>current===path.id?null:path.id)}><span className="gateway-path-art" aria-hidden="true"/><b>{path.label}</b></button>)}
-     </div>
-   </nav>
  </main>
 }
