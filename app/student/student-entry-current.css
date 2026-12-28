@@ -312,3 +312,87 @@ html:has(.gateway-entry),body:has(.gateway-entry){margin:0;min-height:100%;width
 @media(prefers-reduced-motion:reduce){.gateway-entry *,.gateway-entry *::before,.gateway-entry *::after,.student-current-gate *,.student-current-gate *::before,.student-current-gate *::after,.student-adventure-shell *,.student-adventure-shell *::before,.student-adventure-shell *::after{animation:none!important;transition:none!important}}
 
 .gateway-entry[data-motion=off] .gateway-path:hover,.gateway-entry[data-motion=off] .gateway-submit:hover,.gateway-entry[data-motion=off] .gateway-path:hover .gateway-path-art,.student-current-gate[data-motion=off] .scg-subject-card:hover{transform:none!important}
+
+/* Match the platform's shared two-logo orbit exactly. Keep the pair's
+   travel distance tied to its current size, even on compact screens. */
+.gateway-brand .gateway-logo-pair{
+ --gateway-logo-size:clamp(42px,3.8vw,55px);
+ --gateway-logo-gap:9px;
+ --brand-distance:calc(var(--gateway-logo-size) + var(--gateway-logo-gap));
+ --brand-lift:12px;
+ display:flex;align-items:center;gap:var(--gateway-logo-gap);flex:none;position:relative;isolation:isolate;overflow:visible;
+}
+.gateway-brand .gateway-logo-pair>.gateway-logo{width:var(--gateway-logo-size);height:var(--gateway-logo-size)}
+.gateway-entry .gateway-title{min-width:0}
+.gateway-entry .gateway-motion-toggle{flex:none;display:flex;align-items:center;gap:5px;min-height:32px;padding:5px 8px;border:1px solid #a3d0e16b;border-radius:8px;background:#d7f8ff12;color:#d0e9f2;cursor:pointer;font:inherit;transition:background .2s,border-color .2s;}
+.gateway-motion-toggle span{font-size:18px;line-height:1;color:#8eeadd}
+.gateway-motion-toggle small{font-size:11px;font-weight:750;color:inherit}
+.gateway-motion-toggle[aria-pressed=false] span{color:#cbd5e2}
+.gateway-motion-toggle:hover{border-color:#a7eee1;background:#b4f2e327}
+.gateway-motion-toggle:focus-visible{outline:2px solid #f8d68b;outline-offset:3px}
+/* Small lights give the scene life without moving the artwork or text. */
+.gateway-ambient{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.gateway-hero-copy{z-index:2}
+.gateway-spark{position:absolute;display:block;font-style:normal;line-height:1;color:#ffe6a6;text-shadow:0 0 9px #ffd66f,0 0 21px #ffd66f80;opacity:.6;transform-origin:center}
+.gateway-spark.spark-a{top:11%;right:30%;font-size:clamp(15px,1.8vw,25px)}
+.gateway-spark.spark-b{top:25%;right:8%;font-size:clamp(11px,1.2vw,17px);color:#b6fff4;text-shadow:0 0 10px #75f1dd}
+.gateway-spark.spark-c{top:36%;right:40%;font-size:clamp(9px,1vw,14px)}
+.gateway-spark.spark-d{bottom:15%;right:7%;font-size:clamp(11px,1.2vw,17px);color:#c9fff4;text-shadow:0 0 8px #75f1dd}
+.gateway-spark.spark-e{top:7%;right:13%;font-size:clamp(9px,1vw,14px)}
+.gateway-entry[data-motion=on] .gateway-spark{animation:student-campus-spark 5.4s ease-in-out infinite}
+.gateway-entry[data-motion=on] .spark-b{animation-delay:-1.8s;animation-duration:6.4s}
+.gateway-entry[data-motion=on] .spark-c{animation-delay:-3.5s;animation-duration:7s}
+.gateway-entry[data-motion=on] .spark-d{animation-delay:-2.9s;animation-duration:6.1s}
+.gateway-entry[data-motion=on] .spark-e{animation-delay:-4.2s;animation-duration:5.9s}
+@keyframes student-campus-spark{
+ 0%,100%{transform:translate3d(0,5px,0) scale(.72) rotate(-8deg);opacity:.2}
+ 45%{transform:translate3d(-5px,-8px,0) scale(1.12) rotate(12deg);opacity:.95}
+ 70%{transform:translate3d(3px,-3px,0) scale(.92) rotate(-3deg);opacity:.63}
+}
+@keyframes student-calm-avatar{
+ 0%,18%,70%,100%{transform:translateY(0) rotate(0)}
+ 38%{transform:translateY(-3px) rotate(-2deg)}
+ 52%{transform:translateY(-1px) rotate(2deg)}
+}
+@keyframes student-calm-icon{
+ 0%,57%,100%{transform:translateY(0) rotate(0)}
+ 68%{transform:translateY(-3px) rotate(-6deg) scale(1.045)}
+ 79%{transform:translateY(-1px) rotate(4deg)}
+ 90%{transform:translateY(0) rotate(0)}
+}
+@keyframes student-ambient-shine{
+ 0%,7%{transform:translateX(110%);opacity:0}
+ 11%{opacity:.72}
+ 22%{transform:translateX(-110%);opacity:.65}
+ 27%,100%{transform:translateX(-110%);opacity:0}
+}
+.gateway-entry[data-motion=on] .gateway-avatar{animation:student-calm-avatar 7.5s ease-in-out infinite}
+.gateway-entry[data-motion=on] .gateway-path-art{animation:student-calm-icon 9s ease-in-out infinite}
+.gateway-entry[data-motion=on] .gateway-path:nth-child(2) .gateway-path-art{animation-delay:-2s}
+.gateway-entry[data-motion=on] .gateway-path:nth-child(3) .gateway-path-art{animation-delay:-4s}
+.gateway-entry[data-motion=on] .gateway-path:nth-child(4) .gateway-path-art{animation-delay:-6s}
+.gateway-entry[data-motion=on] .gateway-path:hover:enabled .gateway-path-art{animation:student-icon-arrive .4s ease-out}
+.gateway-entry[data-motion=on] .gateway-path[aria-pressed=true] .gateway-path-art{animation:student-icon-arrive .38s ease-out}
+.gateway-entry[data-motion=on] .gateway-submit:enabled:not(:hover)::before{animation:student-ambient-shine 8.5s 1.3s ease-in-out infinite}
+.gateway-entry[data-motion=on] .gateway-submit:hover:enabled::before{animation:student-button-shine .68s ease-out}
+/* Match existing dashboard/subject logos through the shared platform rules.
+   Suspend all the new effects using the same portal-wide motion preference. */
+.gateway-entry[data-motion=off] .student-entry-logos::after{opacity:.5}
+.gateway-entry[data-motion=off] .gateway-spark{opacity:.5;will-change:auto}
+.gateway-entry[data-motion=off] *,.gateway-entry[data-motion=off] *::before,.gateway-entry[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media(min-width:821px) and (max-height:760px){.gateway-brand .gateway-logo-pair{--gateway-logo-size:41px;--brand-lift:11px}}
+@media(min-width:821px) and (max-height:620px){.gateway-brand .gateway-logo-pair{--gateway-logo-size:35px;--gateway-logo-gap:7px;--brand-lift:8px}.gateway-motion-toggle small{display:none}}
+@media(max-width:820px){.gateway-brand .gateway-logo-pair{--gateway-logo-size:40px;--gateway-logo-gap:6px;--brand-lift:8px}.gateway-entry .gateway-motion-toggle{min-height:28px;padding:4px 6px}.gateway-motion-toggle small{display:none}}
+@media(max-width:470px){.gateway-brand .gateway-logo-pair{--gateway-logo-size:36px;--brand-lift:7px}.gateway-entry .gateway-title{gap:6px}.gateway-title h1{font-size:17px}.gateway-spark.spark-d{display:none}}
+@media(prefers-reduced-motion:reduce){.gateway-entry *,.gateway-entry *::before,.gateway-entry *::after{animation:none!important;transition:none!important;will-change:auto!important}}
+
+/* The platform logo animation is marked important globally; explicitly honor
+   the student's motion switch in every student view. */
+.gateway-entry[data-motion=off] .student-entry-logos>.gateway-logo,
+.student-current-gate[data-motion=off] .scg-logos>img,
+.student-adventure-shell[data-motion=off] .dc-logos>img{
+ animation:none!important;translate:none!important;scale:1!important;rotate:none!important;
+}
+.gateway-entry[data-motion=off] .student-entry-logos::after,
+.student-current-gate[data-motion=off] .scg-logos::after,
+.student-adventure-shell[data-motion=off] .dc-logos::after{animation:none!important;}

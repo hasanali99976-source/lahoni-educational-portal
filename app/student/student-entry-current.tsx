@@ -26,7 +26,7 @@ const sections = [
  {id:"certificate",name:"الشهادات والإنجازات",description:"عرض الشهادات وتحميلها",tone:"violet"}
 ] as const;
 
-export default function StudentEntry({code,loading,message,destination,motionEnabled,onDestinationChange,onCodeChange,onSubmit}:{code:string;loading:boolean;message:string;destination:EntryDestination;motionEnabled:boolean;onDestinationChange:(value:EntryDestination)=>void;onCodeChange:(value:string)=>void;onSubmit:(event:FormEvent)=>void}){
+export default function StudentEntry({code,loading,message,destination,motionEnabled,onMotionToggle,onDestinationChange,onCodeChange,onSubmit}:{code:string;loading:boolean;message:string;destination:EntryDestination;motionEnabled:boolean;onMotionToggle:()=>void;onDestinationChange:(value:EntryDestination)=>void;onCodeChange:(value:string)=>void;onSubmit:(event:FormEvent)=>void}){
  const inputRef=useRef<HTMLInputElement>(null);
  const active=sections.find(section=>section.id===destination);
  function selectDestination(id:EntryDestination){
@@ -39,15 +39,15 @@ export default function StudentEntry({code,loading,message,destination,motionEna
    <div className="gateway-shell">
      <header className="gateway-masthead">
        <div className="gateway-brand">
-         <span className="gateway-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span>
-         <span className="gateway-logo"><img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/></span>
+         <span className="student-entry-logos gateway-logo-pair"><span className="gateway-logo"><img src="/icons/altahdheeb-school-logo.svg" alt="شعار مدارس التهذيب"/></span><span className="gateway-logo"><img src="/icons/bait-almawhiba-192.png" alt="شعار بوابة أستاذ لحوني التعليمية"/></span></span>
          <div className="gateway-brand-copy"><strong>مدارس التهذيب</strong><span>منصة بيت الموهبة والإبداع <small>· بوابة أستاذ لحوني التعليمية</small></span></div>
        </div>
-       <div className="gateway-title"><span className="gateway-title-icon"><EntryIcon name="student"/></span><h1>بوابة الطالب وولي الأمر</h1></div>
+       <div className="gateway-title"><span className="gateway-title-icon"><EntryIcon name="student"/></span><h1>بوابة الطالب وولي الأمر</h1><button type="button" className="gateway-motion-toggle" aria-pressed={motionEnabled} aria-label={motionEnabled?"إيقاف الحركة":"تشغيل الحركة"} title={motionEnabled?"إيقاف الحركة":"تشغيل الحركة"} onClick={onMotionToggle}><span aria-hidden="true">{motionEnabled?"✦":"◌"}</span><small>الحركة</small></button></div>
      </header>
      <div className="gateway-stage">
        <section className="gateway-welcome" aria-label="رحلتك التعليمية">
           <div className="gateway-hero-image" aria-hidden="true"/>
+          <div className="gateway-ambient" aria-hidden="true"><i className="gateway-spark spark-a">✦</i><i className="gateway-spark spark-b">✧</i><i className="gateway-spark spark-c">✦</i><i className="gateway-spark spark-d">✧</i><i className="gateway-spark spark-e">✦</i></div>
           <div className="gateway-hero-copy">
             <span className="gateway-hero-rule"/>
             <h2>رحلتك نحو<br/>التفوق تبدأ هنا</h2>
