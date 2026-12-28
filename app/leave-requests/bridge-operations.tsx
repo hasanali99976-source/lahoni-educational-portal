@@ -59,6 +59,7 @@ export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,o
   const state=busy?"loading":phase;
   const [showActivity,setShowActivity]=useState(false);
   const active=state==="preparing"||state==="loading";
+  const operationStep=state==="preparing"?0:state==="ready"?1:state==="confirmed"?2:-1;
   const number=(n:number|null)=>busy||n===null?"—":String(n);
   const pct=(n:number)=>busy||!total?"—":Math.round(n)+"%";
   const unknown=ready!==null&&missing!==null?Math.max(0,total-ready-missing):0;
@@ -94,7 +95,7 @@ export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,o
       </div>
       <div className="ops-compact-state ops-station-signal" aria-live="polite">
         <span className="ops-signal-glyph" aria-hidden="true"><Icon name={state==="error"?"alert":state==="confirmed"?"check":"headset"}/><i/></span>
-        <div><strong>{phaseLabels[state]}</strong><small>{target&&state!=="loading"?target:lastLoaded?`آخر تحديث: ${clock(lastLoaded)}`:"بانتظار البيانات"}</small></div><span className={`ops-mini-wave${active?" moving":""}`} aria-hidden="true">{[8,17,11,24,13,19,7].map((height,i)=><i key={i} style={{height,animationDelay:`${i*60}ms`}}/>)}</span>
+        <div className="ops-signal-copy"><strong>{phaseLabels[state]}</strong><small>{target&&state!=="loading"?target:lastLoaded?`آخر تحديث: ${clock(lastLoaded)}`:"بانتظار البيانات"}</small><div className="ops-stage-rail" aria-label="مرحلة عملية التواصل">{["تجهيز","مراجعة","تأكيد"].map((label,i)=><span key={label} aria-current={operationStep===i?"step":undefined}><i/>{label}</span>)}</div></div><span className={`ops-mini-wave${active?" moving":""}`} aria-hidden="true">{[8,17,11,24,13,19,7].map((height,i)=><i key={i} style={{height,animationDelay:`${i*60}ms`}}/>)}</span>
       </div>
       <div className="ops-compact-actions" aria-label="أدوات مركز الاتصال">
         <button type="button" className="ops-compact-action ops-refresh-action" title="تحديث البيانات" aria-label={busy?"جارٍ تحديث البيانات":"تحديث البيانات"} disabled={refreshLocked} onClick={onRefresh}><Icon name="refresh"/><span>تحديث</span></button>
@@ -104,7 +105,7 @@ export function OperationsRoom({Icon,busy,phase,events,target,lastLoaded,sound,o
     </header>
     <div className="ops-compact-metrics" aria-label="مؤشرات الفصل المختار والاتصال">
       {metrics.map(m=><button type="button" key={m.id} className={`ops-compact-metric metric-${m.tone}`} disabled={busy||m.disabled} aria-pressed={selectedMetric===m.id} onClick={m.onClick}>
-        <span className="ops-compact-label"><span className="ops-metric-icon"><Icon name={m.icon}/></span><span>{m.label}</span></span>
+        <span className="ops-compact-label"><span className="ops-metric-icon"><Icon name={m.icon}/></span><span>{m.label}</span><span className="ops-metric-affordance" aria-hidden="true"><Icon name={selectedMetric===m.id?"check":"chevron"}/></span></span>
         <span className="ops-compact-value"><strong dir="ltr">{m.value}</strong>{m.detail&&<small>{m.detail}</small>}</span>
         {m.percent!==undefined&&<span className="ops-compact-track" aria-hidden="true"><i style={{width:Math.max(0,Math.min(100,m.percent))+"%"}}/></span>}
       </button>)}

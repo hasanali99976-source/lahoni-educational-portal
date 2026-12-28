@@ -748,9 +748,17 @@ export default function FamilyBridgePage() {
               <div className="ws-directory-bar">
                 <div className="ws-directory-head">
                   <div className="ws-queue-heading"><span className="ws-queue-heading-marker"><Icon name={view==="log"?"note":view==="welcome"?"chat":"headset"}/></span><div><h2 id="ws-directory-title">{view==="all"?"طابور المتابعة والاتصال":currentView.label}</h2><span className="ws-count" role="status"><b>{busy ? "—" : view==="log"?logEntries.length:shown.length}</b> {view==="log"?"سجل محمّل":"طالبًا"}</span></div></div>
-                  <nav className="ws-primary-views" aria-labelledby="ws-directory-title">
-                    {bridgeViews.map(v=><button type="button" key={v.id} className={`ws-primary-view primary-${v.id}`} aria-pressed={view===v.id} disabled={busy} onClick={()=>{if(v.id==="all")setSort("priority");selectView(v.id);}}><Icon name={v.icon}/><span>{v.label}</span></button>)}
-                  </nav>
+                  <div className="ws-primary-views" role="tablist" aria-label="أقسام مركز الاتصالات" onKeyDown={e=>{
+                    if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+                    const tabs=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="tab"]:not(:disabled)'));
+                    const i=tabs.indexOf(document.activeElement as HTMLButtonElement);
+                    if(i<0||!tabs.length)return;
+                    e.preventDefault();
+                    const next=e.key==="Home"?0:e.key==="End"?tabs.length-1:(i+(e.key==="ArrowLeft"?1:-1)+tabs.length)%tabs.length;
+                    tabs[next].focus();
+                  }}>
+                    {bridgeViews.map(v=><button type="button" key={v.id} id={`ws-tab-${v.id}`} role="tab" className={`ws-primary-view primary-${v.id}`} aria-selected={view===v.id} aria-controls="ws-content-panel" tabIndex={view===v.id?0:-1} disabled={busy} onClick={()=>{if(v.id==="all")setSort("priority");selectView(v.id);}}><span className="ws-tab-glyph"><Icon name={v.icon}/></span><span>{v.label}</span><span className="ws-tab-focus" aria-hidden="true"><Icon name={view===v.id?"check":"chevron"}/></span></button>)}
+                  </div>
                   
                 </div>
                 <div className="ws-tools">
@@ -766,6 +774,7 @@ export default function FamilyBridgePage() {
                 </div>
               </div>
               
+              <div key={view} id="ws-content-panel" role="tabpanel" aria-labelledby={`ws-tab-${view}`} className="ws-content-panel">
               {view==="log"?<CommunicationLog key={active?.workspaceKey||"none"} Icon={Icon} entries={logEntries} loading={logBusy} loaded={logLoaded} error={logError} nextCursor={logCursor} onRefresh={()=>active&&void loadCommunicationLog(active)} onMore={()=>active&&logCursor&&void loadCommunicationLog(active,logCursor)} onConfirm={confirmContact} confirming={confirming||(logBusy?"loading":null)} query={q} cls={cls} teacher={teacher} subject={`${active?.subjectName||""} · ${active?.gradeLabel||""}`} collectEntries={collectCommunicationLog}/>:<>
               {view === "welcome" && <div className="ws-welcome-guide"><Icon name="chat"/><div><strong>ترحيب مخصص لكل ولي أمر</strong><span>اختر الطالب لمعاينة الرسالة وبطاقة الدخول باسمه وكوده، ثم أرسل بنفسك عبر واتساب.</span></div><b>{busy || !phoneKnown ? "—" : matches.filter(r=>hasPhone[r.code]===true).length} جاهز للتواصل</b></div>}
               {(view==="all"||totalPages>1)&&<div className="ws-list-tools">
@@ -805,6 +814,7 @@ export default function FamilyBridgePage() {
                 <div className="ws-page-buttons"><button disabled={busy || currentPage <= 1} onClick={() => setPage(currentPage - 1)}>السابق</button><span dir="ltr">{currentPage} / {totalPages}</span><button disabled={busy || currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>التالي</button></div>
               </footer>
               </>}
+              </div>
             </section>
 
             {detail && (
