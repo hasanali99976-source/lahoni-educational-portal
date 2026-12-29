@@ -188,3 +188,250 @@
  .absence-workspace-vnext .ai-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:360px){.absence-workspace-vnext .absence-sidebar-nav button{flex-direction:column;gap:2px;min-height:47px}.absence-workspace-vnext .ai-segment button{font-size:11px!important}}
+
+
+/* Attendance center: classroom glass identity, screen only.
+   Use the existing local attendance photo; never modify recording or printable reports.
+   No per-row backdrop filters, extra images, polling or animation loops. */
+@media screen{
+html body .absence-modern.absence-workspace-vnext{
+ --glass-ink:#153b53;--glass-line:#8db8c2;
+ --glass-blue:rgba(207,231,244,.74);--glass-teal:rgba(190,228,224,.69);
+ --glass-panel:linear-gradient(125deg,var(--glass-blue),var(--glass-teal));
+ --glass-shadow:0 4px 13px #153a5128,inset 0 1px 0 #ffffff65;
+ background:#c7e1e5!important;
+}
+html body .absence-modern.absence-workspace-vnext::before{
+ content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+ background:url("/absence-teacher-background.svg") center center/cover no-repeat!important;
+ opacity:1!important;filter:none!important;
+}
+html body .absence-modern.absence-workspace-vnext::after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(112deg,rgba(130,184,201,.52),rgba(211,238,234,.26) 49%,rgba(28,109,121,.27))!important;
+ opacity:1!important;
+}
+html body .absence-modern.absence-workspace-vnext :is(.absence-workspace-layout,.absence-workspace-content,.absence-panel,.absence-dashboard-top){
+ background:transparent!important;
+}
+/* Header and sidebar: same navy/teal/gold language as the teacher workspace. */
+html body .absence-modern.absence-workspace-vnext .absence-hero.absence-hero-v4{
+ background:linear-gradient(115deg,rgba(18,47,73,.94),rgba(16,99,104,.83))!important;
+ border-color:#76b1bc!important;border-bottom:3px solid #e1be75!important;
+ box-shadow:0 5px 15px #123b5533,inset 0 1px 0 #ffffff26!important;
+}
+html body .absence-modern.absence-workspace-vnext aside.absence-sidebar{
+ background:linear-gradient(166deg,rgba(15,43,67,.96),rgba(20,74,92,.9) 56%,rgba(9,101,104,.86))!important;
+ border-inline-end:1px solid #8bc4c78c!important;
+ box-shadow:0 4px 18px #102d4650!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-sidebar-nav button{
+ --tab-tone:#0e7068;--tab-light:#a2e8ce;
+ background:linear-gradient(128deg,color-mix(in srgb,var(--tab-tone) 82%,#17374b),color-mix(in srgb,var(--tab-tone) 75%,transparent))!important;
+ color:#fff!important;border:1px solid color-mix(in srgb,var(--tab-light) 52%,transparent)!important;
+ border-bottom:2px solid color-mix(in srgb,var(--tab-light) 65%,transparent)!important;
+ box-shadow:0 2px 5px #102c4333!important;transition:filter .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+html body .absence-modern.absence-workspace-vnext .absence-sidebar-nav button:nth-child(2){--tab-tone:#665098;--tab-light:#decef6}
+html body .absence-modern.absence-workspace-vnext .absence-sidebar-nav button:nth-child(3){--tab-tone:#8b5e1e;--tab-light:#ffe0a3}
+html body .absence-modern.absence-workspace-vnext .absence-sidebar-nav button:nth-child(n)>span:first-child{
+ background:#ffffff22!important;color:#fff!important;border:1px solid #ffffff3b!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-sidebar-nav button.active{
+ border-color:#ffe5a0!important;box-shadow:inset 0 0 0 1px #f7cd70,0 3px 10px #12304465!important;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--tab-tone) 76%,#102b4a),var(--tab-tone))!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-sidebar-nav button.active>span:first-child{background:#f8d487!important;color:#273e4e!important}
+html body .absence-modern.absence-workspace-vnext .absence-sidebar-foot{background:#b3ebe015!important;border-color:#9fd4d84a!important;}
+/* Daily attendance filters. */
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-control-strip{
+ background:var(--glass-panel)!important;border:1px solid var(--glass-line)!important;
+ border-top:3px solid #268b94!important;box-shadow:var(--glass-shadow)!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-class-picker{
+ border-inline-end-color:#789fab!important;border-bottom-color:#789fab!important;
+}
+html body .absence-modern.absence-workspace-vnext :is(.absence-picker-line>strong,.absence-class-label,.absence-calendar-header>strong){
+ color:#234c60!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-grade-tabs button{
+ --grade-tone:#13776e;--grade-wash:#ccece2;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--grade-wash) 82%,transparent),color-mix(in srgb,var(--grade-wash) 68%,var(--grade-tone)))!important;
+ color:#143e52!important;border:1px solid color-mix(in srgb,var(--grade-tone) 52%,#c2dce4)!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-grade-tabs button.grade-2{--grade-tone:#356ea3;--grade-wash:#d1e8fa}
+html body .absence-modern.absence-workspace-vnext .absence-grade-tabs button.grade-3{--grade-tone:#775696;--grade-wash:#e9def3}
+html body .absence-modern.absence-workspace-vnext .absence-grade-tabs button:nth-child(n).active{
+ background:linear-gradient(120deg,color-mix(in srgb,var(--grade-tone) 86%,#13364e),var(--grade-tone))!important;
+ color:white!important;border-color:#e9c778!important;box-shadow:inset 0 -2px #e7bb62!important;
+}
+html body .absence-modern.absence-workspace-vnext :is(.absence-class-compact button,.absence-calendar-header button,.absence-school-days button){
+ background:linear-gradient(135deg,rgba(221,240,249,.88),rgba(198,226,234,.76))!important;
+ border-color:#99bac9!important;color:#24495f!important;box-shadow:inset 0 1px #ffffff55!important;
+}
+html body .absence-modern.absence-workspace-vnext :is(.absence-class-compact button.selected,.absence-school-days button.selected){
+ background:linear-gradient(115deg,#18536e,#0c8179)!important;color:#fff!important;
+ border-color:#e5c57d!important;box-shadow:inset 0 -2px #e6c574!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-operational-progress{
+ background:linear-gradient(110deg,rgba(208,236,251,.82),rgba(177,228,212,.75))!important;
+ border:1px solid #8fbfc3!important;box-shadow:inset 0 1px #ffffff55,0 2px 8px #163a4e17!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-progress-track{background:#bcdade!important}
+html body .absence-modern.absence-workspace-vnext .absence-progress-track i{background:linear-gradient(90deg,#2ba88b,#157b84)!important;transition:width .25s ease}
+html body .absence-modern.absence-workspace-vnext .absence-operational-progress small{color:#36596d!important}
+/* Semantic KPI cards: large legible dark numbers on colored glass. */
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-metric-card{
+ background:linear-gradient(125deg,color-mix(in srgb,var(--metric-soft) 77%,var(--metric) 23%),color-mix(in srgb,var(--metric-soft) 81%,transparent))!important;
+ border:1px solid color-mix(in srgb,var(--metric) 55%,#d2e4eb)!important;
+ border-inline-start:4px solid var(--metric)!important;border-bottom:2px solid color-mix(in srgb,var(--metric) 64%,white)!important;
+ box-shadow:var(--glass-shadow)!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-metric-card small{color:#254c62!important}
+html body .absence-modern.absence-workspace-vnext .absence-metric-card div span{color:#385b70!important}
+html body .absence-modern.absence-workspace-vnext .absence-metric-card .metric-icon{
+ background:var(--metric)!important;color:white!important;border:1px solid #ffffff4d!important;
+}
+/* Saved-state messages remain distinct; never style unsaved as saved. */
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-actions{
+ background:linear-gradient(125deg,rgba(217,238,244,.80),rgba(193,227,224,.71))!important;
+ border-color:#98bbc5!important;box-shadow:var(--glass-shadow)!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-auto-state{
+ background:rgba(220,235,244,.94)!important;border-color:#9bbccc!important;color:#31556d!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-auto-state.is-ready{background:rgba(205,239,220,.94)!important;color:#146147!important;border-color:#83bb9a!important}
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-auto-state.is-unrecorded{background:rgba(255,231,183,.94)!important;color:#855013!important;border-color:#d5ad61!important}
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-auto-state.is-error{background:rgba(251,215,222,.96)!important;color:#922f3c!important;border-color:#cf8790!important}
+/* The register wrapper is transparent; each row has its own controlled tint.
+   A single translucent layer makes the photograph visible without harming contrast. */
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-roster-heading{
+ background:linear-gradient(115deg,rgba(190,225,238,.91),rgba(177,223,217,.83))!important;
+ border-color:#85acbc!important;box-shadow:0 3px 8px #183c531a!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-roster-counter{
+ background:#bfebe0!important;border-color:#7fbdae!important;color:#0c635a!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2{
+ background:transparent!important;border-color:#87adbc!important;box-shadow:0 3px 12px #10384e25!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-head{
+ background:linear-gradient(115deg,#153a59,#176b79)!important;border-bottom:2px solid #e5c276!important;color:#fff!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-head>span:nth-child(2){background:#086d69}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-head>span:nth-child(3){background:#67508c}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-head>span:nth-child(4){background:#165d76}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row{
+ background:rgba(221,238,245,.86)!important;border-color:#9ebdca!important;transition:background-color .16s ease;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row:nth-child(even){background:rgba(197,227,232,.82)!important}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row.is-absent{background:rgba(251,222,227,.92)!important;border-color:#d7a0ab!important}
+html body .absence-modern.absence-workspace-vnext #absence-register :is(.roster-v2-person,.roster-v2-status){border-color:#9fbfca!important}
+html body .absence-modern.absence-workspace-vnext .roster-v2-person strong{color:#143950!important}
+html body .absence-modern.absence-workspace-vnext .roster-v2-index{
+ background:#c5e0eb!important;border:1px solid #8db4c5!important;color:#24546e!important;
+}
+html body .absence-modern.absence-workspace-vnext .roster-v2-row.is-absent .roster-v2-index{background:#f4c2ca!important;color:#9e2f3c!important;border-color:#d58f99!important}
+html body .absence-modern.absence-workspace-vnext .roster-v2-status button{
+ background:rgba(235,247,250,.76)!important;color:#30546a!important;border-color:#91b5c4!important;
+}
+html body .absence-modern.absence-workspace-vnext .roster-v2-status button.selected.present{
+ background:linear-gradient(125deg,#c7edda,#a8ddc4)!important;color:#0b6947!important;border-color:#67b390!important;box-shadow:inset 0 -2px #168154!important;
+}
+html body .absence-modern.absence-workspace-vnext .roster-v2-status button.selected.absent{
+ background:linear-gradient(125deg,#f7d0d5,#efb4bf)!important;color:#9a2637!important;border-color:#cf8391!important;box-shadow:inset 0 -2px #b93842!important;
+}
+html body .absence-modern.absence-workspace-vnext .roster-v2-row.is-unrecorded .roster-v2-status button.selected.present{
+ background:linear-gradient(125deg,#fff0c9,#f4dbab)!important;color:#855315!important;border-color:#cba45f!important;box-shadow:inset 0 -2px #c69a46!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-note{
+ background:rgba(237,248,249,.86)!important;border-color:#98b9c7!important;color:#173b51!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-whatsapp:not(:disabled){
+ background:linear-gradient(125deg,#167e65,#0c715d)!important;color:#fff!important;border-color:#6eb69c!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-whatsapp:disabled{
+ background:rgba(218,233,239,.85)!important;border-color:#afc8d3!important;color:#638192!important;
+}
+html body .absence-modern.absence-workspace-vnext .absence-roster-empty{
+ background:rgba(216,237,242,.86)!important;color:#36566b!important;
+}
+/* Insights and report/export panels share the same glass shell. */
+html body .absence-modern.absence-workspace-vnext .ai-view :is(.ai-card,.ai-filter-card){
+ background:linear-gradient(126deg,rgba(216,235,245,.87),rgba(192,228,225,.76))!important;
+ border-color:#92b8c5!important;box-shadow:var(--glass-shadow)!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-page-title{
+ background:linear-gradient(115deg,rgba(21,51,79,.94),rgba(16,103,112,.86))!important;
+ border:1px solid #87b5c1!important;border-bottom:3px solid #e1bd70!important;
+ box-shadow:var(--glass-shadow)!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-page-title h2{color:#fff!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-page-title p{color:#dbeff2!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-page-icon{background:#ffffff20!important;color:#fbe1a1!important;border-color:#ffffff45!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-page-title>.ai-secondary{
+ background:#f3d18a!important;color:#203b4d!important;border-color:#f8d994!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-segment button{
+ background:linear-gradient(135deg,#deedf6,#c2dfe8)!important;border-color:#92b8c8!important;color:#24506a!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-segment button[aria-pressed=true]{
+ background:linear-gradient(115deg,#185771,#117e76)!important;color:#fff!important;border-color:#dfbc6d!important;box-shadow:inset 0 -2px #e1bc6c!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view :is(.ai-class-pick,.ai-format-info>div,.ai-empty){
+ background:rgba(220,239,243,.78)!important;border-color:#a0beca!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-class-pick fieldset label{
+ background:rgba(232,246,247,.76)!important;border-color:#a4c3cb!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view :is(.ai-field input,.ai-field select,.ai-table-tools input){
+ background:rgba(237,248,250,.92)!important;border-color:#90b5c2!important;color:#173b51!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-context{
+ background:rgba(218,238,242,.76)!important;border:1px solid #9ebec8;border-radius:8px;padding:6px 10px;color:#315469!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-metric{
+ background:linear-gradient(125deg,color-mix(in srgb,var(--wash) 75%,var(--tone) 25%),color-mix(in srgb,var(--wash) 83%,transparent))!important;
+ border-color:color-mix(in srgb,var(--tone) 58%,#dae6ee)!important;border-top:3px solid var(--tone)!important;
+ box-shadow:var(--glass-shadow)!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-metric i{background:var(--tone)!important;color:#fff!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-metric small{color:#38586a!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-grade{
+ background:linear-gradient(125deg,color-mix(in srgb,#e0eef5 80%,var(--tone)),rgba(224,239,241,.78))!important;
+ border-color:color-mix(in srgb,var(--tone) 48%,#d1e4eb)!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view :is(.ai-progress,.ai-trend-bar){background:rgba(174,207,219,.58)!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-table-scroll{border-color:#8fb5c5!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-table-scroll table{background:transparent!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-table-scroll th{
+ background:linear-gradient(115deg,#174762,#176c7b)!important;color:#fff!important;border-color:#5e93a6!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-table-scroll tbody tr{
+ background:rgba(225,239,244,.86)!important;
+}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-table-scroll tbody tr:nth-child(even){background:rgba(198,227,233,.85)!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-table-scroll td{border-color:#a6c3d0!important}
+html body .absence-modern.absence-workspace-vnext .ai-view .ai-report-summary{border-inline-start:4px solid #17877d!important}
+html body .absence-modern.absence-workspace-vnext .absence-workspace-content>p[role=status]{
+ background:rgba(210,234,241,.94)!important;color:#214c64!important;border:1px solid #88b5c5;
+}
+@media(hover:hover) and (pointer:fine){
+ html body .absence-modern.absence-workspace-vnext .absence-sidebar-nav button:not(:disabled):hover{filter:brightness(1.12);transform:translateY(-1px)}
+ html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row:not(.is-absent):hover{background:rgba(187,228,220,.94)!important}
+ html body .absence-modern.absence-workspace-vnext .ai-view .ai-table-scroll tbody tr:hover{background:#c1e6dd!important}
+ html body .absence-modern.absence-workspace-vnext :is(.absence-grade-tabs,.absence-class-compact,.absence-school-days,.roster-v2-status,.ai-segment) button:not(:disabled):hover{filter:brightness(.97);box-shadow:0 2px 7px #23546c30!important}
+}
+@media(max-width:820px){
+ html body .absence-modern.absence-workspace-vnext aside.absence-sidebar{border-inline-end:0!important;border-bottom:2px solid #dbb76f!important}
+ html body .absence-modern.absence-workspace-vnext::before{background-position:61% center!important}
+}
+@media(max-width:720px){
+ html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2{border:0!important;box-shadow:none!important}
+ html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row{border:1px solid #91b4c4!important;box-shadow:0 2px 7px #214e621a}
+ html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row.is-absent{border-color:#d39aa5!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body .absence-modern.absence-workspace-vnext :is(.absence-sidebar-nav button,.absence-progress-track i,.roster-v2-row){transition:none!important;transform:none!important}
+}
+}
