@@ -101,20 +101,24 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
           <div className={`teacher-workspace-top ${teacherHeaderFont.variable}`}>
             <div className="teacher-workspace-identity">
               <img src="/icons/bait-almawhiba-192.png" alt="شعار منصة بيت الموهبة والإبداع" width={52} height={52}/>
-              <div className="teacher-workspace-name"><strong>أ. {cleanTeacherName}</strong><div className="teacher-workspace-meta"><span>معلم {subjectName}</span>{activeGradeLabel&&<span className="teacher-workspace-grade">{activeGradeLabel}</span>}</div></div>
+              <div className="teacher-workspace-name"><strong>أ. {cleanTeacherName}</strong><div className="teacher-workspace-meta"><span>المعلم</span></div></div>
             </div>
             <div className="teacher-workspace-brand"><img src="/icons/altahdheeb-school-logo.svg" alt="مدارس التهذيب" width={42} height={42}/><div><h1>بوابة المعلم <em>التعليمية</em></h1><small>منصة بيت الموهبة والإبداع</small></div></div>
-            <div className="teacher-workspace-subjects" role="group" aria-label="المواد الدراسية">
-              {subjects.map(sub=><button type="button" key={sub.workspaceKey} disabled={switchingSubject} aria-pressed={sub.workspaceKey===workspaceKey} className={sub.workspaceKey===workspaceKey?"active":""} onClick={()=>selectSubject(sub.workspaceKey)}><span className="teacher-workspace-subject-symbol" aria-hidden="true"><TabIcon type="gradeplan"/></span><span className="teacher-workspace-subject-text"><b>{sub.subjectName}</b>{sub.gradeLabel&&<small>{sub.gradeLabel}</small>}</span>{sub.workspaceKey===workspaceKey&&<span className="teacher-workspace-subject-check" aria-hidden="true">✓</span>}</button>)}
-              {switchingSubject&&<span className="teacher-workspace-switch-status" role="status">جارٍ تغيير المادة…</span>}
+            <div className="teacher-workspace-subjects teacher-workspace-compact-picker" role="group" aria-label="المواد الدراسية">
+              <span className="teacher-picker-icon" aria-hidden="true"><TabIcon type="gradeplan"/></span>
+              <label className="teacher-picker-label" htmlFor="teacher-subject-picker"><small>المادة والصف</small><select id="teacher-subject-picker" value={workspaceKey} disabled={switchingSubject} onChange={e=>selectSubject(e.target.value)} aria-label="اختيار المادة والصف">
+                {!subjects.some(sub=>sub.workspaceKey===workspaceKey)&&<option value={workspaceKey}>{subjectName}{activeGradeLabel?` · ${activeGradeLabel}`:""}</option>}
+                {subjects.map(sub=><option key={sub.workspaceKey} value={sub.workspaceKey}>{sub.subjectName}{sub.gradeLabel?` · ${sub.gradeLabel}`:""}</option>)}
+              </select></label>
+              {switchingSubject&&<span className="teacher-workspace-switch-status" role="status">جارٍ التغيير…</span>}
             </div>
             <div className="teacher-workspace-tools">
               {todayLabel&&<span className="teacher-workspace-date"><TabIcon type="timetable"/>{todayLabel}</span>}
-              <button type="button" className="teacher-workspace-exit" onClick={logout} title="تسجيل الخروج" aria-label="تسجيل الخروج"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M10 12h10m-4-4 4 4-4 4"/></svg><span>خروج</span></button>
+              <button type="button" className="teacher-workspace-exit" onClick={logout} title="تسجيل الخروج" aria-label="تسجيل الخروج"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M10 12h10m-4-4 4 4-4 4"/></svg></button>
             </div>
           </div>
           <div className="tss-hilal-fan-banner" aria-label="هوية نادي الهلال السعودي"><div className="tss-hilal-team-photo" role="img" aria-label="صورة حديثة للاعبي الهلال من تدريبات أكتوبر 2026"></div><div className="tss-hilal-brand"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Al_Hilal_SFC_Logo.svg" alt="شعار نادي الهلال السعودي" loading="lazy" referrerPolicy="no-referrer"/><span>الهلال <small>AL HILAL</small></span></div><div className="tss-hilal-motto"><strong>الهلال.. عشق لا ينتهي</strong><span>بروح الزعيم نواصل صناعة الإنجاز</span></div><div className="tss-hilal-stadium" aria-hidden="true"><span>★ ★ ★</span><b>الزعيم</b></div></div>
-          {!awaitingChoice&&<><nav className="tss-hero-shortcuts tss-command-nav" aria-label="التنقل في بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} data-tab={tab.key} title={tab.note} className={pathname.startsWith(tab.href)?"active":""} aria-current={pathname.startsWith(tab.href)?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{tab.label}</b></Link>)}</nav>
+          {!awaitingChoice&&<><nav className="tss-hero-shortcuts tss-command-nav" aria-label="التنقل في بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} data-tab={tab.key} aria-label={tab.label} title={`${tab.label} · ${tab.note}`} className={pathname.startsWith(tab.href)?"active":""} aria-current={pathname.startsWith(tab.href)?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{({dashboard:"الرئيسية",timetable:"الجدول",attendance:"المتابعة",grades:"التحصيل",certificate:"التقارير",diagnostics:"العلاجية",gradeplan:"خطة الرصد",students:"الطلاب"} as Record<string,string>)[tab.key]||tab.label}</b></Link>)}</nav>
           </>}
           {!awaitingChoice&&subjectError&&<p className="teacher-subject-error" role="alert">{subjectError}</p>}
         </header>
