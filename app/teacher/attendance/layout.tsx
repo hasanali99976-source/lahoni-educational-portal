@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
-import "./attendance-glass-register.css";
-import AttendanceVisibleCounterSync from "./attendance-visible-counter-sync";
+import "./school-register.css";
 
+/** Attendance's isolated school register; React owns its visible counters. */
 export default function AttendanceLayout({ children }: { children: ReactNode }) {
-  return <>
-    <AttendanceVisibleCounterSync />
-    {children}
-  </>;
+  return <>{children}</>;
 }
