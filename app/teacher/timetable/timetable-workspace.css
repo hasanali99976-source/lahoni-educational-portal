@@ -256,80 +256,115 @@ body:has(.teacher-timetable) .tss-main,body:has(.teacher-timetable) .tss-content
  .tt-agenda-v2 .tt-lesson-copy{display:grid;justify-items:center;gap:2px}
 }
 
-/* Illustrated planning studio: the original drawing is a small local static WebP. */
+/* The illustrated academic studio is the timetable's backdrop, not a separate card.
+   All visual changes are screen-only so the existing print sheet stays clean. */
 @media screen {
 :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board{
- background:linear-gradient(118deg,rgba(17,48,74,.72),rgba(18,89,98,.53))!important;
- border-color:#a9d5dd!important;box-shadow:0 6px 22px #193d5738,inset 0 1px #e3fafb55!important;
+ display:block;width:100%;min-width:0;max-width:100%;position:relative;isolation:isolate;
+ background:linear-gradient(90deg,rgba(8,35,51,.08) 0%,rgba(13,48,69,.24) 38%,rgba(12,52,69,.60) 71%,rgba(8,38,58,.72) 100%),url("/teacher-week-planner.webp") center center/cover no-repeat!important;
+ background-color:#123f53!important;border:1px solid #b9e0e8!important;border-block-start:2px solid #f0d39a!important;border-radius:15px;
+ box-shadow:0 6px 23px #173d533d,inset 0 1px #ffffff4d!important;overflow:hidden;
 }
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-rail{
- min-width:0;display:flex;flex-direction:column;gap:7px;align-self:stretch;margin:7px 8px 7px 7px;padding:6px;
- border:1px solid #b7e1e2a3;border-radius:13px;overflow:hidden;
- background:linear-gradient(145deg,rgba(15,49,70,.64),rgba(11,89,90,.54));
- box-shadow:0 4px 12px #0a304739,inset 0 1px #ebffff35;
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board .tt-panel-head{
+ padding:8px 12px;min-height:46px;gap:8px;background:linear-gradient(110deg,#102e4dbd,#105c65bc)!important;
+ border-bottom:1px solid #c4eced55!important;backdrop-filter:blur(3px);
 }
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-picture{
- position:relative;isolation:isolate;overflow:hidden;min-height:124px;aspect-ratio:1.66;
- background:#174e63 url("/teacher-week-planner.webp") 9% center/cover no-repeat;
- border-radius:9px;border:1px solid #f1d595a6;box-shadow:0 2px 0 #c9a05f66,0 6px 12px #102f4838;
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-panel-head h2{font-size:18px;line-height:1.25;font-weight:850;color:#fff!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-panel-head p{color:#d8eff2!important;line-height:1.28;font-size:11px;margin-top:3px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-view-controls{display:flex;align-items:center;gap:7px;min-width:0}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-today-shortcut{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:4px 9px;
+ font:inherit;font-size:12px;font-weight:800;color:#fff1cf!important;background:#b98c3d55!important;
+ border:1px solid #f1d39a99!important;border-radius:8px;white-space:nowrap;cursor:pointer;transition:background .16s,transform .16s
 }
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-glint{
- position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#ffedbd36 50%,transparent 62%);
- background-size:250% 100%;background-position:100% center;opacity:.75;
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-today-shortcut svg{width:15px;height:15px;flex-shrink:0}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-today-shortcut[aria-pressed="true"]{background:linear-gradient(135deg,#ffe4a6,#eec66c)!important;color:#473819!important;border-color:#ffdf8a!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-today-shortcut:focus-visible{outline:2px solid #fce29f;outline-offset:2px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-view-switch{background:#133b51a8!important;border-color:#b7dce188!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-highlight-select select{background:#e0f4f1db!important;color:#163f51!important;border-color:#a5ccd2!important;min-height:33px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table-scroll{background:transparent!important;padding:5px 8px 6px;max-width:100%;overflow:auto}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table{width:100%;border-spacing:5px 4px;table-layout:fixed}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table thead th{
+ border-radius:9px;border:1px solid #e3f9f759;box-shadow:inset 0 1px 0 #ffffff39,0 2px 4px #142f493d;backdrop-filter:blur(2px);
 }
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-today{display:flex;align-items:center;gap:8px;padding:4px 4px 3px;color:#effcf9;min-width:0}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-clock{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:#ffe39b;background:#f4ce7026;border:1px solid #f9df9466;flex:none}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-clock svg{width:19px;height:19px}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-today>div{display:grid;gap:2px;min-width:0}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-today small{color:#bfe2e5;font-size:11px;line-height:1.2}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-today strong{color:#f5feff;font-size:13px;line-height:1.3;font-weight:850}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-today>b{margin-inline-start:auto;font-size:26px;line-height:1;color:#ffda83;font-weight:900;font-variant-numeric:tabular-nums}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-lessons{list-style:none;display:grid;gap:4px;margin:0;padding:0 1px;min-width:0}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-lessons li{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 6px;border-radius:7px;background:linear-gradient(115deg,var(--tile-top,#cff2ec),var(--tile-bot,#a4dcd2));border:1px solid var(--tile-edge,#8bc4bf);color:var(--tile-ink,#07594e);box-shadow:0 1px 0 #12354b50}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-period{display:grid;place-items:center;width:23px;height:21px;border-radius:5px;background:#fff9;border:1px solid #fff7;color:inherit;font-weight:850;font-size:11px;flex:none}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-lessons strong{color:inherit!important;font-size:11px!important;line-height:1.3;font-weight:750;overflow-wrap:anywhere}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-empty{font-size:11px;color:#d4e9ed;text-align:center;padding:5px 4px}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-open{
- display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;
- cursor:pointer;color:#153b4b!important;font:inherit;font-size:12px;font-weight:850;
- min-height:33px;padding:5px 9px;background:linear-gradient(125deg,#fff2ba,#f4c66f)!important;
- border:1px solid #ffe6a7;border-radius:8px;box-shadow:0 2px 0 #a57839,0 3px 9px #102c4538;transition:transform .18s ease,filter .18s ease
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table thead .tt-period-head{background:linear-gradient(145deg,#123b59dd,#1b6070d9)!important;color:#e6f8f6!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-heading{
+ display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:2px;
+ min-height:44px;padding:4px 18px 4px;position:relative;
 }
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-open span{font-size:17px;line-height:1;transition:transform .18s ease}
-:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-open:focus-visible{outline:2px solid #b8fff1;outline-offset:2px}
-@media(min-width:1100px){
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board{display:grid;grid-template-columns:minmax(0,1fr) clamp(212px,17vw,280px);grid-template-areas:"head studio" "hint studio" "schedule studio" "foot studio";grid-template-rows:auto auto minmax(0,1fr) auto;align-content:start}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board .tt-panel-head{grid-area:head}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board .tt-scroll-hint{grid-area:hint}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board :is(.tt-table-scroll,.tt-day-view){grid-area:schedule;min-width:0}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board .tt-panel-foot{grid-area:foot}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-rail{grid-area:studio}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-picture{max-height:166px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-heading>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;line-height:1.15;font-size:13px;max-width:100%;text-align:center}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-heading small{width:auto;padding:1px 6px;font-size:10px;line-height:1.2;color:#f0fdff;background:#102f4b4d}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-load-track{height:2px;width:66%;grid-column:1;max-width:130px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-open span{inset-inline-start:auto;inset-inline-end:4px;opacity:.85;font-size:18px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-today-label{background:#ffe092;color:#513d1b!important;border:1px solid #f9d487;font-size:9px;padding:1px 5px;line-height:1.2}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table thead .tt-is-today{border-color:#ffde87;box-shadow:0 0 0 1px #ffdc86,0 0 9px #ffe19c66}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table .tt-period-head,:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table .tt-period{width:50px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table .tt-period{background:linear-gradient(125deg,#0f3656ba,#155c6ca6)!important;color:#e8f9fb!important;border:1px solid #b4dce875!important;font-size:15px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table td{height:42px;min-width:0}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-current-day{background:#baf3d51d;border-radius:9px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot{min-height:42px;border-radius:9px;isolation:isolate}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-empty,:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-empty:not(.tt-current-day *){
+ background:rgba(14,49,68,.12)!important;border:1px dashed rgba(211,237,241,.55)!important;box-shadow:inset 0 0 0 1px #14375118!important;
 }
-@media(max-width:1099px){
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-rail{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,35%);grid-template-areas:"info picture" "action picture";gap:5px 9px;min-height:0;max-height:115px;align-items:center;margin:6px 8px;padding:5px}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-picture{grid-area:picture;aspect-ratio:auto;height:90px;min-height:0;background-position:12% center}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-today{grid-area:info}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-open{grid-area:action;margin-top:0}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) :is(.tt-planner-lessons,.tt-planner-empty){display:none}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-current-day .tt-slot-empty{background:rgba(117,220,192,.20)!important;border-color:#ade6d4a0!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-free{min-height:37px;color:#f0faffc2}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-free>span{color:#e6f3fac2;font-size:14px;text-shadow:0 1px 4px #0a3049a6}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-free small{color:#f3fbfc;font-size:11px;text-shadow:0 1px 4px #0a3049d9}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-filled{
+ background:linear-gradient(115deg,var(--tile-top),var(--tile-bot))!important;
+ border:1px solid var(--tile-edge)!important;border-inline-start:3px solid var(--tile-edge)!important;
+ box-shadow:0 2px 0 #14364f55,inset 0 1px #fff9!important;backdrop-filter:blur(2px);
 }
-@media(max-width:540px){
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-rail{grid-template-columns:minmax(0,1fr) 110px;gap:4px 7px;max-height:104px}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-picture{height:85px;background-position:14% center}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-clock{width:28px;height:28px}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-clock svg{width:16px;height:16px}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-today{gap:5px;padding:2px 3px}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-today>b{font-size:24px}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-open{min-height:31px;font-size:11px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) [data-tone="0"]{--tile-top:#dcfff1d6;--tile-bot:#afe8d2c9;--tile-edge:#52c5a9;--tile-ink:#063a32}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) [data-tone="1"]{--tile-top:#e0efffd6;--tile-bot:#afd2f9c9;--tile-edge:#75a9e6;--tile-ink:#123c6b}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) [data-tone="2"]{--tile-top:#fff2c9da;--tile-bot:#ffd98ac9;--tile-edge:#e2ae54;--tile-ink:#5c390e}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) [data-tone="3"]{--tile-top:#f3e3ffd7;--tile-bot:#debdeecc;--tile-edge:#bd91e0;--tile-ink:#4e276e}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) [data-tone="4"]{--tile-top:#e1faffd6;--tile-bot:#a5dfefd0;--tile-edge:#60bfd4;--tile-ink:#164859}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) [data-tone="5"]{--tile-top:#ffe8e0d9;--tile-bot:#f5bbb0cd;--tile-edge:#db897d;--tile-ink:#6b2e27}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) [data-tone="6"]{--tile-top:#eef8d2db;--tile-bot:#cce69cce;--tile-edge:#a3c95d;--tile-ink:#3e5322}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) [data-tone="7"]{--tile-top:#eaecffd8;--tile-bot:#c0cdfacd;--tile-edge:#9aaceb;--tile-ink:#353d72}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-lesson{min-height:37px;gap:6px;padding:4px 6px 4px 22px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-lesson-icon{width:26px;height:26px;flex-basis:26px;border-radius:8px;background:#ffffff8c;color:var(--tile-ink);box-shadow:inset 0 1px #fff8,0 2px 0 color-mix(in srgb,var(--tile-edge) 50%,transparent)}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-lesson-copy{min-width:0;gap:2px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-lesson strong{font-size:13px!important;color:var(--tile-ink)!important;line-height:1.25}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-lesson small{font-size:10px!important;color:var(--tile-ink)!important;line-height:1.2}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-lesson-focus span{color:var(--tile-ink);background:#fff7}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-highlight{outline:2px solid #fff3af!important;outline-offset:-2px;box-shadow:0 0 0 2px #ffdb83,inset 0 1px #ffffffcc!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-muted{opacity:.76;filter:saturate(.44)}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-muted:hover{opacity:1;filter:saturate(1)}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-edit-cell:hover{box-shadow:inset 0 0 0 2px #f5dfa3;background:#ffe5a21f}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-empty:has(.tt-edit-cell){background:#12697835!important;border-color:#99e8d6aa!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-empty:has(.tt-edit-cell) .tt-free>span{font-size:17px;color:#cbfff0}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-panel-foot{padding:6px 12px;background:linear-gradient(100deg,#102f4bc9,#115d64b7)!important;backdrop-filter:blur(3px);border-top:1px solid #dcfbff55!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-class-key button{border-radius:7px;min-height:28px;font-size:11px;background:linear-gradient(115deg,var(--tile-top),var(--tile-bot))!important;color:var(--tile-ink)!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-view{background:transparent!important;padding:7px 9px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-tabs button{background:color-mix(in srgb,var(--day-pale) 82%,transparent);backdrop-filter:blur(2px);color:var(--day-solid);border-radius:9px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-tabs button.active{color:#fff!important}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-row .tt-slot{min-height:45px}
+:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-period{background:#143958d6!important;border-color:#b5dbe07a}
+@media(max-width:1000px){
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board{background-position:20% center!important}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-panel-head{align-items:flex-start}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-view-controls{gap:5px}
 }
-@keyframes tt-planner-sheen{0%,66%{background-position:100% center}100%{background-position:-100% center}}
-@media(prefers-reduced-motion:no-preference){
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-glint{animation:tt-planner-sheen 9s ease-in-out infinite}
+@media(max-width:720px){
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board{background-position:15% center!important}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-board .tt-panel-head{padding:8px 9px}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-view-controls{display:flex;flex-wrap:wrap;justify-content:flex-start;width:100%}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-today-shortcut{min-height:32px;padding:4px 8px}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-view-switch{flex:1 1 auto}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-highlight-select{flex:1 1 100%}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-highlight-select select{flex:1}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table-scroll{padding:4px}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table{min-width:680px}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table .tt-period-head,:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-table .tt-period{width:42px}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-tabs button{min-width:0}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-day-tabs button b{font-size:11px;overflow-wrap:anywhere}
 }
 @media(hover:hover) and (pointer:fine){
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-open:hover{transform:translateY(-1px);filter:brightness(1.07)}
- :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-planner-open:hover span{transform:translateX(-3px)}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-today-shortcut:hover{background:#c9a95479!important;transform:translateY(-1px)}
+ :is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-slot-filled:hover{filter:brightness(1.06);transform:translateY(-1px)}
 }
-@media(prefers-reduced-motion:reduce){:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) :is(.tt-planner-glint,.tt-planner-open,.tt-planner-open span){animation:none!important;transition:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){:is(html body .teacher-student-shell.teacher-shell-compact[data-teacher-theme][data-teacher-density] .tss-content .teacher-timetable.tt-agenda-v2,.teacher-timetable.tt-agenda-v2) .tt-today-shortcut{transition:none!important;transform:none!important}}
 }
-@media print{.tt-agenda-v2 .tt-planner-rail{display:none!important}}
