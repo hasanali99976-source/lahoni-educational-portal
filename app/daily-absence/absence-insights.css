@@ -435,3 +435,82 @@ html body .absence-modern.absence-workspace-vnext .absence-workspace-content>p[r
  html body .absence-modern.absence-workspace-vnext :is(.absence-sidebar-nav button,.absence-progress-track i,.roster-v2-row){transition:none!important;transform:none!important}
 }
 }
+
+/* Color-coded glass lanes: identify each roster column at a glance. */
+@media screen {
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-head>span:nth-child(1){background:linear-gradient(115deg,#214f81,#2b70a6)}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-head>span:nth-child(2){background:linear-gradient(115deg,#95611a,#b78029)}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-head>span:nth-child(3){background:linear-gradient(115deg,#61418c,#8558ae)}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-head>span:nth-child(4){background:linear-gradient(115deg,#08694e,#16856c)}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row,
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row:nth-child(even),
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row.is-absent{
+ background:transparent!important;border-color:#91afc0!important;
+ --lane-blue:rgba(197,222,246,.78);--lane-gold:rgba(255,236,191,.78);
+ --lane-violet:rgba(230,210,248,.78);--lane-green:rgba(194,235,220,.78);
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row:nth-child(even){
+ --lane-blue:rgba(180,213,242,.80);--lane-gold:rgba(249,226,176,.78);
+ --lane-violet:rgba(221,199,242,.80);--lane-green:rgba(177,228,209,.80);
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row.is-absent{border-color:#c66a7b!important;box-shadow:inset 0 1px #d98b9a,inset 0 -1px #d98b9a}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-person{
+ background:var(--lane-blue);border-color:#83b1d1!important;box-shadow:inset -3px 0 #337eb9;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-status{
+ background:var(--lane-gold);border-color:#cda461!important;box-shadow:inset -3px 0 #c58d36;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register :is(.roster-v2-note-cell,.roster-v2-contact-cell){
+ display:flex;align-items:center;justify-content:center;padding:7px 9px;
+ min-width:0;align-self:stretch;border-inline-end:1px solid;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-note-cell{
+ background:var(--lane-violet);border-color:#b99ad9;box-shadow:inset -3px 0 #9563b7;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-contact-cell{
+ background:var(--lane-green);border-color:#8dcdb0;box-shadow:inset -3px 0 #359e81;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row.is-absent .roster-v2-person{
+ background:linear-gradient(115deg,rgba(249,209,217,.86),var(--lane-blue));box-shadow:inset -4px 0 #bc3b53;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-note{
+ display:block;width:100%;margin:0;background:rgba(246,235,255,.84)!important;
+ border-color:#b18ace!important;color:#52336f!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-note::placeholder{color:#76538d;opacity:1}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-note:focus{outline:2px solid #9a70c5;outline-offset:1px;border-color:#8355ac!important}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-contact-cell .absence-whatsapp{width:100%;margin:0;min-width:0}
+html body .absence-modern.absence-workspace-vnext #absence-register .absence-whatsapp:disabled{
+ background:rgba(223,239,231,.76)!important;border-color:#a5c9b8!important;color:#577b6c!important;box-shadow:none!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-status button:first-child:not(.selected){
+ background:rgba(223,249,233,.88)!important;color:#146b49!important;border-color:#90c8a7!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-status button:last-child:not(.selected){
+ background:rgba(254,221,228,.91)!important;color:#a02b40!important;border-color:#d99ba9!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-status button.selected.present{
+ background:linear-gradient(125deg,#38a779,#147d59)!important;color:#fff!important;border-color:#1b8a65!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-status button.selected.absent{
+ background:linear-gradient(125deg,#d65a70,#ad3048)!important;color:#fff!important;border-color:#b43550!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row.is-unrecorded .roster-v2-status button.selected.present{
+ background:linear-gradient(125deg,#ffedbd,#f4cd82)!important;color:#7d4d0e!important;border-color:#c99943!important;
+ box-shadow:inset 0 -2px #c58e33!important;
+}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-status button:disabled{opacity:.56;cursor:not-allowed}
+html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-unrecorded{color:#8a520f;background:#ffe6a8;border:1px solid #e0b966;border-radius:5px;padding:1px 6px;align-self:flex-start}
+@media (hover:hover) and (pointer:fine){
+ html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row:not(.is-absent):hover{
+  background:transparent!important;--lane-blue:rgba(183,218,249,.94);--lane-gold:rgba(255,232,177,.94);
+  --lane-violet:rgba(227,205,251,.94);--lane-green:rgba(181,235,215,.94);
+ }
+}
+@media (max-width:720px){
+ html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-row{border-radius:11px;padding:7px!important;}
+ html body .absence-modern.absence-workspace-vnext #absence-register :is(.roster-v2-person,.roster-v2-status,.roster-v2-note-cell,.roster-v2-contact-cell){border:1px solid #abc0cb!important;border-radius:8px;padding:7px;box-shadow:none}
+ html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-note-cell{grid-area:note}
+ html body .absence-modern.absence-workspace-vnext #absence-register .roster-v2-contact-cell{grid-area:whatsapp}
+}
+}
