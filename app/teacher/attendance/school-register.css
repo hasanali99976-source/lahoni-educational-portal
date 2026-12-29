@@ -1,199 +1,198 @@
 
-/* School attendance workspace. Deliberately independent of the retired glass register. */
+/* Attendance: compact translucent classroom console. The school workspace's
+   original background remains visible; no independent image or network fetch. */
 .attendance-page.school-register{
- --sr-ink:#173744;--sr-muted:#5a727f;--sr-primary:#17635e;--sr-primary-dark:#104d49;
- --sr-line:#dce5e7;--sr-bg:#f3f6f7;--sr-paper:#fff;--sr-focus:#d4a750;
- --sr-status:#386d8a;--sr-status-bg:#edf4f8;
- direction:rtl;color:var(--sr-ink);background:var(--sr-bg)!important;
- width:100%!important;min-width:0!important;max-width:none!important;min-height:0!important;height:auto!important;
- margin:0!important;padding:10px!important;border:1px solid #d5e1e3!important;border-radius:14px!important;
- box-sizing:border-box!important;display:grid!important;gap:9px!important;overflow:visible!important;
- text-shadow:none!important;font-family:inherit;container-type:inline-size;container-name:sr-area;
+ --sr-ink:#163f53;--sr-muted:#496d7d;--sr-primary:#087b77;--sr-primary-dark:#165667;
+ --sr-line:#9dc1c8;--sr-status:#31799b;--sr-status-bg:#dfeff5;--sr-focus:#e6bc66;
+ direction:rtl;display:grid!important;gap:7px!important;margin:0!important;padding:5px!important;
+ color:var(--sr-ink);background:transparent!important;border:0!important;border-radius:11px!important;
+ width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;min-height:0!important;
+ overflow:visible!important;box-sizing:border-box;container-type:inline-size;container-name:sr-area;font-family:inherit;
 }
-.attendance-page.school-register *, .attendance-page.school-register *::before, .attendance-page.school-register *::after{box-sizing:border-box}
-.attendance-page.school-register h1,.attendance-page.school-register h2,.attendance-page.school-register p{margin:0;color:inherit;line-height:1.4;font-family:inherit}
-.attendance-page.school-register h1{font-size:clamp(19px,1.4vw,23px);font-weight:850;letter-spacing:-.3px}
-.attendance-page.school-register h2{font-size:15px;font-weight:850}
-.attendance-page.school-register p,.attendance-page.school-register small{font-size:12px;color:var(--sr-muted);font-weight:650}
-.attendance-page.school-register button,.attendance-page.school-register input,.attendance-page.school-register select,.attendance-page.school-register summary{font:inherit;letter-spacing:normal;line-height:1.4;min-width:0;max-width:100%;text-shadow:none;box-shadow:none}
-.attendance-page.school-register button,.attendance-page.school-register summary{cursor:pointer}
+.attendance-page.school-register *,.attendance-page.school-register *::before,.attendance-page.school-register *::after{box-sizing:border-box}
+.attendance-page.school-register :is(h1,h2,p){margin:0;font-family:inherit;color:inherit;line-height:1.35}
+.attendance-page.school-register h1{font-size:clamp(17px,1.3vw,21px);font-weight:850}
+.attendance-page.school-register h2{font-size:14px;font-weight:850}
+.attendance-page.school-register :is(p,small){font-size:11px;color:var(--sr-muted);font-weight:700}
+.attendance-page.school-register :is(button,select,input,summary){font:inherit;line-height:1.25;min-width:0;max-width:100%;text-shadow:none}
+.attendance-page.school-register :is(button,summary){cursor:pointer}
 .attendance-page.school-register button:disabled{opacity:.48;cursor:not-allowed}
 .attendance-page.school-register :is(button,summary,input,select):focus-visible{outline:3px solid var(--sr-focus)!important;outline-offset:2px!important}
-.attendance-page.school-register svg{display:block;flex-shrink:0;width:17px;height:17px}
-.attendance-page.school-register [data-status="present"]{--sr-status:#20735a;--sr-status-bg:#e7f3ed}
-.attendance-page.school-register [data-status="absent"]{--sr-status:#b3384b;--sr-status-bg:#fae9ed}
-.attendance-page.school-register [data-status="late"]{--sr-status:#986719;--sr-status-bg:#fcf2de}
-.attendance-page.school-register [data-status="excused"]{--sr-status:#72529a;--sr-status-bg:#f0ebf8}
-.attendance-page.school-register [data-status="escaped"]{--sr-status:#ac5238;--sr-status-bg:#fbece5}
-.attendance-page.school-register [data-status="all"]{--sr-status:#315f75;--sr-status-bg:#eaf2f7}
-.attendance-page.school-register :is(.sr-header,.sr-schedule,.sr-summary,.sr-roster,.sr-footer,.sr-closure){background:var(--sr-paper)!important;border:1px solid var(--sr-line)!important;border-radius:10px!important;box-shadow:none!important;min-width:0!important;margin:0!important;max-width:100%!important}
-.attendance-page.school-register .sr-header{display:grid;grid-template-columns:minmax(230px,1fr) minmax(245px,auto) auto;align-items:center;gap:13px;padding:10px 12px;border-block-start:3px solid var(--sr-primary)!important;overflow:visible;position:relative;z-index:6}
-.attendance-page.school-register .sr-title{display:flex;align-items:center;gap:10px;min-width:0}
-.attendance-page.school-register .sr-title-icon{width:43px;height:43px;flex:0 0 43px;border-radius:9px;background:var(--sr-primary);color:white;display:grid;place-items:center}
-.attendance-page.school-register .sr-title-icon svg{width:25px;height:25px}
-.attendance-page.school-register .sr-title p{margin-top:2px;font-size:12px;color:var(--sr-muted)}
-.attendance-page.school-register .sr-header-date{display:grid;grid-template-columns:minmax(0,1fr) 146px;gap:3px 10px;align-items:center;min-width:0;border-inline-start:1px solid var(--sr-line);padding-inline-start:12px}
-.attendance-page.school-register .sr-header-date label{font-size:11px;color:var(--sr-muted);font-weight:800}
-.attendance-page.school-register .sr-header-date input{grid-column:2;grid-row:1/3}
-.attendance-page.school-register .sr-hijri{font-size:12px;font-weight:800;color:var(--sr-ink);line-height:1.35;white-space:normal}
-.attendance-page.school-register :is(.sr-header-date,.sr-class-field) :is(input,select){display:block;appearance:auto;width:100%;height:37px;min-height:37px;background:#f9fbfb;color:var(--sr-ink);border:1px solid #cfdddf;border-radius:7px;padding:5px 8px;font-size:13px;font-weight:750}
-.attendance-page.school-register .sr-header-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;min-width:0;max-width:100%}
-.attendance-page.school-register .sr-save-state{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:1.3;font-weight:800;color:#796128;white-space:normal;padding:4px 6px}
-.attendance-page.school-register .sr-save-state i{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0}
-.attendance-page.school-register .sr-save-state[data-saved="true"]{color:#24715b}
-.attendance-page.school-register .sr-button,.attendance-page.school-register .sr-export summary{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;min-height:37px;height:auto;padding:7px 11px;border:1px solid #cfdddf;border-radius:7px;background:#fff;color:var(--sr-ink);font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease}
-.attendance-page.school-register .sr-button.sr-primary{background:var(--sr-primary);color:#fff;border-color:var(--sr-primary)}
-.attendance-page.school-register .sr-button.sr-delete{width:37px;padding:0;background:#fff;color:#a34549;border-color:#e7cdd0}
-.attendance-page.school-register .sr-export{position:relative;min-width:0;z-index:8}
+.attendance-page.school-register svg{width:17px;height:17px;display:block;flex-shrink:0}
+.attendance-page.school-register [data-status="present"],.attendance-page.school-register [data-current="present"]{--sr-status:#087b62;--sr-status-bg:#d8f1e8}
+.attendance-page.school-register [data-status="absent"],.attendance-page.school-register [data-current="absent"]{--sr-status:#bc3854;--sr-status-bg:#f8dbe4}
+.attendance-page.school-register [data-status="late"],.attendance-page.school-register [data-current="late"]{--sr-status:#a16a16;--sr-status-bg:#f9edcf}
+.attendance-page.school-register [data-status="excused"],.attendance-page.school-register [data-current="excused"]{--sr-status:#7650a8;--sr-status-bg:#ece0fa}
+.attendance-page.school-register [data-status="escaped"],.attendance-page.school-register [data-current="escaped"]{--sr-status:#b4583d;--sr-status-bg:#f8e0d7}
+.attendance-page.school-register [data-status="all"]{--sr-status:#286a91;--sr-status-bg:#dceef9}
+.attendance-page.school-register .sr-command-area{display:grid;gap:7px;min-width:0;align-items:stretch}
+.attendance-page.school-register :is(.sr-header,.sr-schedule,.sr-closure){
+ background:linear-gradient(150deg,rgba(247,253,253,.89),rgba(192,227,231,.66))!important;
+ border:1px solid #94bec8!important;border-radius:11px!important;box-shadow:0 3px 10px #18475e1e,inset 0 1px 0 #ffffffe0!important;
+ min-width:0;max-width:100%;margin:0;overflow:visible;
+}
+.attendance-page.school-register .sr-header{display:grid;grid-template-columns:minmax(170px,1fr) minmax(230px,auto) auto;align-items:center;gap:8px;padding:8px 10px;position:relative;z-index:6;border-inline-start:4px solid #197f82!important}
+.attendance-page.school-register .sr-title{display:flex;align-items:center;gap:8px;min-width:0}
+.attendance-page.school-register .sr-title-icon{width:38px;height:38px;flex:0 0 38px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(155deg,#398f99,#16586d);color:white;box-shadow:inset 0 1px 0 #ffffff70,0 2px 5px #19536c3b}
+.attendance-page.school-register .sr-title-icon svg{width:23px;height:23px}
+.attendance-page.school-register .sr-title p{font-size:11px;margin-top:2px;white-space:normal}
+.attendance-page.school-register .sr-header-date{display:grid;grid-template-columns:minmax(0,1fr) 134px;gap:2px 8px;align-items:center;min-width:0}
+.attendance-page.school-register .sr-header-date label{font-size:10px;color:var(--sr-muted);font-weight:800}
+.attendance-page.school-register .sr-header-date input{grid-row:1/3;grid-column:2}
+.attendance-page.school-register .sr-hijri{font-size:11px;font-weight:800;white-space:normal;color:var(--sr-ink);line-height:1.35}
+.attendance-page.school-register :is(.sr-header-date,.sr-class-field) :is(input,select){display:block;width:100%;padding:5px 7px;height:34px;min-height:34px;border:1px solid #94bac4;border-radius:7px;background:#effbfcbd;color:#1a526b;font-size:12px;font-weight:800}
+.attendance-page.school-register .sr-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0}
+.attendance-page.school-register .sr-save-state{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid #e0cc93;border-radius:6px;background:#fcf3d7cc;color:#89621a;font-size:11px;line-height:1.25;font-weight:800;white-space:normal}
+.attendance-page.school-register .sr-save-state[data-saved="true"]{background:#d9f3e7d9;color:#20725a;border-color:#a9d6c6}
+.attendance-page.school-register .sr-save-state i{width:7px;height:7px;border-radius:50%;flex:0 0 7px;background:currentColor}
+.attendance-page.school-register .sr-button,.attendance-page.school-register .sr-export summary{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;height:auto;padding:6px 9px;border:1px solid #8fb7c4;border-radius:7px;background:linear-gradient(150deg,#f5fcfddc,#c9e6eed3);color:#24596f;font-size:12px;font-weight:850;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffffba,0 2px 4px #1b4e6020;text-decoration:none;transition:background .16s ease,box-shadow .16s ease,transform .16s ease}
+.attendance-page.school-register .sr-button.sr-primary{background:linear-gradient(145deg,#329b8e,#08796b);color:#fff;border-color:#4b9a8d;box-shadow:inset 0 1px 0 #ffffff70,0 3px 6px #176b6650}
+.attendance-page.school-register .sr-button.sr-delete{width:34px;min-width:34px;padding:0;background:linear-gradient(145deg,#fff7f5e1,#f5d9d9ce);color:#a83d48;border-color:#d9a3a8}
+.attendance-page.school-register .sr-export{position:relative;min-width:0;z-index:10}
 .attendance-page.school-register .sr-export summary{list-style:none}
 .attendance-page.school-register .sr-export summary::-webkit-details-marker{display:none}
-.attendance-page.school-register .sr-export-options{position:absolute;inset-block-start:calc(100% + 6px);inset-inline-end:0;background:white;min-width:175px;border:1px solid #cbdadd;border-radius:8px;box-shadow:0 8px 20px #15394324;padding:4px;z-index:12}
-.attendance-page.school-register .sr-export-options button{display:block;width:100%;text-align:start;padding:8px 10px;border:0;border-radius:5px;background:transparent;color:var(--sr-ink);font-size:13px;font-weight:750}
-.attendance-page.school-register .sr-step-heading{display:flex;align-items:center;gap:8px;min-width:0}
-.attendance-page.school-register .sr-step-number{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;color:var(--sr-primary);background:#e9f3f1;border:1px solid #d7e7e4;font-size:16px;font-weight:900;border-radius:7px}
-.attendance-page.school-register .sr-step-heading p{margin-top:1px;line-height:1.4;overflow-wrap:anywhere}
-.attendance-page.school-register .sr-schedule{display:grid;grid-template-columns:minmax(145px,auto) minmax(0,1fr) minmax(155px,205px);align-items:center;gap:12px;padding:10px 12px}
-.attendance-page.school-register .sr-lessons{display:flex;align-items:stretch;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
-.attendance-page.school-register .sr-lesson{display:flex;align-items:center;justify-content:flex-start;gap:7px;flex:1 1 155px;min-width:125px;max-width:230px;min-height:47px;height:auto;text-align:start;padding:6px 8px;color:var(--sr-ink);background:#f7f9fa;border:1px solid #d8e2e4;border-radius:7px;position:relative;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
-.attendance-page.school-register .sr-period{display:grid;place-items:center;flex:0 0 28px;width:28px;height:29px;border-radius:6px;background:#e1e9ec;color:#466673;font-size:15px;font-weight:850;line-height:1}
-.attendance-page.school-register .sr-lesson-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
-.attendance-page.school-register .sr-lesson-copy small{font-size:10px;font-weight:750;line-height:1.1}
-.attendance-page.school-register .sr-lesson-copy strong{font-size:13px;line-height:1.35;font-weight:850;white-space:normal;overflow-wrap:anywhere}
-.attendance-page.school-register .sr-lesson-check{font-size:14px;flex-shrink:0;margin-inline-start:auto}
-.attendance-page.school-register .sr-lesson[aria-pressed="true"]{background:#e8f4f1;border-color:#32847a;box-shadow:inset 0 -2px 0 var(--sr-primary);color:var(--sr-primary-dark)}
-.attendance-page.school-register .sr-lesson[aria-pressed="true"] .sr-period{background:var(--sr-primary);color:white}
-.attendance-page.school-register .sr-lesson[aria-pressed="true"] small{color:var(--sr-primary)}
-.attendance-page.school-register .sr-no-lessons{padding:6px 0;font-size:13px}
+.attendance-page.school-register .sr-export-options{position:absolute;inset-block-start:calc(100% + 5px);inset-inline-end:0;min-width:165px;border:1px solid #92b9c3;background:#f4fcfd;border-radius:8px;box-shadow:0 8px 18px #1c4d6150;padding:4px;z-index:12}
+.attendance-page.school-register .sr-export-options button{display:block;width:100%;text-align:start;background:transparent;border:0;border-radius:5px;color:#214f65;font-size:12px;font-weight:800;padding:8px}
+.attendance-page.school-register .sr-step-heading{display:flex;align-items:center;gap:7px;min-width:0}
+.attendance-page.school-register .sr-step-heading p{margin-top:2px;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+.attendance-page.school-register .sr-schedule{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(130px,185px);align-items:center;gap:8px;padding:8px 10px;position:relative;z-index:4}
+.attendance-page.school-register .sr-schedule[data-has-lessons="true"]{grid-template-columns:auto minmax(0,1fr)}
+.attendance-page.school-register .sr-schedule .sr-step-heading{min-width:90px;padding-inline:2px 4px}
+.attendance-page.school-register .sr-lessons{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;min-width:0}
+.attendance-page.school-register .sr-lesson{--lesson-ink:#2f7194;--lesson-bg:#daeff7;display:flex;align-items:center;gap:7px;flex:1 1 135px;min-width:0;min-height:42px;padding:6px 8px;border:1px solid color-mix(in srgb,var(--lesson-ink) 48%,white);border-bottom:2px solid var(--lesson-ink);border-radius:8px;background:linear-gradient(150deg,#f5fcfdbe,color-mix(in srgb,var(--lesson-bg) 80%,transparent));color:var(--sr-ink);text-align:start;box-shadow:inset 0 1px 0 #ffffffb8,0 2px 4px #234e661b;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.attendance-page.school-register .sr-lesson:nth-child(4n+2){--lesson-ink:#0d8b78;--lesson-bg:#d8f1e7}
+.attendance-page.school-register .sr-lesson:nth-child(4n+3){--lesson-ink:#8364b2;--lesson-bg:#ece1fa}
+.attendance-page.school-register .sr-lesson:nth-child(4n){--lesson-ink:#b18136;--lesson-bg:#faedce}
+.attendance-page.school-register .sr-period{display:grid;place-items:center;flex:0 0 26px;width:26px;height:27px;border-radius:6px;background:var(--lesson-ink);color:#fff;font-size:14px;font-weight:850;line-height:1;box-shadow:inset 0 1px 0 #ffffff55}
+.attendance-page.school-register .sr-lesson-copy{display:flex;min-width:0;flex:1 1 auto}
+.attendance-page.school-register .sr-lesson-copy strong{font-size:13px;line-height:1.35;font-weight:850;overflow-wrap:anywhere;white-space:normal}
+.attendance-page.school-register .sr-lesson-check{font-size:14px;flex-shrink:0;color:#f7d682}
+.attendance-page.school-register .sr-lesson[aria-pressed="true"]{background:linear-gradient(125deg,#1c627b,#0a8276);border-color:#dac07f;border-bottom:3px solid #e8c36d;color:white;box-shadow:0 3px 8px #174d6252,inset 0 1px 0 #ffffff62}
+.attendance-page.school-register .sr-lesson[aria-pressed="true"] .sr-period{background:#f4d88c;color:#1a5268}
+.attendance-page.school-register .sr-no-lessons{padding:6px 0}
 .attendance-page.school-register .sr-class-field{display:flex;flex-direction:column;gap:3px;min-width:0}
-.attendance-page.school-register .sr-class-field>span{font-size:11px;font-weight:800;color:var(--sr-muted)}
-.attendance-page.school-register .sr-summary{display:grid;grid-template-columns:minmax(112px,.95fr) repeat(7,minmax(0,1fr));align-items:stretch;gap:0;padding:3px 5px}
-.attendance-page.school-register .sr-summary-label{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 10px}
+.attendance-page.school-register .sr-class-field>span{font-size:10px;font-weight:800;color:var(--sr-muted)}
+.attendance-page.school-register .sr-summary{display:grid;grid-template-columns:minmax(86px,.65fr) repeat(7,minmax(0,1fr));gap:5px;align-items:stretch;min-width:0;position:relative}
+.attendance-page.school-register .sr-summary-label{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:5px 8px;background:linear-gradient(145deg,#deeff4de,#b9dce4ab);border:1px solid #91bac5;border-radius:8px}
 .attendance-page.school-register .sr-summary-label small{font-size:10px}
-.attendance-page.school-register .sr-metric{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;min-width:0;min-height:52px;height:auto;padding:5px 12px;border:0;border-inline-start:1px solid var(--sr-line);background:#fff;text-align:start;color:var(--sr-ink);border-radius:0;transition:background .16s ease,box-shadow .16s ease}
-.attendance-page.school-register .sr-metric>span{display:flex;align-items:center;gap:5px;color:var(--sr-muted);font-size:12px;font-weight:800;line-height:1.3;white-space:normal}
-.attendance-page.school-register .sr-metric>span i,.attendance-page.school-register .sr-legend i,.attendance-page.school-register .sr-current i,.attendance-page.school-register .sr-table-heading i{display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border-radius:5px;color:var(--sr-status);background:var(--sr-status-bg);font-size:13px;font-style:normal;font-weight:900;line-height:1}
-.attendance-page.school-register .sr-metric strong{font-size:23px;font-weight:850;line-height:1.07;color:var(--sr-status,var(--sr-ink));font-variant-numeric:tabular-nums;white-space:nowrap}
-.attendance-page.school-register .sr-metric[aria-pressed="true"]{background:var(--sr-status-bg);box-shadow:inset 0 -3px 0 var(--sr-status);border-radius:5px}
-.attendance-page.school-register .sr-metric[aria-pressed="true"]>span{color:var(--sr-status)}
-.attendance-page.school-register .sr-rate strong{color:var(--sr-primary)}
-.attendance-page.school-register .sr-rate-track{width:100%;height:3px;background:#dce9e7;border-radius:99px;overflow:hidden}
-.attendance-page.school-register .sr-rate-track i{display:block;height:100%;background:var(--sr-primary);border-radius:99px}
-.attendance-page.school-register .sr-roster{overflow:hidden}
-.attendance-page.school-register .sr-roster-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border-bottom:1px solid var(--sr-line);flex-wrap:wrap}
-.attendance-page.school-register .sr-roster-header .sr-step-heading{flex:0 1 auto}
-.attendance-page.school-register .sr-roster-tools{display:flex;align-items:center;justify-content:flex-end;flex:1 1 540px;flex-wrap:wrap;gap:7px;min-width:0}
-.attendance-page.school-register .sr-search,.attendance-page.school-register .sr-filter{display:flex;align-items:center;gap:5px;min-width:0;padding:0 8px;background:#f8fafb;border:1px solid #d6e2e4;border-radius:7px;color:var(--sr-muted)}
-.attendance-page.school-register .sr-search{flex:0 1 260px}
-.attendance-page.school-register .sr-filter{flex:0 1 145px}
-.attendance-page.school-register .sr-search input,.attendance-page.school-register .sr-filter select{width:100%;min-width:0;min-height:36px;height:36px;border:0!important;background:transparent!important;color:var(--sr-ink);font-size:13px;font-weight:700;padding:5px 2px;outline-offset:1px}
-.attendance-page.school-register .sr-view{display:flex;gap:3px;padding:3px;background:#eef3f4;border:1px solid #e0e8ea;border-radius:7px;align-items:center}
-.attendance-page.school-register .sr-view button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:5px 8px;color:var(--sr-muted);background:transparent;border:1px solid transparent;border-radius:5px;font-size:12px;font-weight:800;line-height:1.3}
-.attendance-page.school-register .sr-view button[aria-pressed="true"]{background:#fff;border-color:#d5e3e3;color:var(--sr-primary);box-shadow:0 1px 3px #17374416}
-.attendance-page.school-register .sr-reset{font-size:12px;min-height:36px}
-.attendance-page.school-register .sr-roster-guide{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:#f8fafb;border-bottom:1px solid var(--sr-line);flex-wrap:wrap;color:var(--sr-muted);font-size:12px;font-weight:650}
-.attendance-page.school-register .sr-legend{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px}
-.attendance-page.school-register .sr-legend>span{display:flex;align-items:center;gap:4px;color:var(--sr-status);font-size:11px;font-weight:800}
-.attendance-page.school-register .sr-legend i{width:16px;height:16px;flex-basis:16px;font-size:12px}
-.attendance-page.school-register .sr-notice{margin:7px 10px;padding:7px 10px;border-radius:6px;background:#f2f7f8;border:1px solid #d4e4e6;color:#345a66;font-size:12px;line-height:1.5;font-weight:750}
-.attendance-page.school-register .sr-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:6px;padding:8px;background:#f3f6f7;min-width:0}
-.attendance-page.school-register .sr-student{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0;margin:0;padding:8px;background:white;border:1px solid #dfe7e9;border-radius:7px;min-height:72px;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;position:relative}
-.attendance-page.school-register .sr-student[data-current="absent"]{border-inline-start:3px solid #b3384b}
-.attendance-page.school-register .sr-student[data-current="late"]{border-inline-start:3px solid #b28133}
-.attendance-page.school-register .sr-student[data-current="excused"]{border-inline-start:3px solid #8462b0}
-.attendance-page.school-register .sr-student[data-current="escaped"]{border-inline-start:3px solid #ac5238}
-.attendance-page.school-register .sr-student-number{display:grid;place-items:center;width:25px;height:28px;border-radius:5px;background:#f0f4f6;color:#657e8a;font-size:13px;font-weight:800}
-.attendance-page.school-register .sr-student-identity{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.attendance-page.school-register .sr-student-identity strong{display:block;color:var(--sr-ink);font-size:14px;line-height:1.45;font-weight:800;white-space:normal;overflow-wrap:anywhere}
-.attendance-page.school-register .sr-student-identity small{font-size:11px;font-weight:750;color:#71838c;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:.2px}
-.attendance-page.school-register .sr-student-controls{display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:0}
-.attendance-page.school-register .sr-current{display:inline-flex;align-items:center;gap:4px;width:max-content;max-width:100%;font-size:11px;font-weight:850;color:var(--sr-status);line-height:1.2;padding:3px 6px;background:var(--sr-status-bg);border-radius:5px;white-space:nowrap}
-.attendance-page.school-register .sr-current i{width:13px;height:13px;flex-basis:13px;font-size:11px}
-.attendance-page.school-register .sr-status-actions{display:grid;grid-template-columns:repeat(5,27px);gap:3px;align-items:center;min-width:0}
-.attendance-page.school-register .sr-status-actions button,.attendance-page.school-register .sr-table-choice button{position:relative;display:grid;place-items:center;width:27px;height:27px;min-width:27px;min-height:27px;padding:0;background:#fff;border:1px solid #dce5e7;color:var(--sr-status);border-radius:5px;font-size:16px;font-weight:900;line-height:1;box-shadow:none;transition:background .14s ease,border-color .14s ease,color .14s ease}
-.attendance-page.school-register .sr-status-actions button[aria-pressed="true"],.attendance-page.school-register .sr-table-choice button[aria-pressed="true"]{background:var(--sr-status);border-color:var(--sr-status);color:white}
-.attendance-page.school-register .sr-empty-roster{grid-column:1/-1;text-align:center;padding:25px 8px!important;font-size:14px;color:var(--sr-muted);font-weight:750}
-.attendance-page.school-register .sr-table-scroll{overflow-x:auto;min-width:0}
+.attendance-page.school-register .sr-metric{position:relative;display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;min-height:42px;height:auto;padding:6px 8px;border:1px solid color-mix(in srgb,var(--sr-status) 43%,white);border-bottom:2px solid var(--sr-status);border-radius:8px;background:linear-gradient(145deg,#ffffffad,color-mix(in srgb,var(--sr-status-bg) 82%,transparent));color:var(--sr-status);text-align:start;box-shadow:inset 0 1px 0 #ffffffb0,0 2px 5px #163b501d;transition:background .16s ease,transform .16s ease,box-shadow .16s ease}
+.attendance-page.school-register .sr-metric>span{display:flex;align-items:center;gap:4px;min-width:0;font-size:12px;font-weight:850;color:var(--sr-status);line-height:1.3;white-space:normal}
+.attendance-page.school-register :is(.sr-metric>span,.sr-current,.sr-table-heading) i{display:inline-grid;place-items:center;flex:0 0 19px;width:19px;height:19px;border-radius:5px;background:var(--sr-status);color:white;font-size:13px;font-style:normal;font-weight:900;line-height:1}
+.attendance-page.school-register .sr-metric strong{font-size:20px;line-height:1;font-weight:850;color:var(--sr-status);font-variant-numeric:tabular-nums;white-space:nowrap}
+.attendance-page.school-register .sr-metric[aria-pressed="true"]{outline:2px solid var(--sr-status);outline-offset:-2px;background:color-mix(in srgb,var(--sr-status-bg) 90%,white);box-shadow:0 3px 8px #1c4d6740,inset 0 1px 0 #ffffffd9}
+.attendance-page.school-register .sr-rate{--sr-status:#217b82;--sr-status-bg:#d2ebed;padding-block-end:10px}
+.attendance-page.school-register .sr-rate-track{position:absolute;inset-inline:8px;bottom:4px;height:3px;background:#c4dce0;border-radius:99px;overflow:hidden}
+.attendance-page.school-register .sr-rate-track i{display:block;height:100%;background:#0d8780;border-radius:99px}
+.attendance-page.school-register .sr-roster{min-width:0;border:1px solid #9bc0c9;border-radius:11px;overflow:visible;background:rgba(198,226,231,.24);box-shadow:0 3px 9px #204d631f}
+.attendance-page.school-register .sr-roster-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:linear-gradient(125deg,rgba(24,78,103,.94),rgba(10,120,113,.89));border-radius:10px 10px 0 0;border-bottom:2px solid #d6b96d;color:#fff;flex-wrap:wrap}
+.attendance-page.school-register .sr-roster-heading{flex:0 1 auto}
+.attendance-page.school-register .sr-roster-heading h2{font-size:15px;color:white}
+.attendance-page.school-register .sr-roster-heading p{color:#c8efed;font-size:11px;margin-top:1px}
+.attendance-page.school-register .sr-roster-icon{display:grid;place-items:center;width:33px;height:33px;flex:0 0 33px;border-radius:7px;background:#d6f4f334;border:1px solid #c0e5e36e;color:#f0ffff}
+.attendance-page.school-register .sr-roster-icon svg{width:20px;height:20px}
+.attendance-page.school-register .sr-roster-tools{display:flex;align-items:center;justify-content:flex-end;flex:1 1 390px;gap:6px;flex-wrap:wrap;min-width:0}
+.attendance-page.school-register .sr-search{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 270px;padding:0 8px;background:#effcfdde;border:1px solid #8eb9c4;border-radius:7px;color:#236177}
+.attendance-page.school-register .sr-search input{width:100%;height:32px;min-height:32px;border:0!important;background:transparent!important;padding:4px 2px;color:#1c4f67;font-size:12px;font-weight:700}
+.attendance-page.school-register .sr-view{display:flex;align-items:center;gap:2px;padding:3px;border:1px solid #b9d9e250;background:#124a6081;border-radius:7px}
+.attendance-page.school-register .sr-view button{display:flex;gap:4px;align-items:center;justify-content:center;min-height:28px;padding:4px 8px;border:1px solid transparent;border-radius:5px;background:transparent;color:#e7f8fb;font-size:12px;font-weight:800}
+.attendance-page.school-register .sr-view button[aria-pressed="true"]{background:linear-gradient(145deg,#ffe7a3,#edc76f);border-color:#f8dc94;color:#1c5368;box-shadow:0 2px 4px #0b3d5550}
+.attendance-page.school-register .sr-reset{min-height:32px;padding:5px 8px}
+.attendance-page.school-register .sr-notice{margin:5px 8px;padding:6px 9px;background:#eaf8f8dc;border:1px solid #afd3d5;border-radius:6px;color:#285a68;font-size:12px;line-height:1.4;font-weight:750}
+.attendance-page.school-register .sr-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:7px;min-width:0;background:transparent}
+.attendance-page.school-register .sr-student{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) minmax(190px,47%);gap:6px;align-items:center;min-width:0;min-height:63px;height:auto;margin:0;padding:6px 8px;background:linear-gradient(150deg,rgba(253,255,255,.82),color-mix(in srgb,var(--sr-status-bg) 60%,rgba(211,234,239,.50)));border:1px solid color-mix(in srgb,var(--sr-status) 34%,#a6c8cf);border-inline-start:3px solid color-mix(in srgb,var(--sr-status) 84%,#bcdbe0);border-radius:8px;box-shadow:inset 0 1px 0 #ffffffb8,0 2px 5px #214a5c21;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;overflow:visible}
+.attendance-page.school-register .sr-student-number{display:grid;place-items:center;width:24px;height:26px;border-radius:6px;background:#d9eaf0a8;color:#315e76;font-size:12px;font-weight:850;border:1px solid #a4c4cf}
+.attendance-page.school-register .sr-student-identity{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.attendance-page.school-register .sr-student-identity strong{display:block;min-width:0;font-size:14px;line-height:1.4;color:#153d52;font-weight:850;overflow-wrap:anywhere;white-space:normal}
+.attendance-page.school-register .sr-student-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+.attendance-page.school-register .sr-student-meta small{font-size:10px;color:#416c80;font-weight:800;line-height:1.2;background:#f1fafbc4;border:1px solid #aacbd5;border-radius:4px;padding:2px 5px;white-space:nowrap}
+.attendance-page.school-register .sr-current{display:flex;align-items:center;gap:3px;max-width:100%;padding:2px 5px;background:var(--sr-status-bg);color:var(--sr-status);border:1px solid color-mix(in srgb,var(--sr-status) 37%,white);border-radius:5px;font-size:10px;font-weight:850;line-height:1.2;white-space:nowrap}
+.attendance-page.school-register .sr-current i{width:12px;height:12px;flex:0 0 12px;background:transparent;color:var(--sr-status);font-size:11px}
+.attendance-page.school-register .sr-student-controls{min-width:0;align-self:center}
+.attendance-page.school-register .sr-status-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;min-width:0;padding:3px;border:1px solid #94bcc697;background:#eaf7f9ab;border-radius:7px;box-shadow:inset 0 1px 0 #ffffffe0}
+.attendance-page.school-register .sr-status-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:36px;height:auto;padding:3px 1px;border:1px solid color-mix(in srgb,var(--sr-status) 37%,white);border-radius:5px;background:linear-gradient(145deg,#ffffffb8,var(--sr-status-bg));color:var(--sr-status);font-size:10px;font-weight:850;line-height:1.2;box-shadow:inset 0 1px 0 #ffffffc0;transition:background .14s ease,transform .14s ease,box-shadow .14s ease}
+.attendance-page.school-register .sr-status-actions button i{font-size:15px;font-style:normal;line-height:1;font-weight:900}
+.attendance-page.school-register .sr-status-actions button span{font-size:10px;line-height:1.15;white-space:normal;overflow-wrap:normal;text-align:center}
+.attendance-page.school-register .sr-status-actions button[aria-pressed="true"],.attendance-page.school-register .sr-table-choice button[aria-pressed="true"]{background:linear-gradient(145deg,color-mix(in srgb,var(--sr-status) 82%,white),var(--sr-status));border-color:var(--sr-status);color:#fff;box-shadow:0 2px 5px color-mix(in srgb,var(--sr-status) 35%,transparent),inset 0 1px 0 #ffffff67}
+.attendance-page.school-register .sr-empty-roster{grid-column:1/-1;display:block;padding:22px;text-align:center;border:1px dashed #9ebcc6;background:#eff9f9cc;border-radius:7px;font-size:13px;color:var(--sr-muted);font-weight:800}
+.attendance-page.school-register .sr-table-scroll{overflow:auto;min-width:0;margin:6px;background:#eef7f9be;border:1px solid #95bec9;border-radius:8px}
 .attendance-page.school-register .sr-table-scroll[data-register-view="cards"]{display:none}
-.attendance-page.school-register .sr-table{width:100%;min-width:660px;border-collapse:collapse;color:var(--sr-ink);font-size:13px;margin:0}
-.attendance-page.school-register .sr-table thead th{padding:9px 7px;background:#eef3f4;color:var(--sr-ink);border-bottom:1px solid #d4e1e3;text-align:center;font-weight:850}
+.attendance-page.school-register .sr-table{width:100%;min-width:650px;border-collapse:collapse;margin:0;background:#f6fbfca0;color:var(--sr-ink);font-size:13px}
+.attendance-page.school-register .sr-table thead th{padding:7px;background:#d7ebf1e6;border-bottom:1px solid #a7cbd5;color:var(--sr-ink);text-align:center;font-weight:850}
 .attendance-page.school-register .sr-table thead th:nth-child(2){text-align:start}
-.attendance-page.school-register .sr-table tbody :is(th,td){padding:6px 8px;line-height:1.4;border-bottom:1px solid #e3ebed;vertical-align:middle;text-align:center}
-.attendance-page.school-register .sr-table tbody th{font-weight:800;text-align:start}
-.attendance-page.school-register .sr-table tbody tr:nth-child(even){background:#f8fafb}
-.attendance-page.school-register .sr-table-heading{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--sr-status)}
-.attendance-page.school-register .sr-table-code{font-variant-numeric:tabular-nums;color:var(--sr-muted);font-weight:700}
-.attendance-page.school-register .sr-table-choice button{margin-inline:auto;width:29px;height:29px}
+.attendance-page.school-register .sr-table tbody :is(th,td){padding:5px 7px;border-bottom:1px solid #c8e0e6;text-align:center;vertical-align:middle}
+.attendance-page.school-register .sr-table tbody th{text-align:start;font-weight:800}
+.attendance-page.school-register .sr-table tbody tr:nth-child(even){background:#e5f2f6a0}
+.attendance-page.school-register .sr-table-heading{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--sr-status)}
+.attendance-page.school-register .sr-table-code{color:#426d80;font-size:12px;font-weight:800}
+.attendance-page.school-register .sr-table-choice button{display:grid;place-items:center;margin-inline:auto;width:29px;height:28px;min-height:28px;padding:0;background:var(--sr-status-bg);border:1px solid color-mix(in srgb,var(--sr-status) 50%,white);border-radius:5px;color:var(--sr-status);font-size:15px;font-weight:850}
 .attendance-page.school-register .sr-print-status{display:none}
-.attendance-page.school-register .sr-footer{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 12px;flex-wrap:wrap}
-.attendance-page.school-register .sr-empty{padding:25px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:9px;font-size:15px}
+.attendance-page.school-register .sr-empty{display:flex;flex-direction:column;align-items:center;gap:9px;padding:25px 10px;font-size:14px;text-align:center}
 @media(hover:hover) and (pointer:fine){
- .attendance-page.school-register .sr-button:not(:disabled):hover,.attendance-page.school-register .sr-export summary:hover,.attendance-page.school-register .sr-export-options button:not(:disabled):hover{background:#f0f6f6;border-color:#8bb1ae}
- .attendance-page.school-register .sr-button.sr-primary:not(:disabled):hover{background:var(--sr-primary-dark);border-color:var(--sr-primary-dark)}
- .attendance-page.school-register .sr-button.sr-delete:not(:disabled):hover{background:#faedef;border-color:#d9a7ad}
- .attendance-page.school-register .sr-lesson:hover:not([aria-pressed="true"]){background:#edf5f4;border-color:#81afab}
- .attendance-page.school-register button.sr-metric:hover{background:var(--sr-status-bg)}
- .attendance-page.school-register .sr-student:hover,.attendance-page.school-register .sr-student:focus-within{background:#fbfdfd;border-color:#a9c5c3;box-shadow:0 2px 6px #194b4b12}
- .attendance-page.school-register .sr-status-actions button:not([aria-pressed="true"]):not(:disabled):hover,.attendance-page.school-register .sr-table-choice button:not([aria-pressed="true"]):not(:disabled):hover{border-color:var(--sr-status);background:var(--sr-status-bg)}
- .attendance-page.school-register .sr-table tbody tr:hover{background:#eef6f5}
+ .attendance-page.school-register .sr-button:not(:disabled):hover,.attendance-page.school-register .sr-export summary:hover{box-shadow:0 4px 8px #155d6f40;transform:translateY(-1px)}
+ .attendance-page.school-register .sr-export-options button:not(:disabled):hover{background:#d9f1f2}
+ .attendance-page.school-register .sr-lesson:not([aria-pressed="true"]):hover{border-color:var(--lesson-ink);background:linear-gradient(135deg,#fff9,var(--lesson-bg));box-shadow:0 3px 8px color-mix(in srgb,var(--lesson-ink) 35%,transparent);transform:translateY(-1px)}
+ .attendance-page.school-register button.sr-metric:hover{background:var(--sr-status-bg);transform:translateY(-1px);box-shadow:0 3px 8px color-mix(in srgb,var(--sr-status) 35%,transparent)}
+ .attendance-page.school-register .sr-student:hover,.attendance-page.school-register .sr-student:focus-within{background:linear-gradient(145deg,#fffff1ed,color-mix(in srgb,var(--sr-status-bg) 70%,#f6e4b2));border-color:var(--sr-status);box-shadow:0 4px 11px color-mix(in srgb,var(--sr-status) 28%,transparent);transform:translateY(-1px)}
+ .attendance-page.school-register .sr-status-actions button:not(:disabled):hover,.attendance-page.school-register .sr-table-choice button:not(:disabled):hover{background:var(--sr-status);color:white;box-shadow:0 3px 6px color-mix(in srgb,var(--sr-status) 36%,transparent);transform:translateY(-1px)}
+ .attendance-page.school-register .sr-status-actions button:not(:disabled):active{transform:scale(.95)}
+ .attendance-page.school-register .sr-table tbody tr:hover{background:#d9eeedcf}
 }
-@container sr-area (min-width:880px){.attendance-page.school-register .sr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container sr-area (min-width:1290px){.attendance-page.school-register .sr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container sr-area (max-width:1220px){
- .attendance-page.school-register .sr-header{grid-template-columns:minmax(225px,1fr) auto;gap:7px 12px}
- .attendance-page.school-register .sr-header-actions{grid-column:1/-1;justify-content:flex-end;padding-top:5px;border-top:1px solid var(--sr-line)}
+@container sr-area (min-width:850px){.attendance-page.school-register .sr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container sr-area (min-width:1450px){
+ .attendance-page.school-register .sr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .attendance-page.school-register .sr-command-area:not([data-closed="true"]){grid-template-columns:minmax(620px,1fr) minmax(0,1.15fr)}
+ .attendance-page.school-register .sr-command-area:not([data-closed="true"]) .sr-header{grid-template-columns:minmax(140px,1fr) auto;gap:5px 8px}
+ .attendance-page.school-register .sr-command-area:not([data-closed="true"]) .sr-header-actions{grid-column:1/-1;justify-content:flex-start}
+ .attendance-page.school-register .sr-schedule{grid-template-columns:minmax(0,1fr) auto;gap:5px;align-content:center}
+ .attendance-page.school-register .sr-schedule[data-has-lessons="true"]{grid-template-columns:minmax(0,1fr)}
+ .attendance-page.school-register .sr-schedule .sr-step-heading>div{display:flex;align-items:center;gap:8px;min-width:0}
+ .attendance-page.school-register .sr-schedule .sr-step-heading p{margin:0}
+ .attendance-page.school-register .sr-schedule .sr-lessons{grid-column:1/-1}
+ .attendance-page.school-register .sr-schedule .sr-class-field{grid-row:1;grid-column:2}
+}
+@container sr-area (max-width:1150px){
+ .attendance-page.school-register .sr-header{grid-template-columns:minmax(170px,1fr) auto}
+ .attendance-page.school-register .sr-header-actions{grid-column:1/-1;justify-content:flex-start}
  .attendance-page.school-register .sr-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
- .attendance-page.school-register .sr-summary>*:nth-child(n+5){border-block-start:1px solid var(--sr-line)}
- .attendance-page.school-register .sr-summary>:nth-child(5){border-inline-start:0}
 }
 @container sr-area (max-width:850px){
- .attendance-page.school-register .sr-schedule{grid-template-columns:minmax(0,1fr) minmax(155px,auto);gap:7px}
- .attendance-page.school-register .sr-lessons{grid-row:2;grid-column:1/-1}
- .attendance-page.school-register .sr-lesson{max-width:none;flex-basis:140px}
+ .attendance-page.school-register .sr-schedule{grid-template-columns:minmax(0,1fr) minmax(115px,165px)}
+ .attendance-page.school-register .sr-schedule[data-has-lessons="true"]{grid-template-columns:minmax(0,1fr)}
+ .attendance-page.school-register .sr-lessons{grid-column:1/-1}
  .attendance-page.school-register .sr-class-field{grid-row:1;grid-column:2}
  .attendance-page.school-register .sr-roster-tools{flex-basis:100%;justify-content:flex-start}
- .attendance-page.school-register .sr-roster-header{gap:8px}
 }
-@container sr-area (max-width:540px){
- .attendance-page.school-register .sr-header{grid-template-columns:minmax(0,1fr);padding:9px;gap:9px}
- .attendance-page.school-register .sr-header-date{border-inline-start:0;padding:7px 0 0;border-top:1px solid var(--sr-line);grid-template-columns:minmax(0,1fr) minmax(115px,145px)}
- .attendance-page.school-register .sr-header-actions{grid-column:1;justify-content:flex-start;gap:5px}
- .attendance-page.school-register .sr-save-state{flex-basis:100%;padding-inline:0}
- .attendance-page.school-register .sr-schedule{grid-template-columns:minmax(0,1fr);padding:9px}
- .attendance-page.school-register .sr-class-field{grid-row:auto;grid-column:1}
- .attendance-page.school-register .sr-lessons{grid-row:auto;grid-column:1}
- .attendance-page.school-register .sr-lesson{flex:1 1 120px;min-width:0}
+@container sr-area (max-width:550px){
+ .attendance-page.school-register .sr-header{grid-template-columns:minmax(0,1fr);gap:7px;padding:8px}
+ .attendance-page.school-register .sr-header-actions{grid-column:1;gap:5px;justify-content:flex-start}
+ .attendance-page.school-register .sr-header-date{grid-template-columns:minmax(0,1fr) minmax(110px,140px)}
+ .attendance-page.school-register .sr-schedule{padding:7px;gap:5px}
+ .attendance-page.school-register .sr-lesson{flex-basis:120px}
+ .attendance-page.school-register .sr-lesson-copy strong{font-size:12px}
  .attendance-page.school-register .sr-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
- .attendance-page.school-register .sr-summary>:nth-child(odd){border-inline-start:0}
- .attendance-page.school-register .sr-summary>:nth-child(n+3){border-top:1px solid var(--sr-line)}
- .attendance-page.school-register .sr-metric{min-height:46px}
- .attendance-page.school-register .sr-metric strong{font-size:21px}
- .attendance-page.school-register .sr-roster-header{padding:9px}
- .attendance-page.school-register .sr-roster-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,auto);gap:6px;width:100%}
- .attendance-page.school-register .sr-view{grid-column:1/-1;justify-content:center;width:max-content}
- .attendance-page.school-register .sr-search,.attendance-page.school-register .sr-filter{width:100%}
- .attendance-page.school-register .sr-roster-guide{padding:6px 9px}
- .attendance-page.school-register .sr-grid{padding:6px;gap:5px}
- .attendance-page.school-register .sr-student{grid-template-columns:23px minmax(0,1fr);gap:5px 7px}
- .attendance-page.school-register .sr-student-controls{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid #edf1f2}
- .attendance-page.school-register .sr-status-actions{grid-template-columns:repeat(5,32px)}
- .attendance-page.school-register .sr-status-actions button{width:32px;height:32px;min-width:32px;min-height:32px}
+ .attendance-page.school-register .sr-summary-label{min-height:40px}
+ .attendance-page.school-register .sr-metric{min-height:40px}
+ .attendance-page.school-register .sr-roster-header{gap:6px;padding:6px}
+ .attendance-page.school-register .sr-search{flex:1 1 100%}
+ .attendance-page.school-register .sr-roster-tools{justify-content:space-between}
+ .attendance-page.school-register .sr-grid{padding:5px;gap:5px}
+ .attendance-page.school-register .sr-student{grid-template-columns:24px minmax(0,1fr);gap:5px 6px;padding:7px}
+ .attendance-page.school-register .sr-student-controls{grid-column:1/-1}
+ .attendance-page.school-register .sr-status-actions button{min-height:37px}
+ .attendance-page.school-register .sr-status-actions button span{font-size:11px}
 }
-@media(max-width:600px){.attendance-page.school-register{padding:6px!important;gap:6px!important;border-radius:10px!important}}
-@supports not (container-type:inline-size){
- @media(min-width:900px){.attendance-page.school-register .sr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
- @media(min-width:1320px){.attendance-page.school-register .sr-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
- @media(max-width:850px){.attendance-page.school-register .sr-header,.attendance-page.school-register .sr-schedule{grid-template-columns:1fr}.attendance-page.school-register .sr-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
-}
-@media(prefers-reduced-motion:reduce){.attendance-page.school-register *{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){.attendance-page.school-register *{transition:none!important;animation:none!important;transform:none!important}}
 @media print{
- .attendance-page.school-register{background:#fff!important;border:0!important;padding:0!important;gap:4px!important;container-type:normal}
- .attendance-page.school-register :is(.sr-header-actions,.sr-schedule,.sr-roster-tools,.sr-roster-guide,.sr-grid,.sr-footer,.sr-notice,.sr-header-date input){display:none!important}
- .attendance-page.school-register .sr-header{display:block!important;padding:6px!important;border:0!important}
+ .attendance-page.school-register{background:#fff!important;padding:0!important;border:0!important;gap:4px!important;container-type:normal}
+ .attendance-page.school-register :is(.sr-header-actions,.sr-schedule,.sr-roster-tools,.sr-grid,.sr-notice,.sr-header-date input){display:none!important}
+ .attendance-page.school-register .sr-header{background:white!important;border:0!important;padding:5px!important;display:block!important;box-shadow:none!important}
  .attendance-page.school-register .sr-header-date{display:block}
+ .attendance-page.school-register .sr-command-area{display:block}
  .attendance-page.school-register .sr-summary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
- .attendance-page.school-register .sr-summary button.sr-metric{display:flex!important}
+ .attendance-page.school-register .sr-summary button.sr-metric{display:flex!important;background:#fff!important}
+ .attendance-page.school-register .sr-roster-header{background:#fff!important;color:#000!important}
  .attendance-page.school-register .sr-table-scroll{display:block!important;overflow:visible!important}
- .attendance-page.school-register .sr-table{min-width:0!important}
+ .attendance-page.school-register .sr-table{min-width:0!important;background:#fff!important}
  .attendance-page.school-register .sr-print-status{display:inline!important;color:#000!important}
  .attendance-page.school-register .sr-table-choice button{display:none!important}
 }
