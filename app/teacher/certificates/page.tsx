@@ -1,4 +1,5 @@
 "use client";
+import TeacherUtilityIcon from "../TeacherUtilityIcon";
 import Link from "next/link";
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import "./certificates.css";
@@ -277,7 +278,7 @@ function StudentReportPreview({rows,allRows,selectedUnits,subject,teacher,classe
     <label>الطالب<select value={row?.code||""} disabled={busy||!rows.length} onChange={e=>setIndex(Math.max(0,rows.findIndex(r=>r.code===e.target.value)))}>{rows.map(r=><option key={r.code} value={r.code}>{r.name} — {r.className}</option>)}</select></label>
     <div className="spr-nav"><button type="button" disabled={busy||activeIndex===0} onClick={()=>setIndex(activeIndex-1)}>السابق</button><span>{rows.length?activeIndex+1:0} / {rows.length}</span><button type="button" disabled={busy||activeIndex>=rows.length-1} onClick={()=>setIndex(activeIndex+1)}>التالي</button></div>
    </div>
-   <div className="spr-toolbar-controls spr-actions"><button type="button" onClick={()=>void printReports(false)} disabled={busy||!row} className="spr-primary">طباعة الطالب / PDF</button>{rows.length>1&&<button type="button" disabled={busy} onClick={()=>void printReports(true)}>طباعة الكل ({rows.length})</button>}<button type="button" disabled={busy} onClick={onClose}>العودة للتقارير</button></div>
+   <div className="spr-toolbar-controls spr-actions"><button type="button" onClick={()=>void printReports(false)} disabled={busy||!row} className="spr-primary teacher-utility-action" title="طباعة الطالب / PDF" aria-label="طباعة الطالب / PDF"><TeacherUtilityIcon kind="print"/> الطالب</button>{rows.length>1&&<button type="button" disabled={busy} onClick={()=>void printReports(true)} className="teacher-utility-action" title="طباعة جميع الطلاب" aria-label={`طباعة الكل (${rows.length})`}><TeacherUtilityIcon kind="print"/> الكل ({rows.length})</button>}<button type="button" disabled={busy} onClick={onClose}>العودة للتقارير</button></div>
   </div>
   <div className="spr-preview-caption no-print"><span>{busy?"جارٍ تجهيز الطباعة…":dense?"المحتوى كثيف؛ صُغّر تلقائيًا ليظهر كاملًا في صفحة واحدة.":"معاينة قبل الطباعة · لن يتم تنزيل أي ملف تلقائيًا."}</span><button type="button" onClick={()=>setActualSize(v=>!v)}>{actualSize?"ملاءمة العرض":"الحجم الفعلي"}</button></div>
   {printError&&<div className="spr-print-error no-print" role="alert">{printError}</div>}

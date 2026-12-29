@@ -1,5 +1,6 @@
 "use client";
 
+import TeacherUtilityIcon from "../TeacherUtilityIcon";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getSubjectConfig } from "../../../lib/subject-config";
 import { useTeacherClient } from "../../../lib/teacher-client";
@@ -65,7 +66,7 @@ export default function TimetablePage(){
  return <main className="teacher-timetable tt-agenda-v2" dir="rtl">
   <header className="tt-header">
    <div className="tt-heading"><span className="tt-heading-icon"><CalendarIcon/></span><div><h1>الجدول الدراسي</h1><p>{subject.label}{session.activeGradeLabel?` · ${session.activeGradeLabel}`:""} · الجدول الأسبوعي الثابت</p></div></div>
-   <div className="tt-actions"><button type="button" className="tt-btn tt-print" onClick={()=>window.print()}>طباعة الجدول</button><button type="button" className={editMode?"tt-btn tt-primary tt-selected":"tt-btn tt-primary"} aria-pressed={editMode} disabled={saving||!classes.length} onClick={()=>{setEditMode(v=>!v);setSelected(null)}}>{editMode?"✓ إنهاء التعديل":"✎ تعديل الجدول"}</button></div>
+   <div className="tt-actions"><button type="button" className="tt-btn tt-print teacher-utility-action teacher-utility-icon-only" title="طباعة الجدول" aria-label="طباعة الجدول" onClick={()=>window.print()}><TeacherUtilityIcon kind="print"/><span className="teacher-utility-label">طباعة الجدول</span></button><button type="button" className={editMode?"tt-btn tt-primary tt-selected":"tt-btn tt-primary"} aria-pressed={editMode} disabled={saving||!classes.length} onClick={()=>{setEditMode(v=>!v);setSelected(null)}}>{editMode?"✓ إنهاء التعديل":"✎ تعديل الجدول"}</button></div>
   </header>
   <div className="tt-print-brand"><img src="/icons/altahtheeb-bait-almawhiba-logo.svg" alt="مدارس التهذيب"/><div><strong>مدارس التهذيب · بوابة أستاذ لحوني التعليمية</strong><span>المعلم: {session.teacherName||"المعلم"} · {subject.label} · {session.activeGradeLabel||""}</span></div></div>
   <section className="tt-overview" aria-label="ملخص الجدول الدراسي">
