@@ -109,12 +109,12 @@ export default function AttendancePage(){
     </div>}
    </header>
    {!closure&&<section className="sr-schedule" data-has-lessons={dateLessons.length>0} aria-labelledby="sr-schedule-title">
-      <div className="sr-step-heading"><div><h2 id="sr-schedule-title">حصص {DAY_LABELS[selectedWeekday]||"اليوم المحدد"}</h2><p>{dateLessons.length} حصص</p></div></div>
+      <div className="sr-schedule-label"><h2 id="sr-schedule-title">حصص {DAY_LABELS[selectedWeekday]||"اليوم المحدد"}</h2><span>{dateLessons.length}</span></div>
       <div className="sr-lessons" role="group" aria-label="الحصص الدراسية لهذا اليوم">
        {dateLessons.length?dateLessons.map(lesson=>{
         const isSelected=attendanceClassKey(selectedClass)===attendanceClassKey(lesson.className);
         return <button type="button" key={lesson.key} className="sr-lesson" aria-pressed={isSelected} title={lesson.notes?`${lesson.className} · ${lesson.notes}`:`الحصة ${lesson.period} · ${lesson.className}`} onClick={()=>pickClass(lesson.className)}>
-         <span className="sr-period" title={`الحصة ${lesson.period}`}>{lesson.period}</span><span className="sr-lesson-copy"><strong>{lesson.className}</strong></span>{isSelected?<span className="sr-lesson-check" aria-hidden="true">✓</span>:null}
+         <span className="sr-period" aria-label={`الحصة ${lesson.period}`} title={`الحصة ${lesson.period}`}>{lesson.period}</span><span className="sr-lesson-copy"><strong>{lesson.className}</strong></span>{isSelected?<span className="sr-lesson-check" aria-hidden="true">✓</span>:null}
         </button>;
        }):<p className="sr-no-lessons">لا توجد حصص في جدول هذا اليوم.</p>}
       </div>
@@ -126,16 +126,16 @@ export default function AttendancePage(){
     :<>
 
      <section className="sr-summary" aria-label="ملخص حضور الفصل">
-      <div className="sr-summary-label"><h2>الحالات</h2><small>اضغط للتصفية</small></div>
-      <button className="sr-metric" data-status="all" aria-pressed={registerFilter==="all"} type="button" onClick={()=>setRegisterFilter("all")}><span><i aria-hidden="true">▤</i>كل الطلاب</span><strong>{totalStudents}</strong></button>
-      {statuses.map(([status,label])=><button key={status} className="sr-metric" data-status={status} aria-pressed={registerFilter===status} type="button" onClick={()=>setRegisterFilter(registerFilter===status?"all":status)} title={`عرض حالة ${label}`}><span><i aria-hidden="true">{statusSymbols[status]}</i>{label}</span><strong>{counts[status]}</strong></button>)}
+      
+      <button className="sr-metric" data-status="all" title="عرض جميع الطلاب" aria-pressed={registerFilter==="all"} type="button" onClick={()=>setRegisterFilter("all")}><span><i aria-hidden="true">▤</i>كل الطلاب</span><strong>{totalStudents}</strong></button>
+      {statuses.map(([status,label])=><button key={status} className="sr-metric" data-status={status} aria-pressed={registerFilter===status} type="button" onClick={()=>setRegisterFilter(registerFilter===status?"all":status)} title={`تصفية الكشف: ${label}`}><span><i aria-hidden="true">{statusSymbols[status]}</i>{label}</span><strong>{counts[status]}</strong></button>)}
       <div className="sr-metric sr-rate"><span>الالتزام</span><strong>{dailyRate}%</strong><div className="sr-rate-track" aria-hidden="true"><i style={{width:`${dailyRate}%`}}/></div></div>
      </section>
      <section className="sr-roster" aria-labelledby="sr-roster-title">
       <div className="sr-roster-header">
        <div className="sr-step-heading sr-roster-heading"><span className="sr-roster-icon" aria-hidden="true"><AttendanceUiIcon kind="table"/></span><div><h2 id="sr-roster-title">{selectedClass?`كشف ${selectedClass}`:"كشف الطلاب"}</h2><p>عرض {visibleRegister.length} من {totalStudents} طالب{registerFilter!=="all"?` · ${STATUS_LABELS[registerFilter]}`:""}</p></div></div>
        <div className="sr-roster-tools">
-        <label className="sr-search"><AttendanceUiIcon kind="search"/><input type="search" value={registerSearch} onChange={e=>setRegisterSearch(e.target.value)} placeholder="ابحث بالاسم أو الرمز" aria-label="بحث عن طالب"/></label>
+        <label className="sr-search"><AttendanceUiIcon kind="search"/><input type="search" value={registerSearch} onChange={e=>setRegisterSearch(e.target.value)} placeholder="بحث بالاسم أو الرمز" aria-label="بحث عن طالب"/></label>
         {(registerSearch||registerFilter!=="all")&&<button type="button" className="sr-button sr-reset" onClick={()=>{setRegisterSearch("");setRegisterFilter("all")}}>إظهار الجميع</button>}
         <div className="sr-view" role="group" aria-label="طريقة عرض كشف الطلاب">
          <button type="button" title="عرض البطاقات" aria-label="عرض البطاقات" aria-pressed={registerView==="cards"} onClick={()=>setRegisterView("cards")}><AttendanceUiIcon kind="cards"/><span>بطاقات</span></button>
@@ -147,8 +147,11 @@ export default function AttendancePage(){
       {message&&<p className="sr-notice" role="status">{message}</p>}
       {registerView==="cards"&&<div className="sr-grid" role="list" aria-label="كشف طلاب الفصل">
        {visibleRegister.map(({st,i,current})=><article className="sr-student" role="listitem" key={studentCode(st)} data-current={current}>
-        <span className="sr-student-number">{i+1}</span>
-        <div className="sr-student-identity"><strong>{st.name}</strong><div className="sr-student-meta"><small dir="ltr">{studentCode(st)}</small><span className="sr-current" data-status={current} role="status"><i aria-hidden="true">{statusSymbols[current]}</i>{STATUS_LABELS[current]}</span></div></div>
+        <div className="sr-student-head">
+         <span className="sr-student-number">{i+1}</span>
+         <div className="sr-student-identity"><strong>{st.name}</strong><small dir="ltr">{studentCode(st)}</small></div>
+         <span className="sr-current" data-status={current} role="status"><i aria-hidden="true">{statusSymbols[current]}</i>{STATUS_LABELS[current]}</span>
+        </div>
         <div className="sr-student-controls">
          <div className="sr-status-actions attendance-roster-actions" role="group" aria-label={`رصد حالة ${st.name}`}>
           {statuses.map(([status,label])=><button type="button" key={status} data-status={status} aria-pressed={current===status} title={label} aria-label={`${label} - ${st.name}`} disabled={lockedForFuture} onClick={()=>setStudentStatus(st,status)}><i aria-hidden="true">{statusSymbols[status]}</i><span>{label}</span></button>)}
