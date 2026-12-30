@@ -61,8 +61,8 @@ export default function TeacherDashboardPage(){
  ];
  const actions:{href:string;label:string;icon:DailyIconKind;tone:string}[]=[
   {href:"/teacher/attendance",label:"رصد الحضور",icon:"attendance",tone:"green"},
-  {href:"/teacher/grades",label:"رصد الدرجات",icon:"grades",tone:"blue"},
-  {href:"/teacher/diagnostics",label:"الخطة العلاجية",icon:"plan",tone:"purple"},
+  {href:"/teacher/grades",label:"رصد الدرجات",icon:"grades",tone:"purple"},
+  {href:"/teacher/diagnostics",label:"الخطة العلاجية",icon:"plan",tone:"rose"},
   {href:"/teacher/certificates",label:"تقرير الطالب",icon:"report",tone:"gold"}
  ];
  const closure=schoolClosureReason(todayDate);
@@ -76,7 +76,7 @@ export default function TeacherDashboardPage(){
   </header>
   <div className="da-overview">
    <section className="da-panel da-attendance" aria-labelledby="da-att-title">
-    <header className="da-panel-head"><div><h2 id="da-att-title">الحضور والانضباط</h2><p>{attendanceNote}</p></div><Link className="da-link" href="/teacher/attendance" prefetch={false}>سجل الحضور<DailyIcon kind="arrow"/></Link></header>
+    <header className="da-panel-head"><div className="da-panel-title"><span className="da-panel-icon"><DailyIcon kind="attendance"/></span><div><h2 id="da-att-title">الحضور والانضباط</h2><p>{attendanceNote}</p></div></div><Link className="da-link" href="/teacher/attendance" prefetch={false}>سجل الحضور<DailyIcon kind="arrow"/></Link></header>
     <div className="da-att-body">
      <div className="da-ring-group">
       <div className="da-ring" role="img" aria-label={todayStats.total?`نسبة الحضور ${todayStats.pct} بالمئة`:"لا توجد بيانات حضور"} style={{background:`conic-gradient(#118578 ${todayStats.total?todayStats.pct:0}%, #dbe9ec 0)`}}>
@@ -92,7 +92,7 @@ export default function TeacherDashboardPage(){
     </div>
    </section>
    <section className="da-panel da-work" aria-labelledby="da-work-title">
-    <header className="da-panel-head"><div><h2 id="da-work-title">إنجاز الرصد اليوم</h2><p>{!hasAttendanceData?attendanceNote:todayClassNames.length?`${ar.format(recordedClassCount)} من ${ar.format(todayClassNames.length)} فصول رُصد حضورها`:closure||"لا توجد فصول مجدولة"}</p></div><span className="da-work-percent">{hasAttendanceData&&todayClassNames.length?ar.format(workPct)+"٪":"—"}</span></header>
+    <header className="da-panel-head"><div className="da-panel-title"><span className="da-panel-icon"><DailyIcon kind="chart"/></span><div><h2 id="da-work-title">إنجاز الرصد اليوم</h2><p>{!hasAttendanceData?attendanceNote:todayClassNames.length?`${ar.format(recordedClassCount)} من ${ar.format(todayClassNames.length)} فصول رُصد حضورها`:closure||"لا توجد فصول مجدولة"}</p></div></div><span className="da-work-percent">{hasAttendanceData&&todayClassNames.length?ar.format(workPct)+"٪":"—"}</span></header>
     <div className="da-progress" role="progressbar" aria-label="نسبة الفصول المرصودة" aria-valuenow={hasAttendanceData?workPct:undefined} aria-valuemin={0} aria-valuemax={100}><i style={{width:workPct+"%"}}/></div>
     <div className="da-work-stats">
      <div data-tone="blue"><span><DailyIcon kind="calendar"/>حصص اليوم</span><strong>{ar.format(activeLessons.length)}</strong></div>
@@ -103,17 +103,17 @@ export default function TeacherDashboardPage(){
   </div>
   <div className="da-main-grid">
    <section className="da-panel da-schedule" aria-labelledby="da-schedule-title">
-    <header className="da-panel-head"><div><h2 id="da-schedule-title">جدول حصص اليوم</h2><p>{activeDayLabel} · {ar.format(activeLessons.length)} حصص</p></div><Link className="da-link" href="/teacher/timetable" prefetch={false}>الجدول الكامل<DailyIcon kind="arrow"/></Link></header>
-    {activeLessons.length?<div className="da-table-scroll"><table className="da-table"><thead><tr><th>الحصة</th><th>المادة</th><th>الفصل</th><th>الرصد</th><th>الإجراء</th></tr></thead><tbody>{activeLessons.map(({period,lesson})=>{const saved=recordedClasses.has(normalizeClass(lesson?.className||""));return <tr key={period}><td><span className="da-period">{ar.format(period)}</span></td><td>{lesson?.subject||session.subject||"المادة"}</td><td><strong>{lesson?.className}</strong></td><td><span className="da-badge" data-saved={saved}><i/>{!hasAttendanceData?"غير متاح":saved?"مرصود":"لم يُرصد"}</span></td><td><Link className="da-table-link" href={`/teacher/attendance?class=${encodeURIComponent(lesson?.className||"")}`} prefetch={false}>{!hasAttendanceData?"فتح السجل":saved?"عرض الرصد":"رصد الحصة"}<DailyIcon kind="arrow"/></Link></td></tr>})}</tbody></table></div>:<div className="da-empty"><DailyIcon kind="calendar"/><span>{closure||"لا توجد حصص مسجلة اليوم"}</span><Link href="/teacher/timetable" prefetch={false}>عرض الجدول</Link></div>}
+    <header className="da-panel-head"><div className="da-panel-title"><span className="da-panel-icon"><DailyIcon kind="calendar"/></span><div><h2 id="da-schedule-title">جدول حصص اليوم</h2><p>{activeDayLabel} · {ar.format(activeLessons.length)} حصص</p></div></div><Link className="da-link" href="/teacher/timetable" prefetch={false}>الجدول الكامل<DailyIcon kind="arrow"/></Link></header>
+    {activeLessons.length?<div className="da-table-scroll"><table className="da-table"><thead><tr><th>الحصة</th><th>المادة</th><th>الفصل</th><th>الرصد</th><th>الإجراء</th></tr></thead><tbody>{activeLessons.map(({period,lesson})=>{const saved=recordedClasses.has(normalizeClass(lesson?.className||""));return <tr key={period}><td><span className="da-period">{ar.format(period)}</span></td><td>{lesson?.subject||session.subject||"المادة"}</td><td><strong>{lesson?.className}</strong></td><td><span className="da-badge" data-saved={saved}><i/>{!hasAttendanceData?"غير متاح":saved?"مرصود":"لم يُرصد"}</span></td><td><Link className="da-table-link" data-pending={hasAttendanceData&&!saved} href={`/teacher/attendance?class=${encodeURIComponent(lesson?.className||"")}`} prefetch={false}>{!hasAttendanceData?"فتح السجل":saved?"عرض الرصد":"رصد الحصة"}<DailyIcon kind="arrow"/></Link></td></tr>})}</tbody></table></div>:<div className="da-empty"><DailyIcon kind="calendar"/><span>{closure||"لا توجد حصص مسجلة اليوم"}</span><Link href="/teacher/timetable" prefetch={false}>عرض الجدول</Link></div>}
    </section>
    <section className="da-panel da-actions" aria-labelledby="da-actions-title">
-    <header className="da-panel-head"><div><h2 id="da-actions-title">إجراءات سريعة</h2></div></header>
+    <header className="da-panel-head"><div className="da-panel-title"><span className="da-panel-icon"><DailyIcon kind="arrow"/></span><div><h2 id="da-actions-title">إجراءات سريعة</h2></div></div></header>
     <div className="da-actions-list">{actions.map(action=><Link href={action.href} key={action.href} className="da-action" data-tone={action.tone} prefetch={false}><span className="da-action-icon"><DailyIcon kind={action.icon}/></span><strong>{action.label}</strong><DailyIcon kind="arrow"/></Link>)}</div>
    </section>
   </div>
   {todayClassNames.length>0&&<section className="da-panel da-classes" aria-labelledby="da-class-title">
-   <header className="da-panel-head"><div><h2 id="da-class-title">مؤشرات فصول اليوم</h2><p>{ar.format(todayClassNames.length)} فصول</p></div><Link className="da-link" href="/teacher/students" prefetch={false}>جميع الفصول<DailyIcon kind="arrow"/></Link></header>
-   <div className="da-table-scroll"><table className="da-table da-class-table"><thead><tr><th>الفصل</th><th>الحصة</th><th>الحضور</th><th>الغياب</th><th>التأخر</th><th>الحالة</th><th>الوصول السريع</th></tr></thead><tbody>{todayClassNames.map(name=>{const stats=statsForClass(name),saved=recordedClasses.has(normalizeClass(name));return <tr key={name}><td><strong>{name}</strong></td><td>{activeLessons.filter(x=>clean(x.lesson?.className)===name).map(x=>ar.format(x.period)).join(" · ")}</td><td><div className="da-class-rate"><strong>{stats.total?ar.format(stats.pct)+"٪":"—"}</strong><span><i style={{width:(stats.total?stats.pct:0)+"%"}}/></span></div></td><td><b className="da-absent">{stats.total?ar.format(stats.absent):"—"}</b></td><td><b className="da-late">{stats.total?ar.format(stats.late):"—"}</b></td><td><span className="da-badge" data-saved={saved}><i/>{!hasAttendanceData?"غير متاح":saved?"مرصود":"بانتظار"}</span></td><td><div className="da-class-actions"><Link href={`/teacher/attendance?class=${encodeURIComponent(name)}`} prefetch={false}>الحضور</Link><Link href="/teacher/grades" prefetch={false}>التحصيل</Link><Link href={`/teacher/certificates?class=${encodeURIComponent(name)}`} prefetch={false}>التقرير</Link></div></td></tr>})}</tbody></table></div>
+   <header className="da-panel-head"><div className="da-panel-title"><span className="da-panel-icon"><DailyIcon kind="students"/></span><div><h2 id="da-class-title">مؤشرات فصول اليوم</h2><p>{ar.format(todayClassNames.length)} فصول</p></div></div><Link className="da-link" href="/teacher/students" prefetch={false}>جميع الفصول<DailyIcon kind="arrow"/></Link></header>
+   <div className="da-table-scroll"><table className="da-table da-class-table"><thead><tr><th>الفصل</th><th>الحصة</th><th>الحضور</th><th>الغياب</th><th>التأخر</th><th>الحالة</th><th>الوصول السريع</th></tr></thead><tbody>{todayClassNames.map(name=>{const stats=statsForClass(name),saved=recordedClasses.has(normalizeClass(name));return <tr key={name}><td><strong>{name}</strong></td><td>{activeLessons.filter(x=>clean(x.lesson?.className)===name).map(x=>ar.format(x.period)).join(" · ")}</td><td><div className="da-class-rate"><strong>{stats.total?ar.format(stats.pct)+"٪":"—"}</strong><span><i style={{width:(stats.total?stats.pct:0)+"%"}}/></span></div></td><td><b className="da-absent">{stats.total?ar.format(stats.absent):"—"}</b></td><td><b className="da-late">{stats.total?ar.format(stats.late):"—"}</b></td><td><span className="da-badge" data-saved={saved}><i/>{!hasAttendanceData?"غير متاح":saved?"مرصود":"بانتظار"}</span></td><td><div className="da-class-actions"><Link data-tone="green" href={`/teacher/attendance?class=${encodeURIComponent(name)}`} prefetch={false}>الحضور</Link><Link data-tone="purple" href="/teacher/grades" prefetch={false}>التحصيل</Link><Link data-tone="gold" href={`/teacher/certificates?class=${encodeURIComponent(name)}`} prefetch={false}>التقرير</Link></div></td></tr>})}</tbody></table></div>
   </section>}
  </main>
  );
