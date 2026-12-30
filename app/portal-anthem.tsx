@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 // A single quiet, versioned local audio asset for the shared portal layout.
 // The file itself is attenuated, including on mobile browsers that limit
 // JavaScript volume changes. No control overlay and no database requests.
-const SOURCE="/audio/tahdheeb-anthem-v2.mp3";
+const SOURCE="/audio/tahdheeb-anthem-v3.mp3";
 const VOLUME=0.65;
 const POSITION_KEY="lahooni:portal-anthem-position:v2";
 
