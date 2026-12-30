@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        source: "/audio/tahdheeb-anthem-v2.mp3",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/teacher/:path*",
         headers: [
           ...securityHeaders,
