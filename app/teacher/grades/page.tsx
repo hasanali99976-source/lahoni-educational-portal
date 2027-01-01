@@ -15,6 +15,9 @@ import {
 } from "../../../lib/grade-plan";
 import { useGradePlan } from "../../../lib/use-grade-plan";
 import "./gradebook-workspace.css";
+import { buildRemediationSnapshot, type RemediationRecord } from "../../../lib/grade-remediation";
+import { remediationScope, setRemediationSnapshot } from "../../../lib/grade-remediation-client";
+import { GradeRemediationNotice } from "../GradeRemediationAlerts";
 
 type GradeDeduction={
   id:string;planId?:string;scope?:"plan"|"section"|"item";
@@ -23,7 +26,7 @@ type GradeDeduction={
 };
 type Student=GradeStudentLike&{
   id:string;code:string;name:string;class:string;className:string;
-  gradeValues?:GradeValueMap;gradePlanValues?:Record<string,GradeValueMap>;gradeDeductions?:GradeDeduction[];
+  gradeValues?:GradeValueMap;gradePlanValues?:Record<string,GradeValueMap>;gradeDeductions?:GradeDeduction[];gradeRemediation?:Record<string,RemediationRecord>;
 };
 type LocalValues=Record<string,GradeValueMap>;
 type DeductionDraft={amount:number;reason:string;note:string};
@@ -60,6 +63,9 @@ export default function GradesPage(){
   const {activePlan,loading:planLoading,error:planError}=useGradePlan(true);
   const tenant=useMemo<ClientTenant|null>(()=>session.teacherId&&session.subjectKey?{teacherId:session.teacherId,teacherName:session.teacherName||"",subjectKey:session.subjectKey as never}:null,[session.teacherId,session.teacherName,session.subjectKey]);
   const [students,setStudents]=useState<Student[]>([]);
+  const scopeKey=remediationScope(session);
+  const [loadedScope,setLoadedScope]=useState("");
+  const linkedStudent=useRef(false);
   const [selectedClass,setSelectedClass]=useState("");
   const [selectedSection,setSelectedSection]=useState("");
   const [localValues,setLocalValues]=useState<LocalValues>({});
@@ -77,6 +83,7 @@ export default function GradesPage(){
 
   useEffect(()=>{
     if(!tenant)return;
+    setLoadedScope("");linkedStudent.current=false;setRemediationSnapshot(scopeKey,null);
     let controller:AbortController|null=null;
     let refreshing=false;
     let disposed=false;
@@ -104,10 +111,11 @@ export default function GradesPage(){
           const gradeValues=academic.gradeValues&&typeof academic.gradeValues==="object"?academic.gradeValues as GradeValueMap:value.gradeValues&&typeof value.gradeValues==="object"?value.gradeValues as GradeValueMap:{};
           const gradePlanValues=academic.gradePlanValues&&typeof academic.gradePlanValues==="object"?academic.gradePlanValues as Record<string,GradeValueMap>:value.gradePlanValues&&typeof value.gradePlanValues==="object"?value.gradePlanValues as Record<string,GradeValueMap>:{};
           const gradeDeductions=Array.isArray(academic.gradeDeductions)?academic.gradeDeductions as GradeDeduction[]:Array.isArray(value.gradeDeductions)?value.gradeDeductions as GradeDeduction[]:[];
-          return{...(value as unknown as Student),id:code,code,name:String(value.name||"").trim(),class:className,className,gradeValues,gradePlanValues,gradeDeductions};
+          const gradeRemediation=academic.gradeRemediation&&typeof academic.gradeRemediation==="object"&&!Array.isArray(academic.gradeRemediation)?academic.gradeRemediation as Record<string,RemediationRecord>:{};
+          return{...(value as unknown as Student),id:code,code,name:String(value.name||"").trim(),class:className,className,gradeValues,gradePlanValues,gradeDeductions,gradeRemediation};
         }).filter((student:Student)=>Boolean(student.id&&student.name&&student.class));
         list.sort((a,b)=>a.class.localeCompare(b.class,"ar",{numeric:true})||a.name.localeCompare(b.name,"ar"));
-        setStudents(list);
+        setStudents(list);setLoadedScope(scopeKey);
       }catch(error){if((error as Error)?.name!=="AbortError"&&!disposed)setMessage(error instanceof Error?error.message:"تعذر تحميل طلاب المادة الحالية");}
       finally{refreshing=false;if(!disposed)setLoading(false);}
     };
@@ -117,7 +125,11 @@ export default function GradesPage(){
     // updates previously created a request loop between students and grade-data.
     void refreshFromCloud();
     return()=>{disposed=true;controller?.abort();};
-  },[tenant,session.activeGrade]);
+  },[tenant,session.activeGrade,scopeKey]);
+
+  const savedSnapshot=useMemo(()=>loadedScope===scopeKey&&scopeKey&&activePlan&&activePlan.teacherId===session.teacherId&&!planLoading?buildRemediationSnapshot(activePlan,students):null,[loadedScope,scopeKey,activePlan,planLoading,students,session.teacherId]);
+  useEffect(()=>{if(scopeKey)setRemediationSnapshot(scopeKey,savedSnapshot);},[scopeKey,savedSnapshot]);
+
 
   const classes=useMemo(()=>[...new Set(students.map(student=>student.class))].sort((a,b)=>a.localeCompare(b,"ar",{numeric:true})),[students]);
   const classStudents=useMemo(()=>students.filter(student=>student.class===selectedClass),[students,selectedClass]);
@@ -126,6 +138,13 @@ export default function GradesPage(){
 
   useEffect(()=>{if(!classes.length){setSelectedClass("");return;}if(!selectedClass||!classes.includes(selectedClass))setSelectedClass(classes[0]);},[classes,selectedClass]);
   useEffect(()=>{if(!activePlan?.sections.length){setSelectedSection("");return;}if(!selectedSection||!activePlan.sections.some(item=>item.id===selectedSection))setSelectedSection(activePlan.sections[0].id);},[activePlan,selectedSection]);
+  useEffect(()=>{
+    if(!savedSnapshot||linkedStudent.current)return;
+    linkedStudent.current=true;const params=new URLSearchParams(window.location.search);const code=params.get("student");if(!code)return;
+    const student=students.find(item=>item.code===code);if(!student)return;
+    setSelectedClass(student.class);setSearch(student.code);setStudentFilter("all");
+    const sectionId=params.get("section");if(sectionId&&activePlan?.sections.some(item=>item.id===sectionId))setSelectedSection(sectionId);
+  },[savedSnapshot,students,activePlan]);
   useEffect(()=>{
     if(!section){setLocalValues({});return;}
     const next:LocalValues={};
@@ -177,11 +196,11 @@ export default function GradesPage(){
     return{
       average:recorded.length?Math.round(recorded.reduce((sum,item)=>sum+item.percentage,0)/recorded.length):0,
       complete:results.filter(item=>item.result.complete).length,
-      support:recorded.filter(item=>item.percentage<60).length,
+      support:savedSnapshot?.cases.filter(item=>item.low&&item.student.class===selectedClass&&item.scopeId==="section-"+section?.id).length||0,
       excellent:recorded.filter(item=>item.percentage>=90).length,
       completion:results.length?Math.round(results.reduce((sum,item)=>sum+item.result.completion,0)/results.length):0,
     };
-  },[activePlan,classStudents,localValues,localDeductions,section?.id]);
+  },[activePlan,classStudents,localValues,localDeductions,section?.id,savedSnapshot,selectedClass]);
 
   const sectionAnalytics=useMemo(()=>{
     if(!activePlan||!section||!classStudents.length)return{average:0,recorded:0};
@@ -190,7 +209,7 @@ export default function GradesPage(){
   },[activePlan,section,classStudents,localValues,localDeductions]);
 
   const aiInsight=classAnalytics.support
-    ? `${classAnalytics.support} طالب في الفصل تحت 60٪ بعد احتساب الخصومات. بعد الحفظ انتقل للإتقان والمهارة لتحديد التدخل المناسب.`
+    ? `${classAnalytics.support} طالب في القسم المحدد تحت 60٪ بعد اكتمال الرصد المحفوظ. افتح تنبيهات التحصيل في الخطة العلاجية لتحديد التدخل المناسب.`
     : classAnalytics.completion<100
       ? `اكتمال الرصد للفصل ${classAnalytics.completion}٪. ركز على الخانات الناقصة قبل الحكم على مستوى الطالب.`
       : "الرصد مكتمل. خصم كل وحدة يبقى مرتبطًا بها ويظهر في سجل الطالب داخل نفس الوحدة.";
@@ -241,6 +260,7 @@ export default function GradesPage(){
   return <main className="teacher-gradebook" dir="rtl">
     <header className="gb-header"><div className="gb-heading"><span className="gb-heading-icon"><ChartIcon/></span><div><h1>التحصيل العلمي</h1><p>{session.subject||"المادة"} · {session.activeGradeLabel||selectedClass||"الصف الحالي"}</p></div></div><div className="gb-actions"><Link className="gb-btn gb-print" href="/teacher/reports" onClick={event=>{if(!canLeave())event.preventDefault()}}>إنشاء تقرير</Link><button type="button" className="gb-btn gb-primary" onClick={()=>void saveRegister()} disabled={!selectedClass||!hasChanges||saving}><SaveIcon/>{saving?"جارٍ الحفظ…":hasChanges?"حفظ الرصد":"الرصد محفوظ"}</button></div></header>
     {message&&<p className="gb-message" role="status">{message}</p>}
+    <GradeRemediationNotice canLeave={canLeave}/>
     <section className="gb-panel gb-settings"><div className="gb-controlbar"><label><span>الفصل الحالي</span><select value={selectedClass} disabled={saving||loading} onChange={event=>chooseClass(event.target.value)}>{!classes.length&&<option value="">لا توجد فصول معتمدة</option>}{classes.map(name=><option key={name} value={name}>{name}</option>)}</select></label><label className="gb-search"><span>بحث عن طالب</span><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="اسم الطالب أو الكود" /></label><label><span>تصفية القائمة</span><select value={studentFilter} onChange={event=>setStudentFilter(event.target.value)}><option value="all">جميع الطلاب</option><option value="missing">غير مكتمل الرصد</option><option value="deducted">لديهم خصم</option></select></label><button className="gb-btn gb-outline gb-reset" type="button" disabled={!search&&studentFilter==="all"} onClick={()=>{setSearch("");setStudentFilter("all")}}>إعادة ضبط</button></div>
     <div className="gb-plan-head"><h2>{modeLabel}</h2><span>{activePlan.sections.length} من الأقسام</span></div><div className="gb-unit-grid">{activePlan.sections.map((item,index)=>{const selected=item.id===section?.id;const parts=item.label.split(/\s*[-–—]\s*/,2);return <button type="button" key={item.id} data-unit-tone={index%5} className={selected?"gb-unit active":"gb-unit"} aria-pressed={selected} title={item.label} onClick={()=>chooseSection(item.id)} disabled={saving}><div className="gb-unit-top"><b>{parts[0]||item.label}</b><span>{item.max} درجة</span></div>{parts[1]&&<span className="gb-unit-name">{parts[1]}</span>}{selected&&<span className="gb-unit-selected">✓ المحددة</span>}</button>})}</div></section>
     <section className="gb-kpis" aria-label="إحصاءات الفصل والوحدة">
@@ -248,7 +268,7 @@ export default function GradesPage(){
       <article className="gb-kpi gb-kpi-teal"><small>متوسط القسم المحدد</small><strong>{sectionAnalytics.recorded?sectionAnalytics.average:"—"}</strong><span>من {section?.max||0} درجة</span></article>
       <article className="gb-kpi gb-kpi-gold"><small>متوسط التحصيل الكلي</small><strong>{classStudents.some(student=>adjustedResult(student).result.recordedMaximum>0)?classAnalytics.average+"٪":"—"}</strong><span>بعد الخصم</span></article>
       <article className="gb-kpi gb-kpi-violet"><small>اكتمال رصد القسم</small><strong>{sectionCompletion}٪</strong><div className="gb-progress"><i style={{width:sectionCompletion+"%"}}/></div><span>{sectionComplete} من {classStudents.length} طالب</span></article>
-      <article className="gb-kpi gb-kpi-red"><small>يحتاجون دعمًا</small><strong>{classAnalytics.support}</strong><span>{classAnalytics.excellent} طالب متميز</span></article>
+      <article className="gb-kpi gb-kpi-red"><small>يحتاجون دعمًا</small><strong>{classAnalytics.support}</strong><span>القسم المحدد · الرصد المحفوظ المكتمل</span></article>
     </section>
     <section className="gb-panel gb-book">
       <header className="gb-book-head"><div><h2>{section?.label||"سجل الرصد"}</h2><p>{visibleStudents.length} من {classStudents.length} طالب · الدرجة القصوى {section?.max||0}</p></div><div className="gb-book-status"><span className={hasChanges?"gb-state-badge pending":"gb-state-badge saved"}>{hasChanges?`${changedCount} طالب لديه تغييرات`:"✓ الرصد محفوظ"}</span>{hasChanges&&<button className="gb-btn gb-primary gb-small-save" type="button" onClick={()=>void saveRegister()} disabled={saving}><SaveIcon/>{saving?"جارٍ الحفظ…":"حفظ الرصد"}</button>}</div></header>

@@ -9,6 +9,7 @@ import type { SubjectKey } from "../../../lib/subject-config";
 import { useTeacherClient } from "../../../lib/teacher-client";
 import AiDiagnosticBuilder from "./ai-diagnostic-builder";
 import DiagnosticResults from "./diagnostic-results";
+import GradeRemediationAlerts from "../GradeRemediationAlerts";
 import "./diagnostics-workspace.css";
 
 type Question = { id: string; text: string; options: string[]; correctIndex: number; skill: string };
@@ -184,6 +185,7 @@ export default function DiagnosticsPage() {
     </nav>
     {message && <p className="dw-message" role="status">{message}</p>}
     <div className="dw-view" hidden={view !== "follow"}>
+    <GradeRemediationAlerts/>
     {session?.teacherId && session.subjectKey ? <DiagnosticResults teacherId={session.teacherId} subjectKey={session.subjectKey as SubjectKey} subjectName={session.subject || "المادة"} activeGrade={session.activeGrade || null} diagnostics={items.map(item => ({ id: item.id, title: item.title }))} diagnosticsLoaded={diagnosticsLoaded} /> : null}
     </div>
     <div className="dw-view" hidden={view !== "create"}>
