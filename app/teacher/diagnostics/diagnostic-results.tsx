@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { remediationRecommendation, type RemediationMeta } from "../../../lib/grade-remediation";
 import { collection, doc, getDocs, updateDoc } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
 import { tenantCollection } from "../../../lib/teacher-tenant";
 import type { SubjectKey } from "../../../lib/subject-config";
 
-type Diagnostic = { id: string; title: string };
+type Diagnostic = { id: string; title: string; targetStudentCodes?:string[]; remediation?:RemediationMeta };
 type Student = {
   id: string;
   name?: string;
@@ -157,6 +159,7 @@ export default function DiagnosticResults({
   activeGrade,
   diagnostics,
   diagnosticsLoaded,
+  initialTestId,
 }: {
   teacherId: string;
   subjectKey: SubjectKey;
@@ -164,13 +167,16 @@ export default function DiagnosticResults({
   activeGrade: number | null;
   diagnostics: Diagnostic[];
   diagnosticsLoaded: boolean;
+  initialTestId?:string;
 }) {
   const [results, setResults] = useState<Result[]>([]);
   const [backupResults, setBackupResults] = useState<Result[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
   const [scopeClasses, setScopeClasses] = useState<SchoolClass[]>([]);
   const [rosterLoading, setRosterLoading] = useState(false);
-  const [testId, setTestId] = useState("");
+  const [testId, setTestId] = useState(initialTestId||"");
+  const [resultRefresh,setResultRefresh]=useState(0);
+  useEffect(()=>{if(initialTestId)setTestId(initialTestId)},[initialTestId]);
   const [className, setClassName] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchName, setSearchName] = useState("");
@@ -191,7 +197,7 @@ export default function DiagnosticResults({
         if (!cancelled) setResults([]);
       });
     return () => { cancelled = true; };
-  }, [resultsPath]);
+  }, [resultsPath,resultRefresh]);
 
   useEffect(() => {
     if (!teacherId || !subjectKey || !activeGrade) {
@@ -222,13 +228,19 @@ export default function DiagnosticResults({
     return () => controller.abort();
   }, [teacherId, subjectKey, activeGrade]);
 
+  const selectedTest=useMemo(()=>diagnostics.find(item=>item.id===testId),[diagnostics,testId]);
+  const targetedStudents=useMemo(()=>{
+    if(!selectedTest||!Array.isArray(selectedTest.targetStudentCodes))return students;
+    const codes=new Set(selectedTest.targetStudentCodes);
+    return students.filter(student=>aliases(student).some(code=>codes.has(code)));
+  },[selectedTest,students]);
   useEffect(() => {
-    if (!teacherId || !subjectKey || !testId || !students.length) {
+    if (!teacherId || !subjectKey || !testId || !targetedStudents.length) {
       setBackupResults([]);
       return;
     }
     let cancelled = false;
-    const studentIds = [...new Set(students.flatMap(student => aliases(student)))];
+    const studentIds = [...new Set(targetedStudents.flatMap(student => aliases(student)))];
     const loadBackups = async () => {
       try {
         const response = await fetch("/api/teacher/diagnostics/backup-results", {
@@ -247,7 +259,7 @@ export default function DiagnosticResults({
     return () => {
       cancelled = true;
     };
-  }, [teacherId, subjectKey, testId, students]);
+  }, [teacherId, subjectKey, testId, targetedStudents,resultRefresh]);
 
   const classes = useMemo(() => [...new Set(scopeClasses.map(item => classKey(item.name)).filter(Boolean))]
     .sort((a, b) => classOrder(a) - classOrder(b) || a.localeCompare(b, "ar", { numeric: true })), [scopeClasses]);
@@ -286,9 +298,9 @@ export default function DiagnosticResults({
     return map;
   }, [combinedResults, studentByAlias, testId]);
 
-  const allRosterRows = useMemo<RosterRow[]>(() => [...students]
+  const allRosterRows = useMemo<RosterRow[]>(() => [...targetedStudents]
     .sort((a, b) => classOrder(classOf(a)) - classOrder(classOf(b)) || String(a.name || "").localeCompare(String(b.name || ""), "ar"))
-    .map(student => ({ student, result: latestResultByStudent.get(student.id) })), [students, latestResultByStudent]);
+    .map(student => ({ student, result: latestResultByStudent.get(student.id) })), [targetedStudents, latestResultByStudent]);
 
   const rosterRows = useMemo<RosterRow[]>(() => className === "all"
     ? allRosterRows
@@ -459,7 +471,7 @@ export default function DiagnosticResults({
   return <section className="diag-results" dir="rtl">
     <header className="diag-results-head">
       <div><h2>متابعة نتائج الطلاب</h2><p>اختر الفصل والاختبار لعرض النتائج والمهارات الضعيفة والخطط الفردية.</p></div>
-      <div className="diag-head-actions"><button onClick={printClassReport} disabled={!className || !testId || !students.length}>{className === "all" ? "تقرير جميع الفصول PDF" : "تقرير الفصل PDF"}</button><button className="secondary" onClick={downloadCsv} disabled={!testId || !visibleRows.length}>تحميل Excel</button></div>
+      <div className="diag-head-actions"><button className="secondary" onClick={()=>setResultRefresh(value=>value+1)}>تحديث النتائج</button><button onClick={printClassReport} disabled={!className || !testId || !students.length}>{className === "all" ? "تقرير جميع الفصول PDF" : "تقرير الفصل PDF"}</button><button className="secondary" onClick={downloadCsv} disabled={!testId || !visibleRows.length}>تحميل Excel</button></div>
     </header>
 
     <div className="diag-primary-selectors">
@@ -499,9 +511,9 @@ export default function DiagnosticResults({
         return <article key={row.student.id} className={result ? "completed" : "not-completed"}>
           <div className="diag-student-identity"><b>{index + 1}</b><div><strong>{row.student.name || "طالب دون اسم"}</strong><small>{classDisplay(classOf(row.student))} • {code}</small></div></div>
           <div className="diag-status-cell"><span className={result ? "status-done" : "status-pending"}>{result ? "✓ عمل الاختبار" : "○ لم يعمل الاختبار"}</span>{result ? <small>{formatDate(result.submittedAt)}</small> : <small>بانتظار دخول الطالب</small>}</div>
-          <div className="diag-score-cell">{result ? <><strong>{result.score} / {result.total}</strong><span>{percentOf(result)}٪ • {resultLevel(result)}</span></> : <><strong>—</strong><span>لا توجد نتيجة</span></>}</div>
+          <div className="diag-score-cell">{result ? <><strong>{result.score} / {result.total}</strong><span>{percentOf(result)}٪ • {resultLevel(result)}</span>{selectedTest?.remediation&&<span className="gr-recommended">المقترح: {remediationRecommendation(selectedTest.remediation.maximum,selectedTest.remediation.targetPercent,result.total?result.score/result.total*100:0)} / {selectedTest.remediation.maximum} · سقف {selectedTest.remediation.targetPercent}٪</span>}</> : <><strong>—</strong><span>لا توجد نتيجة</span></>}</div>
           <div className="diag-skills-cell"><small>المهارات الضعيفة</small><span>{result?.weakSkills?.length ? result.weakSkills.join("، ") : result ? "لا توجد مهارات ضعيفة مسجلة" : "تظهر بعد أداء الاختبار"}</span></div>
-          <div className="diag-row-actions">{result ? <button onClick={() => openPlan(result)}>{result.teacherPlan ? "عرض الخطة المعتمدة" : result.aiPlan ? "عرض الخطة الذكية" : "اقتراح الخطة العلاجية"}</button> : <button disabled>لم يؤد الاختبار</button>}</div>
+          <div className="diag-row-actions">{result&&selectedTest?.remediation&&<Link prefetch={false} className="gr-result-grade" href={"/teacher/grades?"+new URLSearchParams({student:String(code),...(selectedTest.remediation.scopeId.startsWith("section-")?{section:selectedTest.remediation.scopeId.slice(8)}:{})}).toString()}>مراجعة الرصد ←</Link>}{result ? <button onClick={() => openPlan(result)}>{result.teacherPlan ? "عرض الخطة المعتمدة" : result.aiPlan ? "عرض الخطة الذكية" : "اقتراح الخطة العلاجية"}</button> : <button disabled>لم يؤد الاختبار</button>}</div>
         </article>;
       })}
       {!visibleRows.length ? <p className="diag-empty">لا توجد أسماء مطابقة للبحث أو الحالة المحددة.</p> : null}

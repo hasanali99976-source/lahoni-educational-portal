@@ -1,5 +1,6 @@
 import { studentAccessAllowed } from "../../../../lib/server/student-access-scope";
 import { NextResponse } from "next/server";
+import { diagnosticAssignedTo } from "../../../../lib/grade-remediation";
 import { adminDb } from "../../../../lib/server/firebase-admin";
 import { readDiagnosticBackup, saveDiagnosticBackup } from "../../../../lib/server/diagnostic-backup";
 import {
@@ -36,7 +37,8 @@ export async function GET(request: Request) {
     adminDb().collection(`${root}/diagnosticResults`).where("studentId", "==", access.studentId).get(),
   ]);
   const completed = new Map(results.docs.map((item) => [String(item.data().diagnosticId || ""), item.data()]));
-  const diagnostics = await Promise.all(tests.docs.map(async item => {
+  const visibleTests=tests.docs.filter(item=>{const targets=item.data().targetStudentCodes;return diagnosticAssignedTo(targets,access.studentId)});
+  const diagnostics = await Promise.all(visibleTests.map(async item => {
     const data = item.data();
     const firestoreResult = completed.get(item.id);
     const backupResult = firestoreResult ? null : await readDiagnosticBackup(access.teacherId, access.subjectId, item.id, access.studentId).catch(() => null);
@@ -83,6 +85,7 @@ export async function POST(request: Request) {
   const test = await adminDb().collection(`${root}/diagnostics`).doc(diagnosticId).get();
   if (!test.exists || test.data()?.published !== true) return NextResponse.json({ ok: false, message: "الاختبار غير متاح حاليًا." }, { status: 404 });
   const data = test.data()!;
+  if(!diagnosticAssignedTo(data.targetStudentCodes,access.studentId))return NextResponse.json({ok:false,message:"هذا الاختبار غير مخصص لك."},{status:403});
   const questions = Array.isArray(data.questions) ? data.questions : [];
   if (!questions.length) return NextResponse.json({ ok: false, message: "لا توجد أسئلة في الاختبار." }, { status: 400 });
 

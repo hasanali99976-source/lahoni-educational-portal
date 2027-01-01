@@ -23,3 +23,11 @@ export function saveRemediationInSnapshot(scope:string, code:string, key:string,
   const students=snapshot.students.map(student=>student.code===code?{...student,gradeRemediation:{...student.gradeRemediation,[key]:record}}:student);
   setRemediationSnapshot(scope,buildRemediationSnapshot(snapshot.plan,students));
 }
+
+export function saveRemediationBatchInSnapshot(scope:string, updates: {code:string;key:string;record:RemediationRecord}[]) {
+  const snapshot=snapshots.get(scope);
+  if(!snapshot)return;
+  const byCode=new Map(updates.map(item=>[item.code,item]));
+  const students=snapshot.students.map(student=>{const update=byCode.get(student.code);return update?{...student,gradeRemediation:{...student.gradeRemediation,[update.key]:update.record}}:student});
+  setRemediationSnapshot(scope,buildRemediationSnapshot(snapshot.plan,students));
+}

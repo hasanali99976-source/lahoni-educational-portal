@@ -1,22 +1,19 @@
 "use client";
 
 import TeacherUtilityIcon from "../TeacherUtilityIcon";
-import { useEffect, useState } from "react";
-import { collection, doc, getDocs, query, setDoc, where, writeBatch } from "firebase/firestore";
+import { useEffect, useMemo, useState } from "react";
+import { collection, doc, getDocs, query, where, writeBatch } from "firebase/firestore";
 import { db } from "../../../lib/firebase";
 import { tenantCollection } from "../../../lib/teacher-tenant";
 import type { SubjectKey } from "../../../lib/subject-config";
 import { useTeacherClient } from "../../../lib/teacher-client";
-import AiDiagnosticBuilder from "./ai-diagnostic-builder";
+import type { RemediationDiagnostic, RemediationMeta } from "../../../lib/grade-remediation";
 import DiagnosticResults from "./diagnostic-results";
 import GradeRemediationAlerts from "../GradeRemediationAlerts";
 import "./diagnostics-workspace.css";
 
 type Question = { id: string; text: string; options: string[]; correctIndex: number; skill: string };
-type Diagnostic = { id: string; title: string; instructions: string; published: boolean; questions: Question[]; plans: { low: string; medium: string; high: string }; workspaceKey?: string; activeGrade?: number | null; teacherId?: string; subjectKey?: string; createdAt?: string; updatedAt?: string };
-const newQuestion = (): Question => ({ id: crypto.randomUUID(), text: "", options: ["", "", "", ""], correctIndex: 0, skill: "" });
-const emptyPlans = { low: "راجع المهارات الأساسية مع المعلم، ثم نفّذ أوراق العمل العلاجية وأعد التقييم.", medium: "راجع المهارات التي أخطأت فيها، ونفّذ تدريبًا قصيرًا قبل التقييم التالي.", high: "أداؤك متقن. انتقل إلى الأنشطة الإثرائية وحافظ على المراجعة المنتظمة." };
-const optionCounts = [2, 3, 4, 5, 6, 7, 8];
+type Diagnostic = { id: string; title: string; instructions: string; published: boolean; questions: Question[]; plans: { low: string; medium: string; high: string }; workspaceKey?: string; activeGrade?: number | null; teacherId?: string; subjectKey?: string; createdAt?: string; updatedAt?: string; targetStudentCodes?:string[]; remediation?:RemediationMeta };
 const PORTAL_NAME = "منصة بيت الموهبة والإبداع";
 const OPTION_LETTERS = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
 
@@ -28,15 +25,19 @@ function escapeHtml(value: unknown) {
 
 export default function DiagnosticsPage() {
   const session = useTeacherClient();
-  const [view, setView] = useState<"follow" | "create" | "saved">("follow");
-  const [saving, setSaving] = useState(false);
+  const [view, setView] = useState<"follow" | "results" | "saved">("follow");
   const [items, setItems] = useState<Diagnostic[]>([]);
   const [diagnosticsLoaded, setDiagnosticsLoaded] = useState(false);
-  const [title, setTitle] = useState(""); const [instructions, setInstructions] = useState("");
-  const [questions, setQuestions] = useState<Question[]>([newQuestion()]); const [plans, setPlans] = useState(emptyPlans);
   const [message, setMessage] = useState("");
   const [deletingId, setDeletingId] = useState("");
   const [preview, setPreview] = useState<Diagnostic | null>(null);
+  const [resultsOpened,setResultsOpened]=useState(false);
+  const [resultTestId,setResultTestId]=useState("");
+  const remedialTests=useMemo(()=>items.filter((item):item is RemediationDiagnostic=>!!item.remediation&&Array.isArray(item.targetStudentCodes)),[items]);
+  const diagnosticList=useMemo(()=>items.map(item=>({id:item.id,title:item.title,targetStudentCodes:item.targetStudentCodes,remediation:item.remediation})),[items]);
+  function openResults(id=""){setResultTestId(id);setResultsOpened(true);setView("results");}
+  function handlePublished(test:RemediationDiagnostic){setItems(current=>[test,...current.filter(item=>item.id!==test.id)]);}
+
   const path = session?.teacherId && session.subjectKey ? tenantCollection(session.teacherId, session.subjectKey as SubjectKey, "diagnostics") : "";
   const workspaceKey = String(session?.workspaceKey || `${session?.subjectKey || ""}--${session?.activeGrade || ""}`);
   useEffect(() => {
@@ -57,38 +58,6 @@ export default function DiagnosticsPage() {
       });
     return () => { cancelled = true; };
   }, [path, workspaceKey]);
-  function updateQuestion(id: string, patch: Partial<Question>) { setQuestions(current => current.map(question => question.id === id ? { ...question, ...patch } : question)); }
-  function setOptionCount(question: Question, count: number) {
-    const nextOptions = Array.from({ length: count }, (_, index) => question.options[index] || "");
-    updateQuestion(question.id, { options: nextOptions, correctIndex: Math.min(question.correctIndex, count - 1) });
-  }
-  function useGenerated(generated: Array<Omit<Question, "id">>) {
-    setQuestions(generated.map(question => {
-      const options = Array.isArray(question.options) ? question.options.slice(0, 8) : [];
-      while (options.length < 2) options.push("");
-      return { ...question, options, correctIndex: Math.min(Math.max(question.correctIndex || 0, 0), options.length - 1), id: crypto.randomUUID() };
-    }));
-    if (!title.trim()) setTitle(`اختبار تشخيصي — ${session.subject || "المادة"}`);
-    requestAnimationFrame(() => document.getElementById("manual-diagnostic-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  }
-  async function save(published: boolean) {
-    if (saving) return;
-    if (!path || !title.trim() || questions.some(question => !question.text.trim() || question.options.length < 2 || question.options.some(option => !option.trim()) || question.correctIndex < 0 || question.correctIndex >= question.options.length)) return setMessage("أكمل عنوان الاختبار وجميع الأسئلة والخيارات وحدد الإجابة الصحيحة.");
-    setSaving(true);
-    setMessage("جارٍ حفظ الاختبار…");
-    try {
-      const id = crypto.randomUUID();
-      const now = new Date().toISOString();
-      const record = { title: title.trim(), instructions: instructions.trim(), published, questions, plans, workspaceKey, activeGrade: session?.activeGrade || null, teacherId: session?.teacherId || "", subjectKey: session?.subjectKey || "", schemaVersion: 2, createdAt: now, updatedAt: now };
-      await setDoc(doc(db, path, id), record);
-      setItems(current => [{ id, ...record }, ...current]);
-      setTitle(""); setInstructions(""); setQuestions([newQuestion()]); setPlans(emptyPlans);
-      setMessage(published ? "تم نشر الاختبار في بوابة الطالب." : "تم حفظ الاختبار كمسودة.");
-      setView("saved");
-    } catch {
-      setMessage("تعذر حفظ الاختبار. بقيت مسودتك على الشاشة، حاول مرة أخرى.");
-    } finally { setSaving(false); }
-  }
   async function deleteDiagnostic(item: Diagnostic) {
     if (!path || !session?.teacherId || !session.subjectKey || deletingId) return;
     const confirmed = window.confirm(`حذف اختبار «${item.title}» بالكامل؟ سيتم حذف نتائج الطلاب والخطط العلاجية المرتبطة به أيضًا، ولا يمكن التراجع.`);
@@ -176,26 +145,17 @@ export default function DiagnosticsPage() {
     popup.focus();
   }
 
-  return <main className="diagnostics-workspace" dir="rtl">
-    <header className="dw-hero"><div className="dw-title"><span className="dw-hero-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10l2 2 4-4M8 16h8"/></svg></span><div><h1>الخطة العلاجية</h1><p>{session.subject || "المادة"} · الاختبارات التشخيصية ومتابعة مستوى الطلاب</p></div></div><button type="button" onClick={() => { setView("create"); setMessage(""); }}>+ إنشاء اختبار</button></header>
-    <nav className="dw-tabs" aria-label="أقسام الخطة العلاجية">
-      <button type="button" aria-pressed={view === "follow"} onClick={() => setView("follow")}><span className="dw-tab-icon teal">✓</span><span><b>النتائج والخطط العلاجية</b><small>متابعة الطلاب والمهارات واعتماد الخطط</small></span></button>
-      <button type="button" aria-pressed={view === "create"} onClick={() => setView("create")}><span className="dw-tab-icon blue">+</span><span><b>إنشاء اختبار تشخيصي</b><small>إنشاء ذكي أو إدخال يدوي</small></span></button>
-      <button type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}><span className="dw-tab-icon purple">▤</span><span><b>الاختبارات المحفوظة</b><small>{diagnosticsLoaded ? `${items.length} اختبار` : "جارٍ التحميل…"}</small></span></button>
+  return <main className="diagnostics-workspace gr-diagnostics" dir="rtl">
+    <nav className="dw-tabs gr-main-tabs" aria-label="أقسام الخطة العلاجية">
+      <button type="button" aria-pressed={view === "follow"} onClick={() => setView("follow")}><span className="dw-tab-icon teal">✓</span><span><b>الخطط العلاجية</b><small>رفع المحتوى وتحديد الطلاب</small></span></button>
+      <button type="button" aria-pressed={view === "results"} onClick={() => openResults(resultTestId)}><span className="dw-tab-icon blue">↗</span><span><b>نتائج الاختبارات</b><small>تحليل الأداء وإعادة التقييم</small></span></button>
+      <button type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}><span className="dw-tab-icon purple">▤</span><span><b>الاختبارات المحفوظة</b><small>{diagnosticsLoaded ? items.length+" اختبار" : "جارٍ التحميل…"}</small></span></button>
     </nav>
     {message && <p className="dw-message" role="status">{message}</p>}
-    <div className="dw-view" hidden={view !== "follow"}>
-    <GradeRemediationAlerts/>
-    {session?.teacherId && session.subjectKey ? <DiagnosticResults teacherId={session.teacherId} subjectKey={session.subjectKey as SubjectKey} subjectName={session.subject || "المادة"} activeGrade={session.activeGrade || null} diagnostics={items.map(item => ({ id: item.id, title: item.title }))} diagnosticsLoaded={diagnosticsLoaded} /> : null}
-    </div>
-    <div className="dw-view" hidden={view !== "create"}>
-    <AiDiagnosticBuilder subjectId={session.subjectKey || ""} subjectName={session.subject || "المادة"} onGenerated={useGenerated} onMessage={setMessage} />
-    <section id="manual-diagnostic-editor" className="diagnostic-builder"><header><div><h2>تحرير الاختبار والأسئلة</h2><p>أضف الأسئلة يدويًا أو راجع الأسئلة المولّدة قبل النشر. الطالب يرى الاختبارات المنشورة فقط.</p></div></header><label>عنوان الاختبار<input value={title} onChange={event => setTitle(event.target.value)} placeholder="الاختبار التشخيصي الأول" /></label><label>تعليمات الطالب<textarea value={instructions} onChange={event => setInstructions(event.target.value)} placeholder="اختر الإجابة الصحيحة لكل سؤال" /></label>
-      <div className="questions-editor">{questions.map((question, index) => <article key={question.id}><header><strong>السؤال {index + 1}</strong>{questions.length > 1 && <button onClick={() => setQuestions(current => current.filter(item => item.id !== question.id))}>حذف</button>}</header><input value={question.text} onChange={event => updateQuestion(question.id, { text: event.target.value })} placeholder="نص السؤال" /><input value={question.skill} onChange={event => updateQuestion(question.id, { skill: event.target.value })} placeholder="المهارة التي يقيسها السؤال" /><label className="option-count">عدد خيارات الإجابة<select value={question.options.length} onChange={event => setOptionCount(question, Number(event.target.value))}>{optionCounts.map(count => <option key={count} value={count}>{count} خيارات</option>)}</select></label>{question.options.map((option, optionIndex) => <label className="answer-option" key={optionIndex}><input type="radio" name={`correct-${question.id}`} checked={question.correctIndex === optionIndex} onChange={() => updateQuestion(question.id, { correctIndex: optionIndex })} /><input value={option} onChange={event => { const options = [...question.options]; options[optionIndex] = event.target.value; updateQuestion(question.id, { options }); }} placeholder={`الخيار ${optionIndex + 1}`} /></label>)}</article>)}</div><button className="add-question" onClick={() => setQuestions(current => [...current, newQuestion()])}>+ إضافة سؤال</button>
-      <section className="plan-editor"><h3>الخطة العلاجية حسب النتيجة</h3><label>أقل من ٥٠٪<textarea value={plans.low} onChange={event => setPlans({ ...plans, low: event.target.value })} /></label><label>من ٥٠٪ إلى ٧٩٪<textarea value={plans.medium} onChange={event => setPlans({ ...plans, medium: event.target.value })} /></label><label>٨٠٪ فأعلى<textarea value={plans.high} onChange={event => setPlans({ ...plans, high: event.target.value })} /></label></section><div className="builder-actions">{message && <p className="dw-inline-status" role="status">{message}</p>}<button type="button" disabled={saving} onClick={() => void save(false)}>حفظ مسودة</button><button type="button" disabled={saving} className="primary" onClick={() => void save(true)}>{saving ? "جارٍ الحفظ…" : "نشر للطلاب"}</button></div></section>
-    </div>
+    <div className="dw-view" hidden={view!=="follow"}><GradeRemediationAlerts tests={remedialTests} onPublished={handlePublished} onResults={openResults}/></div>
+    {resultsOpened&&<div className="dw-view" hidden={view!=="results"}>{session.teacherId&&session.subjectKey?<DiagnosticResults teacherId={session.teacherId} subjectKey={session.subjectKey as SubjectKey} subjectName={session.subject||"المادة"} activeGrade={session.activeGrade||null} diagnostics={diagnosticList} diagnosticsLoaded={diagnosticsLoaded} initialTestId={resultTestId}/>:null}</div>}
     <div className="dw-view" hidden={view !== "saved"}>
-    <section className="diagnostic-list"><header className="dw-saved-head"><div><h2>اختبارات المادة</h2><p>معاينة الاختبارات المحفوظة وطباعتها.</p></div><button type="button" className="dw-new-test" onClick={() => { setView("create"); setMessage(""); }}>+ اختبار جديد</button></header>{!diagnosticsLoaded ? <p className="dw-empty">جارٍ تحميل الاختبارات…</p> : !items.length && <p className="dw-empty">لا توجد اختبارات حتى الآن. اختر «إنشاء اختبار» للبدء.</p>}{items.map(item => <article key={item.id}><div><strong>{item.title}</strong><small>{item.questions.length} أسئلة • {item.published ? "منشور" : "مسودة"}</small></div><div className="diagnostic-list-actions"><button className="preview-test-button" type="button" onClick={() => setPreview(item)}>معاينة الاختبار</button><button className="delete-test-button" disabled={deletingId === item.id} onClick={() => void deleteDiagnostic(item)}>{deletingId === item.id ? "جارٍ الحذف…" : "حذف بالكامل"}</button></div></article>)}</section>
+    <section className="diagnostic-list"><header className="dw-saved-head"><div><h2>اختبارات المادة</h2><p>معاينة الاختبارات المحفوظة وطباعتها.</p></div><button type="button" className="dw-new-test" onClick={() => { setView("follow"); setMessage(""); }}>+ خطة علاجية</button></header>{!diagnosticsLoaded ? <p className="dw-empty">جارٍ تحميل الاختبارات…</p> : !items.length && <p className="dw-empty">لا توجد اختبارات حتى الآن. اختر الخطة العلاجية وارفع محتوى الوحدة.</p>}{items.map(item => <article key={item.id}><div><strong>{item.title}</strong><small>{item.questions.length} أسئلة • {item.published ? "منشور" : "مسودة"}{item.remediation?` • ${item.targetStudentCodes?.length||0} طالب محدد • الهدف ${item.remediation.targetPercent}٪`:""}</small></div><div className="diagnostic-list-actions"><button className="preview-test-button" type="button" onClick={() => setPreview(item)}>معاينة الاختبار</button>{item.remediation?<button type="button" className="preview-test-button" onClick={()=>openResults(item.id)}>متابعة النتائج</button>:<button className="delete-test-button" disabled={deletingId === item.id} onClick={() => void deleteDiagnostic(item)}>{deletingId === item.id ? "جارٍ الحذف…" : "حذف بالكامل"}</button>}</div></article>)}</section>
     </div>
     {preview ? <div className="diagnostic-preview-modal" role="dialog" aria-modal="true" onClick={() => setPreview(null)}><section onClick={event => event.stopPropagation()}><header><div><small>{preview.published ? "اختبار منشور للطلاب" : "اختبار محفوظ كمسودة"}</small><h2>{preview.title}</h2><p>{preview.instructions || "لا توجد تعليمات إضافية."}</p></div><button type="button" onClick={() => setPreview(null)} aria-label="إغلاق المعاينة">×</button></header><div className="diagnostic-preview-questions">{preview.questions.map((question, questionIndex) => <article key={question.id || questionIndex}><div className="preview-question-title"><b>السؤال {questionIndex + 1}</b><span>{question.skill || "مهارة غير محددة"}</span></div><h3>{question.text}</h3><div className="preview-options">{question.options.map((option, optionIndex) => <div key={optionIndex} className={question.correctIndex === optionIndex ? "correct" : ""}><i>{String.fromCharCode(65 + optionIndex)}</i><span>{option}</span>{question.correctIndex === optionIndex ? <strong>الإجابة الصحيحة</strong> : null}</div>)}</div></article>)}</div><footer><button type="button" className="teacher-utility-action teacher-utility-icon-only" title="طباعة الاختبار" aria-label="طباعة الاختبار" onClick={() => printPreviewTest(preview)}><TeacherUtilityIcon kind="print"/><span className="teacher-utility-label">طباعة الاختبار</span></button><button type="button" className="primary" onClick={() => setPreview(null)}>إغلاق</button></footer></section></div> : null}</main>;
 }

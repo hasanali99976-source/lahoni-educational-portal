@@ -3,6 +3,7 @@ import { calculateGradePlanResult, roundGrade, type GradePlan, type GradeStudent
 export type RemediationRecord = {
   planId: string; planVersion: number; scopeId: string; scopeLabel: string;
   beforeEarned: number; beforeMaximum: number; createdAt: string; updatedAt: string; text: string;
+  diagnosticId?: string; targetPercent?: number; targetEarned?: number;
 };
 export type RemediationStudent = GradeStudentLike & {
   id: string; code: string; name: string; class: string;
@@ -45,4 +46,23 @@ export function buildRemediationSnapshot(plan: GradePlan, students: RemediationS
     }
   }
   return { plan, students, cases, scopes, alertCount:new Set(cases.filter(item=>item.low).map(item=>item.student.code)).size };
+}
+
+export type RemediationQuestion = { id: string; text: string; options: string[]; correctIndex: number; skill: string };
+export type RemediationLearningPlan = { objectives: string[]; review: string[]; practice: string[]; followUp: string };
+export type RemediationMeta = { planId: string; planVersion: number; scopeId: string; scopeLabel: string; maximum: number; targetPercent: number; targetEarned: number; sourceName: string; learningPlan: RemediationLearningPlan };
+export type RemediationDiagnostic = { id: string; title: string; instructions: string; published: boolean; questions: RemediationQuestion[]; plans: {low:string;medium:string;high:string}; targetStudentCodes: string[]; remediation: RemediationMeta; workspaceKey?:string; activeGrade?:number|null; teacherId?:string; subjectKey?:string; createdAt?:string; updatedAt?:string };
+export function remediationTarget(maximum:number,percent:number) {
+  if(!Number.isFinite(maximum)||maximum<=0||!Number.isFinite(percent))return 0;
+  // Never round above the specified percentage, including fractional grade weights.
+  return Math.floor((maximum*Math.min(80,Math.max(60,percent))/100+1e-8)*100)/100;
+}
+export function remediationRecommendation(maximum:number,targetPercent:number,testPercent:number){
+  if(!Number.isFinite(testPercent))return 0;
+  return Math.max(0,Math.floor((maximum*Math.min(Math.max(0,testPercent),Math.min(80,targetPercent))/100+1e-8)*100)/100);
+}
+
+/** Older diagnostic tests without an explicit target list retain their normal access. */
+export function diagnosticAssignedTo(targetStudentCodes:unknown,studentCode:string){
+  return !Array.isArray(targetStudentCodes)||targetStudentCodes.includes(studentCode);
 }
