@@ -60,6 +60,10 @@ export async function POST(request: Request) {
       await saveDiagnosticUploadPart(session.userId,subjectId,upload,index,part);
       return NextResponse.json({ok:true,partIndex:index},{headers:{"Cache-Control":"no-store"}});
     }
+    // Vercel injects its short-lived OIDC token into the server request at runtime.
+    // Keep the explicit gateway key as an optional override; never send credentials to the client.
+    const token = process.env.AI_GATEWAY_API_KEY?.trim() || request.headers.get("x-vercel-oidc-token")?.trim() || process.env.VERCEL_OIDC_TOKEN?.trim();
+    if (!token) return NextResponse.json({ ok: false, message: "تعذر توثيق خدمة التوليد الذكي. يلزم تفعيل هوية OIDC للمشروع أو إعداد مفتاح الخدمة." }, { status: 503 });
     const sourceType = String(form.get("sourceType") || "topic");
     const remediation = form.get("purpose")==="remediation";
     if(remediation&&sourceType!=="file")return NextResponse.json({ok:false,message:"ارفع ملف دروس الوحدة أو الفترة أولًا."},{status:400});
@@ -92,8 +96,6 @@ export async function POST(request: Request) {
     }
     if (!sourceText.trim() && !filePart) throw new Error("missing_source");
 
-    const token = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
-    if (!token) return NextResponse.json({ ok: false, message: "ميزة التوليد الذكي تحتاج تفعيل مفتاح AI Gateway في إعدادات البوابة." }, { status: 503 });
     const subject = getSubjectConfig(subjectId).label;
     const prompt = `أنشئ اختبارًا تشخيصيًا عربيًا دقيقًا لمادة ${subject}${grade ? ` للصف ${grade}` : ""}.
 عدد الأسئلة: ${count}. المستوى: ${difficulty}. النوع: اختيار من متعدد.
@@ -109,7 +111,10 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(90_000),
     });
     const result = await gateway.json().catch(() => null) as { choices?: Array<{ message?: { content?: string } }>; error?: { message?: string } } | null;
-    if (!gateway.ok) { if(gateway.status===413)throw new Error("model_file_too_large"); throw new Error(result?.error?.message || "generation_failed"); }
+    if (!gateway.ok) {
+      const codes: Record<number, string> = {401:"gateway_auth_failed",402:"gateway_budget_unavailable",403:"gateway_access_denied",413:"model_file_too_large",429:"gateway_rate_limited"};
+      throw new Error(codes[gateway.status] || (gateway.status >= 500 ? "gateway_unavailable" : "generation_failed"));
+    }
     const raw = result?.choices?.[0]?.message?.content;
     const parsed = raw ? JSON.parse(raw) : null;
     const questions = validQuestions(parsed).slice(0, count);
@@ -125,8 +130,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, questions });
   } catch (error) {
     const code = error instanceof Error ? error.message : "generation_failed";
-    const messages: Record<string, string> = { invalid_url: "الرابط غير صالح.", private_url: "لا يمكن استخدام رابط داخلي أو خاص.", url_fetch_failed: "تعذر فتح الرابط. تأكد أنه متاح للعامة.", url_not_text: "الرابط لا يحتوي صفحة نصية قابلة للقراءة.", missing_file: "اختر ملفًا أولًا.", file_too_large: "حجم الملف أكبر من 20 ميجابايت.", invalid_upload:"بيانات الملف غير مكتملة.", invalid_upload_part:"تعذر استلام جزء من الملف. حاول مرة أخرى.", upload_expired:"انتهت صلاحية الملف المؤقت أو لم يكتمل رفعه. اضغط الإنشاء مرة أخرى لإعادة رفعه تلقائيًا.", text_too_large:"النص طويل جدًا. ارفع ملف PDF للوحدة أو اختصر النص.", model_file_too_large:"خدمة التحليل لم تقبل حجم الملف. جرّب نسخة PDF أخف.", unsupported_file: "الملفات المدعومة: PDF وTXT وCSV وMD وJSON.", missing_source: "اكتب موضوع الاختبار أو أرفق مصدرًا.", invalid_generation: "لم يكتمل توليد الأسئلة، حاول مرة أخرى." };
-    console.error("diagnostic generation failed", code);
-    return NextResponse.json({ ok: false, code: code==="upload_expired"?code:undefined, message: messages[code] || "تعذر إنشاء الاختبار الآن. حاول مرة أخرى." }, { status: 400 });
+    const messages: Record<string, string> = { invalid_url: "الرابط غير صالح.", private_url: "لا يمكن استخدام رابط داخلي أو خاص.", url_fetch_failed: "تعذر فتح الرابط. تأكد أنه متاح للعامة.", url_not_text: "الرابط لا يحتوي صفحة نصية قابلة للقراءة.", missing_file: "اختر ملفًا أولًا.", file_too_large: "حجم الملف أكبر من 20 ميجابايت.", invalid_upload:"بيانات الملف غير مكتملة.", invalid_upload_part:"تعذر استلام جزء من الملف. حاول مرة أخرى.", upload_expired:"انتهت صلاحية الملف المؤقت أو لم يكتمل رفعه. اضغط الإنشاء مرة أخرى لإعادة رفعه تلقائيًا.", text_too_large:"النص طويل جدًا. ارفع ملف PDF للوحدة أو اختصر النص.", model_file_too_large:"خدمة التحليل لم تقبل حجم الملف. جرّب نسخة PDF أخف.", unsupported_file: "الملفات المدعومة: PDF وTXT وCSV وMD وJSON.", missing_source: "اكتب موضوع الاختبار أو أرفق مصدرًا.", invalid_generation: "لم يكتمل توليد الأسئلة، حاول مرة أخرى.", gateway_auth_failed:"تعذر توثيق خدمة التوليد الذكي. راجع إعدادات هوية المشروع.", gateway_budget_unavailable:"خدمة التوليد غير متاحة بسبب الرصيد أو ميزانية الاستخدام.", gateway_access_denied:"خدمة التوليد لا تملك صلاحية الوصول إلى النموذج المحدد.", gateway_rate_limited:"خدمة التوليد مشغولة حاليًا. حاول مرة أخرى بعد قليل.", gateway_unavailable:"خدمة التوليد غير متاحة مؤقتًا. حاول لاحقًا." };
+    console.error("diagnostic generation failed", Object.prototype.hasOwnProperty.call(messages, code) ? code : "generation_failed");
+    return NextResponse.json({ ok: false, code: code==="upload_expired"?code:undefined, message: messages[code] || "تعذر إنشاء الاختبار الآن. حاول مرة أخرى." }, { status: code==="gateway_rate_limited"?429:code==="gateway_budget_unavailable"?402:code.startsWith("gateway_")?503:400 });
   }
 }

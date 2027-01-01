@@ -146,10 +146,10 @@ export default function DiagnosticsPage() {
   }
 
   return <main className="diagnostics-workspace gr-diagnostics" dir="rtl">
-    <nav className="dw-tabs gr-main-tabs" aria-label="أقسام مركز الإسعاف التحصيلي">
-      <button type="button" aria-pressed={view === "follow"} onClick={() => setView("follow")}><span className="dw-tab-icon ec-rescue-tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M4 12h4l2-5 3 10 2-5h5"/></svg></span><span><b>الإسعاف التحصيلي</b></span></button>
-      <button type="button" aria-pressed={view === "results"} onClick={() => openResults(resultTestId)}><span className="dw-tab-icon blue">↗</span><span><b>إعادة التقييم</b></span></button>
-      <button type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}><span className="dw-tab-icon purple">▤</span><span><b>الاختبارات المحفوظة</b></span></button>
+    <nav className="dw-tabs gr-main-tabs" aria-label="أقسام مركز الإسعاف العلاجي">
+      <button type="button" data-diagnostic-tab="rescue" aria-pressed={view === "follow"} onClick={() => setView("follow")}><span className="dw-tab-icon ec-rescue-tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M4 12h4l2-5 3 10 2-5h5"/></svg></span><span><b>مركز الإسعاف العلاجي</b></span></button>
+      <button type="button" data-diagnostic-tab="results" aria-pressed={view === "results"} onClick={() => openResults(resultTestId)}><span className="dw-tab-icon blue"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l5-5 4 4 5-7M16 7h5v5"/></svg></span><span><b>إعادة التقييم</b></span></button>
+      <button type="button" data-diagnostic-tab="saved" aria-pressed={view === "saved"} onClick={() => setView("saved")}><span className="dw-tab-icon purple"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span><b>الاختبارات المحفوظة</b></span></button>
     </nav>
     {message && <p className="dw-message" role="status">{message}</p>}
     <div className="dw-view" hidden={view!=="follow"}><GradeRemediationAlerts tests={remedialTests} onPublished={handlePublished} onResults={openResults}/></div>

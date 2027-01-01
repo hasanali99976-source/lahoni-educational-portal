@@ -2,7 +2,7 @@
 
 import TeacherUiSound from "./TeacherUiSound";
 import Link from "next/link";
-import { Cairo } from "next/font/google";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import CreativeExperience from "./CreativeExperience";
 import { defaultSettings, readTeacherAppearance, type ThemeSettings } from "./TeacherThemeStudio";
 import { usePathname, useRouter } from "next/navigation";
@@ -19,7 +19,7 @@ import { getSubjectConfig, type SubjectKey } from "../../lib/subject-config";
 import { readLocalGradePlan, setGradePlanCurrentTeacher } from "../../lib/grade-plan-local";
 import { TeacherClientContext, type TeacherClientAssignment, type TeacherClientSubject } from "../../lib/teacher-client";
 
-const teacherHeaderFont = Cairo({subsets:["arabic"],display:"swap",preload:false,variable:"--teacher-header-arabic"});
+const teacherHeaderFont = IBM_Plex_Sans_Arabic({subsets:["arabic"],weight:["400","500","600","700"],display:"swap",preload:false,variable:"--teacher-header-arabic"});
 
 type TeacherTab = { href: string; key: string; label: string; note: string; badge?: string };
 type TeacherSession = { teacherId?: string; teacherName?: string; subjectKey?: SubjectKey; workspaceKey?: string; activeGrade?: number | null; activeGradeLabel?: string; subject?: string; subjects?: TeacherClientSubject[]; assignments?: TeacherClientAssignment[]; };
@@ -30,7 +30,7 @@ const allTabs: TeacherTab[] = [
   { href: "/teacher/attendance", key: "attendance", label: "سجل المتابعة", note: "رصد الحضور" },
   { href: "/teacher/grades", key: "grades", label: "التحصيل العلمي", note: "رصد الدرجات" },
   { href: "/teacher/certificates", key: "certificate", label: "تقرير الطلاب", note: "المتابعة والإتقان والملاحظات والانضباط" },
-  { href: "/teacher/diagnostics", key: "diagnostics", label: "الإسعاف التحصيلي", note: "التدخل العلاجي وإعادة التقييم" },
+  { href: "/teacher/diagnostics", key: "diagnostics", label: "مركز الإسعاف العلاجي", note: "التدخل العلاجي وإعادة التقييم" },
   { href: "/teacher/grade-plan", key: "gradeplan", label: "خطة رصد المعلم", note: "توزيع الدرجات" },
   { href: "/teacher/students", key: "students", label: "إدارة الطلاب", note: "الفصول وبيانات الدخول" },
 ];
@@ -101,7 +101,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
   const contextValue={authenticated:true,teacherId,teacherName,subjectKey,workspaceKey,activeGrade,activeGradeLabel,subject:subjectName,subjects,assignments,setSubject:changeSubject,refresh:async()=>{const response=await fetch("/api/teacher-session",{cache:"no-store",credentials:"same-origin"});if(response.ok)applySession(await response.json());}};
   const cleanTeacherName=teacherName.replace(/^أ\.?\s*/,"");
   return <TeacherClientContext.Provider key={`${teacherId||"teacher"}:${workspaceKey}`} value={contextValue}>
-    <div className="teacher-student-shell teacher-shell-compact" dir="rtl" data-teacher-theme={appearance.theme} data-teacher-density={appearance.density} data-subject={subjectKey} data-stage={(activeGradeLabel||"").includes("المتوسط")?"middle":"secondary"}>
+    <div className={`teacher-student-shell teacher-shell-compact ${teacherHeaderFont.variable}`} dir="rtl" data-teacher-theme={appearance.theme} data-teacher-density={appearance.density} data-subject={subjectKey} data-stage={(activeGradeLabel||"").includes("المتوسط")?"middle":"secondary"}>
       <main className="tss-main">
         <header className="tss-hero-header" aria-label="هوية بوابة المعلم">
           <div className={`teacher-workspace-top ${teacherHeaderFont.variable}`}>
@@ -124,7 +124,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="tss-hilal-fan-banner" aria-label="هوية نادي الهلال السعودي"><div className="tss-hilal-team-photo" role="img" aria-label="صورة حديثة للاعبي الهلال من تدريبات أكتوبر 2026"></div><div className="tss-hilal-brand"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Al_Hilal_SFC_Logo.svg" alt="شعار نادي الهلال السعودي" loading="lazy" referrerPolicy="no-referrer"/><span>الهلال <small>AL HILAL</small></span></div><div className="tss-hilal-motto"><strong>الهلال.. عشق لا ينتهي</strong><span>بروح الزعيم نواصل صناعة الإنجاز</span></div><div className="tss-hilal-stadium" aria-hidden="true"><span>★ ★ ★</span><b>الزعيم</b></div></div>
-          {!awaitingChoice&&<><nav className="tss-hero-shortcuts tss-command-nav" aria-label="التنقل في بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} data-tab={tab.key} aria-label={tab.label} title={`${tab.label} · ${tab.note}`} className={(pathname===tab.href||pathname.startsWith(`${tab.href}/`))?"active":""} aria-current={(pathname===tab.href||pathname.startsWith(`${tab.href}/`))?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{({dashboard:"الرئيسية",timetable:"الجدول",attendance:"المتابعة",grades:"التحصيل",certificate:"التقارير",diagnostics:"الإسعاف",gradeplan:"خطة الرصد",students:"الطلاب"} as Record<string,string>)[tab.key]||tab.label}</b>{tab.key==="diagnostics"&&!!remediation?.alertCount&&<span className="gr-nav-count" title={`${remediation.alertCount} طالب يحتاجون إلى علاج`} aria-label={`${remediation.alertCount} طالب يحتاجون إلى علاج`}>{remediation.alertCount}</span>}</Link>)}</nav>
+          {!awaitingChoice&&<><nav className="tss-hero-shortcuts tss-command-nav" aria-label="التنقل في بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} data-tab={tab.key} aria-label={tab.label} title={`${tab.label} · ${tab.note}`} className={(pathname===tab.href||pathname.startsWith(`${tab.href}/`))?"active":""} aria-current={(pathname===tab.href||pathname.startsWith(`${tab.href}/`))?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{({dashboard:"الرئيسية",timetable:"الجدول",attendance:"المتابعة",grades:"التحصيل",certificate:"التقارير",diagnostics:"مركز الإسعاف العلاجي",gradeplan:"خطة الرصد",students:"الطلاب"} as Record<string,string>)[tab.key]||tab.label}</b>{tab.key==="diagnostics"&&!!remediation?.alertCount&&<span className="gr-nav-count" title={`${remediation.alertCount} طالب يحتاجون إلى علاج`} aria-label={`${remediation.alertCount} طالب يحتاجون إلى علاج`}>{remediation.alertCount}</span>}</Link>)}</nav>
           </>}
           {!awaitingChoice&&subjectError&&<p className="teacher-subject-error" role="alert">{subjectError}</p>}
         </header>

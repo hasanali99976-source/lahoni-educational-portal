@@ -62,7 +62,7 @@ export default function TeacherDashboardPage(){
  const actions:{href:string;label:string;icon:DailyIconKind;tone:string}[]=[
   {href:"/teacher/attendance",label:"رصد الحضور",icon:"attendance",tone:"green"},
   {href:"/teacher/grades",label:"رصد الدرجات",icon:"grades",tone:"purple"},
-  {href:"/teacher/diagnostics",label:"الإسعاف التحصيلي",icon:"plan",tone:"rose"},
+  {href:"/teacher/diagnostics",label:"مركز الإسعاف العلاجي",icon:"plan",tone:"rose"},
   {href:"/teacher/certificates",label:"تقرير الطالب",icon:"report",tone:"gold"}
  ];
  const closure=schoolClosureReason(todayDate);
