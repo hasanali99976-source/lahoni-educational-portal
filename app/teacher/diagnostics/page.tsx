@@ -146,10 +146,10 @@ export default function DiagnosticsPage() {
   }
 
   return <main className="diagnostics-workspace gr-diagnostics" dir="rtl">
-    <nav className="dw-tabs gr-main-tabs" aria-label="أقسام الخطة العلاجية">
-      <button type="button" aria-pressed={view === "follow"} onClick={() => setView("follow")}><span className="dw-tab-icon teal">✓</span><span><b>الخطط العلاجية</b><small>رفع المحتوى وتحديد الطلاب</small></span></button>
-      <button type="button" aria-pressed={view === "results"} onClick={() => openResults(resultTestId)}><span className="dw-tab-icon blue">↗</span><span><b>نتائج الاختبارات</b><small>تحليل الأداء وإعادة التقييم</small></span></button>
-      <button type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}><span className="dw-tab-icon purple">▤</span><span><b>الاختبارات المحفوظة</b><small>{diagnosticsLoaded ? items.length+" اختبار" : "جارٍ التحميل…"}</small></span></button>
+    <nav className="dw-tabs gr-main-tabs" aria-label="أقسام مركز الإسعاف التحصيلي">
+      <button type="button" aria-pressed={view === "follow"} onClick={() => setView("follow")}><span className="dw-tab-icon ec-rescue-tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M4 12h4l2-5 3 10 2-5h5"/></svg></span><span><b>الإسعاف التحصيلي</b></span></button>
+      <button type="button" aria-pressed={view === "results"} onClick={() => openResults(resultTestId)}><span className="dw-tab-icon blue">↗</span><span><b>إعادة التقييم</b></span></button>
+      <button type="button" aria-pressed={view === "saved"} onClick={() => setView("saved")}><span className="dw-tab-icon purple">▤</span><span><b>الاختبارات المحفوظة</b></span></button>
     </nav>
     {message && <p className="dw-message" role="status">{message}</p>}
     <div className="dw-view" hidden={view!=="follow"}><GradeRemediationAlerts tests={remedialTests} onPublished={handlePublished} onResults={openResults}/></div>

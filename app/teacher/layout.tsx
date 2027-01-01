@@ -30,7 +30,7 @@ const allTabs: TeacherTab[] = [
   { href: "/teacher/attendance", key: "attendance", label: "سجل المتابعة", note: "رصد الحضور" },
   { href: "/teacher/grades", key: "grades", label: "التحصيل العلمي", note: "رصد الدرجات" },
   { href: "/teacher/certificates", key: "certificate", label: "تقرير الطلاب", note: "المتابعة والإتقان والملاحظات والانضباط" },
-  { href: "/teacher/diagnostics", key: "diagnostics", label: "الخطة العلاجية", note: "النتائج والخطط العلاجية" },
+  { href: "/teacher/diagnostics", key: "diagnostics", label: "الإسعاف التحصيلي", note: "التدخل العلاجي وإعادة التقييم" },
   { href: "/teacher/grade-plan", key: "gradeplan", label: "خطة رصد المعلم", note: "توزيع الدرجات" },
   { href: "/teacher/students", key: "students", label: "إدارة الطلاب", note: "الفصول وبيانات الدخول" },
 ];
@@ -43,7 +43,7 @@ function TabIcon({ type }: { type: string }) {
   if (type === "grades") return <svg {...common}><path d="M4 19.5h16M6.5 16V9.5M11.8 16V5M17.1 16v-3.8"/><path d="m5.8 6.8 3-2.3 3 1.8 5.4-3"/></svg>;
   if (type === "attendance") return <svg {...common}><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg>;
   if (type === "timetable") return <svg {...common}><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 9.5h17M8 13h2M14 13h2M8 17h2M14 17h2"/></svg>;
-  if (type === "diagnostics") return <svg {...common}><path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="m8 11 2 2 4-4M8 17h8"/></svg>;
+  if (type === "diagnostics") return <svg {...common}><rect x="2.5" y="4" width="19" height="16" rx="4"/><path d="M4.5 12h4l2-4 3 8 2-4h4M17 6.5v3M15.5 8h3"/></svg>;
   if (type === "discipline") return <svg {...common}><path d="M12 3.5 20 7v5.5c0 4.8-3.3 7.6-8 8.8-4.7-1.2-8-4-8-8.8V7z"/><path d="M9 12h6"/></svg>;
   if (type === "notes") return <svg {...common}><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>;
   if (type === "reports") return <svg {...common}><path d="M5 20V10M10 20V5M15 20v-7M20 20V8"/><path d="M3 20h19"/></svg>;
@@ -124,7 +124,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="tss-hilal-fan-banner" aria-label="هوية نادي الهلال السعودي"><div className="tss-hilal-team-photo" role="img" aria-label="صورة حديثة للاعبي الهلال من تدريبات أكتوبر 2026"></div><div className="tss-hilal-brand"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Al_Hilal_SFC_Logo.svg" alt="شعار نادي الهلال السعودي" loading="lazy" referrerPolicy="no-referrer"/><span>الهلال <small>AL HILAL</small></span></div><div className="tss-hilal-motto"><strong>الهلال.. عشق لا ينتهي</strong><span>بروح الزعيم نواصل صناعة الإنجاز</span></div><div className="tss-hilal-stadium" aria-hidden="true"><span>★ ★ ★</span><b>الزعيم</b></div></div>
-          {!awaitingChoice&&<><nav className="tss-hero-shortcuts tss-command-nav" aria-label="التنقل في بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} data-tab={tab.key} aria-label={tab.label} title={`${tab.label} · ${tab.note}`} className={(pathname===tab.href||pathname.startsWith(`${tab.href}/`))?"active":""} aria-current={(pathname===tab.href||pathname.startsWith(`${tab.href}/`))?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{({dashboard:"الرئيسية",timetable:"الجدول",attendance:"المتابعة",grades:"التحصيل",certificate:"التقارير",diagnostics:"العلاجية",gradeplan:"خطة الرصد",students:"الطلاب"} as Record<string,string>)[tab.key]||tab.label}</b>{tab.key==="diagnostics"&&!!remediation?.alertCount&&<span className="gr-nav-count" title={`${remediation.alertCount} طالب يحتاجون إلى علاج`} aria-label={`${remediation.alertCount} طالب يحتاجون إلى علاج`}>{remediation.alertCount}</span>}</Link>)}</nav>
+          {!awaitingChoice&&<><nav className="tss-hero-shortcuts tss-command-nav" aria-label="التنقل في بوابة المعلم">{allTabs.map(tab=><Link prefetch={false} key={tab.key} href={tab.href} data-tab={tab.key} aria-label={tab.label} title={`${tab.label} · ${tab.note}`} className={(pathname===tab.href||pathname.startsWith(`${tab.href}/`))?"active":""} aria-current={(pathname===tab.href||pathname.startsWith(`${tab.href}/`))?"page":undefined}><span className="tss-hero-shortcut-icon"><TabIcon type={tab.key}/></span><b>{({dashboard:"الرئيسية",timetable:"الجدول",attendance:"المتابعة",grades:"التحصيل",certificate:"التقارير",diagnostics:"الإسعاف",gradeplan:"خطة الرصد",students:"الطلاب"} as Record<string,string>)[tab.key]||tab.label}</b>{tab.key==="diagnostics"&&!!remediation?.alertCount&&<span className="gr-nav-count" title={`${remediation.alertCount} طالب يحتاجون إلى علاج`} aria-label={`${remediation.alertCount} طالب يحتاجون إلى علاج`}>{remediation.alertCount}</span>}</Link>)}</nav>
           </>}
           {!awaitingChoice&&subjectError&&<p className="teacher-subject-error" role="alert">{subjectError}</p>}
         </header>
