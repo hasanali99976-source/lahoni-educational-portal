@@ -66,3 +66,10 @@ export function remediationRecommendation(maximum:number,targetPercent:number,te
 export function diagnosticAssignedTo(targetStudentCodes:unknown,studentCode:string){
   return !Array.isArray(targetStudentCodes)||targetStudentCodes.includes(studentCode);
 }
+
+export type RemediationPriority = "urgent" | "high" | "support" | "improved";
+export function remediationPriority(item:Pick<RemediationCase,"earned"|"maximum"|"low">):RemediationPriority {
+  if(!item.low||!(item.maximum>0))return "improved";
+  const percent=item.earned*100/item.maximum;
+  return percent<40?"urgent":percent<50?"high":"support";
+}
