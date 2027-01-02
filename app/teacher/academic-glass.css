@@ -183,3 +183,136 @@ html:has(#teacher-portal[data-teacher-theme="original"]),body:has(#teacher-porta
 #teacher-portal#teacher-portal .teacher-gradebook .gb-table input[aria-invalid="true"]{background:#ffe4e5!important}
 @media(hover:hover) and (pointer:fine){#teacher-portal#teacher-portal .teacher-students-management .sm-class:hover:not(.active){transform:translateY(-1px)!important;box-shadow:0 4px 9px #244e6227,inset 0 1px #fff8!important}}
 }
+
+/* Vivid academic glass: richer role colors without sacrificing background visibility.
+   The photo stays unchanged. Accents are semantic and no animation requires data. */
+@media screen {
+#teacher-portal#teacher-portal{
+ --ag-vivid-white:rgba(255,255,255,.88);
+ --ag-vivid-shadow:0 4px 14px rgba(26,70,91,.17),inset 0 1px rgba(255,255,255,.82);
+}
+#teacher-portal#teacher-portal .teacher-workspace-top{background:radial-gradient(ellipse at 95% -15%,#60e9d478,transparent 55%),radial-gradient(ellipse at 0% 110%,#527be55a,transparent 52%),linear-gradient(112deg,rgba(19,44,79,.88),rgba(24,91,132,.86) 48%,rgba(5,135,128,.84))!important;border-color:#d5f8ffdc!important;border-bottom:2px solid #f0cf78!important;box-shadow:0 5px 15px #163d6a45,inset 0 1px #fff7!important}
+#teacher-portal#teacher-portal .teacher-workspace-identity,#teacher-portal#teacher-portal .teacher-workspace-compact-picker{background:linear-gradient(140deg,#ffffff30,#81d9e51c)!important;border-color:#b7edff80!important}
+#teacher-portal#teacher-portal .teacher-workspace-compact-picker .teacher-picker-icon{background:linear-gradient(140deg,#ffcd77b8,#c68b2c70)!important;color:white!important;border-color:#fff5!important}
+#teacher-portal#teacher-portal .teacher-workspace-brand h1 em{color:#ffe3a0!important}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav{background:linear-gradient(120deg,#f0feff7d,#c6e9ef56)!important;border-color:#fffde6!important;box-shadow:0 4px 12px #12465c29,inset 0 1px #fff9!important}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][data-tab="dashboard"]{--v-deep:#07556e;--v-rich:#0b91ad;--v-light:#6adbf4}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][data-tab="timetable"]{--v-deep:#224e96;--v-rich:#2678c8;--v-light:#7fbfff}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][data-tab="attendance"]{--v-deep:#09624f;--v-rich:#099d7f;--v-light:#78efd7}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][data-tab="grades"]{--v-deep:#56338f;--v-rich:#8660ce;--v-light:#cfb4ff}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][data-tab="certificate"]{--v-deep:#82520c;--v-rich:#b97919;--v-light:#ffdb84}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][data-tab="diagnostics"]{--v-deep:#92214c;--v-rich:#d23c73;--v-light:#ff9dbd}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][data-tab="gradeplan"]{--v-deep:#0b637e;--v-rich:#1896b5;--v-light:#87e9fb}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][data-tab="students"]{--v-deep:#36438b;--v-rich:#616fc7;--v-light:#b8c5ff}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab]{
+ background:radial-gradient(ellipse at 94% -20%,color-mix(in srgb,var(--v-light) 56%,transparent),transparent 65%),linear-gradient(127deg,color-mix(in srgb,var(--v-deep) 89%,transparent),color-mix(in srgb,var(--v-rich) 82%,transparent))!important;
+ border:1px solid color-mix(in srgb,var(--v-light) 78%,white)!important;
+ box-shadow:inset 0 1px 0 #ffffffad,inset 0 -2px color-mix(in srgb,var(--v-deep) 63%,transparent),0 3px 7px color-mix(in srgb,var(--v-deep) 32%,transparent)!important;
+}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab] b{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px #102a4160!important;font-weight:700!important}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab] .tss-hero-shortcut-icon{background:linear-gradient(140deg,#ffffff55,#ffffff18)!important;color:white!important;border-color:#ffffff9c!important;box-shadow:inset 0 1px #fff9,0 2px 5px color-mix(in srgb,var(--v-deep) 52%,transparent)!important}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][aria-current="page"]{
+ background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--v-light) 66%,transparent),transparent 69%),linear-gradient(135deg,var(--v-deep),color-mix(in srgb,var(--v-rich) 91%,transparent))!important;
+ border-color:#f9ffff!important;box-shadow:inset 0 1px #fff9,inset 0 -3px #ffe18d,0 0 0 1px var(--v-deep),0 5px 12px color-mix(in srgb,var(--v-deep) 37%,transparent)!important;
+}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][aria-current="page"] .tss-hero-shortcut-icon{background:linear-gradient(150deg,#ffecad,#f0cc69)!important;color:var(--v-deep)!important;border-color:#fff2ba!important;box-shadow:inset 0 1px #fff9,0 2px 6px #162b4c40!important}
+#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab] .gr-nav-count{background:#fff7e0!important;color:#96274d!important;-webkit-text-fill-color:#96274d!important;border-color:#fff!important}
+
+/* Home: every major panel has its own vivid transparent color instead of a white wash. */
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-title{background:radial-gradient(ellipse at 85% -20%,#73e3dc7d,transparent 56%),linear-gradient(113deg,rgba(20,54,94,.92),rgba(16,111,135,.85) 63%,rgba(7,148,127,.82))!important;border-color:#e1ffffdc!important;border-bottom:2px solid #f5ce77!important;box-shadow:0 5px 15px #1a597a31,inset 0 1px #fff6!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-title-icon{background:linear-gradient(145deg,#ffe5a8a8,#d4a54765)!important;border-color:#fff3cdb8!important;color:#fff5df!important;box-shadow:inset 0 1px #fff7,0 2px 6px #16405f35!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-attendance{--panel-color:#119980;--panel-dark:#09675b;--panel-light:#5bdfc1;--panel-wash:#9be9d8}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-work{--panel-color:#347cbf;--panel-dark:#1f4d89;--panel-light:#7ab8fa;--panel-wash:#abd7ff}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-schedule{--panel-color:#168eaa;--panel-dark:#16577c;--panel-light:#6bd9ee;--panel-wash:#a6e4ef}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-actions{--panel-color:#bd8730;--panel-dark:#86540e;--panel-light:#f3c364;--panel-wash:#fbe1a0}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-classes{--panel-color:#825dc2;--panel-dark:#56368d;--panel-light:#c5a6ff;--panel-wash:#dccefb}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-panel{
+ background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--panel-light) 26%,transparent),transparent 60%),linear-gradient(145deg,rgba(255,255,255,.52),color-mix(in srgb,var(--panel-wash) 39%,transparent))!important;
+ border:1px solid color-mix(in srgb,var(--panel-color) 52%,white)!important;border-radius:14px!important;
+ box-shadow:inset 0 1px 0 #fff9,0 5px 13px color-mix(in srgb,var(--panel-dark) 22%,transparent)!important;
+ backdrop-filter:blur(5px) saturate(1.22)!important;
+}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-panel-head{
+ background:radial-gradient(ellipse at 94% -30%,color-mix(in srgb,var(--panel-light) 58%,transparent),transparent 60%),linear-gradient(116deg,color-mix(in srgb,var(--panel-dark) 88%,transparent),color-mix(in srgb,var(--panel-color) 83%,transparent))!important;
+ border-bottom:2px solid color-mix(in srgb,var(--panel-light) 80%,white)!important;
+ color:#fff!important;box-shadow:inset 0 1px 0 #fff5!important;
+}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-panel-head :is(h2,p,small){color:white!important;-webkit-text-fill-color:white!important;text-shadow:0 1px 2px #173e5a45!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-panel-title h2{font-weight:700!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-panel-title p{opacity:.93!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-panel-icon{background:linear-gradient(145deg,#ffffff52,#ffffff1a)!important;color:white!important;border:1px solid #ffffffac!important;box-shadow:inset 0 1px #fff8,0 2px 6px #132e5143!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-panel-head>.da-link{background:linear-gradient(145deg,#ffffff37,#ffffff17)!important;color:#fff!important;border:1px solid #ffffffa3!important;box-shadow:inset 0 1px #ffffff70!important;text-shadow:0 1px 2px #102d4a52!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-panel-head>.da-link:hover{background:#ffffff54!important;color:white!important;border-color:#fff!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-work-percent{background:linear-gradient(135deg,#ffffffd6,#d3edffb9)!important;color:#1e558b!important;border:1px solid #fff9!important;text-shadow:none!important;min-width:36px!important;white-space:nowrap!important;box-shadow:inset 0 1px #fff9,0 2px 5px #173e5a35!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics :is([data-tone="present"],[data-tone="green"]){--da-tone:#07997a;--da-deep:#075b4b;--da-vivid:#7be7c8}
+#teacher-portal#teacher-portal .teacher-daily-analytics [data-tone="absent"]{--da-tone:#d83d64;--da-deep:#981a3d;--da-vivid:#ffa7bd}
+#teacher-portal#teacher-portal .teacher-daily-analytics :is([data-tone="late"],[data-tone="gold"]){--da-tone:#c68b20;--da-deep:#754b06;--da-vivid:#ffdb82}
+#teacher-portal#teacher-portal .teacher-daily-analytics :is([data-tone="excused"],[data-tone="purple"]){--da-tone:#8b60cf;--da-deep:#55308d;--da-vivid:#d0b4ff}
+#teacher-portal#teacher-portal .teacher-daily-analytics [data-tone="escaped"]{--da-tone:#ce6240;--da-deep:#91341a;--da-vivid:#ffbea7}
+#teacher-portal#teacher-portal .teacher-daily-analytics [data-tone="blue"]{--da-tone:#2586c4;--da-deep:#18557f;--da-vivid:#92d8ff}
+#teacher-portal#teacher-portal .teacher-daily-analytics [data-tone="rose"]{--da-tone:#ce4f85;--da-deep:#883050;--da-vivid:#ffb2d3}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-stat,#teacher-portal#teacher-portal .teacher-daily-analytics .da-work-stats>div,#teacher-portal#teacher-portal .teacher-daily-analytics .da-action{
+ background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--da-vivid,#b9e5e7) 57%,transparent),transparent 72%),linear-gradient(145deg,#ffffff72,color-mix(in srgb,var(--da-vivid,#b9e5e7) 34%,transparent))!important;
+ border:1px solid color-mix(in srgb,var(--da-tone) 58%,white)!important;border-inline-start:3px solid var(--da-tone)!important;
+ border-radius:10px!important;box-shadow:inset 0 1px #fff9,0 2px 6px color-mix(in srgb,var(--da-tone) 19%,transparent)!important;
+}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-stat strong,#teacher-portal#teacher-portal .teacher-daily-analytics .da-work-stats strong{color:var(--da-deep)!important;font-size:21px!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-stat>div,#teacher-portal#teacher-portal .teacher-daily-analytics .da-work-stats>div>span{color:var(--da-deep)!important;font-weight:700!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-stat-symbol,#teacher-portal#teacher-portal .teacher-daily-analytics .da-work-stats span svg{background:linear-gradient(145deg,color-mix(in srgb,var(--da-tone) 68%,white),var(--da-tone))!important;color:white!important;box-shadow:inset 0 1px #fff8,0 2px 5px color-mix(in srgb,var(--da-tone) 28%,transparent)!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-action-icon{background:linear-gradient(145deg,color-mix(in srgb,var(--da-tone) 57%,white),var(--da-tone),var(--da-deep))!important;color:white!important;border-color:#fff9!important;box-shadow:inset 0 1px #fff9,0 3px 6px color-mix(in srgb,var(--da-tone) 32%,transparent)!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-action strong{color:var(--da-deep)!important;font-weight:700!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-action>svg{color:var(--da-tone)!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-ring{border-color:#85c8c0!important;box-shadow:0 3px 9px #0b756a2b,inset 0 0 0 1px #8fcfcf!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-ring>div{background:linear-gradient(140deg,#ffffffdb,#dff8f1b9)!important;border:1px solid #ffffffde!important;color:#0b6a61!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-ring>div strong{color:#096e68!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-distribution,#teacher-portal#teacher-portal .teacher-daily-analytics .da-progress{background:rgba(192,220,229,.72)!important;box-shadow:inset 0 1px 3px #1b546824!important;border:1px solid #c7e7efb3!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-progress i{background:linear-gradient(90deg,#25c8ac,#1598b3,#447fc7)!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-empty{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;gap:10px!important;padding:16px 13px!important;min-height:90px!important;flex:1 1 auto!important;color:var(--panel-dark)!important;text-align:center!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-empty>svg{width:40px!important;height:40px!important;padding:8px!important;box-sizing:border-box!important;background:linear-gradient(145deg,#ffffff91,color-mix(in srgb,var(--panel-light) 55%,transparent))!important;border:1px solid color-mix(in srgb,var(--panel-color) 44%,white)!important;border-radius:11px!important;color:var(--panel-dark)!important;box-shadow:inset 0 1px #fff9,0 2px 7px #1b527722!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-empty a{margin:0!important;padding:6px 10px!important;background:#ffffff70!important;border:1px solid color-mix(in srgb,var(--panel-color) 45%,white)!important;border-radius:8px!important;color:var(--panel-dark)!important;white-space:nowrap!important}
+#teacher-portal#teacher-portal .teacher-daily-analytics .da-table thead th{background:linear-gradient(145deg,color-mix(in srgb,var(--panel-wash) 60%,#ffffff62),color-mix(in srgb,var(--panel-light) 40%,transparent))!important;color:var(--panel-dark)!important}
+
+/* Extend the stronger visual accents to the remaining teacher workspaces. */
+#teacher-portal#teacher-portal .teacher-timetable .tt-header{background:radial-gradient(ellipse at 90% 0,#8fcaff66,transparent 62%),linear-gradient(120deg,rgba(27,62,120,.89),rgba(37,126,187,.80))!important;border-bottom:2px solid #8bcfff!important}
+#teacher-portal#teacher-portal .teacher-timetable .tt-panel{background:linear-gradient(145deg,rgba(36,91,150,.71),rgba(32,126,179,.49))!important;box-shadow:0 4px 14px #254d842c,inset 0 1px #fff8!important}
+#teacher-portal#teacher-portal .teacher-timetable .tt-stat{background:linear-gradient(145deg,#ffffff92,color-mix(in srgb,var(--ag-tt) 38%,transparent))!important;border-inline-start:3px solid var(--ag-tt)!important;border-color:color-mix(in srgb,var(--ag-tt) 58%,white)!important;box-shadow:inset 0 1px #fff9,0 3px 7px color-mix(in srgb,var(--ag-tt) 22%,transparent)!important}
+#teacher-portal#teacher-portal .attendance-page.school-register .sr-header{background:linear-gradient(135deg,#ffffff86,#71d5bf78)!important;border-block-start:3px solid #139d83!important}
+#teacher-portal#teacher-portal .attendance-page.school-register .sr-lesson:not([aria-pressed="true"]){background:linear-gradient(145deg,#ffffff86,color-mix(in srgb,var(--lesson,#278aa3) 31%,transparent))!important;border-color:color-mix(in srgb,var(--lesson,#278aa3) 56%,white)!important}
+#teacher-portal#teacher-portal .attendance-page.school-register .sr-metric{background:linear-gradient(145deg,#ffffff91,color-mix(in srgb,var(--ar-status,#16877c) 29%,transparent))!important;border-inline-start:3px solid var(--ar-status,#16877c)!important;box-shadow:inset 0 1px #fff8,0 2px 6px color-mix(in srgb,var(--ar-status,#16877c) 21%,transparent)!important}
+#teacher-portal#teacher-portal .attendance-page.school-register button.sr-metric[aria-pressed="true"]{background:linear-gradient(145deg,#ffffff8a,color-mix(in srgb,var(--ar-status,#16877c) 44%,transparent))!important;box-shadow:inset 0 -3px var(--ar-status),0 3px 8px color-mix(in srgb,var(--ar-status,#16877c) 26%,transparent)!important}
+#teacher-portal#teacher-portal .attendance-page.school-register .sr-roster-header{background:radial-gradient(ellipse at 90% 0,#7ae8d573,transparent 60%),linear-gradient(120deg,#11516edc,#0d9a7ed6)!important}
+#teacher-portal#teacher-portal .attendance-page.school-register .sr-student{background:linear-gradient(140deg,#ffffff86,color-mix(in srgb,var(--ar-status,#16877c) 18%,transparent))!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-header{background:radial-gradient(ellipse at 92% 0,#c0a6fb6e,transparent 64%),linear-gradient(120deg,#432f74df,#8252c0d4)!important;border-bottom:2px solid #d4b9ff!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit:not(.active){background:linear-gradient(145deg,#ffffff88,color-mix(in srgb,var(--unit-accent) 33%,transparent))!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit.active{background:linear-gradient(140deg,#503887df,#8759c7d6)!important;border-color:#e6d1ff!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi{background:linear-gradient(145deg,#ffffff88,color-mix(in srgb,var(--ag-kpi) 35%,transparent))!important;border-color:color-mix(in srgb,var(--ag-kpi) 53%,white)!important;border-inline-start:3px solid var(--ag-kpi)!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-book-head{background:linear-gradient(135deg,#ffffff70,#bd9bea70)!important}
+#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-command-head{background:radial-gradient(ellipse at 90% 0,#ffda8960,transparent 60%),linear-gradient(125deg,#744710e0,#b37a26d6)!important;border-bottom:2px solid #f0ce82!important}
+#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-views button:not(.active){background:linear-gradient(145deg,#ffffff88,color-mix(in srgb,var(--view-color,#2a779d) 28%,transparent))!important;border-color:color-mix(in srgb,var(--view-color,#2a779d) 48%,white)!important}
+#teacher-portal#teacher-portal .gradeplan-v9 :is(.gpv9-hero,.gpv9-edit-head){background:radial-gradient(ellipse at 90% 0,#6ddcea66,transparent 60%),linear-gradient(120deg,#155577df,#1a9badd6)!important;border-bottom:2px solid #98deed!important}
+#teacher-portal#teacher-portal .teacher-students-management .sm-header{background:linear-gradient(135deg,#ffffff89,#b5bdf276)!important;border-color:#9faee0!important;border-block-start:3px solid #5969bc!important}
+#teacher-portal#teacher-portal .teacher-students-management .sm-stat{background:linear-gradient(145deg,#ffffff8c,color-mix(in srgb,var(--stat-color) 33%,transparent))!important}
+#teacher-portal#teacher-portal .teacher-students-management .sm-class:not(.active){background:linear-gradient(145deg,#ffffff8f,#a9c5f18a)!important;border-color:#94b3dd!important}
+#teacher-portal#teacher-portal .teacher-students-management .sm-class.active{background:linear-gradient(135deg,#3f55a4d7,#647dc7cd)!important}
+#teacher-portal#teacher-portal .teacher-students-management .sm-table th{background:linear-gradient(135deg,#354a89da,#657cc2cd)!important}
+#teacher-portal#teacher-portal #teacher-remediation-center .ec-hero{background:radial-gradient(ellipse at 90% 0,#df8bbf60,transparent 62%),linear-gradient(120deg,#245670e5,#117f8acd 55%,#944263d7)!important}
+#teacher-portal#teacher-portal #teacher-remediation-center .ec-triage-grid>button:not([aria-pressed="true"]){background:linear-gradient(145deg,#ffffff70,color-mix(in srgb,var(--triage-light) 66%,transparent))!important;border-color:color-mix(in srgb,var(--triage-main) 66%,white)!important;border-inline-start-color:var(--triage-main)!important;box-shadow:inset 0 1px #fff8,0 3px 7px color-mix(in srgb,var(--triage-main) 22%,transparent)!important}
+#teacher-portal#teacher-portal #teacher-remediation-center .gr-main-tabs>button:not([aria-pressed="true"]){background:linear-gradient(145deg,#ffffff7d,color-mix(in srgb,var(--tab-color) 43%,transparent))!important;border-color:color-mix(in srgb,var(--tab-color) 62%,white)!important}
+
+/* Motion is limited to the existing selected section and real actions. */
+@media(hover:hover) and (pointer:fine){
+ #teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab]:hover{filter:saturate(1.2) brightness(1.08)!important;transform:translateY(-2px)!important;box-shadow:inset 0 1px #fff8,0 5px 14px color-mix(in srgb,var(--v-deep) 42%,transparent)!important}
+ #teacher-portal#teacher-portal .teacher-daily-analytics .da-action:hover{background:linear-gradient(145deg,#ffffff88,color-mix(in srgb,var(--da-vivid,#b9e5e7) 65%,transparent))!important;transform:translateY(-2px)!important;box-shadow:0 5px 10px color-mix(in srgb,var(--da-tone) 29%,transparent)!important}
+ #teacher-portal#teacher-portal .teacher-daily-analytics .da-empty a:hover{background:color-mix(in srgb,var(--panel-color) 17%,#ffffff9f)!important;box-shadow:0 3px 7px #1e4c611f!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ #teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][aria-current="page"] .tss-hero-shortcut-icon{animation:academicActiveGlow 4.7s ease-in-out infinite!important}
+}
+@media(max-width:580px){
+ #teacher-portal#teacher-portal .teacher-daily-analytics .da-stat strong,#teacher-portal#teacher-portal .teacher-daily-analytics .da-work-stats strong{font-size:18px!important}
+ #teacher-portal#teacher-portal .teacher-daily-analytics .da-empty{min-height:74px!important}
+ #teacher-portal#teacher-portal .teacher-daily-analytics .da-empty>svg{width:34px!important;height:34px!important;padding:6px!important}
+}
+@media(prefers-reduced-motion:reduce){#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][aria-current="page"] .tss-hero-shortcut-icon{animation:none!important}}
+}
+@keyframes academicActiveGlow{0%,100%{box-shadow:inset 0 1px #fff9,0 2px 6px #162b4c40}50%{box-shadow:inset 0 1px white,0 0 8px #ffe7a4b5,0 2px 6px #162b4c40}}
