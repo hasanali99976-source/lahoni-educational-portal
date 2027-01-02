@@ -2,7 +2,7 @@
 
 import TeacherUiSound from "./TeacherUiSound";
 import Link from "next/link";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Noto_Sans_Arabic } from "next/font/google";
 import CreativeExperience from "./CreativeExperience";
 import { defaultSettings, readTeacherAppearance, type ThemeSettings } from "./TeacherThemeStudio";
 import { usePathname, useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import "./teacher-header-current.css";
 import "./teacher-dialogs.css";
 import "./teacher-command-navigation.css";
 import "./grade-remediation.css";
+import "./teacher-visual-final.css";
 import { remediationScope, useRemediationSnapshot, setRemediationSnapshot } from "../../lib/grade-remediation-client";
 import { signOut } from "firebase/auth";
 import { auth } from "../../lib/firebase";
@@ -19,7 +20,7 @@ import { getSubjectConfig, type SubjectKey } from "../../lib/subject-config";
 import { readLocalGradePlan, setGradePlanCurrentTeacher } from "../../lib/grade-plan-local";
 import { TeacherClientContext, type TeacherClientAssignment, type TeacherClientSubject } from "../../lib/teacher-client";
 
-const teacherHeaderFont = IBM_Plex_Sans_Arabic({subsets:["arabic"],weight:["400","500","600","700"],display:"swap",preload:false,variable:"--teacher-header-arabic"});
+const teacherHeaderFont = Noto_Sans_Arabic({subsets:["arabic"],weight:["400","500","600","700"],display:"swap",preload:true,variable:"--teacher-header-arabic"});
 
 type TeacherTab = { href: string; key: string; label: string; note: string; badge?: string };
 type TeacherSession = { teacherId?: string; teacherName?: string; subjectKey?: SubjectKey; workspaceKey?: string; activeGrade?: number | null; activeGradeLabel?: string; subject?: string; subjects?: TeacherClientSubject[]; assignments?: TeacherClientAssignment[]; };
@@ -101,7 +102,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
   const contextValue={authenticated:true,teacherId,teacherName,subjectKey,workspaceKey,activeGrade,activeGradeLabel,subject:subjectName,subjects,assignments,setSubject:changeSubject,refresh:async()=>{const response=await fetch("/api/teacher-session",{cache:"no-store",credentials:"same-origin"});if(response.ok)applySession(await response.json());}};
   const cleanTeacherName=teacherName.replace(/^أ\.?\s*/,"");
   return <TeacherClientContext.Provider key={`${teacherId||"teacher"}:${workspaceKey}`} value={contextValue}>
-    <div className={`teacher-student-shell teacher-shell-compact ${teacherHeaderFont.variable}`} dir="rtl" data-teacher-theme={appearance.theme} data-teacher-density={appearance.density} data-subject={subjectKey} data-stage={(activeGradeLabel||"").includes("المتوسط")?"middle":"secondary"}>
+    <div id="teacher-portal" className={`teacher-student-shell teacher-shell-compact ${teacherHeaderFont.variable} ${teacherHeaderFont.className}`} dir="rtl" data-teacher-theme={appearance.theme} data-teacher-density={appearance.density} data-subject={subjectKey} data-stage={(activeGradeLabel||"").includes("المتوسط")?"middle":"secondary"}>
       <main className="tss-main">
         <header className="tss-hero-header" aria-label="هوية بوابة المعلم">
           <div className={`teacher-workspace-top ${teacherHeaderFont.variable}`}>

@@ -11,6 +11,7 @@ import type { RemediationDiagnostic, RemediationMeta } from "../../../lib/grade-
 import DiagnosticResults from "./diagnostic-results";
 import GradeRemediationAlerts from "../GradeRemediationAlerts";
 import "./diagnostics-workspace.css";
+import "./rescue-workspace-final.css";
 
 type Question = { id: string; text: string; options: string[]; correctIndex: number; skill: string };
 type Diagnostic = { id: string; title: string; instructions: string; published: boolean; questions: Question[]; plans: { low: string; medium: string; high: string }; workspaceKey?: string; activeGrade?: number | null; teacherId?: string; subjectKey?: string; createdAt?: string; updatedAt?: string; targetStudentCodes?:string[]; remediation?:RemediationMeta };
@@ -145,7 +146,7 @@ export default function DiagnosticsPage() {
     popup.focus();
   }
 
-  return <main className="diagnostics-workspace gr-diagnostics" dir="rtl">
+  return <main id="teacher-remediation-center" className="diagnostics-workspace gr-diagnostics" dir="rtl">
     <nav className="dw-tabs gr-main-tabs" aria-label="أقسام مركز الإسعاف العلاجي">
       <button type="button" data-diagnostic-tab="rescue" aria-pressed={view === "follow"} onClick={() => setView("follow")}><span className="dw-tab-icon ec-rescue-tab"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M4 12h4l2-5 3 10 2-5h5"/></svg></span><span><b>مركز الإسعاف العلاجي</b></span></button>
       <button type="button" data-diagnostic-tab="results" aria-pressed={view === "results"} onClick={() => openResults(resultTestId)}><span className="dw-tab-icon blue"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 15l5-5 4 4 5-7M16 7h5v5"/></svg></span><span><b>إعادة التقييم</b></span></button>
