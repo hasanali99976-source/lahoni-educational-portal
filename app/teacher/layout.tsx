@@ -13,6 +13,7 @@ import "./teacher-dialogs.css";
 import "./teacher-command-navigation.css";
 import "./grade-remediation.css";
 import "./teacher-visual-final.css";
+import "./academic-glass.css";
 import { remediationScope, useRemediationSnapshot, setRemediationSnapshot } from "../../lib/grade-remediation-client";
 import { signOut } from "firebase/auth";
 import { auth } from "../../lib/firebase";
