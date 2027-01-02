@@ -763,3 +763,79 @@ html:has(#teacher-portal[data-teacher-theme="original"]),body:has(#teacher-porta
 }
 
 }
+
+/* Report tabs: clear Arabic typography and gently animated colored glass. */
+@media screen{
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views{padding:8px 9px 7px!important;gap:8px!important;align-items:stretch!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button{--tab-ink:#16476d;--tab-rgb:35,133,190;--tab-solid:#1d6792;--tab-bright:#188c9d;--tab-deep:#164e70;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:44px!important;padding:6px 9px!important;line-height:1.35!important;min-width:0!important;box-sizing:border-box!important;position:relative!important;isolation:isolate;overflow:hidden!important;font-family:var(--portal-tajawal),Tajawal,sans-serif!important;font-size:clamp(13px,1vw,15px)!important;font-weight:800!important;color:var(--tab-ink)!important;letter-spacing:normal!important;text-rendering:optimizeLegibility!important;background:linear-gradient(120deg,rgba(255,255,255,.83) 0%,rgba(var(--tab-rgb),.29) 27%,rgba(255,255,255,.67) 51%,rgba(var(--tab-rgb),.39) 77%,rgba(255,255,255,.79) 100%)!important;background-size:230% 100%!important;background-position:0% 50%;border:1px solid rgba(var(--tab-rgb),.63)!important;border-block-end:3px solid var(--tab-solid)!important;border-radius:10px!important;box-shadow:inset 0 1px 0 #fffdfd,0 2px 5px rgba(var(--tab-rgb),.10)!important;opacity:1!important;text-shadow:none!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="all"]{--tab-ink:#10456c;--tab-rgb:31,142,198;--tab-solid:#286f9b;--tab-bright:#129caa;--tab-deep:#154765}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="attendance"]{--tab-ink:#075e4f;--tab-rgb:27,169,136;--tab-solid:#188a73;--tab-bright:#1b9d82;--tab-deep:#065e50}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="mastery"]{--tab-ink:#573493;--tab-rgb:137,91,211;--tab-solid:#8051bf;--tab-bright:#9a6acb;--tab-deep:#503183}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="notes"]{--tab-ink:#92274d;--tab-rgb:210,75,128;--tab-solid:#b94a77;--tab-bright:#c05586;--tab-deep:#91264f}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="discipline"]{--tab-ink:#7c4808;--tab-rgb:227,160,41;--tab-solid:#b37a25;--tab-bright:#cf962e;--tab-deep:#8b550e}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-view-label{color:inherit!important;font-size:inherit!important;font-weight:800!important;line-height:1.36!important;overflow-wrap:normal!important;min-width:0!important;white-space:normal!important;letter-spacing:normal!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-view-icon{height:30px!important;width:30px!important;display:grid!important;place-items:center!important;border:1px solid rgba(var(--tab-rgb),.42)!important;border-radius:8px!important;color:var(--tab-ink)!important;background:linear-gradient(140deg,rgba(255,255,255,.82),rgba(var(--tab-rgb),.27))!important;box-shadow:inset 0 1px 0 #ffffffce!important;flex:0 0 30px!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-view-icon svg{width:18px!important;height:18px!important;stroke-width:1.8}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-tab-count{display:grid!important;place-items:center!important;min-width:25px!important;padding:3px 6px!important;line-height:1.15!important;border-radius:7px!important;font-size:12px!important;font-weight:800!important;color:var(--tab-ink)!important;background:rgba(255,255,255,.62)!important;border:1px solid rgba(var(--tab-rgb),.37)!important;box-sizing:border-box!important;flex:none!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button.active{color:#fff!important;background:linear-gradient(120deg,var(--tab-deep) 0%,var(--tab-solid) 25%,var(--tab-bright) 50%,var(--tab-solid) 75%,var(--tab-deep) 100%)!important;background-size:230% 100%!important;border-color:var(--tab-deep)!important;border-block-end:3px solid #efcf7d!important;outline:1px solid #ffffffd0!important;outline-offset:-3px!important;box-shadow:0 3px 9px rgba(var(--tab-rgb),.27),inset 0 1px 0 #ffffff79!important;text-shadow:0 1px 1px #12263744!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button.active .sr-view-icon{color:#fff!important;background:#ffffff25!important;border-color:#ffffff58!important;box-shadow:inset 0 1px 0 #ffffff47!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button.active .sr-tab-count{color:#fff!important;background:#ffffff2c!important;border-color:#ffffff59!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-command .sr-tile-label{font-family:var(--portal-tajawal),Tajawal,sans-serif!important;font-weight:800!important;font-size:clamp(12px,1vw,15px)!important;line-height:1.4!important;color:var(--tone)!important;letter-spacing:normal!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-command .sr-command-tile small{font-weight:600!important;color:#294c60!important;line-height:1.4!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls>label,
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls>.sr-units-field{font-size:13px!important;font-weight:700!important;color:#254b60!important;letter-spacing:normal!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls>label input,
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls>label select,
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-unit-picker summary{font-size:14px!important;color:#173d53!important;font-weight:700!important;letter-spacing:normal!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls input::placeholder{color:#4d6776!important;opacity:1!important;font-weight:500!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-register-heading h2{font-weight:800!important;font-size:20px!important;line-height:1.35!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-register-heading small{font-size:13px!important;font-weight:600!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-column-title{font-size:13.5px!important;font-weight:800!important;line-height:1.4!important;letter-spacing:normal!important}
+#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-actions button{font-size:13px!important;font-weight:700!important;line-height:1.4!important}
+@media (prefers-reduced-motion:no-preference){
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button:hover:not(:disabled){transform:translateY(-1px)!important;filter:saturate(1.17)!important;box-shadow:0 3px 9px rgba(var(--tab-rgb),.26),inset 0 1px 0 #ffffffa0!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button:active:not(:disabled){transform:translateY(0)!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button:hover .sr-view-icon svg{animation:sr-report-icon-rise .38s ease-out 1!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-command button.sr-command-tile.selected{background:linear-gradient(120deg,rgba(255,255,255,.78),rgba(var(--tint),.31),rgba(var(--tint),.48),rgba(255,255,255,.72))!important;background-size:220% 100%!important;}
+
+ @keyframes sr-report-icon-rise{0%,100%{transform:translateY(0)}45%{transform:translateY(-2px)}}
+}
+@media(prefers-reduced-motion:reduce){
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button,#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-command button.sr-command-tile.selected,#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-view-icon svg{animation:none!important;transition:none!important;transform:none!important;background-position:50% 50%!important}
+}
+@media(max-width:1250px){
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button{font-size:13px!important;gap:5px!important;padding:6px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-view-icon{width:26px!important;height:26px!important;flex-basis:26px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-view-icon svg{width:17px!important;height:17px!important}
+}
+@media(max-width:600px){
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views{gap:5px!important;padding:6px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button{min-height:42px!important;font-size:12px!important;gap:4px!important;padding:5px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-view-icon{width:23px!important;height:23px!important;flex-basis:23px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-view-icon svg{width:15px!important;height:15px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button .sr-tab-count{font-size:10px!important;padding:2px 3px!important;min-width:20px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls>label,#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls>.sr-units-field{font-size:12px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls>label input,#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-controls>label select,#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-unit-picker summary{font-size:12px!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-register-heading h2{font-size:18px!important}
+}
+
+}
+
+@media screen and (prefers-reduced-motion:no-preference){
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button::before,#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-command button.sr-command-tile.selected::before{
+ content:""!important;position:absolute!important;inset-block:0!important;inset-inline-start:0!important;width:66%!important;pointer-events:none!important;z-index:-1!important;opacity:.78!important;
+ background:linear-gradient(110deg,transparent 0%,rgba(255,255,255,.35) 29%,rgba(var(--tab-rgb,35,142,190),.30) 50%,rgba(255,255,255,.52) 70%,transparent 100%)!important;
+ transform:translateX(160%);animation:sr-report-glass-sheen 12s ease-in-out infinite!important
+ }
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="attendance"]::before{animation-delay:-2.3s!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="mastery"]::before{animation-delay:-5s!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="notes"]::before{animation-delay:-7.1s!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button[data-view="discipline"]::before{animation-delay:-9.4s!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button.active::before{opacity:.53!important;background:linear-gradient(110deg,transparent,rgba(255,255,255,.32),rgba(130,232,246,.24),transparent)!important;animation:sr-report-glass-sheen 7s ease-in-out infinite!important}
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-command button.sr-command-tile.selected::before{background:linear-gradient(110deg,transparent,rgba(255,255,255,.49),rgba(var(--tint),.27),transparent)!important;animation:sr-report-glass-sheen 9s ease-in-out infinite!important}
+ @keyframes sr-report-glass-sheen{0%,12%{transform:translateX(160%)}58%,100%{transform:translateX(-190%)}}
+}
+@media screen and (prefers-reduced-motion:reduce){
+ #teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-directory .sr-views button::before,#teacher-portal#teacher-portal#teacher-portal .cert-page:not(.paper-mode) .student-report-unified .sr-command button.sr-command-tile.selected::before{content:none!important;animation:none!important}
+}
