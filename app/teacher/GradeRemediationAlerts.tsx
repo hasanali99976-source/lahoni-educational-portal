@@ -17,7 +17,20 @@ function gradeLink(item:RemediationCase) {
 export function GradeRemediationNotice({canLeave}:{canLeave:()=>boolean}) {
   const snapshot=useRemediationSnapshot(remediationScope(useTeacherClient()));
   if(!snapshot)return null;
-  return <section dir="rtl" className="gr-notice" aria-label="تنبيهات التحصيل"><div className="gr-notice-main"><span className="gr-bell" aria-hidden="true">!</span><div><strong>{snapshot.alertCount?number(snapshot.alertCount)+" طالب يحتاجون إلى تدخل علاجي":"لا توجد تنبيهات علاجية في الرصد المكتمل"}</strong><small>أقل من ٦٠٪ بعد الخصم · الدرجات المحفوظة فقط</small></div><Link prefetch={false} className="gr-action" href="/teacher/diagnostics?source=grades" onClick={event=>{if(!canLeave())event.preventDefault()}}>عرض الحالات ←</Link></div><div className="gr-scope-strip">{snapshot.scopes.map(scope=><Link prefetch={false} key={scope.id} href={"/teacher/diagnostics?source=grades&scope="+encodeURIComponent(scope.id)} onClick={event=>{if(!canLeave())event.preventDefault()}} className={scope.count?"gr-scope gr-low":"gr-scope"}><span>{scope.label}</span><b>{number(scope.count)}</b></Link>)}</div></section>;
+  const sections=snapshot.scopes.filter(item=>item.id.startsWith("section-"));
+  const total=snapshot.scopes.find(item=>item.id==="total");
+  const displayScopes=total&&total.count>0?[...sections,total]:sections;
+  const firstScope=sections.some(item=>item.count>0)||!total?.count?(sections.length>1?"all-sections":sections[0]?.id||""):(total?.id||"");
+  const shortLabel=(label:string)=>label.split(/\s+[-–—]\s+/)[0].trim();
+  const href=(id:string)=>"/teacher/diagnostics?source=grades"+(id?"&scope="+encodeURIComponent(id):"");
+  return <section dir="rtl" className="gr-notice gr-notice-compact" data-alert={snapshot.alertCount>0} aria-label="تنبيهات التحصيل في جميع الفصول">
+    <div className="gr-notice-main">
+      <span className="gr-bell" aria-hidden="true"><TreatmentIcon level={snapshot.alertCount?"urgent":"improved"} size={24}/></span>
+      <div className="gr-notice-title"><strong><b className="gr-notice-count" dir="ltr">{number(snapshot.alertCount)}</b><span>{snapshot.alertCount?"طلاب بحاجة إلى دعم":"لا توجد حالات تحتاج دعمًا"}</span></strong><small>جميع الفصول · أقل من 60٪ بعد الخصم</small></div>
+    </div>
+    <div className="gr-scope-strip" aria-label="الحالات حسب نطاق التحصيل">{displayScopes.map(scope=><Link prefetch={false} key={scope.id} href={href(scope.id)} onClick={event=>{if(!canLeave())event.preventDefault()}} className={scope.count?"gr-scope gr-low":"gr-scope"} title={scope.label+" · "+number(scope.count)+" حالة"} aria-label={scope.label+" · "+number(scope.count)+" حالة"}><span>{scope.id==="total"?"التحصيل الكلي":shortLabel(scope.label)}</span><b dir="ltr">{number(scope.count)}</b></Link>)}</div>
+    <Link prefetch={false} className="gr-action" href={href(firstScope)} onClick={event=>{if(!canLeave())event.preventDefault()}}><TreatmentIcon level="high" size={18}/><span>مركز الإسعاف العلاجي</span><CenterIcon name="arrow" size={16}/></Link>
+  </section>;
 }
 
 

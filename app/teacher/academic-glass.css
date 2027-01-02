@@ -316,3 +316,152 @@ html:has(#teacher-portal[data-teacher-theme="original"]),body:has(#teacher-porta
 @media(prefers-reduced-motion:reduce){#teacher-portal#teacher-portal header.tss-hero-header nav.tss-command-nav a[data-tab][aria-current="page"] .tss-hero-shortcut-icon{animation:none!important}}
 }
 @keyframes academicActiveGlow{0%,100%{box-shadow:inset 0 1px #fff9,0 2px 6px #162b4c40}50%{box-shadow:inset 0 1px white,0 0 8px #ffe7a4b5,0 2px 6px #162b4c40}}
+
+/* Gradebook information hierarchy: one compact alert, readable Arabic typography,
+   five balanced KPIs and consistent glass. All behavior and scores remain intact. */
+@media screen{
+#teacher-portal#teacher-portal .teacher-gradebook{--gb-navy:#193b57;--gb-muted:#4b6b7f;--gb-ink:#22465d;gap:9px!important;min-width:0!important;font-family:var(--portal-tajawal),var(--teacher-header-arabic),Arial,sans-serif!important;line-height:1.5!important}
+#teacher-portal#teacher-portal .teacher-gradebook :is(h1,h2,h3,p,span,small,a,b,strong,div,button,input,select,textarea,label,td,th){font-family:var(--portal-tajawal),var(--teacher-header-arabic),Arial,sans-serif!important;letter-spacing:0!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-header{padding:8px 12px!important;min-height:54px!important;gap:8px!important;border-radius:13px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-heading{gap:9px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-heading-icon{width:37px!important;height:37px!important;flex:0 0 37px!important;border-radius:10px!important;background:linear-gradient(145deg,#ffffff4d,#ffffff1f)!important;box-shadow:inset 0 1px #fff8,0 2px 5px #38286635!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-heading-icon svg{width:22px!important;height:22px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-heading h1{font-size:22px!important;font-weight:800!important;line-height:1.28!important;margin:0!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-heading p{font-size:12px!important;color:#f0e9ff!important;font-weight:500!important;line-height:1.3!important;margin-top:2px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-actions{gap:6px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-btn{min-height:34px!important;padding:5px 10px!important;font-size:13px!important;font-weight:700!important;line-height:1.3!important;border-radius:8px!important;white-space:nowrap!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-header .gb-print{background:linear-gradient(135deg,#ffffff35,#ffffff18)!important;border-color:#e4d6ffa6!important;box-shadow:inset 0 1px #fff6!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-header .gb-primary:not(:disabled){background:linear-gradient(135deg,#ffdfa0,#edb650)!important;color:#483513!important;border-color:#fff2cf!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-header .gb-primary:disabled{background:linear-gradient(135deg,#e9fff9df,#bff1ddc4)!important;color:#086955!important;border-color:#e0fff3!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact{
+ display:grid!important;grid-template-columns:minmax(178px,1fr) minmax(0,2.5fr) auto!important;align-items:center!important;gap:9px!important;
+ margin:0!important;padding:8px 10px!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+ background:radial-gradient(ellipse at 95% 0,#f7b4c568,transparent 55%),linear-gradient(135deg,rgba(255,255,255,.76),rgba(239,244,249,.51))!important;
+ border:1px solid #dda8ba!important;border-inline-start:3px solid #bd3867!important;border-radius:13px!important;
+ box-shadow:inset 0 1px #fff9,0 3px 10px #7d315d20!important;backdrop-filter:blur(6px) saturate(1.12)!important;
+}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact[data-alert="false"]{background:linear-gradient(135deg,#f4fff9b8,#c7f0e668)!important;border-color:#a3cec1!important;border-inline-start-color:#168871!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-notice-main{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-bell{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:36px!important;min-width:36px!important;border-radius:10px!important;background:linear-gradient(145deg,#ed91b0,#bf376c)!important;color:white!important;border:1px solid #ffd8e5!important;box-shadow:inset 0 1px #fff9,0 2px 6px #94285837!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact[data-alert="false"] .gr-bell{background:linear-gradient(145deg,#6dd8ba,#0f8e74)!important;border-color:#c7fbeb!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-notice-title{flex:1 1 auto!important;min-width:0!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-notice-title>strong{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:4px 6px!important;line-height:1.3!important;color:#843153!important;font-size:13.5px!important;font-weight:800!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact[data-alert="false"] .gr-notice-title>strong{color:#176f5c!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-notice-count{font-size:24px!important;font-weight:800!important;line-height:1.05!important;color:#b02558!important;white-space:nowrap!important;word-break:normal!important;font-variant-numeric:tabular-nums!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact[data-alert="false"] .gr-notice-count{color:#168b71!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-notice-title small{font-size:10.5px!important;line-height:1.25!important;color:#6c6878!important;margin-top:3px!important;font-weight:500!important;white-space:normal!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope-strip{margin:0!important;padding:0!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(75px,1fr))!important;gap:5px!important;align-items:stretch!important;min-width:0!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;min-width:0!important;gap:4px!important;padding:5px 6px!important;min-height:33px!important;border-radius:8px!important;background:linear-gradient(140deg,#ffffff8c,#c7ebe67b)!important;border:1px solid #a6d4ce!important;color:#326f6b!important;text-decoration:none!important;box-shadow:inset 0 1px #fff8,0 2px 4px #1c4e5511!important;line-height:1.2!important;font-size:11px!important;font-weight:700!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope>span{flex:1!important;min-width:0!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.28!important;font-size:11px!important;font-weight:700!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope b{flex:0 0 auto!important;padding:3px 5px!important;background:#ffffffac!important;color:#2b7b70!important;border:1px solid #d3f3e9!important;border-radius:6px!important;line-height:1.05!important;font-size:13px!important;font-weight:800!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope.gr-low{background:linear-gradient(145deg,#fff3f59a,#eeabc37a)!important;border:1px solid #d88da9!important;border-inline-start:2px solid #c13c68!important;color:#923450!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope.gr-low b{background:linear-gradient(145deg,#ffe9f0,#eba3bd)!important;color:#a52d59!important;border-color:#f4c6d7!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-action{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:6px 9px!important;min-height:35px!important;white-space:nowrap!important;font-size:11.5px!important;font-weight:700!important;line-height:1.3!important;background:linear-gradient(135deg,#9b2856dd,#c83d78d4)!important;color:white!important;border:1px solid #fbc7dd!important;border-radius:9px!important;box-shadow:inset 0 1px #fff7,0 3px 7px #80234d31!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-action svg{flex-shrink:0!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact[data-alert="false"] .gr-action{background:linear-gradient(135deg,#13766ad9,#1aa98dd4)!important;border-color:#c7fbe2!important}
+
+/* Filters and unit switcher occupy less height. The full topic remains accessible. */
+#teacher-portal#teacher-portal .teacher-gradebook .gb-settings{padding:9px 10px!important;gap:7px!important;background:linear-gradient(135deg,rgba(255,255,255,.68),rgba(222,238,245,.46))!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-controlbar{grid-template-columns:minmax(128px,1fr) minmax(160px,1.65fr) minmax(130px,1fr) auto!important;gap:7px!important;align-items:end!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-controlbar>label{gap:3px!important;min-width:0!important;font-size:12px!important;font-weight:700!important;line-height:1.3!important;color:#35576e!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-controlbar>label>span{display:flex!important;align-items:center!important;gap:4px!important;color:#35576e!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-controlbar>label>span svg{color:#7261af!important;flex-shrink:0!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-controlbar input,#teacher-portal#teacher-portal .teacher-gradebook .gb-controlbar select{font-size:13.5px!important;line-height:1.35!important;font-weight:700!important;min-height:35px!important;height:35px!important;padding:5px 9px!important;max-width:100%!important;border:1px solid #b1c9dd!important;border-radius:8px!important;background:rgba(250,254,255,.79)!important;color:#24465d!important;box-shadow:inset 0 1px #fffc!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-controlbar input::placeholder{font-weight:500!important;color:#6d8090!important;opacity:1!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-reset{min-height:35px!important;background:linear-gradient(140deg,#f5f0ffa3,#d2c4f38a)!important;color:#624597!important;border:1px solid #c2b4e8!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-reset:disabled{opacity:.54!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-plan-head{padding-top:6px!important;border-top:1px solid #aac7d27c!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-plan-head h2{display:flex!important;align-items:center!important;gap:5px!important;font-size:15px!important;font-weight:800!important;color:#4e447b!important;line-height:1.3!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-plan-head h2 svg{color:#775eb0!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-plan-head>span{font-size:11.5px!important;font-weight:500!important;color:#557486!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit-grid{gap:6px!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))!important;align-items:stretch!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit{min-width:0!important;min-height:52px!important;padding:6px 7px!important;gap:3px!important;align-content:center!important;text-align:right!important;border-radius:9px!important;box-shadow:inset 0 1px #fff8,0 2px 6px #263e6b1e!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit-top{gap:3px!important;flex-wrap:nowrap!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit-top b{display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;font-size:13px!important;font-weight:800!important;line-height:1.3!important;white-space:normal!important;overflow-wrap:normal!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit-top>span{flex:0 0 auto!important;border-radius:5px!important;padding:3px 4px!important;font-size:10.5px!important;font-weight:700!important;line-height:1.1!important;white-space:nowrap!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit-name{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;max-width:100%!important;color:var(--unit-ink,#255865)!important;font-size:11.5px!important;font-weight:500!important;line-height:1.34!important;overflow-wrap:normal!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit.active{border-color:#e8d5ff!important;box-shadow:inset 0 -2px #ffe3a1,0 0 0 1px #7952ba,0 4px 9px #533a922c!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit.active .gb-unit-name{color:#f8efff!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit-selected{display:inline-grid!important;place-items:center!important;flex:0 0 15px!important;width:15px!important;height:15px!important;line-height:1!important;font-size:11px!important;font-weight:800!important;color:#5a3a8b!important;background:#ffe5a5!important;border-radius:5px!important}
+
+/* Highlights use compact icon-and-value alignment rather than bulky tiles. */
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpis{gap:7px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi{position:relative!important;min-height:71px!important;padding:7px 8px!important;padding-inline-start:43px!important;gap:2px!important;justify-items:start!important;min-width:0!important;border-radius:10px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi>.gb-kpi-icon{position:absolute!important;inset-inline-start:7px!important;inset-block-start:9px!important;display:grid!important;place-items:center!important;width:30px!important;height:30px!important;color:#fff!important;background:linear-gradient(145deg,color-mix(in srgb,var(--ag-kpi) 56%,white),var(--ag-kpi))!important;border:1px solid #ffffffae!important;border-radius:9px!important;box-shadow:inset 0 1px #fff8,0 2px 5px color-mix(in srgb,var(--ag-kpi) 30%,transparent)!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi>.gb-kpi-icon svg{width:19px!important;height:19px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi small{font-size:12px!important;line-height:1.3!important;font-weight:700!important;white-space:normal!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi strong{font-size:23px!important;line-height:1.08!important;font-weight:800!important;white-space:nowrap!important;word-break:normal!important;font-variant-numeric:tabular-nums!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi>span:not(.gb-kpi-icon){font-size:10.5px!important;line-height:1.3!important;font-weight:500!important;color:var(--ag-kpi)!important;white-space:normal!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi .gb-progress{width:100%!important;background:#ffffff8f!important;border:1px solid #ffffffb4!important;height:5px!important;border-radius:5px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi .gb-progress i{background:linear-gradient(90deg,#ad90f2,#7253ae)!important}
+
+/* Grade register: smaller, more legible labels and unmistakable recorded status. */
+#teacher-portal#teacher-portal .teacher-gradebook .gb-book-head{padding:8px 10px!important;gap:6px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-book-head h2{font-size:17px!important;font-weight:800!important;color:#3c3666!important;line-height:1.35!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-book-head p{font-size:12px!important;font-weight:500!important;color:#496a83!important;line-height:1.35!important;margin-top:2px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-state-badge{font-size:11.5px!important;padding:5px 7px!important;border-radius:6px!important;font-weight:700!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table-hint{font-size:11px!important;font-weight:500!important;padding:6px 9px!important;background:#f4fcfc82!important;border-bottom-color:#b1cbd5!important;color:#4c6b80!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table{font-size:13px!important;font-variant-numeric:tabular-nums!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th{--gb-score-accent:#295574!important;background:linear-gradient(135deg,color-mix(in srgb,var(--gb-score-accent) 90%,transparent),color-mix(in srgb,var(--gb-score-accent) 73%,transparent))!important;box-shadow:inset 0 1px #fff4!important;border-color:#ffffff34!important;padding:7px 5px!important;font-size:13px!important;font-weight:700!important;line-height:1.3!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="attendance"],#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="0"]{--gb-score-accent:#0c887a!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="participation"],#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="1"]{--gb-score-accent:#286bb1!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="homework"],#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="2"]{--gb-score-accent:#8059b2!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="exam"],#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="3"]{--gb-score-accent:#a96d17!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="project"],#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th[data-category="4"]{--gb-score-accent:#227f98!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th.gb-deduction-head{--gb-score-accent:#b64c64!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table thead th.gb-total-head{--gb-score-accent:#128675!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-score-title{font-size:13px!important;font-weight:700!important;line-height:1.3!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-score-controls{margin-top:4px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-score-controls>span{font-size:10.5px!important;font-weight:500!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-fill{font-size:11px!important;font-weight:700!important;padding:3px 5px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table tbody td{padding:5px!important;line-height:1.35!important;font-size:13px!important;min-height:40px!important;border-color:#accdd58f!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table td.gb-name strong{font-size:13px!important;font-weight:700!important;line-height:1.35!important;overflow-wrap:normal!important;word-break:normal!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table td.gb-name small{font-size:10.5px!important;font-weight:500!important;color:#55778d!important;margin-top:2px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table .gb-grade-value{min-height:31px!important;border-radius:7px!important;font-size:14px!important;font-weight:700!important;padding:4px 3px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table .gb-grade-value.recorded{background:linear-gradient(145deg,#f1fff9d4,#bfe9d9b5)!important;border:1px solid #95cbb4!important;color:#17654c!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table .gb-grade-value.missing{background:rgba(255,255,255,.65)!important;border:1px dashed #9eb9c6!important;color:#678395!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table .gb-grade-value:focus{background:#fff!important;outline:2px solid #26a28e!important;outline-offset:1px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-table .gb-deduct-button{font-size:11.5px!important;padding:5px 6px!important;font-weight:700!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-total{font-size:14px!important;font-weight:800!important;padding:4px 7px!important;white-space:nowrap!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-total-cell small,#teacher-portal#teacher-portal .teacher-gradebook .gb-deduction-cell small{font-size:10.5px!important;line-height:1.3!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-row-badge{font-size:11px!important;font-weight:700!important;padding:4px 6px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-book-foot{background:#f3fbfc72!important;padding:7px 10px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-dialog{font-family:var(--portal-tajawal),var(--teacher-header-arabic),Arial,sans-serif!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-dialog :is(h2,p,button,label,input,select,textarea,span){font-family:var(--portal-tajawal),var(--teacher-header-arabic),Arial,sans-serif!important}
+@media(hover:hover) and (pointer:fine){
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope:hover{transform:translateY(-1px)!important;filter:saturate(1.14)!important;box-shadow:0 4px 8px #7d315d24,inset 0 1px #fff8!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-action:hover{filter:brightness(1.09)!important;transform:translateY(-1px)!important}
+}
+@media(max-width:1040px){
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact{grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope-strip{grid-column:1/-1!important;grid-row:2!important;grid-template-columns:repeat(auto-fit,minmax(85px,1fr))!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-action{grid-column:2!important;grid-row:1!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:700px){
+#teacher-portal#teacher-portal .teacher-gradebook .gb-controlbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi:last-child{grid-column:auto!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:460px){
+#teacher-portal#teacher-portal .teacher-gradebook{gap:7px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-heading h1{font-size:19px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-header{padding:7px 8px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact{padding:6px!important;gap:5px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-bell{width:27px!important;height:27px!important;flex-basis:27px!important;min-width:27px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-bell svg{width:18px!important;height:18px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-notice-title>strong{font-size:11.5px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-notice-count{font-size:19px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-notice-title small{font-size:9.5px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-action{padding:5px 6px!important;font-size:10px!important;white-space:normal!important;max-width:115px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-action>svg:last-child{display:none!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gr-notice-compact .gr-scope-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi{padding-inline-start:36px!important;min-height:67px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi>.gb-kpi-icon{width:26px!important;height:26px!important;inset-inline-start:5px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi>.gb-kpi-icon svg{width:16px!important;height:16px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi small{font-size:11px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-kpi strong{font-size:21px!important}
+#teacher-portal#teacher-portal .teacher-gradebook .gb-unit-top b{font-size:12px!important}
+}
+}
